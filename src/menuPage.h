@@ -37,9 +37,9 @@ public:
 	void addBox(HealthBox* pTextBox, UIBlock* pBlock);
 	void addBox(HealthBox* pTextBox);
 
-	void useInput(const std::vector <int>& eventVect);
+	void goToPreviousBox();
 
-	void setCurTextBoxIfValid(int count);
+	void goToNextBox();
 
 	void setCurTextBox(TextBox* pTextBox);
 
@@ -50,8 +50,6 @@ public:
 	TextBox* getCurSelectedTextBox() const;
 
 	bool curTextBoxChange();
-
-	int getCurTextBoxIndex() const;
 
 	std::vector<SDL_Texture*> getCurTextBoxTextures() const;
 
@@ -66,4 +64,8 @@ public:
 	void adjustBlocks();
 
 	void deleteBlock(UIBlock* pBlock);
+
+private:
+
+	int getCurTextBoxIndex() const;
 };

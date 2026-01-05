@@ -115,34 +115,40 @@ void MenuPage::addBox(HealthBox* pBox)
 	mpHealthBoxes.push_back(pBox);
 }
 
-
-void MenuPage::useInput(const std::vector <int>& eventVect)
+void MenuPage::goToPreviousBox()
 {
-	for (int curEventEnum : eventVect)
+	// go backwards in the selectable text box list 
+	// until you find one that is visible
+	// if you go out of bounds, keep the current textbox as is
+	int index = getCurTextBoxIndex() - 1;
+	while (index >= 0 and index < mpAllSelectableTextBoxes.size())
 	{
-		switch (curEventEnum)
+		if (mpAllSelectableTextBoxes[index]->mShow)
 		{
-		case EKeyboardInput_UP:
-
-			setCurTextBoxIfValid(getCurTextBoxIndex() - 1);
-			break;
-
-		case EKeyboardInput_DOWN:
-
-			setCurTextBoxIfValid(getCurTextBoxIndex() + 1);
-			break;
+			setCurTextBox(mpAllSelectableTextBoxes[index]);
+			return;
 		}
+		index--;
 	}
 }
 
-
-void MenuPage::setCurTextBoxIfValid(int count)
+void MenuPage::goToNextBox()
 {
-	if (count >= 0 and count < mpAllSelectableTextBoxes.size() and mpAllSelectableTextBoxes[count]->mShow)
+	// go forwards in the selectable text box list 
+	// until you find one that is visible
+	// if you go out of bounds, keep the current textbox as is
+	int index = getCurTextBoxIndex() + 1;
+	while (index >= 0 and index < mpAllSelectableTextBoxes.size())
 	{
-		setCurTextBox(mpAllSelectableTextBoxes[count]);
+		if (mpAllSelectableTextBoxes[index]->mShow)
+		{
+			setCurTextBox(mpAllSelectableTextBoxes[index]);
+			return;
+		}
+		index++;
 	}
 }
+
 
 void MenuPage::setCurTextBox(TextBox* pTextBox)
 {

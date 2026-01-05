@@ -122,7 +122,7 @@ void GameState::useInput(GameStateManagerData& gameStateManagerData)
 			case EKeyboardInput_W:
 				if (mTicksSinceInput > mTicksBeforeUseInput)
 				{
-					mMenuManager.mpCurMenuPage->setCurTextBoxIfValid(mMenuManager.mpCurMenuPage->getCurTextBoxIndex() - 1);
+					mMenuManager.mpCurMenuPage->goToPreviousBox();
 					mTicksSinceInput = 0;
 				}
 				break;
@@ -131,7 +131,7 @@ void GameState::useInput(GameStateManagerData& gameStateManagerData)
 			case EKeyboardInput_S:
 				if (mTicksSinceInput > mTicksBeforeUseInput)
 				{
-					mMenuManager.mpCurMenuPage->setCurTextBoxIfValid(mMenuManager.mpCurMenuPage->getCurTextBoxIndex() + 1);
+					mMenuManager.mpCurMenuPage->goToNextBox();
 					mTicksSinceInput = 0;
 				}
 				break;
