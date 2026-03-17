@@ -11,9 +11,9 @@ struct MiniGameWorldData
     int								mCurLevelNumber = 0;
     int                             mCurStageNumber = 0;
 
-    int mCheatWorldNumber = 0;
-    int mCheatLevelNumber = 0;
-    int mCheatStageNumber = 0;
+    int mCheatWorldNumber = -1;  //init in main
+    int mCheatLevelNumber = -1;  //init in main
+    int mCheatStageNumber = -1;  //init in main
 
     bool                            mGoToNextLevel = false;
     LevelData*                      mpNextLevelData = nullptr;

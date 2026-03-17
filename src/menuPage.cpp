@@ -115,6 +115,7 @@ void MenuPage::addBox(HealthBox* pBox)
 	mpHealthBoxes.push_back(pBox);
 }
 
+
 void MenuPage::goToPreviousBox()
 {
 	// go backwards in the selectable text box list 

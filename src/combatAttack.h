@@ -28,7 +28,8 @@ public:
     ECombatCharacterType            mAttackTargetType           = ECombatCharacterType_INVALID;
     ECombatAttackTargetAlive        mAttackTargetAlive          = ECombatAttackTargetAlive_ALIVE;
     ECombatNumTilesToAttack         mNumTilesToAttack           = ECombatNumTilesToAttack_ONE;
-    float                           mDamagePercent              = 0;
+    float                           mDamagePercent = 0;
+    float                           mConsecPenaltyPercent = 0;
     std::string                     mName;
     std::string                     mDescription;
     int                             mCooldownAmount             = 0;
@@ -44,16 +45,20 @@ public:
 private:
     bool                            mUsed = false;
     int                             mUses = 0;
+    int                             mCurConsecUses = 0;
 
+    
 public:
    
-    Attack(const ECombatActionGridPattern type, ECombatCharacterType targetType, const int num, const int out, const ECombatAttackCategoryType category, const float damagePercent, const int cooldownAmount, const std::string name, const std::string description);
+    Attack(const ECombatActionGridPattern type, ECombatCharacterType targetType, const int num, const int out, const ECombatAttackCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name, const std::string description);
 
-    Attack(const ECombatActionGridPattern type, ECombatCharacterType targetType, const int num, const int out, const ECombatAttackCategoryType category, const float damagePercent, const int cooldownAmount, const std::string name);
+    Attack(const ECombatActionGridPattern type, ECombatCharacterType targetType, const int num, const int out, const ECombatAttackCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name);
 
-    Attack(const ECombatActionGridPattern type, ECombatCharacterType targetType, const ECombatAttackCategoryType category, const float damagePercent, const int cooldownAmount, const std::string name, const std::string description);
+    Attack(const ECombatActionGridPattern type, ECombatCharacterType targetType, const ECombatAttackCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name, const std::string description);
 
-    Attack(const ECombatActionGridPattern type, ECombatCharacterType targetType, const ECombatAttackCategoryType category, const float damagePercent, const int cooldownAmount, const std::string name);
+    Attack(const ECombatActionGridPattern type, ECombatCharacterType targetType, const ECombatAttackCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name);
+
+    int getConsecUses() const;
 
     bool canUse() const;
 

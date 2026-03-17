@@ -236,9 +236,6 @@ void MiniGamePlayerCompleteActionAttack::postTick()
 }
 
 
-
-
-
 MiniGamePlayerCompleteActionDefend::MiniGamePlayerCompleteActionDefend(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData) : MiniGameState(keyboardData, data, worldData){;}
 
 void MiniGamePlayerCompleteActionDefend::tick()
@@ -268,6 +265,7 @@ void MiniGamePlayerCompleteActionHeal::postTick()
 	setUpForBufferState(mWorldData, mData);
 	mData.mHealed = true;
 }
+
 
 
 
@@ -443,7 +441,6 @@ bool MiniGameEnemyTakeAction::shouldAttack()
 					pTilesToAttackWithCharacters = pCurDirectionalTilesToAttackWithCharacters;
 					curBestDirection = (EDirection)i;
 				}
-
 			}
 			break;
 		case ECombatNumTilesToAttack_ONE:
@@ -459,8 +456,8 @@ bool MiniGameEnemyTakeAction::shouldAttack()
 			SDL_assert(false);
 		}
 
-		float damageOutput = pTilesToAttackWithCharacters.size() * attack.mDamagePercent * mData.getCharacter()->getCurDamage();
-		if (damageOutput > maxDamageOutput && !(pTilesToAttackWithCharacters.size() == 0))
+		float damageOutput = pTilesToAttackWithCharacters.size() * getDamageOutput(attack, mData.getCharacter()->getCurDamage());
+		if (damageOutput > maxDamageOutput && (pTilesToAttackWithCharacters.size() != 0) && !(attack.mCategory == ECombatAttackCategoryType_ATTACK && ((int)damageOutput) == 0))
 		{
 			maxDamageOutput		= damageOutput;
 			pBestTilesToAttack	= pTilesToAttackWithCharacters;

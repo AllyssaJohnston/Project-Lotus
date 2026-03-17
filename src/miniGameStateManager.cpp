@@ -327,6 +327,10 @@ void MiniGameStateManager::createDebugLog()
 			line = preTickStateData.getCharacter()->mName + " choose to " + mData.mStateData.mpCurAttack->mName
 				+ (mData.mStateData.mpCurAttack->mNumTilesToAttack == ECombatNumTilesToAttack_DIRECTION ? (" " + directionToString(mData.mStateData.mCurAttackDirection)) : "") 
 				+ (mData.mStateData.mpCurAttack->mCurCooldown != 0 ? (". " + mData.mStateData.mpCurAttack->mName + " is now on " + std::to_string(mData.mStateData.mpCurAttack->mCurCooldown) + " turn cooldown") : "");
+			if (DEBUG && mData.mStateData.mpCurAttack->getConsecUses() > 1)
+			{
+				line += " consec " + std::to_string(mData.mStateData.mpCurAttack->getConsecUses()) + " times";
+			}
 		}
 		else if (mData.mStateData.mDefended || mData.mStateData.mHealed)
 		{

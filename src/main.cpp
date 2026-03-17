@@ -106,6 +106,11 @@ void setUpAllTextures()
 
 int main(int argc, char* args[]) 
 {
+	gameInstance.mWorldData.mCurWorldNumber = START_WORLD;
+	gameInstance.mWorldData.mCurLevelNumber = START_LEVEL;
+	gameInstance.mMiniGameWorldData.mCheatWorldNumber = CHEAT_MINI_WORLD;
+	gameInstance.mMiniGameWorldData.mCheatLevelNumber = CHEAT_MINI_LEVEL;
+	gameInstance.mMiniGameWorldData.mCheatStageNumber = CHEAT_MINI_STAGE;
 
 	std::string basePath = SDL_GetBasePath();
 	bool runGame = true;

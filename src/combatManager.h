@@ -2,6 +2,7 @@
 #include <vector>
 #include "combatCharacter.h"
 #include "combatAttack.h"
+#include "combatAttackHelpers.h"
 #include "combatHelpers.h"
 
 class CombatManager

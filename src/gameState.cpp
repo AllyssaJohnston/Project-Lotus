@@ -620,8 +620,7 @@ void GameStateMenu::tick(GameStateManagerData& gameStateManagerData, MiniGameSta
 
 void GameStateMenu::render(EGameState curState)
 {
-	SDL_Color curTextBoxColor = { 10, 10, 10, 255 };
-	SDL_SetRenderDrawColor(mScreen.mpRenderer, curTextBoxColor.r, curTextBoxColor.g, curTextBoxColor.b, curTextBoxColor.a);
+	SDL_SetRenderDrawColor(mScreen.mpRenderer, 10, 10, 10, 1);
 	SDL_FRect box = { 0.0f, 0.0f, (float)mScreen.mGameScreenWidth, (float)mScreen.mGameScreenHeight };
 	SDL_RenderFillRect(mScreen.mpRenderer, &box);
 

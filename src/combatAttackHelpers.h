@@ -1,6 +1,7 @@
 #include "combatHelpers.h"
 #include "combatAttack.h"
 
+float getDamageOutput(const Attack& attack, const int characterDamage);
 
 std::string getAttackType(const Attack& attack);
 

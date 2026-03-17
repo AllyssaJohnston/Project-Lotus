@@ -1,8 +1,10 @@
 #include "combatAttackHelpers.h"
 
+float getDamageOutput(const Attack& attack, const int characterDamage) { return attack.mDamagePercent * (float)characterDamage * (1.0f - (attack.mConsecPenaltyPercent * (float)attack.getConsecUses())); }
+
 std::string getAttackType(const Attack& attack) { return returnDescriptionOfGridPattern(attack.mType, attack.mNum, attack.mOut); }
 
-std::string getAttackDamage(const Attack& attack, const int characterDamage) { return std::to_string((int)(attack.mDamagePercent * characterDamage)) + " DAMAGE"; }
+std::string getAttackDamage(const Attack& attack, const int characterDamage) { return std::to_string((int)getDamageOutput(attack, characterDamage)) + " DAMAGE"; }
 
 std::string getAttackCurCooldown(const Attack& attack) { return std::to_string(attack.mCurCooldown); }
 

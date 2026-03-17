@@ -251,7 +251,7 @@ void CombatManager::attackInternal(CombatCharacter& attackingCharacter, CombatCh
     {
         return;
     }
-    int damageToTake = int(attackingCharacter.getCurDamage() * attack.mDamagePercent);
+    int damageToTake = (int)getDamageOutput(attack, attackingCharacter.getCurDamage()); 
     if (damageToTake > 0 && attack.mDamageDistanceDependent)
     {
         Tile* pAttackingCharacterTile = attackingCharacter.mCombatMovementManager.getCurTile();

@@ -22,13 +22,9 @@ class WorldData
 public:
     Player						mPlayer;
     std::vector <World*>        mpWorlds;
-#if DEMO == 0
-    int							mCurWorldNumber = 0;
-    int                         mCurLevelNumber = 0;
-#else
-    int							mCurWorldNumber = 0;
-    int                         mCurLevelNumber = 0;
-#endif
+  
+    int							mCurWorldNumber = -1;  //init in main
+    int                         mCurLevelNumber = -1;  //init in main
     LevelChunk					mCurLevelChunk;
     std::vector <Projectile*>   mpProjectiles;
     int                         mProjectileLimit      = 3;
@@ -43,7 +39,6 @@ private:
     CollisionManager&   mCollisionManager;
 
 public:
-
 
     WorldData(ScreenObject& screen, SlashManager& slashManager, CollisionManager& collisionManager);
 
