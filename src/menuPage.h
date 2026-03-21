@@ -23,6 +23,7 @@ public:
 	std::vector <ShapeBox*>		mpShapeBoxes;
 	std::vector <HealthBox*>	mpHealthBoxes;
 	std::vector <UIElement*>	mpElems;
+	std::vector <UIBlock*>		mpHoverBlocks;
 
 	~MenuPage();
 

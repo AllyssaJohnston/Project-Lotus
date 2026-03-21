@@ -151,13 +151,11 @@ void MiniGameStateManager::printCharacters(ScreenObject& screenObject)
 	std::sort(pCharactersInPrintOrder.begin(), pCharactersInPrintOrder.end(), SortCharacterByTileRow());
 	for (CombatCharacter* pCurCombatCharacter : pCharactersInPrintOrder)
 	{
-		Tile* pCurTile = pCurCombatCharacter->mCombatMovementManager.getCurTile();
-
 		// center x and align with bottom
-		float printX = (float(pCurTile->mCoords.mX1) + (float)(pCurTile->mCoords.mWidth - pCurCombatCharacter->mModel.mIdealImageWidth) / 2.0f) * screenObject.mGameScreenToGameLevelChunkRatio;
-		float printY = (float(pCurTile->mCoords.mY1) + (float)(pCurTile->mCoords.mHeight - pCurCombatCharacter->mModel.mIdealImageHeight)) * screenObject.mGameScreenToGameLevelChunkRatio;
-		float printWidth = float(pCurCombatCharacter->mModel.mIdealImageWidth) * screenObject.mGameScreenToGameLevelChunkRatio;
-		float printHeight = float(pCurCombatCharacter->mModel.mIdealImageHeight) * screenObject.mGameScreenToGameLevelChunkRatio;
+		float printX = (float)pCurCombatCharacter->mCombatMovementManager.mHitbox.getTopLeft().getX() * screenObject.mGameScreenToGameLevelChunkRatio;
+		float printY = (float)pCurCombatCharacter->mCombatMovementManager.mHitbox.getTopLeft().getY() * screenObject.mGameScreenToGameLevelChunkRatio;
+		float printWidth  = (float)pCurCombatCharacter->mCombatMovementManager.mHitbox.getWidth()  * screenObject.mGameScreenToGameLevelChunkRatio;
+		float printHeight = (float)pCurCombatCharacter->mCombatMovementManager.mHitbox.getHeight() * screenObject.mGameScreenToGameLevelChunkRatio;
 
 		SDL_FRect curEntityPositionToPrintTo = { printX, printY, printWidth, printHeight };
 		SDL_RenderTextureRotated(screenObject.mpRenderer, pCurCombatCharacter->mModel.getTexture(), NULL, &curEntityPositionToPrintTo, NULL, NULL, SDL_FLIP_NONE);
@@ -169,13 +167,11 @@ void MiniGameStateManager::printCharacters(ScreenObject& screenObject)
 	Uint8 alpha = 128; // 50% transparency
 	for (CombatCharacter* pCurCombatCharacter : pCharactersInPrintOrder)
 	{
-		Tile* pCurTile = pCurCombatCharacter->mCombatMovementManager.getCurTile();
-
 		// center x and align with bottom
-		float printX = (float(pCurTile->mCoords.mX1) + (float)(pCurTile->mCoords.mWidth - pCurCombatCharacter->mModel.mIdealImageWidth) / 2.0f) * screenObject.mGameScreenToGameLevelChunkRatio;
-		float printY = (float(pCurTile->mCoords.mY1) + (float)(pCurTile->mCoords.mHeight - pCurCombatCharacter->mModel.mIdealImageHeight)) * screenObject.mGameScreenToGameLevelChunkRatio;
-		float printWidth = float(pCurCombatCharacter->mModel.mIdealImageWidth) * screenObject.mGameScreenToGameLevelChunkRatio;
-		float printHeight = float(pCurCombatCharacter->mModel.mIdealImageHeight) * screenObject.mGameScreenToGameLevelChunkRatio;
+		float printX = (float)pCurCombatCharacter->mCombatMovementManager.mHitbox.getTopLeft().getX() * screenObject.mGameScreenToGameLevelChunkRatio;
+		float printY = (float)pCurCombatCharacter->mCombatMovementManager.mHitbox.getTopLeft().getY() * screenObject.mGameScreenToGameLevelChunkRatio;
+		float printWidth = (float)pCurCombatCharacter->mCombatMovementManager.mHitbox.getWidth() * screenObject.mGameScreenToGameLevelChunkRatio;
+		float printHeight = (float)pCurCombatCharacter->mCombatMovementManager.mHitbox.getHeight() * screenObject.mGameScreenToGameLevelChunkRatio;
 
 		SDL_FRect curEntityPositionToPrintTo = { printX, printY, printWidth, printHeight };
 		Uint8 setAlpha = SDL_SetTextureAlphaMod(pCurCombatCharacter->mModel.getTexture(), alpha);

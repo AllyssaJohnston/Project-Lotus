@@ -20,7 +20,7 @@ class MenuManager
 public:
 	std::vector <MenuPage*> mpMenuPages;
 	MenuPage* mpCurMenuPage			= nullptr;
-	MenuPage* mpLastFrameMenuPage	= nullptr;
+	UIBlock* mpTooltip				= nullptr;
 	
 	MenuManager(ScreenObject& screen, SettingsManager& settingsManager, FontSizeChart& fontSizeChart);
 	
@@ -28,7 +28,13 @@ public:
 
 	void preTick();
 
-	TextBox* returnMouseTextBox(Vect2& gameUnitsMousePos);
+	void setSelectedMouseTextbox(const Vect2& gameUnitsMousePos);
+
+	void setMouseTextbox(const Vect2& gameUnitsMousePos);
+
+	void setToolTip(int count, const Vect2& toolTipLoc);
+
+	bool getToolTipChange() const;
 
 	void setAllTextBoxTextures();
 
@@ -39,9 +45,15 @@ public:
 	void renderMenus();
 
 private:
+	std::chrono::time_point<std::chrono::steady_clock> mTooltipEnter;
+	MenuPage* mpLastFrameMenuPage = nullptr;
+	UIBlock* mpCurHoverTooltip = nullptr;
+	UIBlock* mpLastTooltip = nullptr;
 	ScreenObject& mScreen;
 	FontSizeChart& mFontSizeChart;
 	SettingsManager& mSettingsManager;
+
+	TextBox* returnMouseTextBox(const Vect2& gameUnitsMousePos);
 
 	void printBoxes();
 

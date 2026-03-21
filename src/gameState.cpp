@@ -147,11 +147,7 @@ void GameState::useInput(GameStateManagerData& gameStateManagerData)
 			case EKeyboardInput_MOUSE_LEFT:
 				if (mTicksSinceInput > mTicksBeforeUseInput)
 				{
-					TextBox* pTextBox = mMenuManager.returnMouseTextBox(mousePos);
-					if (pTextBox != nullptr && pTextBox == mMenuManager.mpCurMenuPage->getCurTextBox())
-					{
-						mMenuManager.mpCurMenuPage->setCurSelectedTextBox(mMenuManager.mpCurMenuPage->getCurTextBox());
-					}
+					mMenuManager.setSelectedMouseTextbox(mousePos);
 					mTicksSinceInput = 0;
 				}
 				break;
@@ -171,16 +167,8 @@ void GameState::useMouseCursor()
 	float x;
 	float y;
 	SDL_GetMouseState(&x, &y);
-
 	mousePos = Vect2(x, y);
-
-	TextBox* pTextBox = mMenuManager.returnMouseTextBox(mousePos);
-	if (pTextBox != nullptr)
-	{
-		mMenuManager.mpCurMenuPage->setCurTextBox(pTextBox);
-		mMenuManager.mpCurMenuPage->setCurSelectedTextBox(nullptr);
-	}
-	pTextBox = nullptr;
+	mMenuManager.setMouseTextbox(mousePos);
 }
 
 void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
@@ -574,6 +562,24 @@ void GameStatePlayMiniGame::tick(GameStateManagerData& gameStateManagerData, Min
 	}
 
 	render(gameStateManagerData.mCurStateEnum);
+}
+
+void GameStatePlayMiniGame::useMouseCursor() 
+{
+	GameState::useMouseCursor();
+	float x;
+	float y;
+	SDL_GetMouseState(&x, &y);
+	mousePos = Vect2(x, y);
+	CombatManager& combatManager = mMiniGameStateManager.mWorldData.getStage()->mCombatManager;
+	int outIndex = -1;
+	CombatCharacter* pCombatCharacter = combatManager.returnMouseCharacter(mousePos, mScreen.mGameScreenToGameLevelChunkRatio, outIndex);
+	Vect2 tooltipVect2 = Vect2();
+	if (pCombatCharacter != nullptr)
+	{
+		tooltipVect2 = Vect2(pCombatCharacter->mCombatMovementManager.mHitbox.getBottomRight().getX(), pCombatCharacter->mCombatMovementManager.mHitbox.getTopLeft().getY());
+	}
+	mMenuManager.setToolTip(outIndex, tooltipVect2);
 }
 
 void GameStatePlayMiniGame::render(EGameState curState)

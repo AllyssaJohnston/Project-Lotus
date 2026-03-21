@@ -41,6 +41,8 @@ public:
 
 	~UIBlock();
 
+	void updateAnchor(Vect2 nextAnchor);
+
 	Hitbox& getHitbox() override;
 
 	void adjustBlocksWidthHeight();

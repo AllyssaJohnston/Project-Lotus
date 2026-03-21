@@ -28,7 +28,12 @@ struct MiniGameCharacterBoxPreset : public TextBoxPreset
 
 struct MiniGamePlayerBoxPreset : public TextBoxPreset {	 MiniGamePlayerBoxPreset(EUIBoxValueToDisplay characterStatToDisplay, std::vector <EMiniGameState> miniGameStateWhenToShowList); };
 
+struct MiniGameCharacterAttackBoxPreset : public TextBoxPreset { MiniGameCharacterAttackBoxPreset(int characterIndex, bool showDuringAllCharacters, EUIBoxValueToDisplay characterStatToDisplay, int attackNum); };
+
 struct MiniGamePlayerAttackBoxPreset : public TextBoxPreset { MiniGamePlayerAttackBoxPreset(int characterIndex, bool showDuringAllCharacters, EUIBoxValueToDisplay characterStatToDisplay, int attackNum, ECombatAttackCategoryType attackCategory, std::vector <EMiniGameState> miniGameStateWhenToShowList); };
+
+struct MiniGameUnknownAttackBoxPreset : public TextBoxPreset { MiniGameUnknownAttackBoxPreset(int characterIndex, bool showDuringAllCharacters, EUIBoxValueToDisplay characterStatToDisplay, int attackNum, ECombatAttackCategoryType attackCategory, std::vector <EMiniGameState> miniGameStateWhenToShowList, EUIBoxType type); };
+
 
 struct MiniGameBoxPreset : public TextBoxPreset { MiniGameBoxPreset(std::string message, std::vector <EMiniGameState> miniGameStateWhenToShowList); };
 
@@ -70,7 +75,13 @@ struct MiniGameCharacterShapeBoxPreset : public ShapeBoxPreset
 	MiniGameCharacterShapeBoxPreset(EShapeBoxClass type, std::vector <EMiniGameState> miniGameStateWhenToShowList);
 };
 
+struct MiniGameCharacterAttackShapeBoxPreset : public ShapeBoxPreset { MiniGameCharacterAttackShapeBoxPreset(EShapeBoxClass type, int characterIndex, bool showDuringAllCharacters, int attackNum); };
+
 struct MiniGamePlayerAttackShapeBoxPreset : public ShapeBoxPreset { MiniGamePlayerAttackShapeBoxPreset(EShapeBoxClass type, int characterIndex, bool showDuringAllCharacters, int attackNum, ECombatAttackCategoryType attackCategory, std::vector <EMiniGameState> miniGameStateWhenToShowList); };
+
+struct MiniGameUnknownAttackShapeBoxPreset : public ShapeBoxPreset { MiniGameUnknownAttackShapeBoxPreset(EShapeBoxClass type, int characterIndex, bool showDuringAllCharacters, int attackNum, ECombatAttackCategoryType attackCategory, std::vector <EMiniGameState> miniGameStateWhenToShowList, EUIBoxType uiType); };
+
+
 
 
 // HEALTH BOXES

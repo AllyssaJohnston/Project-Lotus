@@ -20,6 +20,8 @@ private:
     Tile* mpCurTile;
 
 public:
+    Hitbox      mHitbox;
+
     CombatMovementManager(Tile& startingTile, const CombatCharacterPreset& preset);
 
     ~CombatMovementManager();

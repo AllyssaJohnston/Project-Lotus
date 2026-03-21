@@ -14,7 +14,7 @@ const int CHEAT_MINI_STAGE = 0;
 const int START_WORLD = 0;
 const int START_LEVEL = 0;
 const int CHEAT_MINI_WORLD = 0;
-const int CHEAT_MINI_LEVEL = 0;
+const int CHEAT_MINI_LEVEL = 3;
 const int CHEAT_MINI_STAGE = 0;
 #endif
 

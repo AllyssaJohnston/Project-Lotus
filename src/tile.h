@@ -18,7 +18,7 @@ public:
    
     int                     mRow    = -1;
     int                     mCol    = -1;
-    CoordsX1Y1WidthHeight   mCoords;
+    Hitbox                  mHitbox;
 
     SDL_Color               mCurColor;
 

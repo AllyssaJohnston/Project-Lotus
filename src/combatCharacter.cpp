@@ -16,6 +16,7 @@ CombatCharacter::CombatCharacter(Tile& curTile, const CombatCharacterPreset& pre
     mIconFileName = preset.mIconFileName;
 
     mModel.setupImageObject(mModelFileName, preset.mMaxWidth, preset.mMaxHeight, EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO);
+    mCombatMovementManager.mHitbox = Hitbox(curTile.mHitbox.getCenter().getX() - mModel.mIdealImageWidth / 2, curTile.mHitbox.getCenter().getX() + mModel.mIdealImageWidth / 2, curTile.mHitbox.getBottomRight().getY() - mModel.mIdealImageHeight, curTile.mHitbox.getBottomRight().getY());
 }
 
 void CombatCharacter::start() { mStarted = true; }
@@ -230,9 +231,6 @@ std::vector<std::pair<float, int>> CombatCharacter::getDefenseCapacityModifiers(
 int CombatCharacter::getStuns() const { return mTurnsToPass; }
 
 void CombatCharacter::stun(const int numTurnsStunned) { mTurnsToPass += numTurnsStunned; }
-
-
-void CombatCharacter::move(Tile* pTileInput) { mCombatMovementManager.setCurTile(pTileInput); }
 
 void CombatCharacter::revertToState(CombatCharacter& prevState)
 {

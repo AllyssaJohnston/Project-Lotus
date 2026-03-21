@@ -96,6 +96,28 @@ MiniGamePlayerAttackBoxPreset::MiniGamePlayerAttackBoxPreset(int characterIndex,
 	mData.mType							= EUIBoxType_MINI_GAME_PLAYER_ATTACK_BOX;
 }
 
+MiniGameCharacterAttackBoxPreset::MiniGameCharacterAttackBoxPreset(int characterIndex, bool showDuringAllCharacters, EUIBoxValueToDisplay characterStatToDisplay, int attackNum) : TextBoxPreset()
+{
+	mData.mCombatCharacterIndex = characterIndex;
+	mData.mGameStatToDisplay = characterStatToDisplay;
+	mData.mShowDuringAllCharacters = showDuringAllCharacters;
+	mData.mAttackNum = attackNum;
+	mData.mMiniGameStateWhenToShowList = allMiniStates;
+	mData.mType = EUIBoxType_MINI_GAME_CHARACTER_ATTACK_BOX;
+}
+
+MiniGameUnknownAttackBoxPreset::MiniGameUnknownAttackBoxPreset(int characterIndex, bool showDuringAllCharacters, EUIBoxValueToDisplay characterStatToDisplay, int attackNum, ECombatAttackCategoryType attackCategory, std::vector <EMiniGameState> miniGameStateWhenToShowList, EUIBoxType type) : TextBoxPreset()
+{
+	mData.mCombatCharacterIndex = characterIndex;
+	mData.mGameStatToDisplay = characterStatToDisplay;
+	mData.mShowDuringAllCharacters = showDuringAllCharacters;
+	mData.mAttackNum = attackNum;
+	mData.mAttackCategory = attackCategory;
+	mData.mMiniGameStateWhenToShowList = miniGameStateWhenToShowList;
+	mData.mType = type;
+}
+
+
 MiniGameBoxPreset::MiniGameBoxPreset(std::string message, std::vector <EMiniGameState> miniGameStateWhenToShowList) : TextBoxPreset()
 {
 	mData.mMiniGameStateWhenToShowList	= miniGameStateWhenToShowList;
@@ -157,6 +179,7 @@ MiniGameCharacterShapeBoxPreset::MiniGameCharacterShapeBoxPreset(EShapeBoxClass 
 	mData.mCombatCharacterIndex		= characterIndex;
 	mData.mCombatCharacterType		= ECombatCharacterType_CHARACTER;
 	mData.mShowDuringAllCharacters	= showDuringAllCharacters;
+	mData.mMiniGameStateWhenToShowList = allMiniStates;
 }
 
 MiniGameCharacterShapeBoxPreset::MiniGameCharacterShapeBoxPreset(EShapeBoxClass type, int characterIndex, bool showDuringAllCharacters,
@@ -186,6 +209,14 @@ MiniGameCharacterShapeBoxPreset::MiniGameCharacterShapeBoxPreset(EShapeBoxClass 
 	mData.mMiniGameStateWhenToShowList	= miniGameStateWhenToShowList;
 }
 
+MiniGameCharacterAttackShapeBoxPreset::MiniGameCharacterAttackShapeBoxPreset(EShapeBoxClass type, int characterIndex, bool showDuringAllCharacters, int attackNum) : ShapeBoxPreset(type)
+{
+	mData.mType = EUIBoxType_MINI_GAME_CHARACTER_ATTACK_BOX;
+	mData.mCombatCharacterIndex = characterIndex;
+	mData.mShowDuringAllCharacters = showDuringAllCharacters;
+	mData.mAttackNum = attackNum;
+}
+
 MiniGamePlayerAttackShapeBoxPreset::MiniGamePlayerAttackShapeBoxPreset(EShapeBoxClass type, int characterIndex, bool showDuringAllCharacters, int attackNum,
 	ECombatAttackCategoryType attackCategory, std::vector <EMiniGameState> miniGameStateWhenToShowList) : ShapeBoxPreset(type)
 {
@@ -195,6 +226,16 @@ MiniGamePlayerAttackShapeBoxPreset::MiniGamePlayerAttackShapeBoxPreset(EShapeBox
 	mData.mAttackNum					= attackNum;
 	mData.mAttackCategory				= attackCategory;
 	mData.mMiniGameStateWhenToShowList	= miniGameStateWhenToShowList;
+}
+
+MiniGameUnknownAttackShapeBoxPreset::MiniGameUnknownAttackShapeBoxPreset(EShapeBoxClass type, int characterIndex, bool showDuringAllCharacters, int attackNum, ECombatAttackCategoryType attackCategory, std::vector <EMiniGameState> miniGameStateWhenToShowList, EUIBoxType uiType) : ShapeBoxPreset(type)
+{
+	mData.mType = uiType;
+	mData.mCombatCharacterIndex = characterIndex;
+	mData.mShowDuringAllCharacters = showDuringAllCharacters;
+	mData.mAttackNum = attackNum;
+	mData.mAttackCategory = attackCategory;
+	mData.mMiniGameStateWhenToShowList = miniGameStateWhenToShowList;
 }
 
 

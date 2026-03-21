@@ -18,6 +18,7 @@ public:
     std::string mIconFileName;
 
     ImageObject mModel = ImageObject();
+  
 
 private:
     bool mStarted = false;
@@ -117,8 +118,6 @@ public:
 
     void stun(int numTurnsStunned);
 
-
-    void move(Tile* pTile);
 
     void revertToState(CombatCharacter& prevState);
 

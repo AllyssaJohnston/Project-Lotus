@@ -72,6 +72,8 @@ public:
     
     bool characterOnTile(const Tile& tile);
 
+    CombatCharacter* returnMouseCharacter(const Vect2& gameUnitsMousePos, const float screenRatio, int& outIndex);
+
     int getRoundNum();
 
     GameOverStats getGameOverStats();

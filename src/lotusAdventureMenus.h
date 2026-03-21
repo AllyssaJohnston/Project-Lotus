@@ -17,6 +17,10 @@ void createMiniGameCharacterSelectionMenu(MenuManager& menuManager, const Screen
 
 void createMiniGameCharacterAttackPanel(MenuManager& menuManager, const ScreenObject& screen, MiniGameWorldData& worldData);
 
-void createBlockDiagram(const Attack& attack, const int characterIndex, const int attackNum, MenuPage* pPage, UIBlock* pBlock, const std::vector<EMiniGameState>& whenToShow, MenuManager& menuManager);
+void createBlockDiagram(const Attack& attack, const int characterIndex, const int attackNum, MenuPage* pPage, UIBlock* pBlock, const std::vector<EMiniGameState>& whenToShow, MenuManager& menuManager, const bool playerBlock);
+
+void createBlockDiagram(int num, int out, const ECombatActionGridPattern type, ECombatAttackCategoryType category, const int characterIndex, const int attackNum, MenuPage* pPage, UIBlock* pBlock, const std::vector<EMiniGameState>& whenToShow, MenuManager& menuManager, const bool playerBlock);
+
+void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, MiniGameWorldData& worldData);
 
 void setUpFontSizeChart(FontSizeChart& fontSizeChart, SDL_Renderer* pRenderer);

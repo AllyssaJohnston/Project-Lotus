@@ -85,7 +85,7 @@ MiniGamePlayerMoveCharacter::MiniGamePlayerMoveCharacter(KeyboardData& keyboardD
 
 void MiniGamePlayerMoveCharacter::tick()
 {
-	mData.getCharacter()->move(mData.mpTileToMoveTo);
+	mData.getCharacter()->mCombatMovementManager.setCurTile(mData.mpTileToMoveTo);
 	postTick();
 }
 
@@ -284,7 +284,7 @@ void MiniGameEnemyMoveCharacter::tick()
 	}
 	else
 	{
-		mData.getCharacter()->move(mData.mpTileToMoveTo);
+		mData.getCharacter()->mCombatMovementManager.setCurTile(mData.mpTileToMoveTo);
 		mData.mTicks = -1;
 		postTick();
 	}

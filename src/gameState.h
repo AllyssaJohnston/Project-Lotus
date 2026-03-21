@@ -35,7 +35,7 @@ public:
 
     virtual void useInput(GameStateManagerData& gameStateManagerData);
 
-    void useMouseCursor();
+    virtual void useMouseCursor();
 
     virtual void render(EGameState curState) { ; }
 
@@ -64,7 +64,6 @@ public:
     void render(EGameState curState) override;
 
     void takeMenuAction(MiniGameStateManager& miniGameStateManager) override { ; }
-
 };
 
 class GameStatePlayMiniGame : public GameState
@@ -81,6 +80,8 @@ public:
     void setUp();
 
     void tick(GameStateManagerData& gameStateManagerData, MiniGameStateManager& miniGameStateManager) override;
+
+    void useMouseCursor() override;
 
     void render(EGameState curState) override;
 

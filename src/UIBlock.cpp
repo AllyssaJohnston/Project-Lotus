@@ -89,6 +89,7 @@ void UIBlock::constructBlock(Hitbox hitbox, EUIPositionAlign positionAlignH, EUI
 	mFillHeight = fillHeight;
 }
 
+void UIBlock::updateAnchor(Vect2 nextAnchor) { mAnchorPoint = nextAnchor; }
 
 Hitbox& UIBlock::getHitbox() { return mHitbox; }
 

@@ -94,7 +94,7 @@ void Grid::printGrid(SDL_Renderer* pRenderer, float gameScreenToGameLevelChunkRa
     for (Tile* pCurTile : mpTiles)
     {
         SDL_Color& curColor = pCurTile->mCurColor;
-        SDL_FRect curTileRect {float(pCurTile->mCoords.mX1) * gameScreenToGameLevelChunkRatio, float(pCurTile->mCoords.mY1) * gameScreenToGameLevelChunkRatio, float(pCurTile->mCoords.mWidth) * gameScreenToGameLevelChunkRatio, float(pCurTile->mCoords.mHeight) * gameScreenToGameLevelChunkRatio};
+        SDL_FRect curTileRect {float(pCurTile->mHitbox.getTopLeft().getX()) * gameScreenToGameLevelChunkRatio, float(pCurTile->mHitbox.getTopLeft().getY()) * gameScreenToGameLevelChunkRatio, float(pCurTile->mHitbox.getWidth()) * gameScreenToGameLevelChunkRatio, float(pCurTile->mHitbox.getHeight()) * gameScreenToGameLevelChunkRatio};
         SDL_SetRenderDrawColor(pRenderer, curColor.r, curColor.g, curColor.b, curColor.a);
         SDL_RenderFillRect(pRenderer, &curTileRect);
     }

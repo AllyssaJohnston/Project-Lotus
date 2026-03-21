@@ -21,7 +21,7 @@ struct SpecialEffectAttackMultiplier : public SpecialEffectPreset { SpecialEffec
 
 struct SpecialEffectDefenseCapacityMultiplier : public SpecialEffectPreset { SpecialEffectDefenseCapacityMultiplier(const float multiplier, const int turns, const ECombatCharacterType attackTargetType); };
 
-struct SpecialEffectHeal : public SpecialEffectPreset { SpecialEffectHeal(const int amount, ECombatCharacterType attackTargetType); };
+struct SpecialEffectHeal : public SpecialEffectPreset { SpecialEffectHeal(const int amount, const ECombatCharacterType attackTargetType); };
 
 struct SpecialEffectFullHeal : public SpecialEffectPreset { SpecialEffectFullHeal(const ECombatCharacterType attackTargetType); };
 

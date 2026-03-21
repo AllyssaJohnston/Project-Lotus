@@ -20,33 +20,58 @@ void MenuManager::preTick()
 	mpCurMenuPage->preTick();
 }
 
-TextBox* MenuManager::returnMouseTextBox(Vect2& gameUnitsMousePos)
+void MenuManager::setSelectedMouseTextbox(const Vect2& gameUnitsMousePos)
 {
-	int  x = int( (gameUnitsMousePos.getX() - 5) / mScreen.mGameScreenToGameLevelChunkRatio);
-	int x2 = int( (gameUnitsMousePos.getX() + 5) / mScreen.mGameScreenToGameLevelChunkRatio);
-	int  y = int( (gameUnitsMousePos.getY() - 5) / mScreen.mGameScreenToGameLevelChunkRatio);
-	int y2 = int( (gameUnitsMousePos.getY() + 5) / mScreen.mGameScreenToGameLevelChunkRatio);
-
-	if (x < 0)
+	TextBox* pTextBox = returnMouseTextBox(gameUnitsMousePos);
+	if (pTextBox != nullptr && pTextBox == mpCurMenuPage->getCurTextBox())
 	{
-		x = 0;
+		mpCurMenuPage->setCurSelectedTextBox(pTextBox);
 	}
-	if (y < 0)
-	{
-		y = 0;
-	}
-
-	Hitbox mouseHitbox(x, x2, y, y2);
-
-	for (TextBox* pTextBox : mpCurMenuPage->mpAllSelectableTextBoxes)
-	{
-		if (pTextBox->mShow && pTextBox->mpCurHitbox->overlap(mouseHitbox))
-		{
-			return pTextBox;
-		}
-	}
-	return nullptr;
+	pTextBox = nullptr;
 }
+
+void MenuManager::setMouseTextbox(const Vect2& gameUnitsMousePos)
+{
+	TextBox* pTextBox = returnMouseTextBox(gameUnitsMousePos);
+	if (pTextBox != nullptr)
+	{
+		mpCurMenuPage->setCurTextBox(pTextBox);
+		mpCurMenuPage->setCurSelectedTextBox(nullptr);
+	}
+	pTextBox = nullptr;
+}
+
+void MenuManager::setToolTip(int count, const Vect2& toolTipLoc) 
+{ 
+	mpLastTooltip = mpTooltip;
+	if (count == -1)
+	{
+		// out of range of tooltips
+		mTooltipEnter = std::chrono::high_resolution_clock::now(); // reset hover timer
+		mpCurHoverTooltip = nullptr; // not hovering over a tooltip
+		mpTooltip = nullptr; // not showing a tooltip
+		return;
+	}
+	
+	if (mpCurHoverTooltip == nullptr or mpCurHoverTooltip != mpCurMenuPage->mpHoverBlocks[count])
+	{
+		// just started hovering over a new tooltip
+		mpCurHoverTooltip = mpCurMenuPage->mpHoverBlocks[count];
+		mTooltipEnter = std::chrono::high_resolution_clock::now(); // reset hover timer
+		mpTooltip = nullptr; // don't show a tooltip
+		return;
+	}
+
+	const auto deltaTime = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::high_resolution_clock::now() - mTooltipEnter);
+	if (deltaTime.count() / (1000 * 1000) > 500) // More than 1/2 second has passed
+	{
+		// hovered enough, show the tooltip
+		mpTooltip = mpCurHoverTooltip;
+		mpTooltip->updateAnchor(toolTipLoc);
+	}
+}
+
+bool MenuManager::getToolTipChange() const { return mpTooltip != mpLastTooltip; }
 
 void MenuManager::setAllTextBoxTextures()
 {
@@ -84,11 +109,45 @@ void MenuManager::setCurMenuPage(MenuPage* pNewMenuPage)
 
 void MenuManager::renderMenus() { printBoxes(); }
 
+TextBox* MenuManager::returnMouseTextBox(const Vect2& gameUnitsMousePos)
+{
+	int  x = int((gameUnitsMousePos.getX() - 5) / mScreen.mGameScreenToGameLevelChunkRatio);
+	int x2 = int((gameUnitsMousePos.getX() + 5) / mScreen.mGameScreenToGameLevelChunkRatio);
+	int  y = int((gameUnitsMousePos.getY() - 5) / mScreen.mGameScreenToGameLevelChunkRatio);
+	int y2 = int((gameUnitsMousePos.getY() + 5) / mScreen.mGameScreenToGameLevelChunkRatio);
+
+	if (x < 0)
+	{
+		x = 0;
+	}
+	if (y < 0)
+	{
+		y = 0;
+	}
+
+	Hitbox mouseHitbox(x, x2, y, y2);
+
+	for (TextBox* pTextBox : mpCurMenuPage->mpAllSelectableTextBoxes)
+	{
+		if (pTextBox->mShow && pTextBox->mpCurHitbox->overlap(mouseHitbox))
+		{
+			return pTextBox;
+		}
+	}
+	return nullptr;
+}
+
 void MenuManager::printBoxes()
 {
 	UIBox* pBox;
-
-	for (UIElement* pElem : mpCurMenuPage->getAllElems()) 
+	std::vector<UIElement*> pAllElems = mpCurMenuPage->getAllElems();
+	
+	if (mpTooltip != nullptr)
+	{
+		pAllElems.push_back(mpTooltip);
+		mpTooltip->getAllElems(pAllElems);
+	}
+	for (UIElement* pElem : pAllElems)
 	{
 		if (!pElem->isActive())
 		{
@@ -124,6 +183,8 @@ void MenuManager::printBoxes()
 		}
 		
 	}
+	pBox = nullptr;
+	pAllElems.clear();
 }
 
 void MenuManager::printBlock(const UIBlock& block)

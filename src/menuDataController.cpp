@@ -37,6 +37,7 @@ void MenuDataController::getUpdatedMenuBoxes(EGameState curState, bool forceUpda
 			break;
 		case EUIBoxType_MINI_GAME_PLAYER_BOX:
 		case EUIBoxType_MINI_GAME_CHARACTER_BOX:
+		case EUIBoxType_MINI_GAME_CHARACTER_ATTACK_BOX:
 			updatedMessage = updateCharacterStatBoxCurTextBoxMessage(*pCurTextBox);
 			break;
 		case EUIBoxType_MINI_GAME_PLAYER_ATTACK_BOX:
@@ -74,6 +75,10 @@ void MenuDataController::getUpdatedMenuBoxes(EGameState curState, bool forceUpda
 	if (updated)
 	{
 		mMenuManager.mpCurMenuPage->adjustBlocks();
+	}
+	if (mMenuManager.mpTooltip != nullptr)
+	{
+		mMenuManager.mpTooltip->updateBlocks();
 	}
 }
 
@@ -138,10 +143,11 @@ void MenuDataController::updateUIElements()
 bool MenuDataController::shouldUpdateTextBoxShowState(EGameState curState, bool forceUpdate)
 {
 	// Mini Game Option Boxes have a whenToShowList 
-	bool didMiniGameStateChange = (mMiniGameStateManagerData.mLastFrameStateEnum != mMiniGameStateManagerData.mCurStateEnum || mMiniGameStateManagerData.mTicksSinceUndo <= 2);
-	bool isMiniGame = (curState == EGameState_PLAY_MINI_GAME);
+	bool didMiniGameStateChange = (mMiniGameStateManagerData.mLastFrameStateEnum != mMiniGameStateManagerData.mCurStateEnum) || (mMiniGameStateManagerData.mTicksSinceUndo <= 2);
+	bool isMiniGame = curState == EGameState_PLAY_MINI_GAME;
+	bool tooltipChange = mMenuManager.getToolTipChange();
 
-	return (isMiniGame and didMiniGameStateChange) or forceUpdate;
+	return (isMiniGame and (didMiniGameStateChange or tooltipChange)) or forceUpdate;
 }
 
 bool MenuDataController::shouldShowUIBox(const UIBoxData& data)
@@ -160,11 +166,17 @@ bool MenuDataController::shouldShowUIBox(const UIBoxData& data)
 		{
 			return false;
 		}
-		if (data.mCombatCharacterType != ECombatCharacterType_CHARACTER && data.mCombatCharacterType != mMiniGameStateManagerData.mStateData.mTargetCharacterType)
+		if (data.mCombatCharacterType != ECombatCharacterType_CHARACTER && !(mMiniGameStateManagerData.mStateData.mTargetCharacterType == ECombatCharacterType_INVALID || data.mCombatCharacterType == mMiniGameStateManagerData.mStateData.mTargetCharacterType))
 		{
 			return false;
 		}
 		return std::find(miniGameStateWhenToShowList.begin(), miniGameStateWhenToShowList.end(), mMiniGameStateManagerData.mCurStateEnum) != miniGameStateWhenToShowList.end();
+	case EUIBoxType_MINI_GAME_CHARACTER_ATTACK_BOX:
+		if (data.mCombatCharacterIndex != -1 && !data.mShowDuringAllCharacters && data.mCombatCharacterIndex != mMiniGameStateManagerData.mStateData.getCharacterIndex())
+		{
+			return false;
+		}
+		return true;
 	case EUIBoxType_MINI_GAME_PLAYER_BOX:
 		if (pCombatCharacter == nullptr or pCombatCharacter->mType != ECombatCharacterType_PLAYER)
 		{
@@ -301,7 +313,9 @@ std::string MenuDataController::updateCharacterStatBoxCurTextBoxMessage(const Te
 	case EUIBoxValueToDisplay_CHARACTER_NAME:					return pCharacter->mName;
 	case EUIBoxValueToDisplay_CHARACTER_HEALTH:					return std::to_string(pCharacter->getCurHealth());
 	case EUIBoxValueToDisplay_CHARACTER_HEALTH_MODIFIER_AMOUNT:	return std::to_string(pCharacter->getCurHealthModifier());
+	case EUIBoxValueToDisplay_CHARACTER_HEAL_CAPACITY:			return std::to_string(pCharacter->getHealAmount());
 	case EUIBoxValueToDisplay_CHARACTER_DEFENSE:				return std::to_string(pCharacter->getCurDefense());
+	case EUIBoxValueToDisplay_CHARACTER_DEFENSE_CAPACITY:		return std::to_string(pCharacter->getCurDefenseCapacity());
 	case EUIBoxValueToDisplay_CHARACTER_ATTACK:					return std::to_string(pCharacter->getCurDamage());
 	case EUIBoxValueToDisplay_CHARACTER_STUN:					return std::to_string(pCharacter->getStuns());
 	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_NAME:		return pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum].mName;

@@ -18,14 +18,19 @@ void CombatMovementManager::CombatMovementManager::postTick()
 
 void CombatMovementManager::resetStats()
 {
-    mpCurTile = &mStartingTile;
+    setCurTile(&mStartingTile);
     for (Attack& attack : mAttacks)
     {
         attack.mCurCooldown = 0;
     }
 }
 
-void CombatMovementManager::setCurTile(Tile* pTileInput)  { mpCurTile = pTileInput; }
+void CombatMovementManager::setCurTile(Tile* pTileInput)  
+{ 
+    mpCurTile = pTileInput; 
+    mHitbox.setCenter(mpCurTile->mHitbox.getCenter());
+    mHitbox.setTopLeftY(mpCurTile->mHitbox.getBottomRight().getY() - mHitbox.getHeight());
+}
 
 std::vector<TileCoords> CombatMovementManager::getMoveTileCoords() const { return mTileCoords; }
 

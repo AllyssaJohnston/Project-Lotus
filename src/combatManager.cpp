@@ -370,6 +370,26 @@ bool CombatManager::characterOnTile(const Tile& tile)
     return false;
 }
 
+CombatCharacter* CombatManager::returnMouseCharacter(const Vect2& gameUnitsMousePos, const float screenRatio, int& outIndex)
+{
+    int  x = std::max(int((gameUnitsMousePos.getX() - 5) / screenRatio), 0);
+    int x2 = int((gameUnitsMousePos.getX() + 5) / screenRatio);
+    int  y = std::max(int((gameUnitsMousePos.getY() - 5) / screenRatio), 0);
+    int y2 = int((gameUnitsMousePos.getY() + 5) / screenRatio);
+
+    Hitbox mouseHitbox(x, x2, y, y2);
+    for (int i = 0; i < (int) mpAllCombatCharacters.size(); i++)
+    {
+        if (mpAllCombatCharacters[i]->isAlive() && mpAllCombatCharacters[i]->isStarted() && mpAllCombatCharacters[i]->mCombatMovementManager.mHitbox.overlap(mouseHitbox))
+        {
+            outIndex = i;
+            return mpAllCombatCharacters[i];
+        }
+    }
+    outIndex = -1;
+    return nullptr;
+}
+
 
 int CombatManager::getRoundNum() { return mRounds; }
 
