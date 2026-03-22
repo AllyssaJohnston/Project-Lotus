@@ -11,11 +11,11 @@ ScreenObject::ScreenObject()
 	}
 
 	mpWindow = SDL_CreateWindow("lotusAdventure_sdl3", mGameScreenWidth, mGameScreenHeight, 0);
-
 	if (mpWindow == NULL)
 	{
 		fprintf(stderr, "could not create window: %s\n", SDL_GetError());
 	}
+
 	mpRenderer = SDL_CreateRenderer(mpWindow, NULL, SDL_RENDERER_ACCELERATED);
 	if (mpRenderer == NULL) {
 		fprintf(stderr, "could not create renderer: %s\n", SDL_GetError());
@@ -40,27 +40,23 @@ void ScreenObject::getBestScreenSize()
 	RECT 	   desktopWindow;
 	const HWND desktopWindowRef = GetDesktopWindow();
 	GetWindowRect(desktopWindowRef, &desktopWindow);
-	mScreenWidth = desktopWindow.right; // 1920;// desktopWindow.right;
-	mScreenHeight = desktopWindow.bottom; // 1440;// desktopWindow.bottom;
+	int dpi = GetDpiForWindow(desktopWindowRef);
+	float windowsScaleSetting = dpi / 96.0f;
+	mScreenWidth = desktopWindow.right;
+	mScreenHeight = desktopWindow.bottom;
 
-	float gameRatio1 = mScreenWidth / 16.0f;
-	float gameWidth1 = (float)mScreenWidth;
-	float gameHeight1 = gameRatio1 * 9.0f;
+	float gameRatio = mScreenWidth / 16.0f;
+	float gameWidth = (float)mScreenWidth;
+	float gameHeight = gameRatio * 9.0f;
 
-	float gameRatio2 = mScreenHeight / 9.0f;
-	float gameWidth2 = gameRatio2 * 16.0f;
-	float gameHeight2 = (float)mScreenHeight;
-
-	if ((int)gameWidth2 <= mScreenWidth or (int)gameHeight1 <= mScreenHeight)
+	while (gameHeight > mScreenHeight) // too tall, shrink width down until it fits
 	{
-		mGameScreenWidth  = (int)(gameWidth1  * 2);
-		mGameScreenHeight = (int)(gameHeight1 * 2);
-	}
-	else
-	{
-		mGameScreenWidth  = (int)(gameWidth2  * 2);
-		mGameScreenHeight = (int)(gameHeight2 * 2);
+		gameWidth -= 100.0f;
+		gameRatio  = gameWidth / 16.0f;
+		gameHeight = gameRatio * 9.0f;
 	}
 
+	mGameScreenWidth  = (int)(gameWidth * windowsScaleSetting);
+	mGameScreenHeight = (int)(gameHeight * windowsScaleSetting);
 	mGameScreenToGameLevelChunkRatio = (float)mGameScreenWidth / (float)mGameLevelChunkWidth;
 }

@@ -14,20 +14,18 @@ struct ScreenObject
 	int mGameScreenHeight;
 
 	// GAME WINDOW SIZE IN GAME UNITS
-	int mGameLevelChunkWidth  = 1600;
-	int mGameLevelChunkHeight = 900;
+	const int mGameLevelChunkWidth  = 1600;
+	const int mGameLevelChunkHeight = 900;
 
 	float mGameScreenToGameLevelChunkRatio;
 
-	//w ith toolbar
+	//with toolbar
 	SDL_Window* mpWindow = NULL;
 	// render space
 	SDL_Surface* mpScreenSurface = NULL;
-
 	SDL_Renderer* mpRenderer = NULL;
 
 	ScreenObject();
-	
 	~ScreenObject();
 	
 	void getBestScreenSize();

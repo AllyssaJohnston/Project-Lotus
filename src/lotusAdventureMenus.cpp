@@ -606,7 +606,6 @@ void createBlockDiagram(int num, int out, const ECombatActionGridPattern type, E
 		const int maxHeight = maxWidth;
 
 		const EUIBoxType uiPreset = playerBlock ? EUIBoxType_MINI_GAME_PLAYER_ATTACK_BOX : EUIBoxType_MINI_GAME_CHARACTER_ATTACK_BOX;
-
 		pDiagramBlock = new UIBlock(maxBlockWidth, maxBlockHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, true, size, !fill, !fill, Edges(0, 9, leftBlockMargin, 0), 0, clear, "block diagram");
 		for (int i = 0; i < size; i++)
 		{
@@ -704,7 +703,6 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 	const TextBoxColorInfo optColors = TextBoxColorInfo(StyleManager::white, StyleManager::lightPink);
 
 	const bool fill = true;
-
 	for (int i = ((int)miniGameMenuPage->mpHoverBlocks.size()) - 1; i > -1; i--)
 	{
 		//delete old block
