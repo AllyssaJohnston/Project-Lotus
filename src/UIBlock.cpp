@@ -19,32 +19,41 @@ UIBlock::~UIBlock()
 }
 
 UIBlock::UIBlock(Hitbox hitbox, EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, EDirection growthDirectionH, EDirection growthDirectionV,
-	bool limitByRows, int limit, bool fillWidth, bool fillHeight, Edges margins, int spacing, SDL_Color backgroundColor, std::string name)
+	bool limitByRows, int limit, bool fillWidth, bool fillHeight, Edges margins, int spacing, SDL_Color backgroundColor, std::string name) 
+	: mGrowthDirectionHorizontal(growthDirectionH), mGrowthDirectionVertical(growthDirectionV), mLimitByRows(limitByRows), mLimit(limit), 
+	mFillWidth(fillWidth), mFillHeight(fillHeight), mSpacing(spacing), mBackgroundColor(backgroundColor), mName(name)
 {
-	mName = name;
-	constructBlock(hitbox, positionAlignH, positionAlignV, growthDirectionH, growthDirectionV, limitByRows, limit, fillWidth, fillHeight, margins, spacing, backgroundColor);
+	constructBlock(hitbox, positionAlignH, positionAlignV, margins);
 }
 
 UIBlock::UIBlock(int maxWidth, int maxHeight, EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV,
 	EDirection growthDirectionH, EDirection growthDirectionV, bool limitByRows, int limit, bool fillWidth, bool fillHeight, Edges margins, int spacing,
-	SDL_Color backgroundColor, std::string name)
+	SDL_Color backgroundColor, std::string name) : mGrowthDirectionHorizontal(growthDirectionH), mGrowthDirectionVertical(growthDirectionV), 
+	mLimitByRows(limitByRows), mLimit(limit), mFillWidth(fillWidth), mFillHeight(fillHeight), mSpacing(spacing), mBackgroundColor(backgroundColor), mName(name)
 {
-	mName = name;
-	constructBlock(Hitbox(0, maxWidth, 0, maxHeight), positionAlignH, positionAlignV, growthDirectionH, growthDirectionV, limitByRows, limit, fillWidth, fillHeight, margins, spacing, backgroundColor);
+	constructBlock(Hitbox(0, maxWidth, 0, maxHeight), positionAlignH, positionAlignV, margins);
 }
 
-void UIBlock::constructBlock(Hitbox hitbox, EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, EDirection growthDirectionH, EDirection growthDirectionV,
-	bool limitByRows, int limit, bool fillWidth, bool fillHeight, Edges margins, int spacing, SDL_Color backgroundColor)
+UIBlock::UIBlock(EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV,
+	EDirection growthDirectionH, EDirection growthDirectionV, bool limitByRows, int limit, Edges margins, int spacing, SDL_Color backgroundColor, std::string name) 
+	: mGrowthDirectionHorizontal(growthDirectionH), mGrowthDirectionVertical(growthDirectionV), mLimitByRows(limitByRows), mLimit(limit), mSpacing(spacing), 
+	mBackgroundColor(backgroundColor), mName(name)
+{
+	mMaxWidth = INT_MAX;
+	mMaxHeight = INT_MAX;
+	mFillWidth  = false;
+	mFillHeight = false;
+	int arbNum = 2000;
+	constructBlock(Hitbox(0, arbNum, 0, arbNum), positionAlignH, positionAlignV, margins);
+}
+
+
+void UIBlock::constructBlock(Hitbox hitbox, EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, Edges margins)
 {
 	mClassType = EUIClass_BLOCK;
-	mGrowthDirectionHorizontal = growthDirectionH;
-	mGrowthDirectionVertical = growthDirectionV;
-	mHitbox = hitbox;
-	mMaxWidth = hitbox.getWidth();
-	mMaxHeight = hitbox.getHeight();
-
-	mLimitByRows = limitByRows;
-	mLimit = limit;
+	mHitbox		= hitbox;
+	mMaxWidth	= hitbox.getWidth();
+	mMaxHeight	= hitbox.getHeight();
 
 	mPositionAlignH = positionAlignH;
 	mPositionAlignV = positionAlignV;
@@ -80,20 +89,15 @@ void UIBlock::constructBlock(Hitbox hitbox, EUIPositionAlign positionAlignH, EUI
 		SDL_assert(false);
 		break;
 	}
-	mAnchorPoint = Vect2(startX, startY);
 
+	mAnchorPoint = Vect2(startX, startY);
 	mMargins = margins;
-	mSpacing = spacing;
-	mBackgroundColor = backgroundColor;
-	mFillWidth = fillWidth;
-	mFillHeight = fillHeight;
 }
 
 void UIBlock::updateAnchor(Vect2 nextAnchor) { mAnchorPoint = nextAnchor; }
 
 Hitbox& UIBlock::getHitbox() { return mHitbox; }
 
-// TODO cut after max
 void UIBlock::adjustBlocksWidthHeight()
 {
 	// update num rows
@@ -167,31 +171,30 @@ void UIBlock::adjustBlocksWidthHeight()
 		totalHeight += curHeight;
 	}
 
+	// restrict to within 0 to max
+	totalWidth  = std::max(std::min(totalWidth, mMaxWidth), 0);
+	totalHeight = std::max(std::min(totalHeight, mMaxHeight), 0);
 	if (mFillWidth && firstActive != -1 && lastActive != -1)
 	{
-		if (totalWidth > mMaxWidth)
-		{
-			totalWidth = mMaxWidth;
-		}
+		// center items if not full
 		int difWidth = mMaxWidth - totalWidth;
 		mColWidths[firstActive / mNumRows] += difWidth / 2;
 		mColWidths[lastActive / mNumRows] += difWidth / 2;
+		// then set to full width
 		totalWidth = mMaxWidth;
 	}
 	if (mFillHeight && firstActive != -1 && lastActive != -1)
 	{
-		if (totalHeight > mMaxHeight)
-		{
-			totalHeight = mMaxHeight;
-		}
+		// center items if not full
 		int difHeight = mMaxHeight - totalHeight;
 		mRowHeights[firstActive / mNumCols] += difHeight / 2;
-		mRowHeights[lastActive / mNumCols] += difHeight / 2;
+		mRowHeights[lastActive / mNumCols]  += difHeight / 2;
+		// then set to full width
 		totalHeight = mMaxHeight;
 	}
 
-	mHitbox.setWidth(std::max(totalWidth, 0));
-	mHitbox.setHeight(std::max(totalHeight, 0));
+	mHitbox.setWidth(totalWidth);
+	mHitbox.setHeight(totalHeight);
 }
 
 void UIBlock::moveElems()

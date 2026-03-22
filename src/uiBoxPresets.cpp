@@ -117,6 +117,16 @@ MiniGameUnknownAttackBoxPreset::MiniGameUnknownAttackBoxPreset(int characterInde
 	mData.mType = type;
 }
 
+MiniGameUnknownAttackBoxPreset::MiniGameUnknownAttackBoxPreset(int characterIndex, bool showDuringAllCharacters, std::string message, int attackNum, ECombatAttackCategoryType attackCategory, std::vector <EMiniGameState> miniGameStateWhenToShowList, EUIBoxType type) : TextBoxPreset()
+{
+	mData.mCombatCharacterIndex = characterIndex;
+	mData.mShowDuringAllCharacters = showDuringAllCharacters;
+	mData.mAttackNum = attackNum;
+	mData.mAttackCategory = attackCategory;
+	mData.mMiniGameStateWhenToShowList = miniGameStateWhenToShowList;
+	mData.mType = type;
+	mMessage = message;
+}
 
 MiniGameBoxPreset::MiniGameBoxPreset(std::string message, std::vector <EMiniGameState> miniGameStateWhenToShowList) : TextBoxPreset()
 {

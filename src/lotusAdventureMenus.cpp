@@ -26,7 +26,7 @@ void createMenus(MenuManager& menuManager, const ScreenObject& screen, MiniGameW
 
 void createMainMenu(MenuManager& menuManager, const ScreenObject& screen)
 {
-	const char* fontFileName = StyleManager::fontName;
+	const char*& fontFileName = StyleManager::fontName;
 	SDL_Color white		= StyleManager::white;
 	SDL_Color teal		= StyleManager::teal;
 	SDL_Color hintBlue	= StyleManager::hintBlue;
@@ -38,11 +38,10 @@ void createMainMenu(MenuManager& menuManager, const ScreenObject& screen)
 
 	//MAIN MENU PAGE
 	MenuPage* mainMenuPage = new MenuPage();
-
 	mainMenuPage->addBox(new ImageBox(ImageBoxPreset(), UIPositionInfo(0, EUIPositionAlign_LEFT, EUIPositionAlign_BOTTOM, Hitbox(CoordsX1Y1WidthHeight(0, levelChunkHeight - 600, 600, 600)), Edges()), "Menu/TitleScreenModel.bmp"));
 
 
-	UIBlock* titleText = new UIBlock(Hitbox(CoordsX1Y1WidthHeight(0, 0, levelChunkWidth, 300)), EUIPositionAlign_CENTER, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 1, fill, !fill, Edges(100, 0, 0, 0), 0, clear, "title text block");
+	UIBlock* titleText = new UIBlock(Hitbox(CoordsX1Y1WidthHeight(0, 0, levelChunkWidth, levelChunkHeight)), EUIPositionAlign_CENTER, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 1, fill, !fill, Edges(100, 0, 0, 0), 0, clear, "title text block");
 	mainMenuPage->addBox(		new ImageBox(ImageBoxPreset(),																	UIPositionInfo(0,	EUIPositionAlign_CENTER, EUIPositionAlign_TOP, levelChunkWidth, 200, Edges()),				"Menu/TitleScreen.bmp"), titleText);
 	mainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("PLAY GAME"),			ETextBoxFunction_PLAY_GAME_BOX,			UIPositionInfo(		EUIPositionAlign_CENTER, EUIPositionAlign_TOP, levelChunkWidth, 140, Edges()),				fontFileName, TextBoxSizeInfo(60, 80), TextBoxColorInfo(hintBlue, white, teal, teal, clear, clear)), true, titleText);
 	if (DEBUG == 1)
@@ -68,7 +67,7 @@ void createMainGameMenu(MenuManager& menuManager, const ScreenObject& screen)
 {
 	const SDL_Color& hintBlue	= StyleManager::hintBlue;
 	const SDL_Color& clear		= StyleManager::clear;
-	const char* fontFileName	= StyleManager::fontName;
+	const char*& fontFileName	= StyleManager::fontName;
 
 	const int levelChunkWidth	= screen.mGameLevelChunkWidth;
 	const int levelChunkHeight	= screen.mGameLevelChunkHeight;
@@ -190,7 +189,7 @@ void createMainGameMenu(MenuManager& menuManager, const ScreenObject& screen)
 
 void createMiniGameMenu(MenuManager& menuManager, const ScreenObject& screen,  MiniGameWorldData& worldData)
 {
-	const char* font = StyleManager::fontName;
+	const char*& font = StyleManager::fontName;
 
 	MenuPage* miniGameMenuPage = new MenuPage();
 	menuManager.mpMenuPages.push_back(miniGameMenuPage);
@@ -235,14 +234,14 @@ void createMiniGameMenu(MenuManager& menuManager, const ScreenObject& screen,  M
 	characterOptionsDetailsBlockNum = (int)characterOptionsBlock->mpSubElems.size() - 1;
 
 	whenToShow = { EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT, EMiniGameState_PLAYER_WAIT_FOR_ACTION_INPUT, EMiniGameState_PLAYER_WAIT_FOR_ATTACK_OPTION_INPUT, EMiniGameState_PLAYER_WAIT_FOR_ATTACK_DIRECTION_INPUT, EMiniGameState_PLAYER_WAIT_FOR_ATTACK_TILE_INPUT, EMiniGameState_PLAYER_WAIT_FOR_ATTACK_CHARACTER_INPUT };
-	miniGameMenuPage->addBox(new TextBox(MiniGamePlayerBoxPreset(EUIBoxValueToDisplay_CHARACTER_NAME, whenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, panelWidth, panelHeadingHeight / 2, Edges(18, 8, 0, 0)), font, TextBoxSizeInfo(20), black), false, characterOptionsHeadingBlock);
+	miniGameMenuPage->addBox(new TextBox(MiniGamePlayerBoxPreset(EUIBoxValueToDisplay_CHARACTER_NAME, whenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, panelWidth, panelHeadingHeight / 2, Edges(18, 8, 0, 0)), font, TextBoxSizeInfo(18), black), false, characterOptionsHeadingBlock);
 
 	// undo
 	miniGameMenuPage->addBox(new TextBox(StandardTextBoxPreset("UNDO"), ETextBoxFunction_MINI_GAME_UNDO_BOX, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_CENTER, Hitbox(CoordsX1Y1WidthHeight(1250, 417, 150, 50)), Edges()), font, TextBoxSizeInfo(optionText, optionText + 5, 2), optionBox), true);
 
 	// SELECT TILE TO MOVE TO
 	whenToShow = { EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT };
-	miniGameMenuPage->addBox(new TextBox(MiniGameBoxPreset("Select a Tile to Move To",	whenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, panelWidth, panelHeadingHeight / 2, Edges(0, 10, 0, 0)), font, TextBoxSizeInfo(headingText), darkPink), false, characterOptionsHeadingBlock);
+	miniGameMenuPage->addBox(new TextBox(MiniGameBoxPreset("Select a Tile to Move To",	whenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, panelWidth, panelHeadingHeight, Edges(0, 10, 0, 0)), font, TextBoxSizeInfo(headingText), darkPink), false, characterOptionsHeadingBlock);
 	
 	UIBlock* moveRowBlock = new UIBlock(panelWidth, panelBodyHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, true, 1, !fill, !fill, Edges(10, 0, 0, 0), 0, standardPanelColor, "movement block");
 	miniGameMenuPage->addBox(new ShapeBox(MiniGameCharacterShapeBoxPreset(EShapeBoxClass_CIRCLE,						whenToShow),								UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER,	bullet,		bullet,				Edges(0, 0,  10, 5)),										white),			moveRowBlock);
@@ -253,7 +252,7 @@ void createMiniGameMenu(MenuManager& menuManager, const ScreenObject& screen,  M
 
 	// CHOOSE ACTION
 	whenToShow = { EMiniGameState_PLAYER_WAIT_FOR_ACTION_INPUT };
-	miniGameMenuPage->addBox(new TextBox(MiniGameBoxPreset("Select an Action",			whenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, panelWidth, panelHeadingHeight / 2, Edges(0, 10, 0, 0)), font, TextBoxSizeInfo(headingText), darkPink),	false, characterOptionsHeadingBlock);
+	miniGameMenuPage->addBox(new TextBox(MiniGameBoxPreset("Select an Action",			whenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, panelWidth, panelHeadingHeight, Edges(0, 10, 0, 0)), font, TextBoxSizeInfo(headingText), darkPink),	false, characterOptionsHeadingBlock);
 	
 	UIBlock* actionsBlock = new UIBlock(panelWidth, panelBodyHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 2, !fill, !fill, Edges(10, 0, 10, 0), 7, clear, "actions block");
 	miniGameMenuPage->addBox(new ShapeBox(MiniGameCharacterShapeBoxPreset(EShapeBoxClass_CIRCLE,	whenToShow),														UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, bullet,		bullet,			 Edges()), white), actionsBlock);
@@ -271,14 +270,14 @@ void createMiniGameMenu(MenuManager& menuManager, const ScreenObject& screen,  M
 
 	// CHOOSE ATTACK
 	whenToShow = { EMiniGameState_PLAYER_WAIT_FOR_ATTACK_OPTION_INPUT };
-	miniGameMenuPage->addBox(new TextBox(MiniGameBoxPreset("Choose an Attack",			whenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, panelWidth, panelHeadingHeight / 2, Edges(0, 10, 0, 0)), font, TextBoxSizeInfo(headingText), darkPink), false, characterOptionsHeadingBlock);
+	miniGameMenuPage->addBox(new TextBox(MiniGameBoxPreset("Choose an Attack",			whenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, panelWidth, panelHeadingHeight, Edges(0, 10, 0, 0)), font, TextBoxSizeInfo(headingText), darkPink), false, characterOptionsHeadingBlock);
 	attackPanelBlockNum = (int)characterOptionsDetailsBlock->mpSubElems.size();
 	createMiniGameCharacterAttackPanel(menuManager, screen, worldData); 
 
 	// CHOOSE ATTACK DIRECTION
 	whenToShow = { EMiniGameState_PLAYER_WAIT_FOR_ATTACK_DIRECTION_INPUT };
-	miniGameMenuPage->addBox(new TextBox(MiniGameBoxPreset("Choose Attack Direction",						whenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, panelWidth, panelHeadingHeight / 4,	Edges()),			font, TextBoxSizeInfo(headingText - 7),	darkPink),	false, characterOptionsHeadingBlock);
-	miniGameMenuPage->addBox(new TextBox(MiniGameBoxPreset("All tiles in the direction will be attacked",	whenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, panelWidth, panelHeadingHeight / 4,	Edges(0, 8, 0, 0)), font, TextBoxSizeInfo(detailText - 7),	black),		false, characterOptionsHeadingBlock);
+	miniGameMenuPage->addBox(new TextBox(MiniGameBoxPreset("Choose Attack Direction",						whenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, panelWidth, panelHeadingHeight / 2,	Edges()),			font, TextBoxSizeInfo(headingText - 7),	darkPink),	false, characterOptionsHeadingBlock);
+	miniGameMenuPage->addBox(new TextBox(MiniGameBoxPreset("All tiles in the direction will be attacked",	whenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, panelWidth, panelHeadingHeight / 2,	Edges(0, 8, 0, 0)), font, TextBoxSizeInfo(detailText - 7),	black),		false, characterOptionsHeadingBlock);
 
 	UIBlock* attackDirectionBlock	= new UIBlock(panelWidth, panelBodyHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 1, !fill, !fill, Edges(10, 0, 10, 0),	0, clear, "attack direction");
 	UIBlock* attackNameBlock		= new UIBlock(panelWidth, panelBodyHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, true,  1, !fill, !fill, Edges(),				0, clear, "attack name");
@@ -301,7 +300,7 @@ void createMiniGameMenu(MenuManager& menuManager, const ScreenObject& screen,  M
 
 	// SELECT TILE TO ATTACK
 	whenToShow = { EMiniGameState_PLAYER_WAIT_FOR_ATTACK_TILE_INPUT };
-	miniGameMenuPage->addBox(new TextBox(MiniGameBoxPreset("Select a Tile to Attack",	whenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, panelWidth, panelHeadingHeight / 2,	Edges(0, 10, 0, 0)),	font, TextBoxSizeInfo(headingText),	darkPink), false, characterOptionsHeadingBlock);
+	miniGameMenuPage->addBox(new TextBox(MiniGameBoxPreset("Select a Tile to Attack",	whenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, panelWidth, panelHeadingHeight,	Edges(0, 10, 0, 0)),	font, TextBoxSizeInfo(headingText),	darkPink), false, characterOptionsHeadingBlock);
 	
 	UIBlock* attackTilesBlock = new UIBlock(panelWidth, panelBodyHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, true, 1, !fill, !fill, Edges(10, 0, 10, 0), 7, standardPanelColor, "tile to attack description");
 	miniGameMenuPage->addBox(new ShapeBox(MiniGameCharacterShapeBoxPreset(EShapeBoxClass_CIRCLE,							whenToShow),								UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER,	bullet,		bullet,					Edges()),														white),			attackTilesBlock);
@@ -311,14 +310,14 @@ void createMiniGameMenu(MenuManager& menuManager, const ScreenObject& screen,  M
 
 	// SELECT CHARACTER TO ATTACK
 	whenToShow = { EMiniGameState_PLAYER_WAIT_FOR_ATTACK_CHARACTER_INPUT };
-	miniGameMenuPage->addBox(new TextBox(MiniGameBoxPreset("Choose a Character",		whenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, panelWidth, panelHeadingHeight / 2, Edges(0, 10, 0, 0)),	font, TextBoxSizeInfo(headingText), darkPink), false, characterOptionsHeadingBlock);
+	miniGameMenuPage->addBox(new TextBox(MiniGameBoxPreset("Choose a Character",		whenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, panelWidth, panelHeadingHeight, Edges(0, 10, 0, 0)),	font, TextBoxSizeInfo(headingText), darkPink), false, characterOptionsHeadingBlock);
 	characterSelectionPanelBlockNum = (int)characterOptionsDetailsBlock->mpSubElems.size();
 	createMiniGameCharacterSelectionMenu(menuManager, screen, worldData);
 
 	// in between states, show the box
 	whenToShow = { EMiniGameState_BUFFER, EMiniGameState_CHARACTER_STUNNED, EMiniGameState_ENEMY_MOVE_CHARACTER, EMiniGameState_ENEMY_TAKE_ACTION, EMiniGameState_PLAYER_COMPLETE_ACTION_ATTACK };
-	miniGameMenuPage->addBox(new TextBox(MiniGameBoxPreset(" ", whenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER,	EUIPositionAlign_TOP,		panelWidth, panelHeadingHeight / 2, Edges(0, 10, 0, 0)), font, TextBoxSizeInfo(headingText),	darkPink),	false, characterOptionsHeadingBlock);
-	miniGameMenuPage->addBox(new TextBox(MiniGameBoxPreset(" ", whenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT,	EUIPositionAlign_CENTER,	panelWidth, panelBodyHeight,		Edges(10, 0, 0, 0)), font, TextBoxSizeInfo(optionText),		white),		false, characterOptionsDetailsBlock);
+	miniGameMenuPage->addBox(new TextBox(MiniGameBoxPreset(" ", whenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER,	EUIPositionAlign_TOP,		panelWidth, panelHeadingHeight, Edges(0, 10, 0, 0)), font, TextBoxSizeInfo(headingText),	darkPink),	false, characterOptionsHeadingBlock);
+	miniGameMenuPage->addBox(new TextBox(MiniGameBoxPreset(" ", whenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT,	EUIPositionAlign_CENTER,	panelWidth, panelBodyHeight,	Edges(10, 0, 0, 0)), font, TextBoxSizeInfo(optionText),		white),		false, characterOptionsDetailsBlock);
 
 	// LOG
 	UIBlock* debugStatLine = new UIBlock(Hitbox(CoordsX1Y1WidthHeight(0, screen.mGameLevelChunkHeight, screen.mGameLevelChunkWidth, 50)), EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_UP, true, 1, !fill, !fill, Edges(0, 15, 20, 0), 0, highlightPanelColor, "log line");
@@ -338,10 +337,8 @@ void createMiniGameMenu(MenuManager& menuManager, const ScreenObject& screen,  M
 void createMiniGameCharacterStatsMenu(MenuManager& menuManager, const ScreenObject& screen, MiniGameWorldData& worldData)
 {
 	MenuPage* miniGameMenuPage = menuManager.mpMenuPages[EMenuPageType_MINI_GAME_MENU];
-	const int levelChunkWidth = screen.mGameLevelChunkWidth;
-	const int levelChunkHeight = screen.mGameLevelChunkHeight;
 
-	const char* font = StyleManager::fontName;
+	const char*& font = StyleManager::fontName;
 	const TextBoxColorInfo colors = TextBoxColorInfo(StyleManager::pink);
 	const SDL_Color& panelColor				= StyleManager::sunYellow;
 	const SDL_Color& healthColor			= StyleManager::lightYellow;
@@ -352,8 +349,8 @@ void createMiniGameCharacterStatsMenu(MenuManager& menuManager, const ScreenObje
 
 	const bool fill = true;
 
-	int maxWidth = levelChunkWidth;
-	int maxHeight = 300;
+	int maxWidth = screen.mGameLevelChunkWidth;
+	int maxHeight = 400;
 	int curX = 20;
 	int curY = 20;
 	const int iconWidth  = 85;
@@ -386,10 +383,10 @@ void createMiniGameCharacterStatsMenu(MenuManager& menuManager, const ScreenObje
 
 			miniGameMenuPage->addBox(new ImageBox(MiniGameCharacterImageBoxPreset(count, true), UIPositionInfo(0, EUIPositionAlign_CENTER, EUIPositionAlign_CENTER, iconWidth, iconHeight, Edges()), pCurChar->mIconFileName), characterStatsLine);
 
-			UIBlock* curCharacterInfoBlock	= new UIBlock(maxWidth, maxHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, true,  2, !fill, !fill, Edges(0, 0, 0, 20),	0, clear, "character stat info block");
+			UIBlock* curCharacterInfoBlock	= new UIBlock(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, true,  2, Edges(0, 0, 0, 20),	0, clear, "character stat info block");
 			miniGameMenuPage->addBox(new TextBox(MiniGameCharacterBoxPreset(count, true, EUIBoxValueToDisplay_CHARACTER_NAME),	ETextBoxFunction_NO_FUNCTION,	UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, 200, maxHeight, Edges(padding,	8, 0, 0)), font, TextBoxSizeInfo(headingSize), colors), false, curCharacterInfoBlock);
 
-			UIBlock* curTextBarBlock		= new UIBlock(maxWidth, maxHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 2, !fill, !fill, Edges(),				0, clear, "character stat text/bar block");
+			UIBlock* curTextBarBlock		= new UIBlock(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 2, Edges(),			0, clear, "character stat text/bar block");
 			miniGameMenuPage->addBox(new TextBox(MiniGameCharacterBoxPreset(count, true, "HP: "),													ETextBoxFunction_NO_FUNCTION,	UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, maxWidth,	maxHeight, Edges(0,	3,			0, 0)), font, TextBoxSizeInfo(detailSize),  colors), false, curTextBarBlock);
 			miniGameMenuPage->addBox(new HealthBox(HealthBoxPreset(			count,		 EUIBoxValueToDisplay_CHARACTER_HEALTH),													UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, maxWidth,	maxHeight, Edges(0,	3,			0, 0)), font, detailSize, healthColor, healthBackgroundColor, healthTextColor), curTextBarBlock);
 			miniGameMenuPage->addBox(new TextBox(MiniGameCharacterBoxPreset(count, true, "DEF: "),													ETextBoxFunction_NO_FUNCTION,	UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, maxWidth,	maxHeight, Edges(0,	3,			0, 0)), font, TextBoxSizeInfo(detailSize),  colors), false, curTextBarBlock);
@@ -431,7 +428,7 @@ void createMiniGameCharacterStatsMenu(MenuManager& menuManager, const ScreenObje
 void createMiniGameCharacterSelectionMenu(MenuManager& menuManager, const ScreenObject& screen, MiniGameWorldData& worldData)
 {
 	MenuPage* miniGameMenuPage = menuManager.mpMenuPages[EMenuPageType_MINI_GAME_MENU];
-	const char* font = StyleManager::fontName;
+	const char*& font = StyleManager::fontName;
 
 	const TextBoxColorInfo optionBox	= TextBoxColorInfo(StyleManager::white, StyleManager::sunYellow, StyleManager::pink, StyleManager::pink, StyleManager::white, StyleManager::sunYellow);
 	const SDL_Color& clear = StyleManager::clear;
@@ -485,7 +482,7 @@ void createMiniGameCharacterSelectionMenu(MenuManager& menuManager, const Screen
 void createMiniGameCharacterAttackPanel(MenuManager& menuManager, const ScreenObject& screen, MiniGameWorldData& worldData) 
 {
 	MenuPage* miniGameMenuPage = menuManager.mpMenuPages[EMenuPageType_MINI_GAME_MENU];
-	const char* font = StyleManager::fontName;
+	const char*& font = StyleManager::fontName;
 
 	const TextBoxColorInfo	black		= TextBoxColorInfo(StyleManager::black);
 	const TextBoxColorInfo	optionBox	= TextBoxColorInfo(StyleManager::white, StyleManager::sunYellow, StyleManager::pink, StyleManager::pink, StyleManager::white, StyleManager::sunYellow);
@@ -569,6 +566,7 @@ void createMiniGameCharacterAttackPanel(MenuManager& menuManager, const ScreenOb
 	pAttackBlock = nullptr;
 	characterOptionsBlock = nullptr;
 	characterOptionsDetailsBlock = nullptr;
+	miniGameMenuPage = nullptr;
 }
 
 void createBlockDiagram(const Attack& attack, const int characterIndex, const int attackNum, MenuPage* pPage, UIBlock* pBlock, const std::vector<EMiniGameState>& whenToShow, MenuManager& menuManager, const bool playerBlock)
@@ -581,11 +579,12 @@ void createBlockDiagram(int num, int out, const ECombatActionGridPattern type, E
 	int maxBlockWidth = 200;
 	int maxBlockHeight = StyleManager::panelBodyHeight;
 	const bool showDuringAllChars = !playerBlock;
+	const EUIBoxType uiPreset = playerBlock ? EUIBoxType_MINI_GAME_PLAYER_ATTACK_BOX : EUIBoxType_MINI_GAME_CHARACTER_ATTACK_BOX;
 	UIBlock* pDiagramBlock = nullptr;
 	if (type == ECombatActionGridPattern_WHOLE_GRID)
 	{
 		pDiagramBlock = new UIBlock(maxBlockWidth, maxBlockHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 1, !fill, !fill, Edges(0, 9, 5, 0), 0, clear, "block diagram");
-		pPage->addBox(new TextBox(MiniGameCharacterBoxPreset(characterIndex, showDuringAllChars, "All Tiles", (playerBlock ? whenToShow : allMiniStates)), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, maxBlockWidth, maxBlockHeight, Edges()), StyleManager::fontName, TextBoxSizeInfo(StyleManager::detailText), TextBoxColorInfo(StyleManager::white)), false, pDiagramBlock);
+		pPage->addBox(new TextBox(MiniGameUnknownAttackBoxPreset(characterIndex, showDuringAllChars, "All Tiles", attackNum, category, (playerBlock ? whenToShow : allMiniStates), uiPreset), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, maxBlockWidth, maxBlockHeight, Edges()), StyleManager::fontName, TextBoxSizeInfo(StyleManager::detailText), TextBoxColorInfo(StyleManager::white)), false, pDiagramBlock);
 	}
 	else
 	{
@@ -605,7 +604,7 @@ void createBlockDiagram(int num, int out, const ECombatActionGridPattern type, E
 		const int maxWidth = (2 * num + 1) * (blockSize + spacing);
 		const int maxHeight = maxWidth;
 
-		const EUIBoxType uiPreset = playerBlock ? EUIBoxType_MINI_GAME_PLAYER_ATTACK_BOX : EUIBoxType_MINI_GAME_CHARACTER_ATTACK_BOX;
+		
 		pDiagramBlock = new UIBlock(maxBlockWidth, maxBlockHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, true, size, !fill, !fill, Edges(0, 9, leftBlockMargin, 0), 0, clear, "block diagram");
 		for (int i = 0; i < size; i++)
 		{
@@ -684,7 +683,7 @@ void createBlockDiagram(int num, int out, const ECombatActionGridPattern type, E
 void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, MiniGameWorldData& worldData)
 {
 	MenuPage* miniGameMenuPage = menuManager.mpMenuPages[EMenuPageType_MINI_GAME_MENU];
-	const char* font = StyleManager::fontName;
+	const char*& font = StyleManager::fontName;
 
 	const TextBoxColorInfo textWhite = TextBoxColorInfo(StyleManager::white);
 	const SDL_Color& white = StyleManager::white;
@@ -695,12 +694,12 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 	const int panelHeight		= 500;
 
 	const int headingSize	= 20;
-	const int optionText	= 18;
-	const int& detailText	= StyleManager::detailText - 4;
-	const int& bullet		= StyleManager::bullet - 5;
+	const int optionText	= 16;
+	const int detailText	= 11;
+	const int bullet		= 14;
 
-	const TextBoxColorInfo colors = TextBoxColorInfo(StyleManager::pink, StyleManager::sunYellow);
-	const TextBoxColorInfo optColors = TextBoxColorInfo(StyleManager::white, StyleManager::lightPink);
+	const TextBoxColorInfo colors		= TextBoxColorInfo(StyleManager::pink, StyleManager::sunYellow);
+	const TextBoxColorInfo accColors	= TextBoxColorInfo(StyleManager::white, StyleManager::lightPink);
 
 	const bool fill = true;
 	for (int i = ((int)miniGameMenuPage->mpHoverBlocks.size()) - 1; i > -1; i--)
@@ -728,7 +727,7 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 			UIBlock* pMoveBlock = new UIBlock(wholePanelWidth, panelHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 3, !fill, !fill, Edges(2, 0, 0, 0), 0, clear, "Attack block");
 			UIBlock* pMoveBulletBlock = new UIBlock(textPanelWidth, panelHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 3, !fill, !fill, Edges(0, 0, 1, 0), 0, clear, "Attack block");
 			miniGameMenuPage->addBox(new ShapeBox(MiniGameCharacterShapeBoxPreset(EShapeBoxClass_CIRCLE, countCharacter, true), UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, bullet, bullet, Edges(0, 0, 0, 5)), white), pMoveBulletBlock);
-			miniGameMenuPage->addBox(new TextBox(StandardTextBoxPreset("Move Style:"), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, textPanelWidth, panelHeight, Edges()), font, TextBoxSizeInfo(optionText), optColors), false, pMoveBulletBlock);
+			miniGameMenuPage->addBox(new TextBox(StandardTextBoxPreset("Move Style:"), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, textPanelWidth, panelHeight, Edges()), font, TextBoxSizeInfo(optionText), accColors), false, pMoveBulletBlock);
 			pMoveBlock->mpSubElems.push_back(pMoveBulletBlock);
 			pMoveBulletBlock = nullptr;
 			createBlockDiagram(character.mCombatMovementManager.getMoveNum(), character.mCombatMovementManager.getMoveOut(), character.mCombatMovementManager.getMoveType(), ECombatAttackCategoryType_INVALID, countCharacter, -1, miniGameMenuPage, pMoveBlock, allMiniStates, menuManager, false);
@@ -749,7 +748,7 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 				// spacer, details
 				UIBlock* bulletAndAttackDetails = new UIBlock(textPanelWidth, panelHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 2, !fill, !fill, Edges(0, 9, 1, 0), 0, clear, "Attack bullet and details block");
 				miniGameMenuPage->addBox(new ShapeBox(MiniGameCharacterAttackShapeBoxPreset(EShapeBoxClass_CIRCLE, countCharacter, true, countAttack), UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, bullet, bullet, Edges(0, 0, 0, 5)), white), bulletAndAttackDetails);
-				miniGameMenuPage->addBox(new TextBox(MiniGameCharacterAttackBoxPreset(countCharacter, true, EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_NAME, countAttack), ETextBoxFunction_ATTACK_STYLE_BOX, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, textPanelWidth, panelHeight / 4, Edges()), font, TextBoxSizeInfo(optionText), optColors), false, bulletAndAttackDetails);
+				miniGameMenuPage->addBox(new TextBox(MiniGameCharacterAttackBoxPreset(countCharacter, true, EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_NAME, countAttack), ETextBoxFunction_ATTACK_STYLE_BOX, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, textPanelWidth, panelHeight / 4, Edges()), font, TextBoxSizeInfo(optionText), accColors), false, bulletAndAttackDetails);
 				miniGameMenuPage->addBox(new ShapeBox(MiniGameCharacterAttackShapeBoxPreset(EShapeBoxClass_CIRCLE, countCharacter, true, countAttack), UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, bullet, bullet, Edges()), clear), bulletAndAttackDetails);
 
 				UIBlock* pAttackDetailBlock = new UIBlock(textPanelWidth, panelHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 1, !fill, !fill, Edges(2, 0, 0, 0), 0, clear, "attack details");
@@ -770,15 +769,15 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 			//DEFENSE
 			UIBlock* pDefenseBlock = new UIBlock(wholePanelWidth, panelHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 3, !fill, !fill, Edges(), 0, clear, "Defense block");
 			miniGameMenuPage->addBox(new ShapeBox(MiniGameCharacterShapeBoxPreset(EShapeBoxClass_CIRCLE, countCharacter, true), UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, bullet, bullet, Edges(0, 0, 0, 5)), white), pDefenseBlock);
-			miniGameMenuPage->addBox(new TextBox(StandardTextBoxPreset("Defense Capacity:"), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, textPanelWidth, panelHeight, Edges()), font, TextBoxSizeInfo(optionText), optColors), false, pDefenseBlock);
-			miniGameMenuPage->addBox(new TextBox(MiniGameCharacterBoxPreset(countCharacter, true, EUIBoxValueToDisplay_CHARACTER_DEFENSE_CAPACITY), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, textPanelWidth, panelHeight, Edges()), font, TextBoxSizeInfo(optionText), optColors), false, pDefenseBlock);
+			miniGameMenuPage->addBox(new TextBox(StandardTextBoxPreset("Defense Capacity:"), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, textPanelWidth, panelHeight, Edges()), font, TextBoxSizeInfo(optionText), accColors), false, pDefenseBlock);
+			miniGameMenuPage->addBox(new TextBox(MiniGameCharacterBoxPreset(countCharacter, true, EUIBoxValueToDisplay_CHARACTER_DEFENSE_CAPACITY), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, textPanelWidth, panelHeight, Edges()), font, TextBoxSizeInfo(optionText), accColors), false, pDefenseBlock);
 			pHoverBlock->mpSubElems.push_back(pDefenseBlock);
 
 			//HEAL
 			UIBlock* pHealBlock = new UIBlock(wholePanelWidth, panelHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 3, !fill, !fill, Edges(), 0, clear, "Defense block");
 			miniGameMenuPage->addBox(new ShapeBox(MiniGameCharacterShapeBoxPreset(EShapeBoxClass_CIRCLE, countCharacter, true), UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, bullet, bullet, Edges(0, 0, 0, 5)), white), pHealBlock);
-			miniGameMenuPage->addBox(new TextBox(StandardTextBoxPreset("Heal Capacity:"), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, textPanelWidth, panelHeight, Edges()), font, TextBoxSizeInfo(optionText), optColors), false, pHealBlock);
-			miniGameMenuPage->addBox(new TextBox(MiniGameCharacterBoxPreset(countCharacter, true, EUIBoxValueToDisplay_CHARACTER_HEAL_CAPACITY), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, textPanelWidth, panelHeight, Edges()), font, TextBoxSizeInfo(optionText), optColors), false, pHealBlock);
+			miniGameMenuPage->addBox(new TextBox(StandardTextBoxPreset("Heal Capacity:"), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, textPanelWidth, panelHeight, Edges()), font, TextBoxSizeInfo(optionText), accColors), false, pHealBlock);
+			miniGameMenuPage->addBox(new TextBox(MiniGameCharacterBoxPreset(countCharacter, true, EUIBoxValueToDisplay_CHARACTER_HEAL_CAPACITY), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, textPanelWidth, panelHeight, Edges()), font, TextBoxSizeInfo(optionText), accColors), false, pHealBlock);
 			pHoverBlock->mpSubElems.push_back(pHealBlock);
 
 			//add block
@@ -788,6 +787,8 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 			pHoverBlock = nullptr;
 		}
 	}
+
+	miniGameMenuPage = nullptr;
 }
 
 void setUpFontSizeChart(FontSizeChart& fontSizeChart, SDL_Renderer* pRenderer)  { fontSizeChart.createFontChart(StyleManager::fontName, pRenderer); }

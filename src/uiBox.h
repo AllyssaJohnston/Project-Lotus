@@ -20,10 +20,10 @@
 class UIBox : public UIElement
 {
 public:
-	const UIBoxData			mData;
-	bool					mShow			= true;
-	Hitbox*					mpCurHitbox		= nullptr;
-	EUIBoxClass				mBoxType		= EUIBoxClass_INVALID;
+	const UIBoxData	mData;
+	bool			mShow		= true;
+	Hitbox*			mpCurHitbox	= nullptr;
+	EUIBoxClass		mBoxType	= EUIBoxClass_INVALID;
 
 	UIBox(const UIBoxData data);
 	virtual ~UIBox();
@@ -82,7 +82,6 @@ private:
 	SDL_Color mDisabledOutlineColor;
 
 public:
-
 	TextBox(const TextBoxPreset preset, ETextBoxFunction textBoxFunction, const UIPositionInfo positionInfo,
 		const char* fileName, const TextBoxSizeInfo sizeInfo, const TextBoxColorInfo colorInfo);
 

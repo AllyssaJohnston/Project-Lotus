@@ -10,7 +10,7 @@ struct SpecialEffectPreset
     float                       mAmount = 0.0;
     int                         mTurns = 1;
 
-    SpecialEffectPreset() {}
+    SpecialEffectPreset() { ; }
 };
 
 struct SpecialEffectStun : public SpecialEffectPreset { SpecialEffectStun(const int numTurns = 1); };

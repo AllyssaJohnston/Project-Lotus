@@ -5,18 +5,18 @@
 class UIBlock : public UIElement
 {
 public:
-	std::string mName = "";
-	std::vector<UIElement*>					mpSubElems; // more blocks or ui boxes
-	Hitbox mHitbox;										// for entire block
+	std::string				mName;
+	std::vector<UIElement*>	mpSubElems; // more blocks or ui boxes
+	Hitbox					mHitbox;	// for entire block
 	
-	SDL_Color mBackgroundColor				= { 0, 0, 0, 0 };
+	SDL_Color				mBackgroundColor;
 	
-
 private:
 	bool mLimitByRows;
-	int  mLimit = -1;
-	int  mNumRows = -1;
-	int  mNumCols = -1;
+	int  mLimit			= -1;
+	int  mNumRows		= -1;
+	int  mNumCols		= -1;
+
 	std::vector<int> mRowHeights;
 	std::vector<int> mColWidths;
 
@@ -33,11 +33,16 @@ private:
 public:
 	// HEAD BLOCK
 	UIBlock(Hitbox hitbox, EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, EDirection growthDirectionH, EDirection growthDirectionV,
-		bool limitByRows, int limit, bool fillWidth, bool fillHeight, Edges margins, int spacing, SDL_Color backgroundColor = { 0, 0, 0, 0 }, std::string name = "");
+		bool limitByRows, int limit, bool fillWidth, bool fillHeight, Edges margins, int spacing, SDL_Color backgroundColor, std::string name);
 
 	// SUB BLOCKS
 	UIBlock(int maxWidth, int maxHeight, EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, EDirection growthDirectionH, EDirection growthDirectionV,
-		bool limitByRows, int limit, bool fillWidth, bool fillHeight, Edges margins, int spacing, SDL_Color backgroundColor = { 0, 0, 0, 0 }, std::string name = "");
+		bool limitByRows, int limit, bool fillWidth, bool fillHeight, Edges margins, int spacing, SDL_Color backgroundColor, std::string name);
+
+	// SUB BLOCKS (no max width or height, ok with parent block with max width and height)
+	UIBlock(EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, EDirection growthDirectionH, EDirection growthDirectionV,
+		bool limitByRows, int limit, Edges margins, int spacing, SDL_Color backgroundColor, std::string name);
+
 
 	~UIBlock();
 
@@ -64,8 +69,7 @@ public:
 	void getAllElems(std::vector<UIElement*>& list);
 
 private:
-	void constructBlock(Hitbox hitbox, EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, EDirection growthDirectionH, EDirection growthDirectionV,
-		bool limitByRows, int limit, bool fillWidth, bool fillHeight, Edges margins, int spacing, SDL_Color backgroundColor);
+	void constructBlock(Hitbox hitbox, EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, Edges margins);
 
 	void updatePosFromBlockSpace(const Hitbox& blockSpace) override;
 

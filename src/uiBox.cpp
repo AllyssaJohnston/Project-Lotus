@@ -358,11 +358,11 @@ void TextBox::updateHitboxes()
 
 void TextBox::updateHitboxesInternal(bool isHighlighted, Hitbox& hitbox, std::vector<Hitbox>& hitboxes )
 {
-	int maxWidth = 0;
+	int maxWidth	= 0;
 	int totalHeight = 0;
 
-	int x;
-	int y;
+	int x = 0;
+	int y = 0;
 
 	hitboxes.clear();
 	std::vector <SDL_Point> lineSizes;
@@ -370,8 +370,20 @@ void TextBox::updateHitboxesInternal(bool isHighlighted, Hitbox& hitbox, std::ve
 	{
 		SDL_Point size = getTextRenderSize(count, isHighlighted);
 		maxWidth = std::max(maxWidth, size.x);
+		if (size.x > mMaxWidth)
+		{
+			std::cout << "too wide" + mMessage;
+			maxWidth = mMaxWidth;
+			size.x = mMaxWidth;
+		}
 		lineSizes.push_back(size);
 		totalHeight += size.y;
+	}
+
+	if (totalHeight > mMaxHeight)
+	{
+		std::cout << "too tall" + mMessage;
+		totalHeight = mMaxHeight;
 	}
 
 	switch (mPositionAlignH)
@@ -399,7 +411,6 @@ void TextBox::updateHitboxesInternal(bool isHighlighted, Hitbox& hitbox, std::ve
 		break;
 	}
 
-	
 	int curY = y;
 	for (const SDL_Point& size : lineSizes)
 	{
@@ -421,7 +432,6 @@ void TextBox::updateHitboxesInternal(bool isHighlighted, Hitbox& hitbox, std::ve
 		hitboxes.push_back(curHitbox);
 	}
 	hitbox = Hitbox(x, x + maxWidth, y, y + totalHeight);
-	
 }
 
 void TextBox::updatePosFromBlockSpace(const Hitbox& blockSpace)
