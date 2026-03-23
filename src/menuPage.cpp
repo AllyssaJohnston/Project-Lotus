@@ -256,6 +256,14 @@ void MenuPage::setDefaultSelectedBox()
 }
 
 
+void MenuPage::updateTextScaling(FontSizeChart& fontSizeChart, const float textScaling, SDL_Renderer* pRenderer)
+{
+	for (TextBox* pTextBox : getAllTextBoxes())
+	{
+		pTextBox->updateTextScaling(textScaling, fontSizeChart, pRenderer);
+	}
+}
+
 void MenuPage::adjustBlocks()
 {
 	for (UIElement* pElem : mpElems)
@@ -294,5 +302,3 @@ void MenuPage::deleteBlock(UIBlock* pBlock)
 		delete pBox;
 	}
 }
-
-

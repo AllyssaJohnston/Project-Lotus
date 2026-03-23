@@ -24,7 +24,19 @@ void MenuDataController::getUpdatedMenuBoxes(EGameState curState, bool forceUpda
 		updated = true;
 	}
 
-	for (TextBox* pCurTextBox : mMenuManager.mpCurMenuPage->getCurTextBoxes())
+	std::vector<TextBox*> vpTextboxes;
+	if (mMenuManager.mpCurMenuPage->mSetUp)
+	{
+		vpTextboxes = mMenuManager.mpCurMenuPage->getCurTextBoxes();
+	}
+	else
+	{
+		// set up all textboxes this time
+		vpTextboxes = mMenuManager.mpCurMenuPage->getAllTextBoxes();
+		mMenuManager.mpCurMenuPage->mSetUp = true;
+	}
+
+	for (TextBox* pCurTextBox : vpTextboxes)
 	{
 		std::string updatedMessage = pCurTextBox->mMessage;
 		switch (pCurTextBox->mData.mType)
@@ -70,6 +82,11 @@ void MenuDataController::getUpdatedMenuBoxes(EGameState curState, bool forceUpda
 			float ratio = updateHealthStatBoxCurTextBoxRatio(*pHealthBox);
 			pHealthBox->updateRatio(ratio);
 		}
+	}
+
+	if (mSettingsManager.mLastTextScale != mSettingsManager.mTextScale)
+	{
+		mMenuManager.mpCurMenuPage->updateTextScaling(mFontSizeChart, mSettingsManager.mTextScale, mScreen.mpRenderer);
 	}
 
 	if (updated)
@@ -333,7 +350,7 @@ std::string MenuDataController::updateCharacterStatBoxCurTextBoxMessage(const Te
 	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_DAMAGE:			return getAttackDamage(pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum], pCharacter->getBaseDamage());
 	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_SPECIAL_EFFECTS_AND_NOTES:	return getSpecialEffectAndNotes(pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum]);
 
-	case EUIBoxValueToDisplay_CHARACTER_CUR_ATTACK_NAME:	return mMiniGameStateManagerData.mStateData.mpCurAttack->mName;
+	case EUIBoxValueToDisplay_CHARACTER_CUR_ATTACK_NAME:	return (mMiniGameStateManagerData.mStateData.mpCurAttack == nullptr) ? "null" : mMiniGameStateManagerData.mStateData.mpCurAttack->mName;
 	case EUIBoxValueToDisplay_CHARACTER_MOVE_TYPE:			return returnDescriptionOfGridPattern(pCharacter->mCombatMovementManager.getMoveType(), pCharacter->mCombatMovementManager.getMoveNum(), pCharacter->mCombatMovementManager.getMoveOut());
 	case EUIBoxValueToDisplay_INVALID:	return textBox.mMessage;
 	default:

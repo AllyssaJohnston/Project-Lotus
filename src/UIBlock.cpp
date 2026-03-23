@@ -385,6 +385,7 @@ void UIBlock::updateBlocks()
 	moveElems();
 }
 
+
 void UIBlock::setMaxSize()
 {
 	for (UIElement* pElem : mpSubElems)

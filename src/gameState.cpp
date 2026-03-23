@@ -6,10 +6,7 @@ GameState::GameState(GameStateData& gameStateData, KeyboardData& keyboardData, M
 		: mGameStateData(gameStateData), mKeyboardData(keyboardData), mMenuManager(menuManager), mMenuDataController(menuController), 
 		mSettingsManager(settingsManager), mScreen(screen) { ; }
 
-void GameState::preTick()
-{
-	mMenuManager.preTick();
-}
+void GameState::preTick() { mMenuManager.preTick(); }
 
 void GameState::getInput()
 {
@@ -117,6 +114,12 @@ void GameState::useInput(GameStateManagerData& gameStateManagerData)
 				break;
 			case EKeyboardInput_2:
 				mGameStateData.mNextGameState = EGameState_MENU;
+				break;
+			case EKeyboardInput_3:
+				mSettingsManager.mTextScale	= 2.0f;
+				break;
+			case EKeyboardInput_4:
+				mSettingsManager.mTextScale = 1.0f;
 				break;
 			case EKeyboardInput_UP:
 			case EKeyboardInput_W:
@@ -281,9 +284,7 @@ void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 
 
 
-
-
-// TYPES GAME STATES
+// GAME PLAY
 GameStatePlay::GameStatePlay(GameStateData& gameStateData, KeyboardData& keyboardData, WorldData& worldData, MenuManager& menuManager, MenuDataController& menuController, 
 	SettingsManager& settingsManager, CollisionManager& collisionManager, SlashManager& slashManager) 
 	: GameState(gameStateData, keyboardData, menuManager, menuController, settingsManager, worldData.mScreen),
@@ -387,6 +388,14 @@ void GameStatePlay::useInput(GameStateManagerData& gameStateManagerData)
 			else if (countEvent == EKeyboardInput_2)
 			{
 				mGameStateData.mNextGameState = EGameState_MENU;
+			}
+			else if (countEvent == EKeyboardInput_3)
+			{
+				mSettingsManager.mTextScale = 2.0f;
+			}
+			else if (countEvent == EKeyboardInput_4)
+			{
+				mSettingsManager.mTextScale = 1.0f;
 			}
 			else if (countEvent == EKeyboardInput_P && !mKeyboardData.mLastFrameKeyState[countEvent])
 			{
@@ -527,7 +536,7 @@ void GameStatePlay::render(EGameState curState)
 
 
 
-
+// GAME MINI GAME
 GameStatePlayMiniGame::GameStatePlayMiniGame(GameStateData& gameStateData, KeyboardData& keyboardData, MiniGameStateManager& miniGameStateManager, 
 	MenuManager& menuManager, MenuDataController& menuController, ScreenObject& screen, SettingsManager& settingsManager) 
 	: GameState(gameStateData, keyboardData, menuManager, menuController, settingsManager, screen), mMiniGameStateManager(miniGameStateManager) { ; }
@@ -603,7 +612,7 @@ void GameStatePlayMiniGame::render(EGameState curState)
 
 
 
-
+// GAME MENU
 GameStateMenu::GameStateMenu(GameStateData& gameStateData, KeyboardData& keyboardData, MenuManager& menuManager, MenuDataController& menuController, 
 	SettingsManager& settingsManager, WorldData& worldData)
 	: GameState(gameStateData, keyboardData, menuManager, menuController, settingsManager, worldData.mScreen) { ; }
@@ -637,7 +646,3 @@ void GameStateMenu::render(EGameState curState)
 	SDL_FRect rect{ (mousePos.getX() - 10.0f), (mousePos.getY() - 10.0f), 20.0f, 20.0f };
 	SDL_RenderFillRect(mScreen.mpRenderer, &rect);
 }
-
-
-
-

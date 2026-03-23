@@ -68,9 +68,17 @@ void FontSizeChart::createFontChart(const char* fontName, SDL_Renderer* pRendere
 	for (int i = mMinFontSize; i <= mMaxFontSize; i++)
 	{
 		TTF_Font* font = TTF_OpenFont(fontName, i);
-		SDL_Texture* texture = (SDL_CreateTextureFromSurface(pRenderer, TTF_RenderUTF8_Blended(font, "B", { 0, 0, 0, 1 })));
+		SDL_Surface* pSurface = TTF_RenderUTF8_Blended(font, "BB", { 0, 0, 0, 1 });
+		TTF_CloseFont(font);
+		SDL_Texture* pTexture = SDL_CreateTextureFromSurface(pRenderer, pSurface);
+		SDL_DestroySurface(pSurface);
 		SDL_Point size;
-		SDL_QueryTexture(texture, NULL, NULL, &size.x, &size.y);
+		SDL_QueryTexture(pTexture, NULL, NULL, &size.x, &size.y);
+		size.x /= 2;
+		SDL_DestroyTexture(pTexture);
+		font = nullptr;
+		pSurface = nullptr;
+		pTexture = nullptr;
 		mFontChart[fontName][i] = size;
 	}
 }

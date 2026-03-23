@@ -24,6 +24,7 @@ public:
 	std::vector <HealthBox*>	mpHealthBoxes;
 	std::vector <UIElement*>	mpElems;
 	std::vector <UIBlock*>		mpHoverBlocks;
+	bool						mSetUp = false;
 
 	~MenuPage();
 
@@ -62,11 +63,12 @@ public:
 
 	void setDefaultSelectedBox();
 
+	void updateTextScaling(FontSizeChart& fontSizeChart, const float textScaling, SDL_Renderer* pRenderer);
+
 	void adjustBlocks();
 
 	void deleteBlock(UIBlock* pBlock);
 
 private:
-
 	int getCurTextBoxIndex() const;
 };

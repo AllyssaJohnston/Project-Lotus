@@ -4,9 +4,10 @@
 
 struct SettingsManager
 {
-	std::vector <EKeyboardInput> leftKeys;
-	std::vector <EKeyboardInput> upKeys;
-	std::vector <EKeyboardInput> rightKeys;
+	// keyboard mappings
+	std::vector <EKeyboardInput> leftKeys	= { EKeyboardInput_LEFT, EKeyboardInput_A };
+	std::vector <EKeyboardInput> upKeys		= { EKeyboardInput_UP, EKeyboardInput_W, EKeyboardInput_SPACE_BAR };
+	std::vector <EKeyboardInput> rightKeys	= { EKeyboardInput_RIGHT, EKeyboardInput_D};
 
 	EKeyboardInput resetLevel      = EKeyboardInput_R;
 	EKeyboardInput resetCheckpoint = EKeyboardInput_T;
@@ -16,13 +17,11 @@ struct SettingsManager
 
 	EKeyboardInput slash                     = EKeyboardInput_L;
 
-	int								mLastFrameTextIncrease		= 0;         
-	int								mTextIncrease				= 0;
-	float							mTextBoxChangeWidthFactor	= 0;
+	// text scale
+	float								mLastTextScale	= 1.0f;         
+	float								mTextScale		= 1.0f;
 
 	// DEBUGGING Tools
 	bool							mSingleSteppingMode		= false;
 	bool							mFrameStepInputRequest	= false;
-
-	SettingsManager();
 };

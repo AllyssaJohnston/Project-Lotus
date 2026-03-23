@@ -14,8 +14,6 @@
 
 
 
-//TODO 1. for scaling text size, have a percentage, and simply force all hitboxes to scale by that amount. Keep margins as is. 
-// 2. Then to fix gross text scaling, use font size chart to find an appropiate text size
 
 class UIBox : public UIElement
 {
@@ -51,13 +49,18 @@ private:
 	bool mHighlighted = false;
 
 	const char* mFontFile;
-	TTF_Font*	mpStandardFont = nullptr;
-	TTF_Font*	mpHighlightedFont = nullptr;
-	int			mStandardFontSize = -1;
-	int			mHighlightedFontSize = -1;
+	TTF_Font*	mpStandardFont		= nullptr;
+	TTF_Font*	mpHighlightedFont	= nullptr;
+	int			mStandardFontSize		= -1;
+	int			mHighlightedFontSize	= -1;
+	int			mOrgStandardFontSize	= -1;
+	int			mOrgHighlightedFontSize = -1;
 	int			mMaxFontSizeGivenText = FontSizeChart::mMinFontSize;
 
 	std::vector <std::string> mTextLines;
+
+	const int mOrgMaxWidth;
+	const int mOrgMaxHeight;
 
 	Hitbox mStandardHitbox = Hitbox();
 	Hitbox mHighlightedHitbox = Hitbox();
@@ -87,13 +90,11 @@ public:
 
 	~TextBox();
 
+	void setUp(SDL_Renderer* pRenderer, FontSizeChart& fontSizeChart);
+
+	void updateTextScaling(const float textScaling, FontSizeChart& fontSizeChart, SDL_Renderer* pRenderer);
+
 	void updateMessage(SDL_Renderer* pRenderer, FontSizeChart& fontSizeChart, const std::string textMessage);
-
-	void calcMaxFontSizeGivenText(FontSizeChart& fontSizeChart);
-
-	int getMaxFontSizeGivenText() const;
-
-	
 
 	void updateTexture(SDL_Renderer* pRenderer);
 
@@ -102,16 +103,12 @@ public:
 
 	bool getIsHighlighted() const;
 
-	void changeState(ETextBoxState state);
-
 	void changeIsHighlighted(bool highlighted);
 
 	void changeIsDisabled(bool disabled);
 
 
 	std::vector<SDL_Texture*> getTextBoxTexture() const;
-
-	SDL_Point getTextRenderSize(int line) const;
 
 	SDL_Color getTextBoxColor() const;
 
@@ -125,6 +122,13 @@ public:
 	void updatePosFromBlockSpace(const Hitbox& blockSpace) override;
 
 private:
+	SDL_Point getTextRenderSize(int line) const;
+	SDL_Point getTextRenderSize(int line, bool isHighlighted) const;
+
+	void changeState(ETextBoxState state);
+
+	int calcMaxFontSizeGivenText(FontSizeChart& fontSizeChart) const;
+
 	Hitbox& getCurHitboxForState();
 
 	std::vector<Hitbox>& getCurLineHitboxesForState();
@@ -135,7 +139,7 @@ private:
 
 	void updateHitboxesInternal(bool isHighlighted, Hitbox& hitbox, std::vector<Hitbox>& hitboxes);
 
-	SDL_Point getTextRenderSize(int line, bool isHighlighted) const;
+	void deleteTextures();
 };
 
 class ImageBox : public UIBox

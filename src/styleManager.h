@@ -30,10 +30,10 @@ struct StyleManager
 	const static int panelHeadingHeight	= 100;
 	const static int panelBodyHeight	= 350;
 
-	const static int headingText = 30;
-	const static int optionText = 30;
-	const static int detailText = 16;
-	const static int bullet = 20;
+	const static int headingText	= 28;
+	const static int optionText		= 28;
+	const static int detailText		= 16;
+	const static int bullet			= 20;
 
 	StyleManager() { ; }
 

@@ -124,6 +124,7 @@ void GameStateManager::switchToMiniGame()
 	createMiniGameCharacterAttackPanel(mpCurState->mMenuManager, mpCurState->mScreen, mMiniGameStateManager.mWorldData);
 	createMiniGameCharacterSelectionMenu(mpCurState->mMenuManager, mpCurState->mScreen, mMiniGameStateManager.mWorldData);
 	createCharacterHover(mpCurState->mMenuManager, mpCurState->mScreen, mMiniGameStateManager.mWorldData);
+	mpCurState->mMenuManager.mpCurMenuPage->mSetUp = false;
 	((GameStatePlayMiniGame*)mpCurState)->setUp();
 	((GameStatePlayMiniGame*)mpCurState)->mMiniGameStateManager.start();
 }
