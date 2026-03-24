@@ -15,14 +15,12 @@
 #include "menuManager.h"
 
 
-
-
 class GameStateManager
 {
 public: 
 
     GameStateData               mGameStateData;
-	std::vector <GameState*>    mStates;
+	std::vector <GameState*>    mvpStates;
 	GameState*				    mpCurState;
     GameStateManagerData        mData;
     MiniGameStateManager&       mMiniGameStateManager;
@@ -33,8 +31,7 @@ private:
 public:
 
     GameStateManager(KeyboardData& keyboardData, WorldData& worldData, MenuManager& menuManager, MenuDataController& menuController,
-            SettingsManager& settingsManager, CollisionManager& collisionManager, SlashManager& slashManager, 
-            MiniGameStateManager& miniGameStateManager);
+                    CollisionManager& collisionManager, SlashManager& slashManager,  MiniGameStateManager& miniGameStateManager);
 
     ~GameStateManager();
 
@@ -49,8 +46,3 @@ public:
 private:
     void switchToMiniGame();
 };
-
-
-
-
-

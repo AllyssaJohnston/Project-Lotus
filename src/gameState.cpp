@@ -1,126 +1,27 @@
 #include "gameState.h"
 
 // GAME STATE
-GameState::GameState(GameStateData& gameStateData, KeyboardData& keyboardData, MenuManager& menuManager, MenuDataController& menuController, 
-		SettingsManager& settingsManager, ScreenObject& screen)
-		: mGameStateData(gameStateData), mKeyboardData(keyboardData), mMenuManager(menuManager), mMenuDataController(menuController), 
-		mSettingsManager(settingsManager), mScreen(screen) { ; }
+GameState::GameState(GameStateData& gameStateData, KeyboardData& keyboardData, MenuManager& menuManager, MenuDataController& menuController, ScreenObject& screen) 
+		: mGameStateData(gameStateData), mKeyboardData(keyboardData), mMenuManager(menuManager), mMenuDataController(menuController), mScreen(screen) { ; }
 
 void GameState::preTick() { mMenuManager.preTick(); }
 
-void GameState::getInput()
-{
-	for (int count = 0; count < mKeyboardData.mNumKeys; count++)
-	{
-		mKeyboardData.mLastFrameKeyState[count] = mKeyboardData.mKeyState[count];
-	}
-	mKeyboardData.mCurKeysString = "Keys: ";
+void GameState::getInput() { mKeyboardData.getInput(); }
 
-	int numEvents = SDL_PeepEvents(mKeyboardData.mEvents, numEventsToGrab, SDL_GETEVENT, SDL_EVENT_FIRST, SDL_EVENT_LAST);
-	SDL_assert(numEvents <= numEventsToGrab);
-
-	for (int count = 0; count < numEvents; count++)
-	{
-		EKeyboardInput curKey = EKeyboardInput_INVALID;
-		bool down = false;
-		std::map<const SDL_Keycode, const EKeyboardInput>::const_iterator it;
-		switch (mKeyboardData.mEvents[count].type)
-		{
-		case SDL_EVENT_KEY_DOWN:
-		case SDL_EVENT_KEY_UP:
-			down = mKeyboardData.mEvents[count].type == SDL_EVENT_KEY_DOWN;
-			it = SDLKToKeyboardMap.find(mKeyboardData.mEvents[count].key.keysym.sym);
-			if (it != SDLKToKeyboardMap.end())
-			{
-				curKey = it->second;
-			}
-
-			break;
-		case SDL_EVENT_MOUSE_BUTTON_DOWN:
-		case SDL_EVENT_MOUSE_BUTTON_UP:
-			down = mKeyboardData.mEvents[count].type == SDL_EVENT_MOUSE_BUTTON_DOWN;
-			switch (mKeyboardData.mEvents[count].button.button)
-			{
-			case SDL_BUTTON_LEFT:
-				curKey = EKeyboardInput_MOUSE_LEFT;
-				break;
-			case SDL_BUTTON_MIDDLE:
-				curKey = EKeyboardInput_MOUSE_MIDDLE;
-				break;
-			case SDL_BUTTON_RIGHT:
-				curKey = EKeyboardInput_MOUSE_RIGHT;
-				break;
-
-			default:
-				break;
-			}
-			break;
-
-		case SDL_EVENT_FINGER_DOWN:
-			down = true;
-			curKey = EKeyboardInput_MOUSE_LEFT;
-			break;
-		case SDL_EVENT_FINGER_UP:
-			down = false;
-			curKey = EKeyboardInput_MOUSE_LEFT;
-			break;
-		case SDL_EVENT_QUIT:
-			down = true;
-			curKey = EKeyboardInput_ESC;
-			break;
-		default:
-			break;
-		}
-
-		if (curKey != EKeyboardInput_INVALID)
-		{
-			mKeyboardData.mKeyState[(int)curKey] = down;
-		}
-	}
-
-	for (int count = 0; count < mKeyboardData.mNumKeys; count++)
-	{
-		if (mKeyboardData.mLastFrameKeyState[count] == mKeyboardData.mKeyState[count])
-		{
-			mKeyboardData.mKeyStateRepeat[count] += 1;
-		}
-		else
-		{
-			mKeyboardData.mKeyStateRepeat[count] = 0;
-		}
-
-		if (mKeyboardData.mKeyState[count])
-		{
-			mKeyboardData.mCurKeysString += keyboardToStringMap.at(EKeyboardInput(count)) + " ";
-		}
-
-	}
-}
-
+// for menu and mini game
 void GameState::useInput(GameStateManagerData& gameStateManagerData)
 {
-	eventVect.clear();
 	for (int countEvent = 0; countEvent < mKeyboardData.mNumKeys; countEvent++)
 	{
-		if (mKeyboardData.mKeyState[countEvent] == true)
+		if (mKeyboardData.mKeyState[countEvent])
 		{
-			KeyData key = KeyData(countEvent, mKeyboardData.mKeyStateRepeat[countEvent]);
-			eventVect.push_back(key);
-
-			switch (key.mKey)
+			const EKeyboardInput& curKey = static_cast<EKeyboardInput>(countEvent);
+			switch (curKey)
 			{
-			case EKeyboardInput_1:
-				mGameStateData.mNextGameState = EGameState_PLAY;
-				break;
-			case EKeyboardInput_2:
-				mGameStateData.mNextGameState = EGameState_MENU;
-				break;
-			case EKeyboardInput_3:
-				mSettingsManager.mTextScale	= 2.0f;
-				break;
-			case EKeyboardInput_4:
-				mSettingsManager.mTextScale = 1.0f;
-				break;
+			case EKeyboardInput_1: mGameStateData.mNextGameState = EGameState_PLAY; break;
+			case EKeyboardInput_2: mGameStateData.mNextGameState = EGameState_MENU; break;
+			case EKeyboardInput_3: SettingsManager::textScale = 2.0f;				break;
+			case EKeyboardInput_4: SettingsManager::textScale = 1.0f;				break;
 			case EKeyboardInput_UP:
 			case EKeyboardInput_W:
 				if (mTicksSinceInput > mTicksBeforeUseInput)
@@ -150,28 +51,30 @@ void GameState::useInput(GameStateManagerData& gameStateManagerData)
 			case EKeyboardInput_MOUSE_LEFT:
 				if (mTicksSinceInput > mTicksBeforeUseInput)
 				{
-					mMenuManager.setSelectedMouseTextbox(mousePos);
+					mMenuManager.mpCurMenuPage->setSelectedMouseTextbox(mMouseHitbox);
 					mTicksSinceInput = 0;
 				}
 				break;
 
-			case EKeyboardInput_ESC:
-				gameStateManagerData.mRunGame = false;
-				break;
+			case EKeyboardInput_ESC: gameStateManagerData.mRunGame = false; break;
+			default: break;
 			}
 		}
 	}
-
-	eventVect.clear();
 }
 
 void GameState::useMouseCursor()
 {
-	float x;
-	float y;
-	SDL_GetMouseState(&x, &y);
-	mousePos = Vect2(x, y);
-	mMenuManager.setMouseTextbox(mousePos);
+	float rawX;
+	float rawY;
+	SDL_GetMouseState(&rawX, &rawY);
+	int x1 = std::max(int((rawX - 5.0f) / mScreen.mGameScreenToGameLevelChunkRatio), 0);
+	int x2 =		  int((rawX + 5.0f) / mScreen.mGameScreenToGameLevelChunkRatio);
+	int y1 = std::max(int((rawY - 5.0f) / mScreen.mGameScreenToGameLevelChunkRatio), 0);
+	int y2 =		  int((rawY + 5.0f) / mScreen.mGameScreenToGameLevelChunkRatio);
+
+	mMouseHitbox = Hitbox(x1, x2, y1, y2);
+	mMenuManager.mpCurMenuPage->setMouseTextbox(mMouseHitbox);
 }
 
 void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
@@ -187,15 +90,15 @@ void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 	switch (pCurSelectedTextBox->mFunction)
 	{
 	case ETextBoxFunction_PLAY_GAME_BOX:
-		mMenuManager.setCurMenuPage(mMenuManager.mpMenuPages[int(EMenuPageType_MAIN_GAME_MENU)]);
+		mMenuManager.setCurMenuPage(mMenuManager.mvpMenuPages[int(EMenuPageType_MAIN_GAME_MENU)]);
 		mGameStateData.mNextGameState = EGameState_PLAY;
 		break;
 	case ETextBoxFunction_GO_TO_MAIN_MENU_BOX:
-		mMenuManager.setCurMenuPage(mMenuManager.mpMenuPages[int(EMenuPageType_MAIN_MENU)]);
+		mMenuManager.setCurMenuPage(mMenuManager.mvpMenuPages[int(EMenuPageType_MAIN_MENU)]);
 		mGameStateData.mNextGameState = EGameState_MENU;
 		break;
 	case ETextBoxFunction_PLAY_MINI_GAME_BOX:
-		mMenuManager.setCurMenuPage(mMenuManager.mpMenuPages[int(EMenuPageType_MINI_GAME_MENU)]);
+		mMenuManager.setCurMenuPage(mMenuManager.mvpMenuPages[int(EMenuPageType_MINI_GAME_MENU)]);
 		mGameStateData.mNextGameState = EGameState_PLAY_MINI_GAME;
 		miniStateManager.mWorldData.setNextLevel(miniStateManager.mWorldData.mCheatWorldNumber, miniStateManager.mWorldData.mCheatLevelNumber, miniStateManager.mWorldData.mCheatStageNumber);
 		break;
@@ -286,10 +189,8 @@ void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 
 // GAME PLAY
 GameStatePlay::GameStatePlay(GameStateData& gameStateData, KeyboardData& keyboardData, WorldData& worldData, MenuManager& menuManager, MenuDataController& menuController, 
-	SettingsManager& settingsManager, CollisionManager& collisionManager, SlashManager& slashManager) 
-	: GameState(gameStateData, keyboardData, menuManager, menuController, settingsManager, worldData.mScreen),
-	mWorldData(worldData), mCollisionManager(collisionManager), mSlashManager(slashManager) {
-}
+	CollisionManager& collisionManager, SlashManager& slashManager) : GameState(gameStateData, keyboardData, menuManager, menuController, worldData.mScreen),
+	mWorldData(worldData), mCollisionManager(collisionManager), mSlashManager(slashManager) { ;  }
 
 void GameStatePlay::tick(GameStateManagerData& gameStateManagerData, MiniGameStateManager& miniGameStateManager)
 {
@@ -299,7 +200,7 @@ void GameStatePlay::tick(GameStateManagerData& gameStateManagerData, MiniGameSta
 	SDL_PumpEvents();
 	getInput();
 
-	if (!mSettingsManager.mSingleSteppingMode or (mSettingsManager.mSingleSteppingMode and mSettingsManager.mFrameStepInputRequest))
+	if (!SettingsManager::singleSteppingMode or (SettingsManager::singleSteppingMode and SettingsManager::frameStepInputRequest))
 	{	// don't tick if in single step mode and there's no input this frame.
 		useMouseCursor();
 		useInput(gameStateManagerData);
@@ -307,12 +208,7 @@ void GameStatePlay::tick(GameStateManagerData& gameStateManagerData, MiniGameSta
 
 		// COLLISIONS
 		mWorldData.entityCollisions();
-
-		if (mSettingsManager.mFrameStepInputRequest)
-		{
-			// Reset
-			mSettingsManager.mFrameStepInputRequest = false;
-		}
+		SettingsManager::frameStepInputRequest = false;
 
 		// GO TO NEXT LEVEL
 		if (mWorldData.mGoToNextLevel)
@@ -341,75 +237,70 @@ void GameStatePlay::tick(GameStateManagerData& gameStateManagerData, MiniGameSta
 	mWorldData.updatePermanentCollectibles();
 
 	mWorldData.updateBackgroundEffects();
-
 }
 
 void GameStatePlay::useInput(GameStateManagerData& gameStateManagerData)
 {
-	eventVect.clear();
+	std::vector<KeyData> vEventVect;
 	for (int countEvent = 0; countEvent < mKeyboardData.mNumKeys; countEvent++)
 	{
 		if (mKeyboardData.mKeyState[countEvent])
 		{
-			eventVect.push_back(KeyData(countEvent, mKeyboardData.mKeyStateRepeat[countEvent]));
+			const EKeyboardInput& curKey = static_cast<EKeyboardInput>(countEvent);
 
-			const EKeyboardInput resetLevelKey = mSettingsManager.resetLevel;
-			const EKeyboardInput resetCheckpointKey = mSettingsManager.resetCheckpoint;
-			const EKeyboardInput throwProjectileHorizontalKey = mSettingsManager.shootProjectileHorizontal;
-			const EKeyboardInput throwProjectileVerticalKey = mSettingsManager.shootProjectileVertical;
-			const EKeyboardInput slashKey = mSettingsManager.slash;
+			bool found = true;
+			switch (curKey)
+			{
+			case EKeyboardInput_1: mGameStateData.mNextGameState = EGameState_PLAY; break;
+			case EKeyboardInput_2: mGameStateData.mNextGameState = EGameState_MENU; break;
+			case EKeyboardInput_3: SettingsManager::textScale = 2.0f;				break;
+			case EKeyboardInput_4: SettingsManager::textScale = 1.0f;				break;
+			case EKeyboardInput_P:
+				if (!mKeyboardData.mLastFrameKeyState[countEvent])
+				{
+					mWorldData.mGoToNextLevel = true;
+					mWorldData.mpNextLevelData = &mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mpLevels[mWorldData.mCurLevelNumber]->mNextLevelData;
+				}
+				break;
+			case EKeyboardInput_ESC: gameStateManagerData.mRunGame = false;			break;
+			default:
+				found = false;
+				break;
+			}
 
-			EKeyboardInput curKey = static_cast<EKeyboardInput>(countEvent);
-
-			if (countEvent == resetLevelKey)
+			if (found)
+			{
+				// done
+			}
+			else if (curKey == SettingsManager::resetLevel)
 			{
 				mWorldData.resetStats();
 			}
-			else if (countEvent == resetCheckpointKey)
+			else if (curKey == SettingsManager::resetCheckpoint)
 			{
 				mWorldData.resetToCheckpoint();
 			}
-			else if (countEvent == throwProjectileHorizontalKey and !mKeyboardData.mLastFrameKeyState[countEvent])
+			else if (curKey == SettingsManager::shootProjectileHorizontal	and !mKeyboardData.mLastFrameKeyState[countEvent])
 			{
 				mWorldData.playerShootProjectile(EEntityMovementPath_HORIZONTAL);
 			}
-			else if (countEvent == throwProjectileVerticalKey and !mKeyboardData.mLastFrameKeyState[countEvent])
+			else if (curKey == SettingsManager::shootProjectileVertical		and !mKeyboardData.mLastFrameKeyState[countEvent])
 			{
 				mWorldData.playerShootProjectile(EEntityMovementPath_VERTICAL);
 			}
-			else if (countEvent == slashKey and !mKeyboardData.mLastFrameKeyState[countEvent])
+			else if (curKey == SettingsManager::slash						and !mKeyboardData.mLastFrameKeyState[countEvent])
 			{
 				mWorldData.playerSwordSlash();
 			}
-			else if (countEvent == EKeyboardInput_1)
+			else
 			{
-				mGameStateData.mNextGameState = EGameState_PLAY;
-			}
-			else if (countEvent == EKeyboardInput_2)
-			{
-				mGameStateData.mNextGameState = EGameState_MENU;
-			}
-			else if (countEvent == EKeyboardInput_3)
-			{
-				mSettingsManager.mTextScale = 2.0f;
-			}
-			else if (countEvent == EKeyboardInput_4)
-			{
-				mSettingsManager.mTextScale = 1.0f;
-			}
-			else if (countEvent == EKeyboardInput_P && !mKeyboardData.mLastFrameKeyState[countEvent])
-			{
-				mWorldData.mGoToNextLevel = true;
-				mWorldData.mpNextLevelData = &mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mpLevels[mWorldData.mCurLevelNumber]->mNextLevelData;
-			}
-			else if (countEvent == EKeyboardInput_ESC)
-			{
-				gameStateManagerData.mRunGame = false;
+				// some other key input to send to player movement manager
+				vEventVect.push_back(KeyData(countEvent, mKeyboardData.mKeyStateRepeat[countEvent]));
 			}
 		}
 	}
 
-	mWorldData.mPlayer.useInput(eventVect);
+	mWorldData.mPlayer.useInput(vEventVect);
 }
 
 void GameStatePlay::render(EGameState curState)
@@ -505,21 +396,21 @@ void GameStatePlay::render(EGameState curState)
 	// slash
 	if (mSlashManager.mCurSlash)
 	{
-		Vect2 topLeft = mSlashManager.mCenterOfRotation - Vect2(mSlashManager.mHitbox.getWidth() / 2, mSlashManager.mHitbox.getHeight() / 2);
-		Hitbox slashImageHitbox = Hitbox(topLeft, mSlashManager.mAnimationManager.getCurImage()->mIdealImageWidth, mSlashManager.mAnimationManager.getCurImage()->mIdealImageHeight);
+		const Vect2 topLeft = mSlashManager.mCenterOfRotation - Vect2(mSlashManager.mHitbox.getWidth() / 2, mSlashManager.mHitbox.getHeight() / 2);
+		const Hitbox slashImageHitbox = Hitbox(topLeft, mSlashManager.mAnimationManager.getCurImage()->mIdealImageWidth, mSlashManager.mAnimationManager.getCurImage()->mIdealImageHeight);
+		
 		EImageOffset offsetType = EImageOffset_LEFT_X_MIDDLE_Y;
 		bool rotating = true;
 		// sword
 		mWorldData.renderEntityWithHitbox(*mSlashManager.mAnimationManager.getCurImage(), mSlashManager.mpSlashImageHitboxTexture, offsetType,
-			mSlashManager.mCurSlashDirection, slashImageHitbox, rotating, degreesToImageRotationDegrees(mSlashManager.mImageRotation,
-				mSlashManager.mCurRotation));
+				mSlashManager.mCurSlashDirection, slashImageHitbox, rotating, degreesToImageRotationDegrees(mSlashManager.mImageRotation, mSlashManager.mCurRotation));
 		if (DEBUG)
 		{
 			// slash hitbox
 			offsetType = EImageOffset_PRINT_TOP_LEFT;
 			rotating = false;
-			float rotation = 0;
-			Vect2 hitboxOffset = Vect2(0, slashImageHitbox.getHeight() / 2);
+			const float rotation = 0;
+			const Vect2 hitboxOffset = Vect2(0, slashImageHitbox.getHeight() / 2);
 			mWorldData.renderTexture(mSlashManager.mpHitboxTexture, mSlashManager.mHitbox, offsetType, hitboxOffset, mSlashManager.mCurSlashDirection, rotating, 0.0);
 		}
 	}
@@ -528,7 +419,7 @@ void GameStatePlay::render(EGameState curState)
 	// PLAYER
 	mWorldData.renderEntity(mWorldData.mPlayer);
 	mMenuDataController.updateUIElements();
-	mMenuManager.setCurMenuPage(mMenuManager.mpMenuPages[int(EMenuPageType_MAIN_GAME_MENU)]);
+	mMenuManager.setCurMenuPage(mMenuManager.mvpMenuPages[int(EMenuPageType_MAIN_GAME_MENU)]);
 
 	mMenuDataController.getUpdatedMenuBoxes(curState, false);
 	mMenuManager.renderMenus();
@@ -538,8 +429,8 @@ void GameStatePlay::render(EGameState curState)
 
 // GAME MINI GAME
 GameStatePlayMiniGame::GameStatePlayMiniGame(GameStateData& gameStateData, KeyboardData& keyboardData, MiniGameStateManager& miniGameStateManager, 
-	MenuManager& menuManager, MenuDataController& menuController, ScreenObject& screen, SettingsManager& settingsManager) 
-	: GameState(gameStateData, keyboardData, menuManager, menuController, settingsManager, screen), mMiniGameStateManager(miniGameStateManager) { ; }
+	MenuManager& menuManager, MenuDataController& menuController, ScreenObject& screen) : GameState(gameStateData, keyboardData, menuManager, menuController, screen), 
+	mMiniGameStateManager(miniGameStateManager) { ; }
 
 void GameStatePlayMiniGame::setUp() { mTicks = 0; }
 
@@ -549,7 +440,6 @@ void GameStatePlayMiniGame::tick(GameStateManagerData& gameStateManagerData, Min
 	mTicksSinceInput += 1;
 	SDL_PumpEvents();
 	CombatManager& combatManager = mMiniGameStateManager.mWorldData.getStage()->mCombatManager;
-
 	if (combatManager.getAllCharacters().size() == 0)
 	{
 		combatManager.createCurAliveCharacterList();
@@ -576,19 +466,17 @@ void GameStatePlayMiniGame::tick(GameStateManagerData& gameStateManagerData, Min
 void GameStatePlayMiniGame::useMouseCursor() 
 {
 	GameState::useMouseCursor();
-	float x;
-	float y;
-	SDL_GetMouseState(&x, &y);
-	mousePos = Vect2(x, y);
+
+	// TODO clean up
 	CombatManager& combatManager = mMiniGameStateManager.mWorldData.getStage()->mCombatManager;
 	int outIndex = -1;
-	CombatCharacter* pCombatCharacter = combatManager.returnMouseCharacter(mousePos, mScreen.mGameScreenToGameLevelChunkRatio, outIndex);
+	CombatCharacter* pCombatCharacter = combatManager.returnMouseCharacter(mMouseHitbox, mScreen.mGameScreenToGameLevelChunkRatio, outIndex);
 	Vect2 tooltipVect2 = Vect2();
 	if (pCombatCharacter != nullptr)
 	{
 		tooltipVect2 = Vect2(pCombatCharacter->mCombatMovementManager.mHitbox.getBottomRight().getX(), pCombatCharacter->mCombatMovementManager.mHitbox.getTopLeft().getY());
 	}
-	mMenuManager.setToolTip(outIndex, tooltipVect2);
+	mMenuManager.mpCurMenuPage->setToolTip(outIndex, tooltipVect2);
 }
 
 void GameStatePlayMiniGame::render(EGameState curState)
@@ -602,7 +490,10 @@ void GameStatePlayMiniGame::render(EGameState curState)
 	mMenuManager.renderMenus();
 
 	SDL_SetRenderDrawColor(mScreen.mpRenderer, 50, 50, 50, 1);
-	SDL_FRect rect{ (mousePos.getX() - 10.0f), (mousePos.getY() - 10.0f), 20.0f, 20.0f };
+	float rawX;
+	float rawY;
+	SDL_GetMouseState(&rawX, &rawY);
+	SDL_FRect rect{ rawX - 10.0f, rawY - 10.0f, 20.0f, 20.0f };
 	SDL_RenderFillRect(mScreen.mpRenderer, &rect);
 
 	SDL_SetRenderDrawColor(mScreen.mpRenderer, 10, 100, 100, 1);
@@ -613,9 +504,8 @@ void GameStatePlayMiniGame::render(EGameState curState)
 
 
 // GAME MENU
-GameStateMenu::GameStateMenu(GameStateData& gameStateData, KeyboardData& keyboardData, MenuManager& menuManager, MenuDataController& menuController, 
-	SettingsManager& settingsManager, WorldData& worldData)
-	: GameState(gameStateData, keyboardData, menuManager, menuController, settingsManager, worldData.mScreen) { ; }
+GameStateMenu::GameStateMenu(GameStateData& gameStateData, KeyboardData& keyboardData, MenuManager& menuManager, MenuDataController& menuController, WorldData& worldData)
+	: GameState(gameStateData, keyboardData, menuManager, menuController, worldData.mScreen) { ; }
 
 void GameStateMenu::tick(GameStateManagerData& gameStateManagerData, MiniGameStateManager& miniGameStateManager)
 {
@@ -643,6 +533,9 @@ void GameStateMenu::render(EGameState curState)
 	mMenuManager.renderMenus();
 
 	SDL_SetRenderDrawColor(mScreen.mpRenderer, 50, 50, 50, 1);
-	SDL_FRect rect{ (mousePos.getX() - 10.0f), (mousePos.getY() - 10.0f), 20.0f, 20.0f };
+	float rawX;
+	float rawY;
+	SDL_GetMouseState(&rawX, &rawY);
+	SDL_FRect rect{ rawX - 10.0f, rawY - 10.0f, 20.0f, 20.0f };
 	SDL_RenderFillRect(mScreen.mpRenderer, &rect);
 }

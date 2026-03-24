@@ -2,6 +2,7 @@
 #include "tile.h"
 #include "tileHelpers.h"
 #include "tileCoords.h"
+#include "uiHelpers.h"
 
 class Grid
 {
@@ -45,7 +46,7 @@ public:
 
     bool isLegalCoords(int row, int col) const;
 
-    void printGrid(SDL_Renderer* pRenderer, float gameScreenToGameLevelChunkRatio) const;
+    void printGrid(const ScreenObject& screen) const;
 
     bool isSetUp() const;
 };

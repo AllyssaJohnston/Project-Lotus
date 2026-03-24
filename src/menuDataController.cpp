@@ -1,11 +1,11 @@
 #include "menuDataController.h"
 
 MenuDataController::MenuDataController(MenuManager& menuManager, WorldData& worldData, MiniGameStateManagerData& miniGameStateManagerData,
-	MiniGameWorldData& miniWorldData, ScreenObject& screen, SettingsManager& settingsManager, FontSizeChart& fontSizeChart, KeyboardData& keyboardData) : mMenuManager(menuManager), mWorldData(worldData), mMiniGameStateManagerData(miniGameStateManagerData),
-	mMiniGameWorldData(miniWorldData), mScreen(screen), mSettingsManager(settingsManager), mFontSizeChart(fontSizeChart), mKeyboardData(keyboardData) { ; }
+	MiniGameWorldData& miniWorldData, ScreenObject& screen, FontSizeChart& fontSizeChart, KeyboardData& keyboardData) : mMenuManager(menuManager), mWorldData(worldData), mMiniGameStateManagerData(miniGameStateManagerData),
+	mMiniGameWorldData(miniWorldData), mScreen(screen), mFontSizeChart(fontSizeChart), mKeyboardData(keyboardData) { ; }
 
 
-void MenuDataController::getUpdatedMenuBoxes(EGameState curState, bool forceUpdate)
+void MenuDataController::getUpdatedMenuBoxes(const EGameState curState, const bool forceUpdate)
 {
 	SDL_Renderer* pRenderer = mScreen.mpRenderer;
 
@@ -67,7 +67,7 @@ void MenuDataController::getUpdatedMenuBoxes(EGameState curState, bool forceUpda
 		}
 	}
 
-	for (HealthBox* pHealthBox : mMenuManager.mpCurMenuPage->mpHealthBoxes)
+	for (HealthBox* pHealthBox : mMenuManager.mpCurMenuPage->mvpHealthBoxes)
 	{
 		std::string updatedMessage = updateHealthStatBoxCurTextBoxMessage(*pHealthBox);
 
@@ -84,18 +84,18 @@ void MenuDataController::getUpdatedMenuBoxes(EGameState curState, bool forceUpda
 		}
 	}
 
-	if (mSettingsManager.mLastTextScale != mSettingsManager.mTextScale)
+	if (SettingsManager::lastTextScale != SettingsManager::textScale)
 	{
-		mMenuManager.mpCurMenuPage->updateTextScaling(mFontSizeChart, mSettingsManager.mTextScale, mScreen.mpRenderer);
+		mMenuManager.mpCurMenuPage->updateTextScaling(mFontSizeChart, mScreen.mpRenderer);
 	}
 
 	if (updated)
 	{
 		mMenuManager.mpCurMenuPage->adjustBlocks();
 	}
-	if (mMenuManager.mpTooltip != nullptr)
+	if (mMenuManager.mpCurMenuPage->getToolTip() != nullptr)
 	{
-		mMenuManager.mpTooltip->updateBlocks();
+		mMenuManager.mpCurMenuPage->getToolTip()->updateBlocks();
 	}
 }
 
@@ -104,9 +104,9 @@ void MenuDataController::updateUIElements()
 	const Level& curLevel = *mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mpLevels[mWorldData.mCurLevelNumber];
 
 	int curProjectileBoxIndex = -1;
-	for (int count = 0; count < mMenuManager.mpCurMenuPage->mpImageBoxes.size(); count++)
+	for (int count = 0; count < mMenuManager.mpCurMenuPage->mvpImageBoxes.size(); count++)
 	{
-		ImageBox& curImageBox = *mMenuManager.mpCurMenuPage->mpImageBoxes[count];
+		ImageBox& curImageBox = *mMenuManager.mpCurMenuPage->mvpImageBoxes[count];
 		switch (curImageBox.mData.mType)
 		{
 		case EUIBoxType_TAKE_DAMAGE_SCREEN:
@@ -134,13 +134,13 @@ void MenuDataController::updateUIElements()
 	{
 		for (int count = 0; count < mWorldData.mProjectileLimit - mWorldData.getNumPlayerProjectiles(); count++)
 		{
-			ImageBox& curImageBox = *mMenuManager.mpCurMenuPage->mpImageBoxes[curProjectileBoxIndex];
+			ImageBox& curImageBox = *mMenuManager.mpCurMenuPage->mvpImageBoxes[curProjectileBoxIndex];
 			curImageBox.mShow = true;
 			curProjectileBoxIndex++;
 		}
 		for (int count = mWorldData.mProjectileLimit - mWorldData.getNumPlayerProjectiles(); count < mWorldData.mMaxProjectileLimit; count++)
 		{
-			ImageBox& curImageBox = *mMenuManager.mpCurMenuPage->mpImageBoxes[curProjectileBoxIndex];
+			ImageBox& curImageBox = *mMenuManager.mpCurMenuPage->mvpImageBoxes[curProjectileBoxIndex];
 			curImageBox.mShow = false;
 			curProjectileBoxIndex++;
 		}
@@ -149,7 +149,7 @@ void MenuDataController::updateUIElements()
 	{
 		for (int count = 0; count < mWorldData.mMaxProjectileLimit; count++)
 		{
-			ImageBox& curImageBox = *mMenuManager.mpCurMenuPage->mpImageBoxes[curProjectileBoxIndex];
+			ImageBox& curImageBox = *mMenuManager.mpCurMenuPage->mvpImageBoxes[curProjectileBoxIndex];
 			curImageBox.mShow = false;
 			curProjectileBoxIndex++;
 		}
@@ -157,12 +157,12 @@ void MenuDataController::updateUIElements()
 
 }
 
-bool MenuDataController::shouldUpdateTextBoxShowState(EGameState curState, bool forceUpdate)
+bool MenuDataController::shouldUpdateTextBoxShowState(const EGameState curState, const bool forceUpdate)
 {
 	// Mini Game Option Boxes have a whenToShowList 
 	bool didMiniGameStateChange = (mMiniGameStateManagerData.mLastFrameStateEnum != mMiniGameStateManagerData.mCurStateEnum) || (mMiniGameStateManagerData.mTicksSinceUndo <= 2);
 	bool isMiniGame = curState == EGameState_PLAY_MINI_GAME;
-	bool tooltipChange = mMenuManager.getToolTipChange();
+	bool tooltipChange = mMenuManager.mpCurMenuPage->getToolTipChange();
 
 	return (isMiniGame and (didMiniGameStateChange or tooltipChange)) or forceUpdate;
 }
@@ -171,48 +171,48 @@ bool MenuDataController::shouldShowUIBox(const UIBoxData& data)
 {
 	CombatManager& combatManager = mMiniGameWorldData.getStage()->mCombatManager;
 	CombatCharacter* pCombatCharacter = mMiniGameStateManagerData.mStateData.getCharacter();
-	const std::vector<EMiniGameState>& miniGameStateWhenToShowList = data.mMiniGameStateWhenToShowList;
+	const std::vector<EMiniGameState>& vMiniGameStateWhenToShowList = data.mvMiniGameStateWhenToShowList;
 	switch (data.mType)
 	{
 	case EUIBoxType_MINI_GAME_CHARACTER_BOX:
 		if (data.mCombatCharacterIndex != -1 && !data.mShowDuringAllCharacters && data.mCombatCharacterIndex != mMiniGameStateManagerData.mStateData.getCharacterIndex())
 		{
-			return false;
+			return false; // supposed to show for a specific character who is not the current character
 		}
 		if (data.mCombatCharacterIndex != -1 && !combatManager.getFromAllCharacters(data.mCombatCharacterIndex)->isAlive() || data.mCombatCharacterIndex != -1 && !combatManager.getFromAllCharacters(data.mCombatCharacterIndex)->isStarted())
 		{
-			return false;
+			return false; // supposed to shwo for a specific character who is not in play
 		}
 		if (data.mCombatCharacterType != ECombatCharacterType_CHARACTER && !(mMiniGameStateManagerData.mStateData.mTargetCharacterType == ECombatCharacterType_INVALID || data.mCombatCharacterType == mMiniGameStateManagerData.mStateData.mTargetCharacterType))
 		{
-			return false;
+			return false; // supposed to show for a specific character type that doesn't match the current character type
 		}
-		return std::find(miniGameStateWhenToShowList.begin(), miniGameStateWhenToShowList.end(), mMiniGameStateManagerData.mCurStateEnum) != miniGameStateWhenToShowList.end();
+		return std::find(vMiniGameStateWhenToShowList.begin(), vMiniGameStateWhenToShowList.end(), mMiniGameStateManagerData.mCurStateEnum) != vMiniGameStateWhenToShowList.end();
 	case EUIBoxType_MINI_GAME_CHARACTER_ATTACK_BOX:
 		if (data.mCombatCharacterIndex != -1 && !data.mShowDuringAllCharacters && data.mCombatCharacterIndex != mMiniGameStateManagerData.mStateData.getCharacterIndex())
 		{
-			return false;
+			return false; // supposed to show for a specific character who is not the current character
 		}
 		return true;
 	case EUIBoxType_MINI_GAME_PLAYER_BOX:
 		if (pCombatCharacter == nullptr or pCombatCharacter->mType != ECombatCharacterType_PLAYER)
 		{
-			return false;
+			return false; // supposed to show only for players
 		}
-		return std::find(miniGameStateWhenToShowList.begin(), miniGameStateWhenToShowList.end(), mMiniGameStateManagerData.mCurStateEnum) != miniGameStateWhenToShowList.end();
+		return std::find(vMiniGameStateWhenToShowList.begin(), vMiniGameStateWhenToShowList.end(), mMiniGameStateManagerData.mCurStateEnum) != vMiniGameStateWhenToShowList.end();
 	case EUIBoxType_MINI_GAME_PLAYER_ATTACK_BOX:
 		if (data.mCombatCharacterIndex != -1 && !data.mShowDuringAllCharacters && data.mCombatCharacterIndex != mMiniGameStateManagerData.mStateData.getCharacterIndex())
 		{
-			return false;
+			return false; // supposed to show for a specific character who is not the current character
 		}
-		if (std::find(miniGameStateWhenToShowList.begin(), miniGameStateWhenToShowList.end(), mMiniGameStateManagerData.mCurStateEnum) != miniGameStateWhenToShowList.end())
+		if (std::find(vMiniGameStateWhenToShowList.begin(), vMiniGameStateWhenToShowList.end(), mMiniGameStateManagerData.mCurStateEnum) != vMiniGameStateWhenToShowList.end())
 		{
 			return data.mAttackCategory == mMiniGameStateManagerData.mStateData.mAttackCategory;
 		}
 		return false;
 	case EUIBoxType_MINI_GAME_BOX:
 	case EUIBoxType_MINI_GAME_DIRECTION_BOX:
-		return std::find(miniGameStateWhenToShowList.begin(), miniGameStateWhenToShowList.end(), mMiniGameStateManagerData.mCurStateEnum) != miniGameStateWhenToShowList.end();
+		return std::find(vMiniGameStateWhenToShowList.begin(), vMiniGameStateWhenToShowList.end(), mMiniGameStateManagerData.mCurStateEnum) != vMiniGameStateWhenToShowList.end();
 	default:
 		break;
 	}
@@ -223,27 +223,27 @@ bool MenuDataController::shouldShowUIBox(const UIBoxData& data)
 void MenuDataController::updateShowStateForCurPageUIBoxes()
 {
 	// update show state for all textboxes
-	for (TextBox* pCurTextBox : mMenuManager.mpCurMenuPage->mpAllSelectableTextBoxes)
+	for (TextBox* pCurTextBox : mMenuManager.mpCurMenuPage->mvpAllSelectableTextBoxes)
 	{
 		pCurTextBox->mShow = shouldShowUIBox(pCurTextBox->mData);
 	}
 
-	for (TextBox* pCurTextBox : mMenuManager.mpCurMenuPage->mpAllDisplayOnlyTextBoxes)
+	for (TextBox* pCurTextBox : mMenuManager.mpCurMenuPage->mvpAllDisplayOnlyTextBoxes)
 	{
 		pCurTextBox->mShow = shouldShowUIBox(pCurTextBox->mData);
 	}
 
-	for (ImageBox* pImageBox : mMenuManager.mpCurMenuPage->mpImageBoxes)
+	for (ImageBox* pImageBox : mMenuManager.mpCurMenuPage->mvpImageBoxes)
 	{
 		pImageBox->mShow = shouldShowUIBox(pImageBox->mData);
 	}
 
-	for (ShapeBox* pShapeBox : mMenuManager.mpCurMenuPage->mpShapeBoxes)
+	for (ShapeBox* pShapeBox : mMenuManager.mpCurMenuPage->mvpShapeBoxes)
 	{
 		pShapeBox->mShow = shouldShowUIBox(pShapeBox->mData);
 	}
 
-	for (HealthBox* pHealthBox : mMenuManager.mpCurMenuPage->mpHealthBoxes)
+	for (HealthBox* pHealthBox : mMenuManager.mpCurMenuPage->mvpHealthBoxes)
 	{
 		pHealthBox->mShow = shouldShowUIBox(pHealthBox->mData);
 	}
@@ -259,33 +259,27 @@ std::string MenuDataController::updateGameStatBoxCurTextBoxMessage(const TextBox
 	case EUIBoxValueToDisplay_CUR_KEYS:				return std::to_string(mWorldData.mPlayer.mKeys);
 	case EUIBoxValueToDisplay_CUR_TARGETS:			return std::to_string(mWorldData.mPlayer.mTargets);
 	case EUIBoxValueToDisplay_CUR_COLLECTIBLES:		return std::to_string(mWorldData.mNumLotusCollectibles);
-	case EUIBoxValueToDisplay_MOVEMENT_LEFT_KEY:	return createStringFromKeyboardList(mSettingsManager.leftKeys);
-	case EUIBoxValueToDisplay_MOVEMENT_RIGHT_KEY:	return createStringFromKeyboardList(mSettingsManager.rightKeys);
-	case EUIBoxValueToDisplay_MOVEMENT_UP_KEY:		return createStringFromKeyboardList(mSettingsManager.upKeys);
-	case EUIBoxValueToDisplay_LEVEL_RESET_KEY:		return keyboardToStringMap.at(mSettingsManager.resetLevel);
-	case EUIBoxValueToDisplay_CHECKPOINT_RESET_KEY: return keyboardToStringMap.at(mSettingsManager.resetCheckpoint);
+	case EUIBoxValueToDisplay_MOVEMENT_LEFT_KEY:	return createStringFromKeyboardList(SettingsManager::vLeftKeys);
+	case EUIBoxValueToDisplay_MOVEMENT_RIGHT_KEY:	return createStringFromKeyboardList(SettingsManager::vRightKeys);
+	case EUIBoxValueToDisplay_MOVEMENT_UP_KEY:		return createStringFromKeyboardList(SettingsManager::vUpKeys);
+	case EUIBoxValueToDisplay_LEVEL_RESET_KEY:		return keyboardToStringMap.at(SettingsManager::resetLevel);
+	case EUIBoxValueToDisplay_CHECKPOINT_RESET_KEY: return keyboardToStringMap.at(SettingsManager::resetCheckpoint);
 	case EUIBoxValueToDisplay_PROJECTILE_HORIZONTAL_KEY:
 		if (mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mpLevels[mWorldData.mCurLevelNumber]->mThrowProjectileAllowed)
 		{
-			return keyboardToStringMap.at(mSettingsManager.shootProjectileHorizontal);
+			return keyboardToStringMap.at(SettingsManager::shootProjectileHorizontal);
 		}
 		return " ";
 	case EUIBoxValueToDisplay_PROJECTILE_VERTICAL_KEY:
 		if (mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mpLevels[mWorldData.mCurLevelNumber]->mThrowDownwardProjectileAllowed)
 		{
-			return keyboardToStringMap.at(mSettingsManager.shootProjectileVertical);
-		}
-		return " ";
-	case EUIBoxValueToDisplay_DOUBLE_JUMP_KEY:
-		if (mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mpLevels[mWorldData.mCurLevelNumber]->mDoubleJumpAllowed)
-		{
-			return createStringFromKeyboardList(mSettingsManager.upKeys);
+			return keyboardToStringMap.at(SettingsManager::shootProjectileVertical);
 		}
 		return " ";
 	case EUIBoxValueToDisplay_SLASH_KEY:
 		if (mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mpLevels[mWorldData.mCurLevelNumber]->mSlashAllowed)
 		{
-			return keyboardToStringMap.at(mSettingsManager.slash);
+			return keyboardToStringMap.at(SettingsManager::slash);
 		}
 		return " ";
 	case EUIBoxValueToDisplay_CUR_KEYBOARD: return mKeyboardData.mCurKeysString;
@@ -390,10 +384,8 @@ float MenuDataController::updateHealthStatBoxCurTextBoxRatio(const HealthBox& he
 	CombatManager& combatManager = mMiniGameWorldData.getStage()->mCombatManager;
 	switch (healthBox.mData.mGameStatToDisplay)
 	{
-	case EUIBoxValueToDisplay_CHARACTER_HEALTH:
-		return combatManager.getFromAllCharacters(healthBox.mData.mCombatCharacterIndex)->getHealthRatio();
-	case EUIBoxValueToDisplay_CHARACTER_DEFENSE:
-		return combatManager.getFromAllCharacters(healthBox.mData.mCombatCharacterIndex)->getDefenseRatio();
+	case EUIBoxValueToDisplay_CHARACTER_HEALTH:  return combatManager.getFromAllCharacters(healthBox.mData.mCombatCharacterIndex)->getHealthRatio();
+	case EUIBoxValueToDisplay_CHARACTER_DEFENSE: return combatManager.getFromAllCharacters(healthBox.mData.mCombatCharacterIndex)->getDefenseRatio();
 	default:
 		SDL_assert(false);
 		break;

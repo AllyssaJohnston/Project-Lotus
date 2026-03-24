@@ -13,25 +13,29 @@
 class MenuPage
 {
 private:
+	std::chrono::time_point<std::chrono::steady_clock> mTooltipEnter;
 	TextBox* mpCurSelectedTextBox = nullptr;
 	TextBox* mpLastFrameCurTextBox = nullptr;
 	TextBox* mpCurTextBox = nullptr;
+	UIBlock* mpTooltip = nullptr;
+	UIBlock* mpCurHoverTooltip = nullptr;
+	UIBlock* mpLastTooltip = nullptr;
 public:
-	std::vector <TextBox*>		mpAllSelectableTextBoxes;
-	std::vector <TextBox*>		mpAllDisplayOnlyTextBoxes;
-	std::vector <ImageBox*>		mpImageBoxes;
-	std::vector <ShapeBox*>		mpShapeBoxes;
-	std::vector <HealthBox*>	mpHealthBoxes;
-	std::vector <UIElement*>	mpElems;
-	std::vector <UIBlock*>		mpHoverBlocks;
+	std::vector <TextBox*>		mvpAllSelectableTextBoxes;
+	std::vector <TextBox*>		mvpAllDisplayOnlyTextBoxes;
+	std::vector <ImageBox*>		mvpImageBoxes;
+	std::vector <ShapeBox*>		mvpShapeBoxes;
+	std::vector <HealthBox*>	mvpHealthBoxes;
+	std::vector <UIElement*>	mvpElems;
+	std::vector <UIBlock*>		mvpHoverBlocks;
 	bool						mSetUp = false;
 
 	~MenuPage();
 
 	void preTick();
 
-	void addBox(TextBox* pTextBox, bool selectable, UIBlock* pBlock);
-	void addBox(TextBox* pTextBox, bool selectable);
+	void addBox(TextBox* pTextBox, const bool selectable, UIBlock* pBlock);
+	void addBox(TextBox* pTextBox, const bool selectable);
 	void addBox(ImageBox* pTextBox, UIBlock* pBlock);
 	void addBox(ImageBox* pTextBox);
 	void addBox(ShapeBox* pTextBox, UIBlock* pBlock);
@@ -47,11 +51,21 @@ public:
 
 	void setCurSelectedTextBox(TextBox* pTextBox);
 
+	void setSelectedMouseTextbox(const Hitbox& mouseHitbox);
+
+	void setMouseTextbox(const Hitbox& mouseHitbox);
+
 	TextBox* getCurTextBox() const;
 
 	TextBox* getCurSelectedTextBox() const;
 
 	bool curTextBoxChange();
+
+	void setToolTip(const int count, const Vect2& toolTipLoc);
+
+	UIBlock* getToolTip();
+
+	bool getToolTipChange() const;
 
 	std::vector<SDL_Texture*> getCurTextBoxTextures() const;
 
@@ -63,12 +77,16 @@ public:
 
 	void setDefaultSelectedBox();
 
-	void updateTextScaling(FontSizeChart& fontSizeChart, const float textScaling, SDL_Renderer* pRenderer);
+	void updateTextScaling(FontSizeChart& fontSizeChart, SDL_Renderer* pRenderer);
 
 	void adjustBlocks();
 
 	void deleteBlock(UIBlock* pBlock);
 
+	void printPage(const ScreenObject& screen);
+
 private:
 	int getCurTextBoxIndex() const;
+
+	TextBox* returnMouseTextBox(const Hitbox& mouseHitbox);
 };

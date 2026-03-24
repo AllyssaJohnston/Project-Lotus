@@ -84,46 +84,21 @@ struct KeyboardData
 	bool	        mKeyState[(int)EKeyboardInput_MAX];
 	int 	        mKeyStateRepeat[(int)EKeyboardInput_MAX];
 	std::string		mCurKeysString;
+
+	void getInput();
 };
 
 enum EDirection 
 {
 	EDirection_INVALID = -1,
-	EDirection_LEFT,
-	EDirection_RIGHT,
-	EDirection_UP,
-	EDirection_DOWN,
-	EDirection_NONE,
-	EDirection_ALL,
+	EDirection_LEFT, EDirection_RIGHT,
+	EDirection_UP,   EDirection_DOWN,
+	EDirection_NONE, EDirection_ALL,
 	EDirection_MAX
 };
 
+std::string directionToString(EDirection dir);
 
-// Types of Hitbox Edges
-enum EEntityEdgeType
-{
-	EEntityEdgeType_INVALID = -1,
-	EEntityEdgeType_NEUTRAL,
-	EEntityEdgeType_NON_EXISTENT,
-	EEntityEdgeType_HAZARDOUS,
-	EEntityEdgeType_SPIKEY,
-	EEntityEdgeType_BURNING,
-	EEntityEdgeType_ELECTRIC,
-	EEntityEdgeType_SLIPPERY,
-	EEntityEdgeType_STICKY,
-	EEntityEdgeType_ICY,
-	EEntityEdgeType_MAGNETIC,
-	EEntityEdgeType_BOUNCY,
-	EEntityEdgeType_MOVEABLE,
-	EEntityEdgeType_CRUSHABLE,
-	EEntityEdgeType_CRUMBLING,
-	EEntityEdgeType_TELEPORTER,
-	EEntityEdgeType_LOCKED,
-	EEntityEdgeType_WEIGHT_SENSITIVE,
-	EEntityEdgeType_WALL_JUMPABLE,
-	EEntityEdgeType_GRABBING,
-	EEntityEdgeType_MAX
-};
 
 
 enum EGameState
@@ -158,12 +133,39 @@ enum EMiniGameState
 	EMiniGameState_MAX
 };
 
-static const std::vector<EMiniGameState> allMiniStates = { EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT, EMiniGameState_PLAYER_MOVE_CHARACTER, EMiniGameState_PLAYER_WAIT_FOR_ACTION_INPUT,
+static const std::vector<EMiniGameState> vAllMiniStates = { EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT, EMiniGameState_PLAYER_MOVE_CHARACTER, EMiniGameState_PLAYER_WAIT_FOR_ACTION_INPUT,
 		EMiniGameState_PLAYER_WAIT_FOR_ATTACK_OPTION_INPUT, EMiniGameState_PLAYER_WAIT_FOR_ATTACK_DIRECTION_INPUT, EMiniGameState_PLAYER_WAIT_FOR_ATTACK_TILE_INPUT,
 		EMiniGameState_PLAYER_WAIT_FOR_ATTACK_CHARACTER_INPUT, EMiniGameState_PLAYER_COMPLETE_ACTION_ATTACK, EMiniGameState_PLAYER_COMPLETE_ACTION_DEFEND, EMiniGameState_PLAYER_COMPLETE_ACTION_HEAL,
 		EMiniGameState_ENEMY_MOVE_CHARACTER, EMiniGameState_ENEMY_TAKE_ACTION, EMiniGameState_CHARACTER_STUNNED, EMiniGameState_BUFFER };
 
 bool isWaitForInput(EMiniGameState state);
+
+
+// Types of Hitbox Edges
+enum EEntityEdgeType
+{
+	EEntityEdgeType_INVALID = -1,
+	EEntityEdgeType_NEUTRAL,
+	EEntityEdgeType_NON_EXISTENT,
+	EEntityEdgeType_HAZARDOUS,
+	EEntityEdgeType_SPIKEY,
+	EEntityEdgeType_BURNING,
+	EEntityEdgeType_ELECTRIC,
+	EEntityEdgeType_SLIPPERY,
+	EEntityEdgeType_STICKY,
+	EEntityEdgeType_ICY,
+	EEntityEdgeType_MAGNETIC,
+	EEntityEdgeType_BOUNCY,
+	EEntityEdgeType_MOVEABLE,
+	EEntityEdgeType_CRUSHABLE,
+	EEntityEdgeType_CRUMBLING,
+	EEntityEdgeType_TELEPORTER,
+	EEntityEdgeType_LOCKED,
+	EEntityEdgeType_WEIGHT_SENSITIVE,
+	EEntityEdgeType_WALL_JUMPABLE,
+	EEntityEdgeType_GRABBING,
+	EEntityEdgeType_MAX
+};
 
 enum EEntityCharacterTypes
 {
@@ -307,7 +309,5 @@ void addToListIfUnique(std::vector<T*>& list, T* elementToAdd)
 	}
 	list.push_back(elementToAdd);
 }
-
-std::string directionToString(EDirection dir);
 
 std::string floatDecimalToString(float num);

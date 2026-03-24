@@ -61,7 +61,6 @@ enum EUIBoxValueToDisplay
 	EUIBoxValueToDisplay_MOVEMENT_RIGHT_KEY,
 	EUIBoxValueToDisplay_PROJECTILE_HORIZONTAL_KEY,
 	EUIBoxValueToDisplay_PROJECTILE_VERTICAL_KEY,
-	EUIBoxValueToDisplay_DOUBLE_JUMP_KEY,
 	EUIBoxValueToDisplay_SLASH_KEY,
 
 	EUIBoxValueToDisplay_TEXT_SIZE_FACTOR,
@@ -158,11 +157,11 @@ struct UIBoxData
 	ECombatAttackCategoryType		mAttackCategory				= ECombatAttackCategoryType_INVALID;
 	EDirection						mAttackDirection			= EDirection_INVALID;
 	EUIBoxType						mType						= EUIBoxType_INVALID;
-	std::vector <EMiniGameState>	mMiniGameStateWhenToShowList;
+	std::vector <EMiniGameState>	mvMiniGameStateWhenToShowList;
 
 	UIBoxData() { ; }
 	UIBoxData(EUIBoxValueToDisplay gameStatToDisplay, int combatCharacterIndex, bool showDuringAllCharacters, int attackNum, ECombatAttackCategoryType attackCategory, 
-			EUIBoxType mType, std::vector <EMiniGameState>& miniGameStateWhenToShowList);
+			EUIBoxType mType, std::vector <EMiniGameState>& vMiniGameStateWhenToShowList);
 };
 
 struct UIPositionInfo

@@ -135,14 +135,14 @@ void MiniGameStateManager::undo()
 	mData.mTicksSinceUndo = 0;
 }
 
-void MiniGameStateManager::printBoard(ScreenObject& screenObject)
+void MiniGameStateManager::printBoard(const ScreenObject& screenObject)
 {
 	updateTileColors();
-	mWorldData.getStage()->mGrid.printGrid(screenObject.mpRenderer, screenObject.mGameScreenToGameLevelChunkRatio);
+	mWorldData.getStage()->mGrid.printGrid(screenObject);
 	printCharacters(screenObject);
 }
 
-void MiniGameStateManager::printCharacters(ScreenObject& screenObject)
+void MiniGameStateManager::printCharacters(const ScreenObject& screenObject)
 {
 	CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 	// characters in play
@@ -151,13 +151,7 @@ void MiniGameStateManager::printCharacters(ScreenObject& screenObject)
 	std::sort(pCharactersInPrintOrder.begin(), pCharactersInPrintOrder.end(), SortCharacterByTileRow());
 	for (CombatCharacter* pCurCombatCharacter : pCharactersInPrintOrder)
 	{
-		// center x and align with bottom
-		float printX = (float)pCurCombatCharacter->mCombatMovementManager.mHitbox.getTopLeft().getX() * screenObject.mGameScreenToGameLevelChunkRatio;
-		float printY = (float)pCurCombatCharacter->mCombatMovementManager.mHitbox.getTopLeft().getY() * screenObject.mGameScreenToGameLevelChunkRatio;
-		float printWidth  = (float)pCurCombatCharacter->mCombatMovementManager.mHitbox.getWidth()  * screenObject.mGameScreenToGameLevelChunkRatio;
-		float printHeight = (float)pCurCombatCharacter->mCombatMovementManager.mHitbox.getHeight() * screenObject.mGameScreenToGameLevelChunkRatio;
-
-		SDL_FRect curEntityPositionToPrintTo = { printX, printY, printWidth, printHeight };
+		SDL_FRect curEntityPositionToPrintTo = hitboxToScreenRect(pCurCombatCharacter->mCombatMovementManager.mHitbox, screenObject);
 		SDL_RenderTextureRotated(screenObject.mpRenderer, pCurCombatCharacter->mModel.getTexture(), NULL, &curEntityPositionToPrintTo, NULL, NULL, SDL_FLIP_NONE);
 	}
 
@@ -168,12 +162,7 @@ void MiniGameStateManager::printCharacters(ScreenObject& screenObject)
 	for (CombatCharacter* pCurCombatCharacter : pCharactersInPrintOrder)
 	{
 		// center x and align with bottom
-		float printX = (float)pCurCombatCharacter->mCombatMovementManager.mHitbox.getTopLeft().getX() * screenObject.mGameScreenToGameLevelChunkRatio;
-		float printY = (float)pCurCombatCharacter->mCombatMovementManager.mHitbox.getTopLeft().getY() * screenObject.mGameScreenToGameLevelChunkRatio;
-		float printWidth = (float)pCurCombatCharacter->mCombatMovementManager.mHitbox.getWidth() * screenObject.mGameScreenToGameLevelChunkRatio;
-		float printHeight = (float)pCurCombatCharacter->mCombatMovementManager.mHitbox.getHeight() * screenObject.mGameScreenToGameLevelChunkRatio;
-
-		SDL_FRect curEntityPositionToPrintTo = { printX, printY, printWidth, printHeight };
+		SDL_FRect curEntityPositionToPrintTo = hitboxToScreenRect(pCurCombatCharacter->mCombatMovementManager.mHitbox, screenObject);
 		Uint8 setAlpha = SDL_SetTextureAlphaMod(pCurCombatCharacter->mModel.getTexture(), alpha);
 		SDL_RenderTextureRotated(screenObject.mpRenderer, pCurCombatCharacter->mModel.getTexture(), NULL, &curEntityPositionToPrintTo, NULL, NULL, SDL_FLIP_NONE);
 		SDL_SetTextureAlphaMod(pCurCombatCharacter->mModel.getTexture(), 255); // set it back so that it doesn't stay at 50% forever

@@ -3,27 +3,74 @@
 
 
 
-
-void drawCircle(const SDL_Color& color, const Vect2& center, int radius, const ScreenObject& screen)
+void printBlock(const UIBlock& block, const ScreenObject& screen)
 {
-	SDL_Renderer* pRenderer = screen.mpRenderer;
-
-	float actualCenterX = center.getX() * screen.mGameScreenToGameLevelChunkRatio;
-	float actualCenterY = center.getY() * screen.mGameScreenToGameLevelChunkRatio;
-	float actualRadius = radius * screen.mGameScreenToGameLevelChunkRatio;
-
-
-	for (int degrees = 0; degrees < 360; degrees++)
+	if (block.mBackgroundColor.a != 0)
 	{
-		for (int curRadius = 0; curRadius < actualRadius; curRadius++)
+		drawRect(block.mHitbox, block.mBackgroundColor, screen);
+	}
+}
+
+void printTextBox(const TextBox& textBox, const ScreenObject& screen)
+{	
+	const Hitbox& hitbox = *textBox.mpCurHitbox;
+	
+	// outline box
+	const SDL_Color& curOutlineColor = textBox.getOutlineColor();
+	if (textBox.mOutlineWidth != 0 && curOutlineColor.a != 0)
+	{
+		drawRect(hitbox, curOutlineColor, screen);
+	}
+
+	// background box
+	const SDL_Color& curTextBoxColor = textBox.getTextBoxColor();
+	if (curTextBoxColor.a != 0)
+	{
+		if (textBox.mOutlineWidth == 0)
 		{
-			float radians = (float)degToRad(degrees);
-			float curX = actualCenterX + (cos(radians) * curRadius);
-			float curY = actualCenterY + (sin(radians) * curRadius);
-			float alpha = (actualRadius - curRadius) / actualRadius;
-			SDL_SetRenderDrawColor(pRenderer, color.r, color.g, color.b, Uint8(alpha));
-			SDL_RenderPoint(pRenderer, curX, curY);
+			drawRect(hitbox, curTextBoxColor, screen);
+		}
+		else
+		{
+			drawRect(Hitbox(Vect2(hitbox.getTopLeft().getX() + textBox.mOutlineWidth, hitbox.getTopLeft().getY() + textBox.mOutlineWidth), hitbox.getWidth() - 2 * textBox.mOutlineWidth, hitbox.getHeight() - 2 * textBox.mOutlineWidth), curTextBoxColor, screen);
+		}
+	}
+
+	// text
+	for (int i = 0; i < (*(textBox.mvpCurTextures)).size(); i++)
+	{
+		const Hitbox& curLineBox = (*(textBox.mvpCurLineHitboxes))[i];
+		SDL_FRect destinationText = hitboxToScreenRect(curLineBox, screen);
+		SDL_RenderTexture(screen.mpRenderer, (*(textBox.mvpCurTextures))[i], NULL, &destinationText);
+	}
+}
+
+void printImageBox(const ImageBox& imageBox, const ScreenObject& screen)
+{
+	SDL_FRect rect = hitboxToScreenRect(*imageBox.mpCurHitbox, screen);
+	const int rotation = imageBox.mRotation;
+
+	SDL_RenderTextureRotated(screen.mpRenderer, imageBox.mImageObject.getTexture(), NULL, &rect, rotation, NULL, SDL_FLIP_NONE);
+}
+
+void printShapeBox(const ShapeBox& shapeBox, const ScreenObject& screen)
+{
+	if (shapeBox.mColor.a != 0)
+	{
+		const Hitbox& hitbox = *shapeBox.mpCurHitbox;
+		switch (shapeBox.mShapeType)
+		{
+		case EShapeBoxClass_CIRCLE: drawCircle(shapeBox.mColor, hitbox.getCenter(), hitbox.getWidth() / 2, screen); break;
+		case EShapeBoxClass_RECT:   drawRect(hitbox, shapeBox.mColor, screen);										break;
+		default:
+			SDL_assert(false);
 		}
 	}
 }
 
+void printHealthBox(const HealthBox& healthBox, const ScreenObject& screen)
+{
+	printShapeBox(healthBox.mBoundingBox, screen);
+	printShapeBox(healthBox.mHealthLeftBox, screen);
+	printTextBox(healthBox.mHealthText, screen);
+}

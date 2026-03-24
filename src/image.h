@@ -23,19 +23,19 @@ public:
 	int          mImageOffsetY = 0;
 
 	ImageObject() { ; }
-	ImageObject(const std::string& fileName, int maxWidth, int maxHeight, EHowToDetermineWidthHeight howToDetermineWidthHeight);
-	ImageObject(const std::string& fileName, float imageRatio);
+	ImageObject(const std::string& fileName, const int maxWidth, const int maxHeight, const EHowToDetermineWidthHeight howToDetermineWidthHeight);
+	ImageObject(const std::string& fileName, const float imageRatio);
 
 	~ImageObject();
 
-	void setupImageObject(const std::string& fileName, int maxWidth, int maxHeight, EHowToDetermineWidthHeight howToDetermineWidthHeight);
-	void setupImageObject(const std::string& fileName, float imageRatio);
+	void setupImageObject(const std::string& fileName, const int maxWidth, const int maxHeight, const EHowToDetermineWidthHeight howToDetermineWidthHeight);
+	void setupImageObject(const std::string& fileName, const float imageRatio);
 
 	SDL_Surface* getSurface() const;
 
 	float getHalfIdealImageWidth() const;
 	float getHalfIdealImageHeight() const;
-
+	 
 	float getImageRatioUsed() const;
 
 	void setTexture(SDL_Texture* texture);
@@ -48,8 +48,8 @@ public:
 
 struct ImageAsset
 {
-	SDL_Surface* mSurface = nullptr;
-	SDL_Texture* mTexture = nullptr;
+	SDL_Surface* mpSurface = nullptr;
+	SDL_Texture* mpTexture = nullptr;
 	std::string mFileName;
 
 	~ImageAsset();
@@ -58,9 +58,12 @@ struct ImageAsset
 class AssetManager
 {
 private:
-	static std::list<ImageAsset> mImageAssets;
+	static std::list<ImageAsset> mlImageAssets;
 
 public:
+
 	static SDL_Surface* getSurfaceFromFile(const std::string& fileName);
-	static SDL_Texture* getTextureFromSurface(SDL_Renderer* pRenderer, const SDL_Surface* surface);
+	static SDL_Texture* getTextureFromSurface(SDL_Renderer* pRenderer, const SDL_Surface* pSurface);
+
+	static void destroyAssets();
 };

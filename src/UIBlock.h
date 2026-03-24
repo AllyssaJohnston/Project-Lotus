@@ -5,48 +5,48 @@
 class UIBlock : public UIElement
 {
 public:
-	std::string				mName;
-	std::vector<UIElement*>	mpSubElems; // more blocks or ui boxes
+	const std::string		mName;
+	std::vector<UIElement*>	mvpSubElems; // more blocks or ui boxes
 	Hitbox					mHitbox;	// for entire block
 	
-	SDL_Color				mBackgroundColor;
+	const SDL_Color			mBackgroundColor;
 	
 private:
-	bool mLimitByRows;
-	int  mLimit			= -1;
+	const bool mLimitByRows;
+	const int  mLimit	= -1;
 	int  mNumRows		= -1;
 	int  mNumCols		= -1;
 
-	std::vector<int> mRowHeights;
-	std::vector<int> mColWidths;
+	std::vector<int> mvRowHeights;
+	std::vector<int> mvColWidths;
 
-	int  mSpacing = 0;
+	const int  mSpacing = 0;
 
 	bool   mFillWidth = false;
 	bool   mFillHeight = false;
 
 	Vect2  mAnchorPoint;
 
-	EDirection mGrowthDirectionHorizontal = EDirection_INVALID;
-	EDirection mGrowthDirectionVertical = EDirection_INVALID;
+	const EDirection mGrowthDirectionHorizontal = EDirection_INVALID;
+	const EDirection mGrowthDirectionVertical = EDirection_INVALID;
 
 public:
 	// HEAD BLOCK
-	UIBlock(Hitbox hitbox, EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, EDirection growthDirectionH, EDirection growthDirectionV,
-		bool limitByRows, int limit, bool fillWidth, bool fillHeight, Edges margins, int spacing, SDL_Color backgroundColor, std::string name);
+	UIBlock(const Hitbox hitbox, const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const EDirection growthDirectionH, const EDirection growthDirectionV,
+		const bool limitByRows, const int limit, const bool fillWidth, const bool fillHeight, const Edges margins, const int spacing, const SDL_Color backgroundColor, const std::string name);
 
 	// SUB BLOCKS
-	UIBlock(int maxWidth, int maxHeight, EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, EDirection growthDirectionH, EDirection growthDirectionV,
-		bool limitByRows, int limit, bool fillWidth, bool fillHeight, Edges margins, int spacing, SDL_Color backgroundColor, std::string name);
+	UIBlock(const int maxWidth, const int maxHeight, const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const EDirection growthDirectionH, const EDirection growthDirectionV,
+		const bool limitByRows, const int limit, const bool fillWidth, const bool fillHeight, const Edges margins, const int spacing, const SDL_Color backgroundColor, const std::string name);
 
 	// SUB BLOCKS (no max width or height, ok with parent block with max width and height)
-	UIBlock(EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, EDirection growthDirectionH, EDirection growthDirectionV,
-		bool limitByRows, int limit, Edges margins, int spacing, SDL_Color backgroundColor, std::string name);
+	UIBlock(const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const EDirection growthDirectionH, const EDirection growthDirectionV,
+		const bool limitByRows, const int limit, const Edges margins, const int spacing, const SDL_Color backgroundColor, const std::string name);
 
 
 	~UIBlock();
 
-	void updateAnchor(Vect2 nextAnchor);
+	void updateAnchor(const Vect2 nextAnchor);
 
 	Hitbox& getHitbox() override;
 
@@ -69,13 +69,13 @@ public:
 	void getAllElems(std::vector<UIElement*>& list);
 
 private:
-	void constructBlock(Hitbox hitbox, EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, Edges margins);
+	void constructBlock(const Hitbox hitbox, const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const Edges margins);
 
 	void updatePosFromBlockSpace(const Hitbox& blockSpace) override;
 
-	void getAllBoxesInternal(std::vector<UIBox*>& list);
+	void getAllBoxesInternal(std::vector<UIBox*>& vpList);
 
-	void getAllElemsInternal(std::vector<UIElement*>& list);
+	void getAllElemsInternal(std::vector<UIElement*>& vpList);
 
 	int getIndexOfFirstActiveElem();
 

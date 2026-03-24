@@ -8,9 +8,7 @@
 #include "movementManager.h"
 #include "entity.h"
 #include "projectilePresets.h"
-
-#define degToRad(angleDegrees) ((float)(angleDegrees) * M_PI / 180.0f)
-#define radToDeg(angleRadians) ((float)(angleRadians) * 180.0f / M_PI)
+#include "uiHelpers.h"
 
 int getEntityDistance(Entity& entity, const Entity& otherEntity, const Hitbox& slashHitbox, int degrees);
 

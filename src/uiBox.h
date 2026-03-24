@@ -37,8 +37,8 @@ public:
 	ETextBoxFunction	mFunction				= ETextBoxFunction_INVALID;
 	std::string			mMessage				= "invalid";
 
-	std::vector<SDL_Texture*>* mpCurTextures	= nullptr;
-	std::vector<Hitbox>* mpCurLineHitboxes		= nullptr;
+	std::vector<SDL_Texture*>* mvpCurTextures	= nullptr;
+	std::vector<Hitbox>* mvpCurLineHitboxes		= nullptr;
 
 	int	mOutlineWidth = 0;
 
@@ -48,28 +48,26 @@ private:
 	ETextBoxState mState = ETextBoxState_NORMAL;
 	bool mHighlighted = false;
 
-	const char* mFontFile;
-	TTF_Font*	mpStandardFont		= nullptr;
-	TTF_Font*	mpHighlightedFont	= nullptr;
+	const char* mvFontFile;
 	int			mStandardFontSize		= -1;
 	int			mHighlightedFontSize	= -1;
 	int			mOrgStandardFontSize	= -1;
 	int			mOrgHighlightedFontSize = -1;
 	int			mMaxFontSizeGivenText = FontSizeChart::mMinFontSize;
 
-	std::vector <std::string> mTextLines;
+	std::vector <std::string> mvTextLines;
 
 	const int mOrgMaxWidth;
 	const int mOrgMaxHeight;
 
 	Hitbox mStandardHitbox = Hitbox();
 	Hitbox mHighlightedHitbox = Hitbox();
-	std::vector<Hitbox> mCurLineStandardHitboxes;
-	std::vector<Hitbox> mCurLineHighlightedHitboxes;
+	std::vector<Hitbox> mvCurLineStandardHitboxes;
+	std::vector<Hitbox> mvCurLineHighlightedHitboxes;
 
-	std::vector<SDL_Texture*> mpStandardTextures;
-	std::vector<SDL_Texture*> mpHighlightedTextures;
-	std::vector<SDL_Texture*> mpDisabledTextures;
+	std::vector<SDL_Texture*> mvpStandardTextures;
+	std::vector<SDL_Texture*> mvpHighlightedTextures;
+	std::vector<SDL_Texture*> mvpDisabledTextures;
 
 	SDL_Color mStandardTextColor;
 	SDL_Color mHighlightedTextColor;
@@ -86,7 +84,7 @@ private:
 
 public:
 	TextBox(const TextBoxPreset preset, ETextBoxFunction textBoxFunction, const UIPositionInfo positionInfo,
-		const char* fileName, const TextBoxSizeInfo sizeInfo, const TextBoxColorInfo colorInfo);
+		const char* vFileName, const TextBoxSizeInfo sizeInfo, const TextBoxColorInfo colorInfo);
 
 	~TextBox();
 
@@ -103,9 +101,9 @@ public:
 
 	bool getIsHighlighted() const;
 
-	void changeIsHighlighted(bool highlighted);
+	void changeIsHighlighted(const bool highlighted);
 
-	void changeIsDisabled(bool disabled);
+	void changeIsDisabled(const bool disabled);
 
 
 	std::vector<SDL_Texture*> getTextBoxTexture() const;
@@ -122,8 +120,8 @@ public:
 	void updatePosFromBlockSpace(const Hitbox& blockSpace) override;
 
 private:
-	SDL_Point getTextRenderSize(int line) const;
-	SDL_Point getTextRenderSize(int line, bool isHighlighted) const;
+	SDL_Point getTextRenderSize(const int line) const;
+	SDL_Point getTextRenderSize(const int line, const bool isHighlighted) const;
 
 	void changeState(ETextBoxState state);
 
@@ -137,7 +135,7 @@ private:
 
 	void updateTextLines(const std::string text, FontSizeChart& fontSizeChart);
 
-	void updateHitboxesInternal(bool isHighlighted, Hitbox& hitbox, std::vector<Hitbox>& hitboxes);
+	void updateHitboxesInternal(const bool isHighlighted, Hitbox& hitbox, std::vector<Hitbox>& vHitboxes);
 
 	void deleteTextures();
 };

@@ -33,16 +33,14 @@ struct GameInstance
 	MiniGameStateManager			mMiniGameStateManager = MiniGameStateManager(mKeyboardData, mMiniGameWorldData);
 
 	// MANAGERS
-	SettingsManager					mSettingsManager;
 	FontSizeChart					mFontSizeChart;
 
-	MenuManager						mMenuManager = MenuManager(mScreen, mSettingsManager, mFontSizeChart);
+	MenuManager						mMenuManager = MenuManager(mScreen, mFontSizeChart);
 	MenuDataController				mMenuDataController = MenuDataController(mMenuManager, mWorldData, mMiniGameStateManager.mData, mMiniGameWorldData,
-																			 mScreen, mSettingsManager, mFontSizeChart, mKeyboardData);
+																			 mScreen, mFontSizeChart, mKeyboardData);
 
 	GameStateManager				mGameStateManager = GameStateManager(mKeyboardData, mWorldData, mMenuManager, mMenuDataController, 
-																		mSettingsManager, mCollisionManager, mSlashManager,
-																		mMiniGameStateManager);
+																		 mCollisionManager, mSlashManager, mMiniGameStateManager);
 	
 	GameInstance();
 	~GameInstance() { ; }

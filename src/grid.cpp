@@ -89,14 +89,11 @@ void Grid::resetAllTilesModes(ECombatTileMode tileMode)
 
 bool Grid::isLegalCoords(int row, int col) const { return (row >= 0 and row < mNumRows and col >= 0 and col < mNumCols); }
 
-void Grid::printGrid(SDL_Renderer* pRenderer, float gameScreenToGameLevelChunkRatio) const
+void Grid::printGrid(const ScreenObject& screen) const
 {
     for (Tile* pCurTile : mpTiles)
     {
-        SDL_Color& curColor = pCurTile->mCurColor;
-        SDL_FRect curTileRect {float(pCurTile->mHitbox.getTopLeft().getX()) * gameScreenToGameLevelChunkRatio, float(pCurTile->mHitbox.getTopLeft().getY()) * gameScreenToGameLevelChunkRatio, float(pCurTile->mHitbox.getWidth()) * gameScreenToGameLevelChunkRatio, float(pCurTile->mHitbox.getHeight()) * gameScreenToGameLevelChunkRatio};
-        SDL_SetRenderDrawColor(pRenderer, curColor.r, curColor.g, curColor.b, curColor.a);
-        SDL_RenderFillRect(pRenderer, &curTileRect);
+        drawRect(pCurTile->mHitbox, pCurTile->mCurColor, screen);
     }
 }
 

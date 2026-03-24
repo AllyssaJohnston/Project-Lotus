@@ -11,8 +11,6 @@ void GameInstance::tick() { mGameStateManager.tick(); }
 
 void GameInstance::postTick()
 {
-	mSettingsManager.mLastTextScale = mSettingsManager.mTextScale;
+	SettingsManager::lastTextScale = SettingsManager::textScale;
 	mGameStateManager.postTick();
 }
-
-

@@ -32,9 +32,9 @@ public:
 
     void undo();
 
-    void printBoard(ScreenObject& screenObject);
+    void printBoard(const ScreenObject& screenObject);
 
-    void printCharacters(ScreenObject& screenObject);
+    void printCharacters(const ScreenObject& screenObject);
 
     void updateTileColors();
 

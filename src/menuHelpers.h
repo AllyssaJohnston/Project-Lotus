@@ -9,6 +9,7 @@
 #include "settingsManager.h"
 #include "worldData.h"
 #include "screen.h"
+#include "uiHelpers.h"
 
 enum EMenuPageType
 {
@@ -19,4 +20,15 @@ enum EMenuPageType
 	EMenuPageType_MAX
 };
 
-void drawCircle(const SDL_Color& color, const Vect2& center, int radius, const ScreenObject& screen);
+
+
+
+void printBlock(const UIBlock& block, const ScreenObject& screen);
+
+void printTextBox(const TextBox& textBox, const ScreenObject& screen);
+
+void printImageBox(const ImageBox& iamgeBox, const ScreenObject& screen);
+
+void printShapeBox(const ShapeBox& shapeBox, const ScreenObject& screen);
+
+void printHealthBox(const HealthBox& healthBox, const ScreenObject& screen);

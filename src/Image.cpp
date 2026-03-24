@@ -1,34 +1,30 @@
 #include "image.h"
 
-std::list<ImageAsset> AssetManager::mImageAssets;
+std::list<ImageAsset> AssetManager::mlImageAssets;
 
-ImageObject::ImageObject(const std::string& fileName, int maxWidth, int maxHeight, EHowToDetermineWidthHeight howToDetermineWidthHeight)
+ImageObject::ImageObject(const std::string& fileName, const int maxWidth, const int maxHeight, const EHowToDetermineWidthHeight howToDetermineWidthHeight)
 		{ setupImageObject(fileName, maxWidth, maxHeight, howToDetermineWidthHeight); }
 
-ImageObject::ImageObject(const std::string& fileName, float imageRatio) { setupImageObject(fileName, imageRatio); }
+ImageObject::ImageObject(const std::string& fileName, const float imageRatio) { setupImageObject(fileName, imageRatio); }
 
-ImageObject::~ImageObject()
+ImageObject::~ImageObject() // asset manager is in charge of deleting the surfaces
 {
 	mpSurface = nullptr;
 	mpTexture = nullptr;
 }
 
-void ImageObject::setupImageObject(const std::string& fileName, int maxWidth, int maxHeight, EHowToDetermineWidthHeight howToDetermineWidthHeight)
+void ImageObject::setupImageObject(const std::string& fileName, const int maxWidth, const int maxHeight, const EHowToDetermineWidthHeight howToDetermineWidthHeight)
 {
 	std::string filePath =  "./ArtFiles/" + fileName;
 	mpSurface = AssetManager::getSurfaceFromFile(filePath);
-	if (mpSurface == NULL) 
-	{
-		SDL_assert(mpSurface);
-	}
+	SDL_assert(mpSurface);
 
 	if (howToDetermineWidthHeight == EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO) 
 	{
-		float imageRatio = getBestImageRatio(mpSurface, maxWidth, maxHeight);
-		mImageRatioUsed  = imageRatio;
+		mImageRatioUsed  = getBestImageRatio(mpSurface, maxWidth, maxHeight);
 
-		mIdealImageWidth  = int(mpSurface->w / imageRatio);
-		mIdealImageHeight = int(mpSurface->h / imageRatio);
+		mIdealImageWidth  = int(mpSurface->w / mImageRatioUsed);
+		mIdealImageHeight = int(mpSurface->h / mImageRatioUsed);
 	}
 	else if (howToDetermineWidthHeight == EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT)
 	{
@@ -39,17 +35,7 @@ void ImageObject::setupImageObject(const std::string& fileName, int maxWidth, in
 	else if (EHowToDetermineWidthHeight_CHUNK_IMAGES)
 	{
 		//chunk
-		float imageRatio;
-
-		if (maxWidth > maxHeight)
-		{
-			imageRatio = float(mpSurface->h) / float(maxHeight);
-		}
-		else
-		{
-			imageRatio = float(mpSurface->w) / float(maxWidth);
-		}
-
+		float imageRatio = (maxWidth > maxHeight) ? float(mpSurface->h) / float(maxHeight) : float(mpSurface->w) / float(maxWidth);
 		mIdealImageWidth  = int(mpSurface->w / imageRatio);
 		mIdealImageHeight = int(mpSurface->h / imageRatio);
 
@@ -70,17 +56,16 @@ void ImageObject::setupImageObject(const std::string& fileName, int maxWidth, in
 	}
 }
 
-void ImageObject::setupImageObject(const std::string& fileName, float imageRatio)
+void ImageObject::setupImageObject(const std::string& fileName, const float imageRatio)
 {
 	std::string filePath =  "./ArtFiles/" + fileName;
 	mpSurface = AssetManager::getSurfaceFromFile(filePath);
-	if (mpSurface == NULL) 
+	SDL_assert(mpSurface);
+	if (mpSurface)
 	{
-		SDL_assert(mpSurface);
+		mIdealImageWidth	= int(mpSurface->w / imageRatio);
+		mIdealImageHeight	= int(mpSurface->h / imageRatio);
 	}
-
-	mIdealImageWidth  = int(mpSurface->w / imageRatio);
-	mIdealImageHeight = int(mpSurface->h / imageRatio);
 }
 
 SDL_Surface* ImageObject::getSurface() const { return mpSurface; }
@@ -91,7 +76,7 @@ float ImageObject::getHalfIdealImageHeight() const { return float(mIdealImageHei
 
 float ImageObject::getImageRatioUsed() const { return mImageRatioUsed; }
 
-void ImageObject::setTexture(SDL_Texture* texture) { mpTexture = texture; }
+void ImageObject::setTexture(SDL_Texture* pTexture) { mpTexture = pTexture; }
 
 void ImageObject::setUpTexture(SDL_Renderer* pRenderer) { setTexture(AssetManager::getTextureFromSurface(pRenderer, mpSurface)); }
 
@@ -106,52 +91,60 @@ void ImageObject::setImageOffset(int imageOffsetX, int imageOffsetY)
 
 ImageAsset::~ImageAsset()
 {
-	mSurface = nullptr;
-	mTexture = nullptr;
+	mpSurface = nullptr;
+	mpTexture = nullptr;
 }
+
 
 
 SDL_Surface* AssetManager::getSurfaceFromFile(const std::string& fileName)
 {
-	for (ImageAsset& iter : mImageAssets)
+	for (ImageAsset& asset : mlImageAssets)
 	{
-		if (fileName == iter.mFileName)
+		if (fileName == asset.mFileName)
 		{	
-			return iter.mSurface;;
+			return asset.mpSurface;
 		}
 	}
 
-	SDL_Surface* surface = SDL_LoadBMP(fileName.c_str());
-	if (surface == NULL)
+	SDL_Surface* pSurface = SDL_LoadBMP(fileName.c_str());
+	if (pSurface == NULL)
 	{
 		const char* theError = SDL_GetError();
-		SDL_assert(surface);
+		SDL_assert(pSurface);
 	}
-	ImageAsset imageAsset = { surface, nullptr, fileName };
-	mImageAssets.push_front(imageAsset);
-	return surface;
+	ImageAsset imageAsset = { pSurface, nullptr, fileName };
+	mlImageAssets.push_front(imageAsset);
+	return pSurface;
 }
 
-SDL_Texture* AssetManager::getTextureFromSurface(SDL_Renderer* pRenderer, const SDL_Surface* surface)
+SDL_Texture* AssetManager::getTextureFromSurface(SDL_Renderer* pRenderer, const SDL_Surface* pSurface)
 {
-	for (ImageAsset& iter : mImageAssets)
+	for (ImageAsset& asset : mlImageAssets)
 	{
-		if (surface == iter.mSurface)
+		if (pSurface == asset.mpSurface)
 		{
 			//Check see if it has a texture yet
-			if (iter.mTexture == nullptr)
+			if (asset.mpTexture == nullptr)
 			{
-				iter.mTexture = SDL_CreateTextureFromSurface(pRenderer, iter.mSurface);
-				if (iter.mTexture == nullptr)
+				asset.mpTexture = SDL_CreateTextureFromSurface(pRenderer, asset.mpSurface);
+				if (asset.mpTexture == nullptr)
 				{
 					const char* theError = SDL_GetError();
-					SDL_assert(iter.mTexture);
+					SDL_assert(asset.mpTexture);
 				}
 			}
-			return iter.mTexture;
+			return asset.mpTexture;
 		}
 	}
-
 	return nullptr;
 }
 
+void AssetManager::destroyAssets()
+{
+	for (ImageAsset& iter : mlImageAssets)
+	{
+		SDL_DestroySurface(iter.mpSurface);
+		SDL_DestroyTexture(iter.mpTexture);
+	}
+}

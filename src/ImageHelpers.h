@@ -2,7 +2,7 @@
 #include <SDL3/SDL.h>
 #include "helpers.h"
 
-float getBestImageRatio(SDL_Surface* surface, int maxWidth, int maxHeight);
+float getBestImageRatio(SDL_Surface* pSurface, const int maxWidth, const int maxHeight);
 
 enum EImageOffset
 {

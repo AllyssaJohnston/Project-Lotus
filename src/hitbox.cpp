@@ -2,24 +2,13 @@
 #include <cmath>
 #include <cassert>
 
-HitboxEdges::HitboxEdges(EEntityEdgeType top, EEntityEdgeType bottom, EEntityEdgeType left, EEntityEdgeType right)
-{
-	mTop	= top;
-	mBottom = bottom;
-	mLeft	= left;
-	mRight	= right;
-}
+HitboxEdges::HitboxEdges(EEntityEdgeType top, EEntityEdgeType bottom, EEntityEdgeType left, EEntityEdgeType right) : mTop(top), mBottom(bottom), mLeft(left), mRight(right) {;}
+
 
 Edges::Edges(int top, int bottom, int left, int right) :mTop(top), mBottom(bottom), mLeft(left), mRight(right) { ; }
 
+
 Vect2::Vect2(int x, int y) : mX(x), mY(y) { ; }
-
-Vect2::Vect2(float x, int y) : mX((int)x), mY(y) { ; }
-
-Vect2::Vect2(int x, float y) : mX(x), mY((int)y) { ; }
-
-Vect2::Vect2(float x, float y) : mX((int)x), mY((int)y) { ; }
-
 
 Vect2& Vect2::operator+=(const Vect2& vect)
 {
@@ -58,7 +47,6 @@ bool Vect2::operator==(Vect2& vect) { return (mX == vect.mX) && (mY == vect.mY);
 
 bool Vect2::operator!=(Vect2& vect) { return !(*this==vect); }
 
-
 int Vect2::getX() const { return mX; }
 
 int Vect2::getY() const { return mY; }
@@ -78,7 +66,6 @@ CoordsX1Y1WidthHeight::CoordsX1Y1WidthHeight(int x1, int y1, int w, int h) : mX1
 
 
 CoordsX1X2Y1Y2::CoordsX1X2Y1Y2(int x1, int x2, int y1, int y2) : mX1(x1), mX2(x2), mY1(y1), mY2(y2) {}
-
 CoordsX1X2Y1Y2::CoordsX1X2Y1Y2(int x1, int x2, int y1, int y2, int shiftX, int shiftY) : CoordsX1X2Y1Y2(x1 + shiftX, x2 + shiftX, y1 + shiftY, y2 + shiftY) {}
 
 
@@ -287,20 +274,11 @@ void Hitbox::setHeight(int h)
 EDirection returnOppositeDirection(EDirection givenDirection)
 {
 	switch (givenDirection) {
-		case EDirection_LEFT:
-			return EDirection_RIGHT;
-			break;
-		case EDirection_RIGHT:
-			return EDirection_LEFT;
-			break;
-		case EDirection_UP:
-			return EDirection_DOWN;
-			break;
-		case EDirection_DOWN:
-			return EDirection_UP;
-			break;
-		default:
-			return EDirection_NONE;
+	case EDirection_LEFT:	return EDirection_RIGHT;
+	case EDirection_RIGHT:	return EDirection_LEFT;
+	case EDirection_UP:		return EDirection_DOWN;
+	case EDirection_DOWN:	return EDirection_UP;
+	default:				return EDirection_NONE;
 	}
 }
 

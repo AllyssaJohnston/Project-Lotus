@@ -2,7 +2,7 @@
 
 UIBlock::~UIBlock()
 {
-	for (UIElement* pElem : mpSubElems)
+	for (UIElement* pElem : mvpSubElems)
 	{
 		if (pElem->mClassType == EUIClass_BLOCK)
 		{
@@ -15,29 +15,23 @@ UIBlock::~UIBlock()
 			pElem = nullptr;
 		}
 	}
-	mpSubElems.clear();
+	mvpSubElems.clear();
 }
 
-UIBlock::UIBlock(Hitbox hitbox, EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, EDirection growthDirectionH, EDirection growthDirectionV,
-	bool limitByRows, int limit, bool fillWidth, bool fillHeight, Edges margins, int spacing, SDL_Color backgroundColor, std::string name) 
-	: mGrowthDirectionHorizontal(growthDirectionH), mGrowthDirectionVertical(growthDirectionV), mLimitByRows(limitByRows), mLimit(limit), 
-	mFillWidth(fillWidth), mFillHeight(fillHeight), mSpacing(spacing), mBackgroundColor(backgroundColor), mName(name)
-{
-	constructBlock(hitbox, positionAlignH, positionAlignV, margins);
-}
+UIBlock::UIBlock(const Hitbox hitbox, const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const EDirection growthDirectionH, const EDirection growthDirectionV,
+	const bool limitByRows, const int limit, const bool fillWidth, const bool fillHeight, const Edges margins, const int spacing, const SDL_Color backgroundColor, const std::string name)
+	: mGrowthDirectionHorizontal(growthDirectionH), mGrowthDirectionVertical(growthDirectionV), mLimitByRows(limitByRows), mLimit(limit), mFillWidth(fillWidth), mFillHeight(fillHeight), mSpacing(spacing), 
+	mBackgroundColor(backgroundColor), mName(name) { constructBlock(hitbox, positionAlignH, positionAlignV, margins); }
 
-UIBlock::UIBlock(int maxWidth, int maxHeight, EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV,
-	EDirection growthDirectionH, EDirection growthDirectionV, bool limitByRows, int limit, bool fillWidth, bool fillHeight, Edges margins, int spacing,
-	SDL_Color backgroundColor, std::string name) : mGrowthDirectionHorizontal(growthDirectionH), mGrowthDirectionVertical(growthDirectionV), 
+UIBlock::UIBlock(const int maxWidth, const int maxHeight, const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV,
+	const EDirection growthDirectionH, const EDirection growthDirectionV, const bool limitByRows, const int limit, const bool fillWidth, const bool fillHeight, const Edges margins, const int spacing,
+	const SDL_Color backgroundColor, const std::string name) : mGrowthDirectionHorizontal(growthDirectionH), mGrowthDirectionVertical(growthDirectionV),
 	mLimitByRows(limitByRows), mLimit(limit), mFillWidth(fillWidth), mFillHeight(fillHeight), mSpacing(spacing), mBackgroundColor(backgroundColor), mName(name)
-{
-	constructBlock(Hitbox(0, maxWidth, 0, maxHeight), positionAlignH, positionAlignV, margins);
-}
+	{ constructBlock(Hitbox(0, maxWidth, 0, maxHeight), positionAlignH, positionAlignV, margins); }
 
-UIBlock::UIBlock(EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV,
-	EDirection growthDirectionH, EDirection growthDirectionV, bool limitByRows, int limit, Edges margins, int spacing, SDL_Color backgroundColor, std::string name) 
-	: mGrowthDirectionHorizontal(growthDirectionH), mGrowthDirectionVertical(growthDirectionV), mLimitByRows(limitByRows), mLimit(limit), mSpacing(spacing), 
-	mBackgroundColor(backgroundColor), mName(name)
+UIBlock::UIBlock(const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const EDirection growthDirectionH, const EDirection growthDirectionV, const bool limitByRows, const int limit, 
+	const Edges margins, const int spacing, const SDL_Color backgroundColor, const std::string name) : mGrowthDirectionHorizontal(growthDirectionH), mGrowthDirectionVertical(growthDirectionV), 
+	mLimitByRows(limitByRows), mLimit(limit), mSpacing(spacing), mBackgroundColor(backgroundColor), mName(name)
 {
 	mMaxWidth = INT_MAX;
 	mMaxHeight = INT_MAX;
@@ -48,7 +42,7 @@ UIBlock::UIBlock(EUIPositionAlign positionAlignH, EUIPositionAlign positionAlign
 }
 
 
-void UIBlock::constructBlock(Hitbox hitbox, EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, Edges margins)
+void UIBlock::constructBlock(const Hitbox hitbox, const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const Edges margins)
 {
 	mClassType = EUIClass_BLOCK;
 	mHitbox		= hitbox;
@@ -94,34 +88,34 @@ void UIBlock::constructBlock(Hitbox hitbox, EUIPositionAlign positionAlignH, EUI
 	mMargins = margins;
 }
 
-void UIBlock::updateAnchor(Vect2 nextAnchor) { mAnchorPoint = nextAnchor; }
+void UIBlock::updateAnchor(const Vect2 nextAnchor) { mAnchorPoint = nextAnchor; }
 
 Hitbox& UIBlock::getHitbox() { return mHitbox; }
 
 void UIBlock::adjustBlocksWidthHeight()
 {
 	// update num rows
-	mRowHeights.clear();
-	mColWidths.clear();
+	mvRowHeights.clear();
+	mvColWidths.clear();
 	updateNumRowsCols();
 
 	int firstActive = -1;
 	int lastActive = -1;
 
-	for (int i = 0; i < (int)mpSubElems.size(); i++)
+	for (int i = 0; i < (int)mvpSubElems.size(); i++)
 	{
-		UIElement* pElem = mpSubElems[i];
+		UIElement& elem = *mvpSubElems[i];
 		int x = i / mNumCols;
 		int y = i - (x * mNumCols);
 
-		if (pElem->mClassType == EUIClass_BLOCK)
+		if (elem.mClassType == EUIClass_BLOCK)
 		{
-			((UIBlock*)pElem)->adjustBlocksWidthHeight();
+			((UIBlock&)elem).adjustBlocksWidthHeight();
 		}
 
 		int curWidth = 0;
 		int curHeight = 0;
-		if (pElem->isActive())
+		if (elem.isActive())
 		{
 			if (firstActive == -1)
 			{
@@ -129,44 +123,44 @@ void UIBlock::adjustBlocksWidthHeight()
 			}
 			lastActive = i;
 
-			curWidth = pElem->getHitbox().getWidth();
+			curWidth = elem.getHitbox().getWidth();
 			if (curWidth != 0)
 			{
-				curWidth += pElem->mMargins.mLeft + pElem->mMargins.mRight + mSpacing;
+				curWidth += elem.mMargins.mLeft + elem.mMargins.mRight + mSpacing;
 			}
-			curHeight = pElem->getHitbox().getHeight();
+			curHeight = elem.getHitbox().getHeight();
 			if (curHeight != 0)
 			{
-				curHeight += pElem->mMargins.mTop + pElem->mMargins.mBottom + mSpacing;
+				curHeight += elem.mMargins.mTop + elem.mMargins.mBottom + mSpacing;
 			}
 		}
 
-		if (mRowHeights.size() <= x)
+		if (mvRowHeights.size() <= x)
 		{
-			mRowHeights.push_back(curHeight);
+			mvRowHeights.push_back(curHeight);
 		}
 		else
 		{
-			mRowHeights[x] = std::max(mRowHeights[x], curHeight);
+			mvRowHeights[x] = std::max(mvRowHeights[x], curHeight);
 		}
 
-		if (mColWidths.size() <= y)
+		if (mvColWidths.size() <= y)
 		{
-			mColWidths.push_back(curWidth);
+			mvColWidths.push_back(curWidth);
 		}
 		else
 		{
-			mColWidths[y] = std::max(mColWidths[y], curWidth);
+			mvColWidths[y] = std::max(mvColWidths[y], curWidth);
 		}
 	}
 
 	int totalWidth = 0;
-	for (int curWidth : mColWidths)
+	for (int curWidth : mvColWidths)
 	{
 		totalWidth += curWidth;
 	}
 	int totalHeight = 0;
-	for (int curHeight : mRowHeights)
+	for (int curHeight : mvRowHeights)
 	{
 		totalHeight += curHeight;
 	}
@@ -178,8 +172,8 @@ void UIBlock::adjustBlocksWidthHeight()
 	{
 		// center items if not full
 		int difWidth = mMaxWidth - totalWidth;
-		mColWidths[firstActive / mNumRows] += difWidth / 2;
-		mColWidths[lastActive / mNumRows] += difWidth / 2;
+		mvColWidths[firstActive / mNumRows] += difWidth / 2;
+		mvColWidths[lastActive / mNumRows] += difWidth / 2;
 		// then set to full width
 		totalWidth = mMaxWidth;
 	}
@@ -187,8 +181,8 @@ void UIBlock::adjustBlocksWidthHeight()
 	{
 		// center items if not full
 		int difHeight = mMaxHeight - totalHeight;
-		mRowHeights[firstActive / mNumCols] += difHeight / 2;
-		mRowHeights[lastActive / mNumCols]  += difHeight / 2;
+		mvRowHeights[firstActive / mNumCols] += difHeight / 2;
+		mvRowHeights[lastActive / mNumCols]  += difHeight / 2;
 		// then set to full width
 		totalHeight = mMaxHeight;
 	}
@@ -205,7 +199,7 @@ void UIBlock::moveElems()
 	{
 		return;
 	}
-	UIElement* pLastElem = mpSubElems[i];
+	UIElement* pLastElem = mvpSubElems[i];
 
 	int lastRow;
 	int lastCol;
@@ -222,19 +216,19 @@ void UIBlock::moveElems()
 		x1 = mHitbox.getTopLeft().getX();
 		for (int c = 0; c < curCol; c++)
 		{
-			x1 += mColWidths[c];
+			x1 += mvColWidths[c];
 		}
-		x2 = x1 + mColWidths[curCol];
+		x2 = x1 + mvColWidths[curCol];
 	}
 	else
 	{
 		int totalWidth = 0;
-		for (int c = curCol + 1; c < (int)mColWidths.size(); c++)
+		for (int c = curCol + 1; c < (int)mvColWidths.size(); c++)
 		{
-			totalWidth += mColWidths[c];
+			totalWidth += mvColWidths[c];
 		}
 		x2 = mHitbox.getBottomRight().getX() - totalWidth;
-		x1 = x2 - mColWidths[curCol];
+		x1 = x2 - mvColWidths[curCol];
 	}
 
 	if (mGrowthDirectionVertical == EDirection_DOWN)
@@ -242,21 +236,21 @@ void UIBlock::moveElems()
 		y1 = mHitbox.getTopLeft().getY();
 		for (int r = 0; r < curRow; r++)
 		{
-			y1 += mRowHeights[r];
+			y1 += mvRowHeights[r];
 		}
-		y2 = y1 + mRowHeights[curRow];
+		y2 = y1 + mvRowHeights[curRow];
 	}
 	else
 	{
 		int totalHeight = 0;
-		for (int r = curRow + 1; r < (int)mRowHeights.size(); r++)
+		for (int r = curRow + 1; r < (int)mvRowHeights.size(); r++)
 		{
-			totalHeight += mRowHeights[r];
+			totalHeight += mvRowHeights[r];
 		}
 		y2 = mHitbox.getBottomRight().getY() - totalHeight;
-		y1 = y2 - mRowHeights[curRow];
+		y1 = y2 - mvRowHeights[curRow];
 	}
-	Hitbox blockSpace = Hitbox(x1 + pLastElem->mMargins.mLeft, x2 - pLastElem->mMargins.mRight, y1 + pLastElem->mMargins.mTop, y2 - pLastElem->mMargins.mBottom);
+	Hitbox blockSpace{ x1 + pLastElem->mMargins.mLeft, x2 - pLastElem->mMargins.mRight, y1 + pLastElem->mMargins.mTop, y2 - pLastElem->mMargins.mBottom };
 
 	pLastElem->updatePosFromBlockSpace(blockSpace);
 	if (pLastElem->mClassType == EUIClass_BLOCK)
@@ -264,9 +258,9 @@ void UIBlock::moveElems()
 		((UIBlock*)pLastElem)->moveElems();
 	}
 
-	for (int count = i + 1; count < mpSubElems.size(); count++)
+	for (int count = i + 1; count < mvpSubElems.size(); count++)
 	{
-		UIElement* pCurElem = mpSubElems[count];
+		UIElement* pCurElem = mvpSubElems[count];
 		if (!pCurElem->isActive())
 		{
 			continue;
@@ -284,29 +278,29 @@ void UIBlock::moveElems()
 			if (mGrowthDirectionHorizontal == EDirection_RIGHT)
 			{
 				x1 = mHitbox.getTopLeft().getX();
-				x2 = x1 + mColWidths[0];
+				x2 = x1 + mvColWidths[0];
 			}
 			else // left
 			{
 				int totalWidth = 0;
-				for (int c = curCol + 1; c < (int)mColWidths.size(); c++)
+				for (int c = curCol + 1; c < (int)mvColWidths.size(); c++)
 				{
-					totalWidth += mColWidths[c];
+					totalWidth += mvColWidths[c];
 				}
 				x2 = mHitbox.getBottomRight().getX() - totalWidth;
-				x1 = x2 - mColWidths[curCol];
+				x1 = x2 - mvColWidths[curCol];
 			}
 
 			// shift the new y pos
 			if (mGrowthDirectionVertical == EDirection_DOWN)
 			{
-				y1 += mRowHeights[lastRow];
-				y2 = y1 + mRowHeights[curRow];
+				y1 += mvRowHeights[lastRow];
+				y2 = y1 + mvRowHeights[curRow];
 			}
 			else // up
 			{
-				y2 += mRowHeights[curRow];
-				y1 = y2 - mRowHeights[curRow];
+				y2 += mvRowHeights[curRow];
+				y1 = y2 - mvRowHeights[curRow];
 			}
 		}
 		else
@@ -314,16 +308,16 @@ void UIBlock::moveElems()
 			// next col
 			if (mGrowthDirectionHorizontal == EDirection_RIGHT)
 			{
-				x1 += mColWidths[lastCol];
-				x2 = x1 + mColWidths[curCol];
+				x1 += mvColWidths[lastCol];
+				x2 = x1 + mvColWidths[curCol];
 			}
 			else // left
 			{
-				x2 += mColWidths[curCol];
-				x1 = x2 - mColWidths[curCol];
+				x2 += mvColWidths[curCol];
+				x1 = x2 - mvColWidths[curCol];
 			}
 		}
-		Hitbox blockSpace = Hitbox(x1 + pCurElem->mMargins.mLeft, x2 - pCurElem->mMargins.mRight, y1 + pCurElem->mMargins.mTop, y2 - pCurElem->mMargins.mBottom);
+		Hitbox blockSpace{x1 + pCurElem->mMargins.mLeft, x2 - pCurElem->mMargins.mRight, y1 + pCurElem->mMargins.mTop, y2 - pCurElem->mMargins.mBottom};
 
 		pCurElem->updatePosFromBlockSpace(blockSpace);
 		if (pCurElem->mClassType == EUIClass_BLOCK)
@@ -388,7 +382,7 @@ void UIBlock::updateBlocks()
 
 void UIBlock::setMaxSize()
 {
-	for (UIElement* pElem : mpSubElems)
+	for (UIElement* pElem : mvpSubElems)
 	{
 		if (pElem->mClassType == EUIClass_BLOCK)
 		{
@@ -416,7 +410,7 @@ void UIBlock::updatePosFromBlockSpace(const Hitbox& blockSpace) { mHitbox.setTop
 
 void UIBlock::setTexture(SDL_Renderer* pRenderer)
 {
-	for (UIElement* pElem : mpSubElems)
+	for (UIElement* pElem : mvpSubElems)
 	{
 		pElem->setTexture(pRenderer);
 	}
@@ -436,44 +430,44 @@ std::vector<UIElement*> UIBlock::getAllElems()
 	return list;
 }
 
-void UIBlock::getAllElems(std::vector<UIElement*>& list) { getAllElemsInternal(list); }
+void UIBlock::getAllElems(std::vector<UIElement*>& vpList) { getAllElemsInternal(vpList); }
 
-void UIBlock::getAllBoxesInternal(std::vector<UIBox*>& list) 
+void UIBlock::getAllBoxesInternal(std::vector<UIBox*>& vpList) 
 {
-	for (UIElement* pElem : mpSubElems)
+	for (UIElement* pElem : mvpSubElems)
 	{
 		if (pElem->mClassType == EUIClass_BLOCK)
 		{
-			((UIBlock*)pElem)->getAllBoxesInternal(list);
+			((UIBlock*)pElem)->getAllBoxesInternal(vpList);
 		}
 		else // BOX
 		{
-			list.push_back((UIBox*)pElem);
+			vpList.push_back((UIBox*)pElem);
 		}
 	}
 }
 
-void UIBlock::getAllElemsInternal(std::vector<UIElement*>& list)
+void UIBlock::getAllElemsInternal(std::vector<UIElement*>& vpList)
 {
-	list.push_back(this);
-	for (UIElement* pElem : mpSubElems)
+	vpList.push_back(this);
+	for (UIElement* pElem : mvpSubElems)
 	{
 		if (pElem->mClassType == EUIClass_BLOCK)
 		{
-			((UIBlock*)pElem)->getAllElemsInternal(list);
+			((UIBlock*)pElem)->getAllElemsInternal(vpList);
 		}
 		else // BOX
 		{
-			list.push_back((UIBox*)pElem);
+			vpList.push_back((UIBox*)pElem);
 		}
 	}
 }
 
 int UIBlock::getIndexOfFirstActiveElem()
 {
-	for (int i = 0; i < (int)mpSubElems.size(); i++) 
+	for (int i = 0; i < (int)mvpSubElems.size(); i++) 
 	{
-		if (mpSubElems[i]->isActive())
+		if (mvpSubElems[i]->isActive())
 		{
 			return i;
 		}
@@ -483,9 +477,9 @@ int UIBlock::getIndexOfFirstActiveElem()
 
 int UIBlock::getIndexOfLastActiveElem()
 {
-	for (int i = (int)mpSubElems.size() - 1; i > - 1; i--)
+	for (int i = (int)mvpSubElems.size() - 1; i > - 1; i--)
 	{
-		if (mpSubElems[i]->isActive())
+		if (mvpSubElems[i]->isActive())
 		{
 			return i;
 		}
@@ -498,11 +492,11 @@ void UIBlock::updateNumRowsCols()
 	if (mLimitByRows)
 	{
 		mNumRows = mLimit;
-		mNumCols = (int)ceil((double)mpSubElems.size() / (double)mNumRows);
+		mNumCols = (int)ceil((float)mvpSubElems.size() / (float)mNumRows);
 	}
 	else
 	{
 		mNumCols = mLimit;
-		mNumRows = (int)ceil((double)mpSubElems.size() / (double)mNumCols);
+		mNumRows = (int)ceil((float)mvpSubElems.size() / (float)mNumCols);
 	}
 }

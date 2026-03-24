@@ -72,7 +72,7 @@ public:
     
     bool characterOnTile(const Tile& tile);
 
-    CombatCharacter* returnMouseCharacter(const Vect2& gameUnitsMousePos, const float screenRatio, int& outIndex);
+    CombatCharacter* returnMouseCharacter(const Hitbox& mouseHitbox, const float screenRatio, int& outIndex);
 
     int getRoundNum();
 

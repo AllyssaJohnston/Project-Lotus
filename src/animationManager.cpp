@@ -3,17 +3,17 @@
 
 Outfit::~Outfit()
 {
-	for (ImageObject* frame : mpFrames)
+	for (ImageObject* frame : mvpFrames)
 	{
 		delete frame;
 	}
 }
 
 
-Animation::Animation(EAnimationType animationType, std::vector <Outfit*>& outfits, int curFrameNumber, int frameRate, bool mustFinish)
+Animation::Animation(EAnimationType animationType, std::vector <Outfit*>& vpOutfits, int curFrameNumber, int frameRate, bool mustFinish)
 {
 	mAnimationType = animationType;
-	mpOutfits = outfits;
+	mvpOutfits = vpOutfits;
 	mCurFrameNumber = curFrameNumber;
 	mFrameRate = frameRate;
 	mCountDown = frameRate;
@@ -22,7 +22,7 @@ Animation::Animation(EAnimationType animationType, std::vector <Outfit*>& outfit
 
 Animation::~Animation()
 {
-	for (Outfit* outfit : mpOutfits)
+	for (Outfit* outfit : mvpOutfits)
 	{
 		delete outfit;
 	}
@@ -32,7 +32,7 @@ void Animation::resetCountDown() { mCountDown = mFrameRate; }
 
 void Animation::setNextAnimationFrameNumber()
 {
-	if (mCurFrameNumber == -1 or mCurFrameNumber == mpOutfits[0]->mpFrames.size() - 1)
+	if (mCurFrameNumber == -1 or mCurFrameNumber == mvpOutfits[0]->mvpFrames.size() - 1)
 	{
 		mCurFrameNumber = 0;
 	}
@@ -46,22 +46,22 @@ int Animation::getNextAnimationFrameNumber() { return mCurFrameNumber; }
 
 
 
-AnimationPreset::AnimationPreset(EAnimationType type, std::vector <std::vector <std::string>>& outfitsWithFrameNames, int maxImageWidth, int maxImageHeight, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish)
-		{ setUpByRef(type, outfitsWithFrameNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, frameRate, mustFinish); }
+AnimationPreset::AnimationPreset(EAnimationType type, std::vector <std::vector <std::string>>& vvOutfitsWithFrameNames, int maxImageWidth, int maxImageHeight, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish)
+		{ setUpByRef(type, vvOutfitsWithFrameNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, frameRate, mustFinish); }
 
-AnimationPreset::AnimationPreset(EAnimationType type, std::vector <std::vector <std::string>>& outfitsWithFrameNames, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish)
-		{ setUpByRef(type, outfitsWithFrameNames, INT_MAX, INT_MAX, imageOffsetX, imageOffsetY, frameRate, mustFinish); }
+AnimationPreset::AnimationPreset(EAnimationType type, std::vector <std::vector <std::string>>& vvOutfitsWithFrameNames, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish)
+		{ setUpByRef(type, vvOutfitsWithFrameNames, INT_MAX, INT_MAX, imageOffsetX, imageOffsetY, frameRate, mustFinish); }
 
-AnimationPreset::AnimationPreset(EAnimationType type, std::vector <std::string>& frameNames, int maxImageWidth, int maxImageHeight, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish)
-		{ setUpByVal(type, std::vector<std::vector<std::string>>{frameNames}, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, frameRate, mustFinish); }
+AnimationPreset::AnimationPreset(EAnimationType type, std::vector <std::string>& vFrameNames, int maxImageWidth, int maxImageHeight, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish)
+		{ setUpByVal(type, std::vector<std::vector<std::string>>{vFrameNames}, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, frameRate, mustFinish); }
 
-AnimationPreset::AnimationPreset(EAnimationType type, std::vector <std::string>& frameNames, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish)
-		{ setUpByVal(type, std::vector<std::vector<std::string>>{frameNames}, INT_MAX, INT_MAX, imageOffsetX, imageOffsetY, frameRate, mustFinish); }
+AnimationPreset::AnimationPreset(EAnimationType type, std::vector <std::string>& vFrameNames, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish)
+		{ setUpByVal(type, std::vector<std::vector<std::string>>{vFrameNames}, INT_MAX, INT_MAX, imageOffsetX, imageOffsetY, frameRate, mustFinish); }
 
-void AnimationPreset::setUpByRef(EAnimationType type, std::vector <std::vector <std::string>>& outfitsWithFrameNames, int maxImageWidth, int maxImageHeight, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish)
+void AnimationPreset::setUpByRef(EAnimationType type, std::vector <std::vector <std::string>>& vvOutfitsWithFrameNames, int maxImageWidth, int maxImageHeight, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish)
 {
 	mType = type;
-	mOutfitsWithFrameNames = outfitsWithFrameNames;
+	mvvOutfitsWithFrameNames = vvOutfitsWithFrameNames;
 	mFrameRate = frameRate;
 	mMustFinish = mustFinish;
 
@@ -72,10 +72,8 @@ void AnimationPreset::setUpByRef(EAnimationType type, std::vector <std::vector <
 	mImageOffsetY = imageOffsetY;
 }
 
-void AnimationPreset::setUpByVal(EAnimationType type, std::vector <std::vector <std::string>> outfitsWithFrameNames, int maxImageWidth, int maxImageHeight, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish) 
-{
-	setUpByRef(type, outfitsWithFrameNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, frameRate, mustFinish);
-}
+void AnimationPreset::setUpByVal(EAnimationType type, std::vector <std::vector <std::string>> vvOutfitsWithFrameNames, int maxImageWidth, int maxImageHeight, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish) 
+	{ setUpByRef(type, vvOutfitsWithFrameNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, frameRate, mustFinish); }
 
 
 
@@ -87,7 +85,7 @@ AnimationManager::AnimationManager()
 
 AnimationManager::~AnimationManager()
 {
-	for (Animation* animation : mpAnimations)
+	for (Animation* animation : mvpAnimations)
 	{
 		delete animation;
 	}
@@ -95,24 +93,24 @@ AnimationManager::~AnimationManager()
 	mpCurImage = nullptr;
 }
 
-void AnimationManager::setupAnimationManager(const std::vector <AnimationPreset>& animationPresets, EHowToDetermineWidthHeight howToDetermineWidthHeight)
+void AnimationManager::setupAnimationManager(const std::vector <AnimationPreset>& vAnimationPresets, EHowToDetermineWidthHeight howToDetermineWidthHeight)
 {
-	for (int count = 0; count < animationPresets.size(); count++)
+	for (const AnimationPreset& preset : vAnimationPresets)
 	{
-		setUpAnimation(animationPresets[count], howToDetermineWidthHeight);
+		setUpAnimation(preset, howToDetermineWidthHeight);
 	}
-	mpCurAnimation = mpAnimations[0];
-	mpCurImage = mpCurAnimation->mpOutfits[mCurOutfitIndex]->mpFrames[0];
+	mpCurAnimation = mvpAnimations[0];
+	mpCurImage = mpCurAnimation->mvpOutfits[mCurOutfitIndex]->mvpFrames[0];
 }
 
-void AnimationManager::setupAnimationManager(const std::vector <AnimationPreset>& animationPresets, int maxImageWidth, int maxImageHeight, EHowToDetermineWidthHeight howToDetermineWidthHeight)
+void AnimationManager::setupAnimationManager(const std::vector <AnimationPreset>& vAnimationPresets, int maxImageWidth, int maxImageHeight, EHowToDetermineWidthHeight howToDetermineWidthHeight)
 {
-	for (int count = 0; count < animationPresets.size(); count++)
+	for (const AnimationPreset& preset : vAnimationPresets)
 	{
-		setUpAnimation(animationPresets[count], maxImageWidth, maxImageHeight, howToDetermineWidthHeight);
+		setUpAnimation(preset, maxImageWidth, maxImageHeight, howToDetermineWidthHeight);
 	}
-	mpCurAnimation = mpAnimations[0];
-	mpCurImage = mpCurAnimation->mpOutfits[mCurOutfitIndex]->mpFrames[0];
+	mpCurAnimation = mvpAnimations[0];
+	mpCurImage = mpCurAnimation->mvpOutfits[mCurOutfitIndex]->mvpFrames[0];
 }
 
 void AnimationManager::setUpAnimation(const AnimationPreset& animationPreset, EHowToDetermineWidthHeight howToDetermineWidthHeight)
@@ -120,33 +118,33 @@ void AnimationManager::setUpAnimation(const AnimationPreset& animationPreset, EH
 
 void AnimationManager::setUpAnimation(const AnimationPreset& animationPreset, int maxImageWidth, int maxImageHeight, EHowToDetermineWidthHeight howToDetermineWidthHeight)
 {
-	std::vector <Outfit*> outfits;
+	std::vector <Outfit*> vpOutfits;
 	float imageRatio = -1;
 	SDL_Surface* pSurface = nullptr;
 
 	switch (howToDetermineWidthHeight)
 	{
 	case EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO:
-		for (int countOutfit = 0; countOutfit < (int)animationPreset.mOutfitsWithFrameNames.size(); countOutfit++)
+		for (int countOutfit = 0; countOutfit < (int)animationPreset.mvvOutfitsWithFrameNames.size(); countOutfit++)
 		{
 			Outfit* pCurOutfit = new Outfit();
-			for (int countFrame = 0; countFrame < (int)animationPreset.mOutfitsWithFrameNames[countOutfit].size(); countFrame++)
+			for (int countFrame = 0; countFrame < (int)animationPreset.mvvOutfitsWithFrameNames[countOutfit].size(); countFrame++)
 			{
-				ImageObject* curImageObject;
+				ImageObject* pCurImageObject;
 				if (countFrame == 0)
 				{
-					curImageObject = new ImageObject(animationPreset.mOutfitsWithFrameNames[countOutfit][countFrame], maxImageWidth, maxImageHeight, howToDetermineWidthHeight);
-					imageRatio = curImageObject->getImageRatioUsed();
+					pCurImageObject = new ImageObject(animationPreset.mvvOutfitsWithFrameNames[countOutfit][countFrame], maxImageWidth, maxImageHeight, howToDetermineWidthHeight);
+					imageRatio = pCurImageObject->getImageRatioUsed();
 				}
 				else
 				{
-					curImageObject = new ImageObject(animationPreset.mOutfitsWithFrameNames[countOutfit][countFrame], imageRatio);
+					pCurImageObject = new ImageObject(animationPreset.mvvOutfitsWithFrameNames[countOutfit][countFrame], imageRatio);
 				}
-				curImageObject->setImageOffset(animationPreset.mImageOffsetX, animationPreset.mImageOffsetY);
-				pCurOutfit->mpFrames.push_back(curImageObject);
-				curImageObject = nullptr;
+				pCurImageObject->setImageOffset(animationPreset.mImageOffsetX, animationPreset.mImageOffsetY);
+				pCurOutfit->mvpFrames.push_back(pCurImageObject);
+				pCurImageObject = nullptr;
 			}
-			outfits.push_back(pCurOutfit);
+			vpOutfits.push_back(pCurOutfit);
 			pCurOutfit = nullptr;
 		}
 		break;
@@ -158,7 +156,7 @@ void AnimationManager::setUpAnimation(const AnimationPreset& animationPreset, in
 		int idealImageWidth;
 		int idealImageHeight;
 
-		pSurface = AssetManager::getSurfaceFromFile("./ArtFiles/" + animationPreset.mOutfitsWithFrameNames[0][0]);
+		pSurface = AssetManager::getSurfaceFromFile("./ArtFiles/" + animationPreset.mvvOutfitsWithFrameNames[0][0]);
 		imageRatio = getBestImageRatio(pSurface, maxImageWidth, maxImageHeight);
 
 		// is entire image width greater than height
@@ -184,53 +182,52 @@ void AnimationManager::setUpAnimation(const AnimationPreset& animationPreset, in
 			idealImageWidth = int(pSurface->w / imageRatio);
 		}
 
-		for (int countOutfit = 0; countOutfit < (int)animationPreset.mOutfitsWithFrameNames.size(); countOutfit++)
+		for (int countOutfit = 0; countOutfit < (int)animationPreset.mvvOutfitsWithFrameNames.size(); countOutfit++)
 		{
-			Outfit* curOutfit = new Outfit();
-			for (int countFrame = 0; countFrame < (int)animationPreset.mOutfitsWithFrameNames[countOutfit].size(); countFrame++)
+			Outfit* pCurOutfit = new Outfit();
+			for (int countFrame = 0; countFrame < (int)animationPreset.mvvOutfitsWithFrameNames[countOutfit].size(); countFrame++)
 			{
-				ImageObject* curImageObject = new ImageObject(animationPreset.mOutfitsWithFrameNames[countOutfit][countFrame], idealImageWidth, idealImageHeight, EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);
-				curImageObject->mNumChunks = numSplices;
-				curImageObject->mChunkDirection = spliceDirection;
-				curImageObject->setImageOffset(animationPreset.mImageOffsetX, animationPreset.mImageOffsetY);
-				curOutfit->mpFrames.push_back(curImageObject);
-				curImageObject = nullptr;
+				ImageObject* pCurImageObject = new ImageObject(animationPreset.mvvOutfitsWithFrameNames[countOutfit][countFrame], idealImageWidth, idealImageHeight, EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);
+				pCurImageObject->mNumChunks = numSplices;
+				pCurImageObject->mChunkDirection = spliceDirection;
+				pCurImageObject->setImageOffset(animationPreset.mImageOffsetX, animationPreset.mImageOffsetY);
+				pCurOutfit->mvpFrames.push_back(pCurImageObject);
+				pCurImageObject = nullptr;
 			}
-			outfits.push_back(curOutfit);
-			curOutfit = nullptr;
+			vpOutfits.push_back(pCurOutfit);
+			pCurOutfit = nullptr;
 		}
 		break;
 
 	default:
-		for (int countOutfit = 0; countOutfit < (int)animationPreset.mOutfitsWithFrameNames.size(); countOutfit++)
+		for (int countOutfit = 0; countOutfit < (int)animationPreset.mvvOutfitsWithFrameNames.size(); countOutfit++)
 		{
-			Outfit* curOutfit = new Outfit();
-			for (int countFrame = 0; countFrame < (int)animationPreset.mOutfitsWithFrameNames[countOutfit].size(); countFrame++)
+			Outfit* pCurOutfit = new Outfit();
+			for (int countFrame = 0; countFrame < (int)animationPreset.mvvOutfitsWithFrameNames[countOutfit].size(); countFrame++)
 			{
-				ImageObject* curImageObject = new ImageObject(animationPreset.mOutfitsWithFrameNames[countOutfit][countFrame], maxImageWidth, maxImageHeight, howToDetermineWidthHeight);
-				curOutfit->mpFrames.push_back(curImageObject);
+				ImageObject* curImageObject = new ImageObject(animationPreset.mvvOutfitsWithFrameNames[countOutfit][countFrame], maxImageWidth, maxImageHeight, howToDetermineWidthHeight);
+				pCurOutfit->mvpFrames.push_back(curImageObject);
 				curImageObject = nullptr;
 			}
-			outfits.push_back(curOutfit);
-			curOutfit = nullptr;
+			vpOutfits.push_back(pCurOutfit);
+			pCurOutfit = nullptr;
 		}
 		break;
 	}
 	int curFrameNumber = 0;
-	mpAnimations.push_back(new Animation(animationPreset.mType, outfits, curFrameNumber, animationPreset.mFrameRate, animationPreset.mMustFinish));
-	mpCurImage = outfits[0]->mpFrames[0];
+	mvpAnimations.push_back(new Animation(animationPreset.mType, vpOutfits, curFrameNumber, animationPreset.mFrameRate, animationPreset.mMustFinish));
+	mpCurImage = vpOutfits[0]->mvpFrames[0];
 }
 
 void AnimationManager::setUpAllTextures(SDL_Renderer* pRenderer)
 {
-	for (int countAnimation = 0; countAnimation < mpAnimations.size(); countAnimation++)
+	for (Animation* pAnimation : mvpAnimations)
 	{
-		for (int countOutfit = 0; countOutfit < mpAnimations[countAnimation]->mpOutfits.size(); countOutfit++)
+		for (Outfit* pOutfit : pAnimation->mvpOutfits)
 		{
-			for (int countFrame = 0; countFrame < mpAnimations[countAnimation]->mpOutfits[countOutfit]->mpFrames.size(); countFrame++)
+			for (ImageObject* pImageObject : pOutfit->mvpFrames)
 			{
-				mpAnimations[countAnimation]->mpOutfits[countOutfit]->mpFrames[countFrame]->setTexture(
-					AssetManager::getTextureFromSurface(pRenderer, mpAnimations[countAnimation]->mpOutfits[countOutfit]->mpFrames[countFrame]->getSurface()));
+				pImageObject->setTexture(AssetManager::getTextureFromSurface(pRenderer, pImageObject->getSurface()));
 			}
 		}
 	}
@@ -240,14 +237,14 @@ void AnimationManager::updateAnimation(EAnimationType animationType)
 {
 	if (haveAnimation(animationType))
 	{
-		if (mpCurAnimation->mAnimationType != animationType and (mpCurAnimation->mMustFinish == false or isCurAnimationFinished()))
+		if (mpCurAnimation->mAnimationType != animationType and (!mpCurAnimation->mMustFinish or isCurAnimationFinished()))
 		{
 			changeAnimation(animationType);
 		}
 		if (mpCurAnimation->mCountDown == 0)
 		{
 			mpCurAnimation->setNextAnimationFrameNumber();
-			mpCurImage = mpCurAnimation->mpOutfits[mCurOutfitIndex]->mpFrames[mpCurAnimation->getNextAnimationFrameNumber()];
+			mpCurImage = mpCurAnimation->mvpOutfits[mCurOutfitIndex]->mvpFrames[mpCurAnimation->getNextAnimationFrameNumber()];
 			mpCurAnimation->resetCountDown();
 		}
 		else
@@ -259,7 +256,7 @@ void AnimationManager::updateAnimation(EAnimationType animationType)
 
 bool AnimationManager::haveAnimation(EAnimationType animationType) const
 {
-	for (Animation* pAnimation : mpAnimations)
+	for (const Animation* const pAnimation : mvpAnimations)
 	{
 		if (pAnimation->mAnimationType == animationType)
 		{
@@ -271,24 +268,23 @@ bool AnimationManager::haveAnimation(EAnimationType animationType) const
 
 void AnimationManager::changeAnimation(EAnimationType animationType)
 {
-	for (int count = 0; count < mpAnimations.size(); count++)
+	restartCurAnimation();
+	for (Animation* const pAnimation : mvpAnimations)
 	{
-		restartCurAnimation();
-
-		if (mpAnimations[count]->mAnimationType == animationType)
+		if (pAnimation->mAnimationType == animationType)
 		{
-			mpCurAnimation = mpAnimations[count];
-			mpCurImage = mpCurAnimation->mpOutfits[mCurOutfitIndex]->mpFrames[0];
+			mpCurAnimation = pAnimation;
+			mpCurImage = mpCurAnimation->mvpOutfits[mCurOutfitIndex]->mvpFrames[0];
 		}
 	}
 }
 
 void AnimationManager::changeOutfit(int outfitNum)
 {
-	if (outfitNum > -1 and outfitNum < (int)mpCurAnimation->mpOutfits.size())
+	if (outfitNum > -1 and outfitNum < (int)mpCurAnimation->mvpOutfits.size())
 	{
 		mCurOutfitIndex = outfitNum;
-		mpCurImage = mpCurAnimation->mpOutfits[mCurOutfitIndex]->mpFrames[mpCurAnimation->mCurFrameNumber];
+		mpCurImage = mpCurAnimation->mvpOutfits[mCurOutfitIndex]->mvpFrames[mpCurAnimation->mCurFrameNumber];
 	}
 	else
 	{
@@ -300,19 +296,16 @@ void AnimationManager::restartCurAnimation()
 {
 	mpCurAnimation->mCurFrameNumber = 0;
 	mpCurAnimation->resetCountDown();
-	mpCurImage = mpCurAnimation->mpOutfits[mCurOutfitIndex]->mpFrames[0];
+	mpCurImage = mpCurAnimation->mvpOutfits[mCurOutfitIndex]->mvpFrames[0];
 }
 
-void AnimationManager::reset()
-{
-	changeAnimation(mpAnimations[0]->mAnimationType);
-}
+void AnimationManager::reset() { changeAnimation(mvpAnimations[0]->mAnimationType); }
 
 bool AnimationManager::isCurAnimationFinished() const 
-	{ return mpCurAnimation->mCurFrameNumber == mpCurAnimation->mpOutfits[mCurOutfitIndex]->mpFrames.size() - 1 and mpCurAnimation->mCountDown == 0; }
+	{ return (mpCurAnimation->mCurFrameNumber == (int)mpCurAnimation->mvpOutfits[mCurOutfitIndex]->mvpFrames.size() - 1) and mpCurAnimation->mCountDown == 0; }
 
 Animation* AnimationManager::getCurAnimation() const { return mpCurAnimation; }
 
-std::vector<ImageObject*>& AnimationManager::getCurFrames() const { return mpCurAnimation->mpOutfits[mCurOutfitIndex]->mpFrames; }
+std::vector<ImageObject*>& AnimationManager::getCurFrames() const { return mpCurAnimation->mvpOutfits[mCurOutfitIndex]->mvpFrames; }
 
 ImageObject* AnimationManager::getCurImage() const { return mpCurImage; }

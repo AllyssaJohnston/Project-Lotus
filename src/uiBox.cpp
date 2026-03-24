@@ -9,9 +9,9 @@ Hitbox& UIBox::getHitbox() { return *mpCurHitbox; }
 bool UIBox::isActive() { return mShow; }
 
 
-TextBox::TextBox(const TextBoxPreset preset, ETextBoxFunction textBoxFunction, UIPositionInfo positionInfo, const char* fileName, TextBoxSizeInfo sizeInfo,
+TextBox::TextBox(const TextBoxPreset preset, ETextBoxFunction textBoxFunction, UIPositionInfo positionInfo, const char* vFileName, TextBoxSizeInfo sizeInfo,
 		TextBoxColorInfo colorInfo) : UIBox(preset.mData), mFunction(textBoxFunction), mMessage(preset.mMessage),
-		mFontFile(fileName), mStandardFontSize(sizeInfo.mStandardFontSize), mHighlightedFontSize(sizeInfo.mHighlightedFontSize), 
+		mvFontFile(vFileName), mStandardFontSize(sizeInfo.mStandardFontSize), mHighlightedFontSize(sizeInfo.mHighlightedFontSize), 
 		mOutlineWidth(sizeInfo.mOutlineWidth), mStandardTextBoxColor(colorInfo.mStandardTextBoxColor), 
 		mHighlightedTextBoxColor(colorInfo.mHighlightedTextBoxColor), mDisabledTextBoxColor(colorInfo.mDisabledTextBoxColor), 
 		mHighlightedDisabledTextBoxColor(colorInfo.mHighlightedDisabledTextBoxColor),
@@ -37,22 +37,18 @@ TextBox::TextBox(const TextBoxPreset preset, ETextBoxFunction textBoxFunction, U
 	mHighlightedTextColor	 = { colorInfo.mHighlightedTextColor.r,		colorInfo.mHighlightedTextColor.g,	colorInfo.mHighlightedTextColor.b };
 	mDisabledTextColor		 = { colorInfo.mDisabledTextColor.r,		colorInfo.mDisabledTextColor.g,		colorInfo.mDisabledTextColor.b };
 	
-	mTextLines.push_back(mMessage);
+	mvTextLines.push_back(mMessage);
 }
 
 TextBox::~TextBox()
 {
-	TTF_CloseFont(mpStandardFont);
-	TTF_CloseFont(mpHighlightedFont);
-	mpStandardFont = nullptr;
-	mpHighlightedFont = nullptr;
-	mFontFile = nullptr;
+	mvFontFile = nullptr;
 
 	deleteTextures();
 
-	mpCurTextures = nullptr;
+	mvpCurTextures = nullptr;
 	mpCurHitbox = nullptr;
-	mpCurLineHitboxes = nullptr;	
+	mvpCurLineHitboxes = nullptr;	
 }
 
 void TextBox::setUp(SDL_Renderer* pRenderer, FontSizeChart& fontSizeChart) 
@@ -83,7 +79,7 @@ void TextBox::updateTextScaling(const float textScaling, FontSizeChart& fontSize
 {
 	// attempt to increase text size by using font size chart
 	// if fail, go to max possible text size that will fit
-	std::map<int, SDL_Point>& fontChart = fontSizeChart.mFontChart[mFontFile];
+	std::map<int, SDL_Point>& fontChart = fontSizeChart.mFontChart[mvFontFile];
 	SDL_assert(mOrgStandardFontSize >= fontSizeChart.mMinFontSize && mOrgStandardFontSize <= fontSizeChart.mMaxFontSize);
 	int goalStandardFontSizeX = (int)(fontChart[mOrgStandardFontSize].x * textScaling);
 	int goalStandardFontSizeY = (int)(fontChart[mOrgStandardFontSize].y * textScaling);
@@ -124,9 +120,9 @@ void TextBox::updateTextLines(const std::string text, FontSizeChart& fontSizeCha
 {
 	int curFontSize = getIsHighlighted() ? mHighlightedFontSize : mStandardFontSize;
 	SDL_assert(curFontSize >= fontSizeChart.mMinFontSize && curFontSize <= fontSizeChart.mMaxFontSize);
-	int numCharsPerLine = mMaxWidth / fontSizeChart.mFontChart[mFontFile][curFontSize].x;
+	int numCharsPerLine = mMaxWidth / fontSizeChart.mFontChart[mvFontFile][curFontSize].x;
 	SDL_assert(numCharsPerLine > 0);
-	mTextLines = tokenizeByStringLength(text, numCharsPerLine);
+	mvTextLines = tokenizeByStringLength(text, numCharsPerLine);
 }
 
 void TextBox::updateTexture(SDL_Renderer* pRenderer)
@@ -139,35 +135,38 @@ void TextBox::setTexture(SDL_Renderer* pRenderer)
 {
 	deleteTextures();
 
-	TTF_CloseFont(mpStandardFont);
-	mpStandardFont	  = TTF_OpenFont(mFontFile, mStandardFontSize);
-	TTF_CloseFont(mpHighlightedFont);
-	mpHighlightedFont = TTF_OpenFont(mFontFile, mHighlightedFontSize);
+	TTF_Font* pStandardFont = TTF_OpenFont(mvFontFile, mStandardFontSize);
+	TTF_Font* pHighlightedFont = TTF_OpenFont(mvFontFile, mHighlightedFontSize);
 
-	for (std::string curLine : mTextLines)
+	for (std::string curLine : mvTextLines)
 	{
 		curLine += " "; // spacing to fix alignment issues
 		
-		SDL_Surface* standardSurface = TTF_RenderUTF8_Blended(mpStandardFont, curLine.c_str(), mStandardTextColor);
-		mpStandardTextures.push_back(SDL_CreateTextureFromSurface(pRenderer, standardSurface));
+		SDL_Surface* standardSurface = TTF_RenderUTF8_Blended(pStandardFont, curLine.c_str(), mStandardTextColor);
+		mvpStandardTextures.push_back(SDL_CreateTextureFromSurface(pRenderer, standardSurface));
 		SDL_DestroySurface(standardSurface);
 
-		SDL_Surface* highlightedSurface = TTF_RenderUTF8_Blended(mpHighlightedFont, curLine.c_str(), mHighlightedTextColor);
-		mpHighlightedTextures.push_back(SDL_CreateTextureFromSurface(pRenderer, highlightedSurface));
+		SDL_Surface* highlightedSurface = TTF_RenderUTF8_Blended(pHighlightedFont, curLine.c_str(), mHighlightedTextColor);
+		mvpHighlightedTextures.push_back(SDL_CreateTextureFromSurface(pRenderer, highlightedSurface));
 		SDL_DestroySurface(highlightedSurface);
 
-		SDL_Surface* disabledSurface = TTF_RenderUTF8_Blended(mpStandardFont, curLine.c_str(), mDisabledTextColor);
-		mpDisabledTextures.push_back(SDL_CreateTextureFromSurface(pRenderer, disabledSurface));
+		SDL_Surface* disabledSurface = TTF_RenderUTF8_Blended(pStandardFont, curLine.c_str(), mDisabledTextColor);
+		mvpDisabledTextures.push_back(SDL_CreateTextureFromSurface(pRenderer, disabledSurface));
 		SDL_DestroySurface(disabledSurface);
 	}
-	SDL_assert(mTextLines.size() == mpStandardTextures.size() && mTextLines.size() == mpDisabledTextures.size() && mpHighlightedTextures.size() >= mTextLines.size());
-	mpCurTextures = &getTexturesForState();
+	SDL_assert(mvTextLines.size() == mvpStandardTextures.size() && mvTextLines.size() == mvpDisabledTextures.size() && mvpHighlightedTextures.size() >= mvTextLines.size());
+	mvpCurTextures = &getTexturesForState();
+
+	TTF_CloseFont(pStandardFont);
+	TTF_CloseFont(pHighlightedFont);
+	pStandardFont = nullptr;
+	pHighlightedFont = nullptr;
 }
 
 
 bool TextBox::getIsHighlighted() const { return mHighlighted; }
 
-void TextBox::changeIsHighlighted(bool highlighted)
+void TextBox::changeIsHighlighted(const bool highlighted)
 {
 	if (highlighted)
 	{
@@ -199,7 +198,7 @@ void TextBox::changeIsHighlighted(bool highlighted)
 	}
 }
 
-void TextBox::changeIsDisabled(bool disabled)
+void TextBox::changeIsDisabled(const bool disabled)
 {
 	if (disabled)
 	{
@@ -232,7 +231,7 @@ void TextBox::changeIsDisabled(bool disabled)
 }
 
 
-std::vector<SDL_Texture*> TextBox::getTextBoxTexture() const { return *mpCurTextures; }
+std::vector<SDL_Texture*> TextBox::getTextBoxTexture() const { return *mvpCurTextures; }
 
 SDL_Color TextBox::getTextBoxColor() const 
 {
@@ -281,13 +280,13 @@ SDL_Color TextBox::getOutlineColor() const
 
 void TextBox::updateHitboxes() 
 {
-	updateHitboxesInternal(false, mStandardHitbox, mCurLineStandardHitboxes);
-	updateHitboxesInternal(true, mHighlightedHitbox, mCurLineHighlightedHitboxes);
-	mpCurLineHitboxes =  &getCurLineHitboxesForState();
+	updateHitboxesInternal(false, mStandardHitbox, mvCurLineStandardHitboxes);
+	updateHitboxesInternal(true, mHighlightedHitbox, mvCurLineHighlightedHitboxes);
+	mvpCurLineHitboxes =  &getCurLineHitboxesForState();
 	mpCurHitbox = &getCurHitboxForState();
 }
 
-void TextBox::updateHitboxesInternal(bool isHighlighted, Hitbox& hitbox, std::vector<Hitbox>& hitboxes )
+void TextBox::updateHitboxesInternal(const bool isHighlighted, Hitbox& hitbox, std::vector<Hitbox>& hitboxes )
 {
 	int maxWidth	= 0;
 	int totalHeight = 0;
@@ -297,7 +296,7 @@ void TextBox::updateHitboxesInternal(bool isHighlighted, Hitbox& hitbox, std::ve
 
 	hitboxes.clear();
 	std::vector <SDL_Point> lineSizes;
-	for (int count = 0; count < (int)mTextLines.size(); count++)
+	for (int count = 0; count < (int)mvTextLines.size(); count++)
 	{
 		SDL_Point size = getTextRenderSize(count, isHighlighted);
 		maxWidth = std::max(maxWidth, size.x);
@@ -377,27 +376,27 @@ void TextBox::updatePosFromBlockSpace(const Hitbox& blockSpace)
 	mStandardHitbox.updateTopLeft(shiftTopLeft);
 	mHighlightedHitbox.updateTopLeft(shiftTopLeft);
 
-	for (int count = 0; count < mCurLineStandardHitboxes.size(); count++)
+	for (int count = 0; count < mvCurLineStandardHitboxes.size(); count++)
 	{
-		mCurLineStandardHitboxes[count].updateTopLeft(shiftTopLeft);
-		mCurLineHighlightedHitboxes[count].updateTopLeft(shiftTopLeft);
+		mvCurLineStandardHitboxes[count].updateTopLeft(shiftTopLeft);
+		mvCurLineHighlightedHitboxes[count].updateTopLeft(shiftTopLeft);
 	}
 }
 
 
 
-SDL_Point TextBox::getTextRenderSize(int line) const { return getTextRenderSize(line, mHighlighted); }
+SDL_Point TextBox::getTextRenderSize(const int line) const { return getTextRenderSize(line, mHighlighted); }
 
-SDL_Point TextBox::getTextRenderSize(int line, bool isHighlighted) const
+SDL_Point TextBox::getTextRenderSize(const int line, const bool isHighlighted) const
 {
 	SDL_Point size = SDL_Point();
 	if (isHighlighted)
 	{
-		SDL_QueryTexture(mpHighlightedTextures[line], NULL, NULL, &size.x, &size.y);
+		SDL_QueryTexture(mvpHighlightedTextures[line], NULL, NULL, &size.x, &size.y);
 	}
 	else
 	{
-		SDL_QueryTexture(mpStandardTextures[line], NULL, NULL, &size.x, &size.y);
+		SDL_QueryTexture(mvpStandardTextures[line], NULL, NULL, &size.x, &size.y);
 	}
 
 	return size;
@@ -409,26 +408,26 @@ void TextBox::changeState(ETextBoxState state)
 	{
 	case ETextBoxState_HIGHLIGHTED:
 		mHighlighted = true;
-		mpCurTextures = &mpHighlightedTextures;
-		mpCurLineHitboxes = &mCurLineHighlightedHitboxes;
+		mvpCurTextures = &mvpHighlightedTextures;
+		mvpCurLineHitboxes = &mvCurLineHighlightedHitboxes;
 		mpCurHitbox = &mHighlightedHitbox;
 		break;
 	case ETextBoxState_DISABLED:
 		mHighlighted = false;
-		mpCurTextures = &mpDisabledTextures;
-		mpCurLineHitboxes = &mCurLineStandardHitboxes;
+		mvpCurTextures = &mvpDisabledTextures;
+		mvpCurLineHitboxes = &mvCurLineStandardHitboxes;
 		mpCurHitbox = &mStandardHitbox;
 		break;
 	case ETextBoxState_DISABLED_AND_HIGHLIGHTED:
 		mHighlighted = true;
-		mpCurTextures = &mpDisabledTextures;
-		mpCurLineHitboxes = &mCurLineStandardHitboxes;
+		mvpCurTextures = &mvpDisabledTextures;
+		mvpCurLineHitboxes = &mvCurLineStandardHitboxes;
 		mpCurHitbox = &mStandardHitbox;
 		break;
 	default:
 		mHighlighted = false;
-		mpCurTextures = &mpStandardTextures;
-		mpCurLineHitboxes = &mCurLineStandardHitboxes;
+		mvpCurTextures = &mvpStandardTextures;
+		mvpCurLineHitboxes = &mvCurLineStandardHitboxes;
 		mpCurHitbox = &mStandardHitbox;
 		break;
 	}
@@ -439,7 +438,7 @@ int TextBox::calcMaxFontSizeGivenText(FontSizeChart& fontSizeChart) const
 {
 	int totalChars = (int)mMessage.length();
 	int maxFontSizeGivenText = fontSizeChart.mMinFontSize;
-	const std::map<int, SDL_Point>& fontChart = fontSizeChart.mFontChart[mFontFile];
+	const std::map<int, SDL_Point>& fontChart = fontSizeChart.mFontChart[mvFontFile];
 	for (std::map<int, SDL_Point>::const_iterator iter = fontChart.begin(); iter != fontChart.end(); ++iter)
 	{
 		int curFontWidth = iter->second.x;
@@ -477,11 +476,11 @@ std::vector<Hitbox>& TextBox::getCurLineHitboxesForState()
 {
 	switch (mState)
 	{
-	case ETextBoxState_HIGHLIGHTED: return mCurLineHighlightedHitboxes;
+	case ETextBoxState_HIGHLIGHTED: return mvCurLineHighlightedHitboxes;
 	case ETextBoxState_DISABLED: 
 	case ETextBoxState_DISABLED_AND_HIGHLIGHTED:
 	default: 
-		return mCurLineStandardHitboxes;
+		return mvCurLineStandardHitboxes;
 	}
 }
 
@@ -489,32 +488,32 @@ std::vector<SDL_Texture*>& TextBox::getTexturesForState()
 {
 	switch (mState)
 	{
-	case ETextBoxState_HIGHLIGHTED: return mpHighlightedTextures;
-	case ETextBoxState_DISABLED: return mpDisabledTextures;
-	case ETextBoxState_DISABLED_AND_HIGHLIGHTED: return mpDisabledTextures;
-	default: return mpStandardTextures;
+	case ETextBoxState_HIGHLIGHTED: return mvpHighlightedTextures;
+	case ETextBoxState_DISABLED:	return mvpDisabledTextures;
+	case ETextBoxState_DISABLED_AND_HIGHLIGHTED: return mvpDisabledTextures;
+	default: return mvpStandardTextures;
 	}
 }
 
 void TextBox::deleteTextures()
 {
-	for (SDL_Texture* pTexture : mpStandardTextures)
+	for (SDL_Texture* pTexture : mvpStandardTextures)
 	{
 		SDL_DestroyTexture(pTexture);
 	}
-	mpStandardTextures.clear();
+	mvpStandardTextures.clear();
 
-	for (SDL_Texture* pTexture : mpHighlightedTextures)
+	for (SDL_Texture* pTexture : mvpHighlightedTextures)
 	{
 		SDL_DestroyTexture(pTexture);
 	}
-	mpHighlightedTextures.clear();
+	mvpHighlightedTextures.clear();
 
-	for (SDL_Texture* pTexture : mpDisabledTextures)
+	for (SDL_Texture* pTexture : mvpDisabledTextures)
 	{
 		SDL_DestroyTexture(pTexture);
 	}
-	mpDisabledTextures.clear();
+	mvpDisabledTextures.clear();
 }
 
 

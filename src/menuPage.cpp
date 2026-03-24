@@ -6,113 +6,109 @@ MenuPage::~MenuPage()
 	mpLastFrameCurTextBox = nullptr;
 	mpCurTextBox = nullptr;
 
-	for (UIElement* pBox : mpElems)
+	for (UIElement* pBox : mvpElems)
 	{
 		if (pBox->mClassType == EUIClass_BLOCK)
 		{
 			delete pBox;
 		}
 	}
-	mpElems.clear();
+	mvpElems.clear();
 
-	for (TextBox* pBox : mpAllSelectableTextBoxes)
+	for (TextBox* pBox : mvpAllSelectableTextBoxes)
 	{
 		delete pBox;
 	}
-	mpAllSelectableTextBoxes.clear();
+	mvpAllSelectableTextBoxes.clear();
 
-	for (TextBox* pBox : mpAllDisplayOnlyTextBoxes)
+	for (TextBox* pBox : mvpAllDisplayOnlyTextBoxes)
 	{
 		delete pBox;
 	}
-	mpAllDisplayOnlyTextBoxes.clear();
+	mvpAllDisplayOnlyTextBoxes.clear();
 
-	for (ImageBox* pBox : mpImageBoxes)
+	for (ImageBox* pBox : mvpImageBoxes)
 	{
 		delete pBox;
 	}
-	mpImageBoxes.clear();
+	mvpImageBoxes.clear();
 
-	for (ShapeBox* pBox : mpShapeBoxes)
+	for (ShapeBox* pBox : mvpShapeBoxes)
 	{
 		delete pBox;
 	}
-	mpShapeBoxes.clear();
+	mvpShapeBoxes.clear();
 
-	for (HealthBox* pBox : mpHealthBoxes)
+	for (HealthBox* pBox : mvpHealthBoxes)
 	{
 		delete pBox;
 	}
-	mpHealthBoxes.clear();
-
+	mvpHealthBoxes.clear();
 }
 
-void MenuPage::preTick()
-{
-	mpLastFrameCurTextBox = mpCurTextBox;
-}
+void MenuPage::preTick() { mpLastFrameCurTextBox = mpCurTextBox; }
 
 
 void MenuPage::addBox(TextBox* pBox, bool selectable, UIBlock* pBlock)
 {
-	pBlock->mpSubElems.push_back(pBox);
+	pBlock->mvpSubElems.push_back(pBox);
 	if (selectable)
 	{
-		mpAllSelectableTextBoxes.push_back(pBox);
+		mvpAllSelectableTextBoxes.push_back(pBox);
 	}
 	else
 	{
-		mpAllDisplayOnlyTextBoxes.push_back(pBox);
+		mvpAllDisplayOnlyTextBoxes.push_back(pBox);
 	}
 }
 
 void MenuPage::addBox(TextBox* pBox, bool selectable)
 {
-	mpElems.push_back(pBox);
+	mvpElems.push_back(pBox);
 	if (selectable)
 	{
-		mpAllSelectableTextBoxes.push_back(pBox);
+		mvpAllSelectableTextBoxes.push_back(pBox);
 	}
 	else
 	{
-		mpAllDisplayOnlyTextBoxes.push_back(pBox);
+		mvpAllDisplayOnlyTextBoxes.push_back(pBox);
 	}
 }
 
 void MenuPage::addBox(ImageBox* pBox, UIBlock* pBlock)
 {
-	pBlock->mpSubElems.push_back(pBox);
-	mpImageBoxes.push_back(pBox);
+	pBlock->mvpSubElems.push_back(pBox);
+	mvpImageBoxes.push_back(pBox);
 }
 
 void MenuPage::addBox(ImageBox* pBox)
 {
-	mpElems.push_back(pBox);
-	mpImageBoxes.push_back(pBox);
+	mvpElems.push_back(pBox);
+	mvpImageBoxes.push_back(pBox);
 }
 
 void MenuPage::addBox(ShapeBox* pBox, UIBlock* pBlock)
 {
-	pBlock->mpSubElems.push_back(pBox);
-	mpShapeBoxes.push_back(pBox);
+	pBlock->mvpSubElems.push_back(pBox);
+	mvpShapeBoxes.push_back(pBox);
 }
 
 void MenuPage::addBox(ShapeBox* pBox)
 {
-	mpElems.push_back(pBox);
-	mpShapeBoxes.push_back(pBox);
+	mvpElems.push_back(pBox);
+	mvpShapeBoxes.push_back(pBox);
 }
 
 void MenuPage::addBox(HealthBox* pBox, UIBlock* pBlock)
 {
-	pBlock->mpSubElems.push_back(pBox);
-	mpHealthBoxes.push_back(pBox);
+	pBlock->mvpSubElems.push_back(pBox);
+	mvpHealthBoxes.push_back(pBox);
 }
 
 void MenuPage::addBox(HealthBox* pBox)
 {
-	mpElems.push_back(pBox);
-	mpHealthBoxes.push_back(pBox);
+	mvpElems.push_back(pBox);
+	mvpHealthBoxes.push_back(pBox);
 }
 
 
@@ -122,11 +118,11 @@ void MenuPage::goToPreviousBox()
 	// until you find one that is visible
 	// if you go out of bounds, keep the current textbox as is
 	int index = getCurTextBoxIndex() - 1;
-	while (index >= 0 and index < mpAllSelectableTextBoxes.size())
+	while (index >= 0 and index < mvpAllSelectableTextBoxes.size())
 	{
-		if (mpAllSelectableTextBoxes[index]->mShow)
+		if (mvpAllSelectableTextBoxes[index]->mShow)
 		{
-			setCurTextBox(mpAllSelectableTextBoxes[index]);
+			setCurTextBox(mvpAllSelectableTextBoxes[index]);
 			return;
 		}
 		index--;
@@ -139,11 +135,11 @@ void MenuPage::goToNextBox()
 	// until you find one that is visible
 	// if you go out of bounds, keep the current textbox as is
 	int index = getCurTextBoxIndex() + 1;
-	while (index >= 0 and index < mpAllSelectableTextBoxes.size())
+	while (index >= 0 and index < mvpAllSelectableTextBoxes.size())
 	{
-		if (mpAllSelectableTextBoxes[index]->mShow)
+		if (mvpAllSelectableTextBoxes[index]->mShow)
 		{
-			setCurTextBox(mpAllSelectableTextBoxes[index]);
+			setCurTextBox(mvpAllSelectableTextBoxes[index]);
 			return;
 		}
 		index++;
@@ -167,35 +163,78 @@ void MenuPage::setCurTextBox(TextBox* pTextBox)
 void MenuPage::setCurSelectedTextBox(TextBox* pTextBox) { mpCurSelectedTextBox = pTextBox; }
 
 
-bool MenuPage::curTextBoxChange() { return mpLastFrameCurTextBox != mpCurTextBox; }
+void MenuPage::setSelectedMouseTextbox(const Hitbox& mouseHitbox)
+{
+	TextBox* pTextBox = returnMouseTextBox(mouseHitbox);
+	if (pTextBox != nullptr && pTextBox == getCurTextBox())
+	{
+		setCurSelectedTextBox(pTextBox);
+	}
+	pTextBox = nullptr;
+}
 
+void MenuPage::setMouseTextbox(const Hitbox& mouseHitbox)
+{
+	TextBox* pTextBox = returnMouseTextBox(mouseHitbox);
+	if (pTextBox != nullptr)
+	{
+		setCurTextBox(pTextBox);
+		setCurSelectedTextBox(nullptr);
+	}
+	pTextBox = nullptr;
+}
+
+void MenuPage::setToolTip(const int count, const Vect2& toolTipLoc)
+{
+	mpLastTooltip = mpTooltip;
+	if (count == -1)
+	{
+		// out of range of tooltips
+		mTooltipEnter = std::chrono::high_resolution_clock::now(); // reset hover timer
+		mpCurHoverTooltip = nullptr; // not hovering over a tooltip
+		mpTooltip = nullptr; // not showing a tooltip
+		return;
+	}
+
+	if (mpCurHoverTooltip == nullptr or mpCurHoverTooltip != mvpHoverBlocks[count])
+	{
+		// just started hovering over a new tooltip
+		mpCurHoverTooltip = mvpHoverBlocks[count];
+		mTooltipEnter = std::chrono::high_resolution_clock::now(); // reset hover timer
+		mpTooltip = nullptr; // don't show a tooltip
+		return;
+	}
+
+	const auto deltaTime = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::high_resolution_clock::now() - mTooltipEnter);
+	if (deltaTime.count() / (1000 * 1000) > 500) // More than 1/2 second has passed
+	{
+		// hovered enough, show the tooltip
+		mpTooltip = mpCurHoverTooltip;
+		mpTooltip->updateAnchor(toolTipLoc);
+	}
+}
+
+UIBlock* MenuPage::getToolTip() { return mpTooltip; }
+
+bool MenuPage::getToolTipChange() const { return mpTooltip != mpLastTooltip; }
+
+
+bool MenuPage::curTextBoxChange() { return mpLastFrameCurTextBox != mpCurTextBox; }
 
 TextBox* MenuPage::getCurTextBox() const { return mpCurTextBox; }
 
 TextBox* MenuPage::getCurSelectedTextBox() const { return mpCurSelectedTextBox; }
-
-int MenuPage::getCurTextBoxIndex() const
-{
-	for (int count = 0; count < mpAllSelectableTextBoxes.size(); count++)
-	{
-		if (mpAllSelectableTextBoxes[count] == mpCurTextBox)
-		{
-			return count;
-		}
-	}
-	return -1;
-}
 
 std::vector<SDL_Texture*> MenuPage::getCurTextBoxTextures() const { return mpCurTextBox->getTextBoxTexture(); }
 
 std::vector <TextBox*> MenuPage::getAllTextBoxes() const
 {
 	std::vector <TextBox*> allTextBoxes;
-	for (TextBox* pTextBox : mpAllSelectableTextBoxes)
+	for (TextBox* pTextBox : mvpAllSelectableTextBoxes)
 	{
 		allTextBoxes.push_back(pTextBox);
 	}
-	for (TextBox* pTextBox : mpAllDisplayOnlyTextBoxes)
+	for (TextBox* pTextBox : mvpAllDisplayOnlyTextBoxes)
 	{
 		allTextBoxes.push_back(pTextBox);
 	}
@@ -205,7 +244,7 @@ std::vector <TextBox*> MenuPage::getAllTextBoxes() const
 std::vector <TextBox*> MenuPage::getCurTextBoxes() const
 {
 	std::vector <TextBox*> allCurTextBoxes;
-	for (TextBox* pCurTextBox : mpAllSelectableTextBoxes)
+	for (TextBox* pCurTextBox : mvpAllSelectableTextBoxes)
 	{
 		if (pCurTextBox->mShow)
 		{
@@ -213,7 +252,7 @@ std::vector <TextBox*> MenuPage::getCurTextBoxes() const
 		}
 	}
 
-	for (TextBox* pCurTextBox : mpAllDisplayOnlyTextBoxes)
+	for (TextBox* pCurTextBox : mvpAllDisplayOnlyTextBoxes)
 	{
 		if (pCurTextBox->mShow)
 		{
@@ -227,7 +266,7 @@ std::vector <TextBox*> MenuPage::getCurTextBoxes() const
 std::vector <UIElement*> MenuPage::getAllElems() const
 {
 	std::vector <UIElement*> list;
-	for (UIElement* pElem : mpElems)
+	for (UIElement* pElem : mvpElems)
 	{
 		if (pElem->mClassType == EUIClass_BLOCK)
 		{
@@ -245,7 +284,7 @@ std::vector <UIElement*> MenuPage::getAllElems() const
 
 void MenuPage::setDefaultSelectedBox()
 {
-	for (TextBox* pCurTextBox : mpAllSelectableTextBoxes)
+	for (TextBox* pCurTextBox : mvpAllSelectableTextBoxes)
 	{
 		if (pCurTextBox->mShow)
 		{
@@ -256,17 +295,17 @@ void MenuPage::setDefaultSelectedBox()
 }
 
 
-void MenuPage::updateTextScaling(FontSizeChart& fontSizeChart, const float textScaling, SDL_Renderer* pRenderer)
+void MenuPage::updateTextScaling(FontSizeChart& fontSizeChart, SDL_Renderer* pRenderer)
 {
 	for (TextBox* pTextBox : getAllTextBoxes())
 	{
-		pTextBox->updateTextScaling(textScaling, fontSizeChart, pRenderer);
+		pTextBox->updateTextScaling(SettingsManager::textScale, fontSizeChart, pRenderer);
 	}
 }
 
 void MenuPage::adjustBlocks()
 {
-	for (UIElement* pElem : mpElems)
+	for (UIElement* pElem : mvpElems)
 	{
 		if (pElem->mClassType == EUIClass_BLOCK)
 		{
@@ -285,20 +324,99 @@ void MenuPage::deleteBlock(UIBlock* pBlock)
 		switch (pBox->mBoxType)
 		{
 		case EUIBoxClass_TEXTBOX:
-			mpAllDisplayOnlyTextBoxes.erase(std::remove(mpAllDisplayOnlyTextBoxes.begin(), mpAllDisplayOnlyTextBoxes.end(), pBox), mpAllDisplayOnlyTextBoxes.end());
-			mpAllSelectableTextBoxes.erase(std::remove(mpAllSelectableTextBoxes.begin(), mpAllSelectableTextBoxes.end(), pBox), mpAllSelectableTextBoxes.end());
+			mvpAllDisplayOnlyTextBoxes.erase(std::remove(mvpAllDisplayOnlyTextBoxes.begin(), mvpAllDisplayOnlyTextBoxes.end(), pBox), mvpAllDisplayOnlyTextBoxes.end());
+			mvpAllSelectableTextBoxes.erase(std::remove(mvpAllSelectableTextBoxes.begin(), mvpAllSelectableTextBoxes.end(), pBox), mvpAllSelectableTextBoxes.end());
 			break;
 		case EUIBoxClass_IMAGEBOX:
-			mpImageBoxes.erase(std::remove(mpImageBoxes.begin(), mpImageBoxes.end(), pBox), mpImageBoxes.end());
+			mvpImageBoxes.erase(std::remove(mvpImageBoxes.begin(), mvpImageBoxes.end(), pBox), mvpImageBoxes.end());
 			break;
 		case EUIBoxClass_SHAPEBOX:
-			mpShapeBoxes.erase(std::remove(mpShapeBoxes.begin(), mpShapeBoxes.end(), pBox), mpShapeBoxes.end());
+			mvpShapeBoxes.erase(std::remove(mvpShapeBoxes.begin(), mvpShapeBoxes.end(), pBox), mvpShapeBoxes.end());
 			break;
 		case EUIBoxClass_HEALTHBOX:
-			mpHealthBoxes.erase(std::remove(mpHealthBoxes.begin(), mpHealthBoxes.end(), pBox), mpHealthBoxes.end());
+			mvpHealthBoxes.erase(std::remove(mvpHealthBoxes.begin(), mvpHealthBoxes.end(), pBox), mvpHealthBoxes.end());
 			break;
 		}
 
 		delete pBox;
 	}
+}
+
+
+void MenuPage::printPage(const ScreenObject& screen)
+{
+	UIBox* pBox;
+	std::vector<UIElement*> pvAllElems = getAllElems();
+
+	UIBlock* toolTip = getToolTip();
+	if (toolTip != nullptr)
+	{
+		pvAllElems.push_back(toolTip);
+		toolTip->getAllElems(pvAllElems);
+		toolTip = nullptr;
+	}
+	for (UIElement* pElem : pvAllElems)
+	{
+		if (!pElem->isActive())
+		{
+			continue;
+		}
+		switch (pElem->mClassType)
+		{
+		case EUIClass_BLOCK:
+			printBlock(*(UIBlock*)pElem, screen);
+			break;
+		case EUIClass_BOX:
+			pBox = (UIBox*)pElem;
+			switch (pBox->mBoxType)
+			{
+			case EUIBoxClass_TEXTBOX:
+				printTextBox(*(TextBox*)pBox, screen);
+				break;
+
+			case EUIBoxClass_IMAGEBOX:
+				printImageBox(*(ImageBox*)pBox, screen);
+				break;
+
+			case EUIBoxClass_SHAPEBOX:
+				printShapeBox(*(ShapeBox*)pBox, screen);
+				break;
+
+			case EUIBoxClass_HEALTHBOX:
+
+				printHealthBox(*(HealthBox*)pBox, screen);
+				break;
+			}
+			break;
+		}
+
+	}
+	pBox = nullptr;
+	pvAllElems.clear();
+}
+
+
+
+int MenuPage::getCurTextBoxIndex() const
+{
+	for (int count = 0; count < mvpAllSelectableTextBoxes.size(); count++)
+	{
+		if (mvpAllSelectableTextBoxes[count] == mpCurTextBox)
+		{
+			return count;
+		}
+	}
+	return -1;
+}
+
+TextBox* MenuPage::returnMouseTextBox(const Hitbox& mouseHitbox)
+{
+	for (TextBox* pTextBox : mvpAllSelectableTextBoxes)
+	{
+		if (pTextBox->mShow && pTextBox->mpCurHitbox->overlap(mouseHitbox))
+		{
+			return pTextBox;
+		}
+	}
+	return nullptr;
 }

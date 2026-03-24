@@ -47,9 +47,6 @@ private:
 public:
 	Vect2() { ; }
 	Vect2(int x, int y);
-	Vect2(float x, int y);
-	Vect2(int x, float y);
-	Vect2(float x, float y);
 
 	Vect2& operator+=(const Vect2& vect);
 	Vect2& operator-=(const Vect2& vect);
@@ -146,4 +143,3 @@ public:
 };
 
 EDirection returnOppositeDirection(EDirection givenDirection);
-

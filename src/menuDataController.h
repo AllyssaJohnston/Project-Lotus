@@ -26,15 +26,14 @@ private:
 	MiniGameStateManagerData& mMiniGameStateManagerData;
 	MiniGameWorldData& mMiniGameWorldData;
 	ScreenObject& mScreen;
-	SettingsManager& mSettingsManager;
 	KeyboardData& mKeyboardData;
 	FontSizeChart& mFontSizeChart;
 
 public:
 	MenuDataController(MenuManager& menuManager, WorldData& worldData, MiniGameStateManagerData& miniGameStateManagerData,
-		MiniGameWorldData& miniWorldData, ScreenObject& screen, SettingsManager& settingsManager, FontSizeChart& fontSizeChart, KeyboardData& keyboardData);
+		MiniGameWorldData& miniWorldData, ScreenObject& screen, FontSizeChart& fontSizeChart, KeyboardData& keyboardData);
 
-	void getUpdatedMenuBoxes(EGameState curState, bool forceUpdate);
+	void getUpdatedMenuBoxes(const EGameState curState, bool forceUpdate);
 
 	void updateUIElements();
 
@@ -43,7 +42,7 @@ private:
 
 	void updateShowStateForCurPageUIBoxes();
 
-	bool shouldUpdateTextBoxShowState(EGameState curState, bool forceUpdate);
+	bool shouldUpdateTextBoxShowState(const EGameState curState, const bool forceUpdate);
 
 	std::string updateGameStatBoxCurTextBoxMessage(const TextBox& textBox);
 

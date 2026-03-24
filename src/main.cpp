@@ -95,9 +95,9 @@ void setUpAllTextures()
 	}
 
 	MenuManager& menuManager = gameInstance.mMenuManager;
-	for (MenuPage* pMenuPage : menuManager.mpMenuPages)
+	for (MenuPage* pMenuPage : menuManager.mvpMenuPages)
 	{
-		for (UIElement* pElem : pMenuPage->mpElems)
+		for (UIElement* pElem : pMenuPage->mvpElems)
 		{
 			pElem->setTexture(screen.mpRenderer);
 		}
@@ -156,7 +156,7 @@ int main(int argc, char* args[])
 			std::this_thread::sleep_for(std::chrono::milliseconds(sleepTime));
 		}
 	}
-
+	AssetManager::destroyAssets();
 	TTF_Quit();
 	return 0;
 }
