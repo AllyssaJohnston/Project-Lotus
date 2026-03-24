@@ -1,7 +1,7 @@
 #pragma once
-
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_ttf.h>
+#include <chrono>
 #include <string>
 #include <vector>
 #include "uiBox.h"
@@ -44,43 +44,29 @@ public:
 	void addBox(HealthBox* pTextBox);
 
 	void goToPreviousBox();
-
 	void goToNextBox();
 
 	void setCurTextBox(TextBox* pTextBox);
-
 	void setCurSelectedTextBox(TextBox* pTextBox);
-
-	void setSelectedMouseTextbox(const Hitbox& mouseHitbox);
-
 	void setMouseTextbox(const Hitbox& mouseHitbox);
-
+	void setSelectedMouseTextbox(const Hitbox& mouseHitbox);
+	void setDefaultSelectedBox();
+	
 	TextBox* getCurTextBox() const;
-
 	TextBox* getCurSelectedTextBox() const;
-
 	bool curTextBoxChange();
 
 	void setToolTip(const int count, const Vect2& toolTipLoc);
-
 	UIBlock* getToolTip();
-
 	bool getToolTipChange() const;
 
-	std::vector<SDL_Texture*> getCurTextBoxTextures() const;
-
 	std::vector <TextBox*> getAllTextBoxes() const;
-
 	std::vector <TextBox*> getCurTextBoxes() const;
-
 	std::vector <UIElement*> getAllElems() const;
-
-	void setDefaultSelectedBox();
 
 	void updateTextScaling(SDL_Renderer* pRenderer);
 
 	void adjustBlocks();
-
 	void deleteBlock(UIBlock* pBlock);
 
 	void printPage(const ScreenObject& screen);

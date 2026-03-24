@@ -224,9 +224,6 @@ void TextBox::changeIsDisabled(const bool disabled)
 	}
 }
 
-
-std::vector<SDL_Texture*> TextBox::getTextBoxTexture() const { return *mvpCurTextures; }
-
 SDL_Color TextBox::getTextBoxColor() const 
 {
 	switch (mState)

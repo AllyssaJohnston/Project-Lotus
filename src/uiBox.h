@@ -104,8 +104,6 @@ public:
 	void changeIsDisabled(const bool disabled);
 
 
-	std::vector<SDL_Texture*> getTextBoxTexture() const;
-
 	SDL_Color getTextBoxColor() const;
 
 	SDL_Color getTextColor() const;
@@ -141,8 +139,8 @@ private:
 class ImageBox : public UIBox
 {
 public:
-	int						mRotation		= 0;
-	ImageObject				mImageObject;
+	int mRotation = 0;
+	ImageObject mImageObject;
 
 	ImageBox(const ImageBoxPreset preset, const UIPositionInfo positionInfo, const std::string fileName);
 

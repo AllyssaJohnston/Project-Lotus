@@ -162,6 +162,16 @@ void MenuPage::setCurTextBox(TextBox* pTextBox)
 
 void MenuPage::setCurSelectedTextBox(TextBox* pTextBox) { mpCurSelectedTextBox = pTextBox; }
 
+void MenuPage::setMouseTextbox(const Hitbox& mouseHitbox)
+{
+	TextBox* pTextBox = returnMouseTextBox(mouseHitbox);
+	if (pTextBox != nullptr)
+	{
+		setCurTextBox(pTextBox);
+		setCurSelectedTextBox(nullptr);
+	}
+	pTextBox = nullptr;
+}
 
 void MenuPage::setSelectedMouseTextbox(const Hitbox& mouseHitbox)
 {
@@ -173,16 +183,18 @@ void MenuPage::setSelectedMouseTextbox(const Hitbox& mouseHitbox)
 	pTextBox = nullptr;
 }
 
-void MenuPage::setMouseTextbox(const Hitbox& mouseHitbox)
+void MenuPage::setDefaultSelectedBox()
 {
-	TextBox* pTextBox = returnMouseTextBox(mouseHitbox);
-	if (pTextBox != nullptr)
+	for (TextBox* pCurTextBox : mvpAllSelectableTextBoxes)
 	{
-		setCurTextBox(pTextBox);
-		setCurSelectedTextBox(nullptr);
+		if (pCurTextBox->mShow)
+		{
+			setCurTextBox(pCurTextBox);
+			return;
+		}
 	}
-	pTextBox = nullptr;
 }
+
 
 void MenuPage::setToolTip(const int count, const Vect2& toolTipLoc)
 {
@@ -219,13 +231,12 @@ UIBlock* MenuPage::getToolTip() { return mpTooltip; }
 bool MenuPage::getToolTipChange() const { return mpTooltip != mpLastTooltip; }
 
 
-bool MenuPage::curTextBoxChange() { return mpLastFrameCurTextBox != mpCurTextBox; }
-
 TextBox* MenuPage::getCurTextBox() const { return mpCurTextBox; }
 
 TextBox* MenuPage::getCurSelectedTextBox() const { return mpCurSelectedTextBox; }
 
-std::vector<SDL_Texture*> MenuPage::getCurTextBoxTextures() const { return mpCurTextBox->getTextBoxTexture(); }
+bool MenuPage::curTextBoxChange() { return mpLastFrameCurTextBox != mpCurTextBox; }
+
 
 std::vector <TextBox*> MenuPage::getAllTextBoxes() const
 {
@@ -281,20 +292,6 @@ std::vector <UIElement*> MenuPage::getAllElems() const
 }
 
 
-
-void MenuPage::setDefaultSelectedBox()
-{
-	for (TextBox* pCurTextBox : mvpAllSelectableTextBoxes)
-	{
-		if (pCurTextBox->mShow)
-		{
-			setCurTextBox(pCurTextBox);
-			return;
-		}
-	}
-}
-
-
 void MenuPage::updateTextScaling(SDL_Renderer* pRenderer)
 {
 	for (TextBox* pTextBox : getAllTextBoxes())
@@ -302,6 +299,7 @@ void MenuPage::updateTextScaling(SDL_Renderer* pRenderer)
 		pTextBox->updateTextScaling(SettingsManager::textScale, pRenderer);
 	}
 }
+
 
 void MenuPage::adjustBlocks()
 {

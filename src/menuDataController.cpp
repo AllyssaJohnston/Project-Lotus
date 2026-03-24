@@ -70,7 +70,6 @@ void MenuDataController::getUpdatedMenuBoxes(const EGameState curState, const bo
 	for (HealthBox* pHealthBox : mMenuManager.mpCurMenuPage->mvpHealthBoxes)
 	{
 		std::string updatedMessage = updateHealthStatBoxCurTextBoxMessage(*pHealthBox);
-
 		if ((pHealthBox->mHealthText.mMessage != updatedMessage) or !pHealthBox->mHealthText.mSetUp)
 		{
 			float ratio = updateHealthStatBoxCurTextBoxRatio(*pHealthBox);
