@@ -2,7 +2,10 @@
 
 Entity::~Entity()
 {
-	mpTexture=nullptr;
+	if (mpHitboxTexture)
+	{
+		SDL_DestroyTexture(mpHitboxTexture);
+	}
 	mpHitboxTexture = nullptr;
 }
 
@@ -12,8 +15,8 @@ void Entity::setUpBaseStats(const EntityPreset& preset)
 	mEntityClassType				   = preset.mEntityClassType;
 	mEntitySubClassType 			   = preset.mEntitySubClassType;
 	mEntityCharacterType			   = preset.mEntityCharacterType;
-	mOriginalEntityCharacteristicTypes = preset.mEntityCharacteristicTypes;
-	mCurrentEntityCharacteristicTypes  = preset.mEntityCharacteristicTypes;
+	mvOriginalEntityCharacteristicTypes = preset.mvEntityCharacteristicTypes;
+	mvCurrentEntityCharacteristicTypes  = preset.mvEntityCharacteristicTypes;
 	mEntityType						   = preset.mEntityType;
 
 	mVulnerableToProjectiles		   = preset.mVulnerableToProjectiles;
@@ -32,7 +35,7 @@ void Entity::resetStats()
 	mTookDamageThisFrame = false;
 	mFramesTakingDamage  = 0;
 	mMovementManager.resetStats();
-	mCurrentEntityCharacteristicTypes = mOriginalEntityCharacteristicTypes;
+	mvCurrentEntityCharacteristicTypes = mvOriginalEntityCharacteristicTypes;
 }
 
 void Entity::resetToCheckpoint()
@@ -41,7 +44,7 @@ void Entity::resetToCheckpoint()
 	mTookDamageThisFrame = mCheckpointTookDamageThisFrame;
 	mFramesTakingDamage  = mCheckpointFramesTakingDamage;
 	mMovementManager.resetToCheckpoint();
-	mCurrentEntityCharacteristicTypes = mOriginalEntityCharacteristicTypes;
+	mvCurrentEntityCharacteristicTypes = mvOriginalEntityCharacteristicTypes;
 
 }
 
@@ -89,17 +92,13 @@ void Entity::tick() { return; }
 
 void Entity::postTick()
 {
-	mCurrentEntityCharacteristicTypes = mOriginalEntityCharacteristicTypes;
+	mvCurrentEntityCharacteristicTypes = mvOriginalEntityCharacteristicTypes;
 	updateDamage();
 }
 
 
 ImageObject& Entity::getImageObjectHitbox() { return mImageObjectHitbox; }
 
-
-SDL_Texture* Entity::getTexture() const { return mpTexture; }
-
-void Entity::setTexture(SDL_Texture* texture) { mpTexture = texture; }
 
 SDL_Texture* Entity::getHitboxTexture() const { return mpHitboxTexture; }
 
@@ -119,11 +118,11 @@ int Entity::getSubClassType() const { return mEntitySubClassType; }
 
 EEntityCharacterTypes Entity::getCharacterType()  const { return mEntityCharacterType; }
 
-std::vector <EEntityCharacteristicsTypes> Entity::getCurCharacteristics() const { return mCurrentEntityCharacteristicTypes; }
+std::vector <EEntityCharacteristicsTypes> Entity::getCurCharacteristics() const { return mvCurrentEntityCharacteristicTypes; }
 
 bool Entity::hasCharacteristic(EEntityCharacteristicsTypes characteristic) const
 {
-	for (EEntityCharacteristicsTypes characterIter : mCurrentEntityCharacteristicTypes)
+	for (const EEntityCharacteristicsTypes& characterIter : mvCurrentEntityCharacteristicTypes)
 	{
 		if (characterIter == characteristic)
 		{

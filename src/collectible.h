@@ -5,11 +5,11 @@
 class Collectible : public Entity
 {
 protected:
-	bool mStartingAmPickedUp   = false;
-	bool mCheckpointAmPickedUp = false;
-	bool mAmPickedUp		   = false;
+	const bool mStartingAmPickedUp  = false;
+	bool mCheckpointAmPickedUp		= false;
+	bool mAmPickedUp				= false;
 
-	bool mPermanentlyAmPickedUp = false;
+	bool mPermanentlyAmPickedUp		= false;
 
 public:
 	Collectible(const Vect2 position, const CCollectiblePreset& preset);
@@ -20,7 +20,7 @@ public:
 
 	bool isAmPickedUp() const;
 
-	void setAmPickedUp(bool amPickedUp);
+	void setAmPickedUp(const bool amPickedUp);
 
 	
 	void setCheckpointStats() override;
@@ -32,7 +32,7 @@ public:
 
 	bool isPermanentlyPickedUp() const;
 
-	void setPermanentlyPickedUp(bool amPickedUp);
+	void setPermanentlyPickedUp(const bool amPickedUp);
 
 };
 

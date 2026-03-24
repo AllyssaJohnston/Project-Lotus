@@ -19,7 +19,7 @@ struct RidingIsland
 {
     Entity* mpBase;
     Entity* mpTop;
-    std::vector <Entity*> mpRidingContacts;
+    std::vector <Entity*> mvpRidingContacts;
 
     RidingIsland(Entity& ridingObject, Entity& objectToRide);
 
@@ -39,12 +39,12 @@ private:
     int mCrateInactiveFrames            = 0;
 
 public:
-    std::vector <Entity* >       mpCrateContacts;
-    std::vector <RidingIsland >  mLastFrameRidingIslands;
-    std::vector <RidingIsland >  mRidingIslands;
-    std::vector <Collision>      mCollisionsToSeparate;
-    std::vector <Collision>      mThisFrameCollisions;
-    std::vector <Collision>      mLastFrameCollisions;
+    std::vector <Entity* >       mvpCrateContacts;
+    std::vector <RidingIsland >  mvLastFrameRidingIslands;
+    std::vector <RidingIsland >  mvRidingIslands;
+    std::vector <Collision>      mvCollisionsToSeparate;
+    std::vector <Collision>      mvThisFrameCollisions;
+    std::vector <Collision>      mvLastFrameCollisions;
 
     CollisionManager();
 

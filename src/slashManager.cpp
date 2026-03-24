@@ -1,18 +1,18 @@
 #include "slashManager.h"
 
-int getEntityDistance(Entity& entity, const Entity& otherEntity, const Hitbox& slashHitbox, int degrees)
+int getEntityDistance(const Entity& entity, const Entity& otherEntity, const Hitbox& slashHitbox, int degrees)
 {
-	int height = slashHitbox.getHeight();
-	float radians = (float)degToRad(degrees);
+	const int height = slashHitbox.getHeight();
+	const float radians = (float)degToRad(degrees);
 	return (int)sin(radians) * height;
 }
 
-EntityDistance::EntityDistance(Entity& entity, int distance) : mEntity(entity), mDistance(distance) { ; }
+EntityDistance::EntityDistance(Entity& entity, const int distance) : mEntity(entity), mDistance(distance) { ; }
 
 SlashManager::SlashManager()
 {
 	mTimeOfLastSlash = std::chrono::high_resolution_clock::now();
-	mAnimationManager.setupAnimationManager(PlayerProjectilePreset(EEntityMovementPath_HORIZONTAL).mAnimationPresets, EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO);
+	mAnimationManager.setupAnimationManager(PlayerProjectilePreset(EEntityMovementPath_HORIZONTAL).mvAnimationPresets, EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO);
 	if (DEBUG)
 	{
 		mImageObjectHitbox.setupImageObject("blue.bmp", mHitbox.getWidth(), mHitbox.getHeight(), EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);
@@ -51,21 +51,20 @@ void SlashManager::startSlash(MovementManager& playerMovementManager)
 	{
 		mCurRotation = 90;
 	}
-
 	updateCurCenterPoint(playerMovementManager);
 }
 
 void SlashManager::updateCurCenterPoint(MovementManager& playerMovementManager)
 {
 	int xStartCoord = playerMovementManager.getHitbox().getBottomRight().getX() + mSpaceFromPlayer;
-	int yStartCoord = playerMovementManager.getHitbox().getCenter().getY() - 20;
+	const int yStartCoord = playerMovementManager.getHitbox().getCenter().getY() - 20;
 	if (mCurSlashDirection == EDirection_LEFT)
 	{
 		xStartCoord = playerMovementManager.getHitbox().getTopLeft().getX() - mSpaceFromPlayer;
 	}
 	mCenterOfRotation = Vect2(xStartCoord, yStartCoord);
-	int xCoord = xStartCoord + (int)(mSlashLength * cos(degToRad(mCurRotation)));
-	int yCoord = yStartCoord - (int)(mSlashLength * sin(degToRad(mCurRotation)));
+	const int xCoord = xStartCoord + (int)(mSlashLength * cos(degToRad(mCurRotation)));
+	const int yCoord = yStartCoord - (int)(mSlashLength * sin(degToRad(mCurRotation)));
 	mHitbox.setCenter(Vect2(xCoord, yCoord));
 }
 
@@ -117,6 +116,5 @@ void SlashManager::tick(MovementManager& playerMovementManager)
 				}
 			}
 		}
-
 	}
 }

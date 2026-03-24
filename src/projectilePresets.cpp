@@ -6,7 +6,7 @@ ProjectilePreset::ProjectilePreset() : EntityPreset()
 	mEntityType					= EEntityType_NON_STATIC;
 
 	mCharacterMode = ECharacterModes_MOVING;
-	mMovementCodes = { EEntityMovements_FLY };
+	mvMovementCodes = { EEntityMovements_FLY };
 	mMovementPath = EEntityMovementPath_DIAGONAL;
 
 	mHitboxEdges				= HitboxEdges(EEntityEdgeType_HAZARDOUS, EEntityEdgeType_HAZARDOUS, EEntityEdgeType_HAZARDOUS, EEntityEdgeType_HAZARDOUS);
@@ -15,9 +15,6 @@ ProjectilePreset::ProjectilePreset() : EntityPreset()
 	mImmuneToStatusEffects = false;
 
 	mVulnerableToProjectiles = true;
-	
-	mImageOffsetX = 0;
-	mImageOffsetY = 0;
 }
 
 PlayerProjectilePreset::PlayerProjectilePreset(EEntityMovementPath movementPath) : ProjectilePreset()
@@ -28,25 +25,27 @@ PlayerProjectilePreset::PlayerProjectilePreset(EEntityMovementPath movementPath)
 	mMovementVect2            = Vect2(6, 6);
 	mMovementPath             = movementPath;
 
-	std::vector <std::string> animationStationaryFileNames;
+	std::vector <std::string> vAnimationStationaryFileNames;
 	if (mMovementPath == EEntityMovementPath_HORIZONTAL)
 	{
 		mWidth  = 30;
 		mHeight = 13;
-		animationStationaryFileNames = { "Projectiles/sword.bmp" };
+		vAnimationStationaryFileNames = { "Projectiles/sword.bmp" };
 	}
 	else
 	{
 		mWidth  = 13;
 		mHeight = 30;
-		animationStationaryFileNames = { "Projectiles/SwordV.bmp" };
+		vAnimationStationaryFileNames = { "Projectiles/SwordV.bmp" };
 	}
 
-	int maxImageWidth  = 80;
-	int maxImageHeight = 80;
-	int  stationaryFrameRate = 0;
-	bool stationaryMustFinish = false;
-	mAnimationPresets = { AnimationPreset(EAnimationType_STATIONARY, animationStationaryFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, stationaryFrameRate, stationaryMustFinish) };
+	const int imageOffsetX = 0;
+	const int imageOffsetY = 0;
+	const int maxImageWidth  = 80;
+	const int maxImageHeight = 80;
+	const int  stationaryFrameRate = 0;
+	const bool stationaryMustFinish = false;
+	mvAnimationPresets = { AnimationPreset(EAnimationType_STATIONARY, vAnimationStationaryFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, stationaryFrameRate, stationaryMustFinish) };
 }
 
 EnemyProjectilePreset::EnemyProjectilePreset() : ProjectilePreset()
@@ -59,11 +58,12 @@ EnemyProjectilePreset::EnemyProjectilePreset() : ProjectilePreset()
 	mWidth                    = 25;
 	mHeight                   = 25;
 
+	const int imageOffsetX = 0;
+	const int imageOffsetY = 0;
 	int maxImageWidth         = 35;
 	int maxImageHeight        = 35;
-
 	int  stationaryFrameRate = 0;
 	bool stationaryMustFinish = false;
-	std::vector <std::string> animationStationaryFileNames = { "Projectiles/Fireball.bmp" };
-	mAnimationPresets = { AnimationPreset(EAnimationType_STATIONARY, animationStationaryFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, stationaryFrameRate, stationaryMustFinish) };
+	std::vector <std::string> vAnimationStationaryFileNames = { "Projectiles/Fireball.bmp" };
+	mvAnimationPresets = { AnimationPreset(EAnimationType_STATIONARY, vAnimationStationaryFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, stationaryFrameRate, stationaryMustFinish) };
 }

@@ -1,7 +1,7 @@
 #include "world.h"
 
 
-Level::Level(int levelNumber, Vect2 playerStartingPosition, LevelInfo levelInfo, LevelData nextLevelData) : 
+Level::Level(const int levelNumber, const Vect2 playerStartingPosition, const LevelInfo levelInfo, const LevelData nextLevelData) : 
 		mLevelNumber(levelNumber), mPlayerStartingPosition(playerStartingPosition), mNextLevelData(nextLevelData)
 {
 	mDoubleJumpAllowed				= levelInfo.mDoubleJumpAllowed;
@@ -18,76 +18,73 @@ Level::Level(int levelNumber, Vect2 playerStartingPosition, LevelInfo levelInfo,
 
 Level::~Level()
 {
-	mpArtFileSurface = nullptr;
-	mpArtFileTexture = nullptr;
-
-	for (Platform* pPlatform : mpPlatforms)
+	for (Platform* pPlatform : mvpPlatforms)
 	{
 		if (pPlatform)
 		{
 			delete pPlatform;
 		}
 	}
-	mpPlatforms.clear();
+	mvpPlatforms.clear();
 
-	mpActiveNonStaticPlatforms.clear();
-	for (Platform* pPlatform : mpAllNonStaticPlatforms)
+	mvpActiveNonStaticPlatforms.clear();
+	for (Platform* pPlatform : mvpAllNonStaticPlatforms)
 	{
 		if (pPlatform)
 		{
 			delete pPlatform;
 		}
 	}
-	mpAllNonStaticPlatforms.clear();
+	mvpAllNonStaticPlatforms.clear();
 
-	for (Platform* pPlatform : mpAreaEffectPlatforms)
+	for (Platform* pPlatform : mvpAreaEffectPlatforms)
 	{
 		if (pPlatform)
 		{
 			delete pPlatform;
 		}
 	}
-	mpAreaEffectPlatforms.clear();
+	mvpAreaEffectPlatforms.clear();
 
-	mpActiveEnemies.clear();
-	for (Enemy* pEnemy : mpAllEnemies)
+	mvpActiveEnemies.clear();
+	for (Enemy* pEnemy : mvpAllEnemies)
 	{
 		if (pEnemy)
 		{
 			delete pEnemy;
 		}
 	}
-	mpAllEnemies.clear();
+	mvpAllEnemies.clear();
 
-	mpActiveCollectibles.clear();
-	for (Collectible* pCollectible : mpAllCollectibles)
+	mvpActiveCollectibles.clear();
+	for (Collectible* pCollectible : mvpAllCollectibles)
 	{
 		pCollectible = nullptr;
 	}
-	mpAllCollectibles.clear();
+	mvpAllCollectibles.clear();
 
-	for (CircleEffect* pBackgroundEffect : mpBackgroundEffects)
+	for (CircleEffect* pBackgroundEffect : mvpBackgroundEffects)
 	{
 		pBackgroundEffect = nullptr;
 	}
-	mpAllCollectibles.clear();
+	mvpBackgroundEffects.clear();
 }
 
 void Level::resetStats()
 {
-	for (Platform* pPlatform : mpPlatforms)
+	for (Platform* pPlatform : mvpPlatforms)
 	{
 		pPlatform->resetStats();
 	}
-	for (Platform* pPlatform : mpAllNonStaticPlatforms)
+	for (Platform* pPlatform : mvpAllNonStaticPlatforms)
 	{
 		pPlatform->resetStats();
 	}
-	for (Enemy* pEnemy : mpAllEnemies)
+	for (Enemy* pEnemy : mvpAllEnemies)
 	{
 		pEnemy->resetStats();
 	}
-	for (Collectible* pCollectible : mpAllCollectibles)
+	for (Collectible* pCollectible : mvpAllCollectibles)
 	{
 		pCollectible->resetStats();
 	}
@@ -97,19 +94,19 @@ void Level::resetStats()
 
 void Level::resetToCheckpoint()
 {
-	for (Platform* pPlatform : mpPlatforms)
+	for (Platform* pPlatform : mvpPlatforms)
 	{
 		pPlatform->resetToCheckpoint();
 	}
-	for (Platform* pPlatform : mpAllNonStaticPlatforms)
+	for (Platform* pPlatform : mvpAllNonStaticPlatforms)
 	{
 		pPlatform->resetToCheckpoint();
 	}
-	for (Enemy* pEnemy : mpAllEnemies)
+	for (Enemy* pEnemy : mvpAllEnemies)
 	{
 		pEnemy->resetToCheckpoint();
 	}
-	for (Collectible* pCollectible : mpAllCollectibles)
+	for (Collectible* pCollectible : mvpAllCollectibles)
 	{
 		pCollectible->resetToCheckpoint();
 	}
@@ -120,49 +117,49 @@ void Level::resetToCheckpoint()
 
 void Level::setUpActiveEntitiesVectors()
 {
-	mpActiveNonStaticPlatforms.clear();
-	for (Platform* pNonStatic : mpAllNonStaticPlatforms)
+	mvpActiveNonStaticPlatforms.clear();
+	for (Platform* pNonStatic : mvpAllNonStaticPlatforms)
 	{
 		if (pNonStatic->getAmAlive())
 		{
-			mpActiveNonStaticPlatforms.push_back(pNonStatic);
+			mvpActiveNonStaticPlatforms.push_back(pNonStatic);
 		}
 	}
-	mpActiveEnemies.clear();
-	for (Enemy* pEnemy : mpAllEnemies)
+	mvpActiveEnemies.clear();
+	for (Enemy* pEnemy : mvpAllEnemies)
 	{
 		if (pEnemy->getAmAlive())
 		{
-			mpActiveEnemies.push_back(pEnemy);
+			mvpActiveEnemies.push_back(pEnemy);
 		}
 	}
-	mpActiveCollectibles.clear();
-	for (Collectible* pCollectible : mpAllCollectibles)
+	mvpActiveCollectibles.clear();
+	for (Collectible* pCollectible : mvpAllCollectibles)
 	{
 		if (!pCollectible->isAmPickedUp())
 		{
-			mpActiveCollectibles.push_back(pCollectible);
+			mvpActiveCollectibles.push_back(pCollectible);
 		}
 	}
 }
 
 void Level::resetDynamicQuadTree()
 {
-	for (Platform* pPlatform : mpAllNonStaticPlatforms)
+	for (Platform* pPlatform : mvpAllNonStaticPlatforms)
 	{
 		if (pPlatform->getAmAlive())
 		{
 			mDynamicEntities.AddItem(pPlatform);
 		}
 	}
-	for (Enemy* pEnemy : mpAllEnemies)
+	for (Enemy* pEnemy : mvpAllEnemies)
 	{
 		if (pEnemy->getAmAlive())
 		{
 			mDynamicEntities.AddItem(pEnemy);
 		}
 	}
-	for (Collectible* pCollectible : mpAllCollectibles)
+	for (Collectible* pCollectible : mvpAllCollectibles)
 	{
 		if (!pCollectible->isAmPickedUp())
 		{
@@ -173,91 +170,90 @@ void Level::resetDynamicQuadTree()
 
 void Level::removeInactiveEntitiesFromActiveEntitiesVector()
 {
-	for (int count = (int)mpActiveNonStaticPlatforms.size() - 1; count >= 0; count--)
+	for (int count = (int)mvpActiveNonStaticPlatforms.size() - 1; count >= 0; count--)
 	{
-		if (!mpActiveNonStaticPlatforms[count]->getAmAlive())
+		if (!mvpActiveNonStaticPlatforms[count]->getAmAlive())
 		{
-			mDynamicEntities.RemoveItem(mpActiveNonStaticPlatforms[count]);
-			mpActiveNonStaticPlatforms.erase(mpActiveNonStaticPlatforms.begin() + count);
+			mDynamicEntities.RemoveItem(mvpActiveNonStaticPlatforms[count]);
+			mvpActiveNonStaticPlatforms.erase(mvpActiveNonStaticPlatforms.begin() + count);
 		}
 	}
-	for (int count = (int)mpActiveEnemies.size() - 1; count >= 0; count--)
+	for (int count = (int)mvpActiveEnemies.size() - 1; count >= 0; count--)
 	{
-		if (!mpActiveEnemies[count]->getAmAlive())
+		if (!mvpActiveEnemies[count]->getAmAlive())
 		{
-			mDynamicEntities.RemoveItem(mpActiveEnemies[count]);
-			mpActiveEnemies.erase(mpActiveEnemies.begin() + count);
+			mDynamicEntities.RemoveItem(mvpActiveEnemies[count]);
+			mvpActiveEnemies.erase(mvpActiveEnemies.begin() + count);
 		}
 	}
-	for (int count = (int)mpActiveCollectibles.size() - 1; count >= 0; count--)
+	for (int count = (int)mvpActiveCollectibles.size() - 1; count >= 0; count--)
 	{
-		if (mpActiveCollectibles[count]->isAmPickedUp())
+		if (mvpActiveCollectibles[count]->isAmPickedUp())
 		{
-			mDynamicEntities.RemoveItem(mpActiveCollectibles[count]);
-			mpActiveCollectibles.erase(mpActiveCollectibles.begin() + count);
+			mDynamicEntities.RemoveItem(mvpActiveCollectibles[count]);
+			mvpActiveCollectibles.erase(mvpActiveCollectibles.begin() + count);
 		}
 	}
-
 }
 
 std::vector <Platform*> Level::getAllPlatforms() const
 {
-	std::vector <Platform*> pPlatforms;
-	for (Platform* pPlatform : mpPlatforms)
+	std::vector <Platform*> vpPlatforms;
+	for (Platform* pPlatform : mvpPlatforms)
 	{
-		pPlatforms.push_back(pPlatform);
+		vpPlatforms.push_back(pPlatform);
 	}
-	for (Platform* pPlatform : mpAllNonStaticPlatforms)
+	for (Platform* pPlatform : mvpAllNonStaticPlatforms)
 	{
-		pPlatforms.push_back(pPlatform);
+		vpPlatforms.push_back(pPlatform);
 	}
-	for (Platform* pPlatform : mpAreaEffectPlatforms)
+	for (Platform* pPlatform : mvpAreaEffectPlatforms)
 	{
-		pPlatforms.push_back(pPlatform);
+		vpPlatforms.push_back(pPlatform);
 	}
-	return pPlatforms;
+	return vpPlatforms;
 }
 
 std::vector <Platform*> Level::getAllActivePlatforms() const
 {
-	std::vector <Platform*> pPlatforms;
-	for (Platform* pPlatform : mpPlatforms)
+	std::vector <Platform*> vpPlatforms;
+	for (Platform* pPlatform : mvpPlatforms)
 	{
-		pPlatforms.push_back(pPlatform);
+		vpPlatforms.push_back(pPlatform);
 	}
-	for (Platform* pPlatform : mpActiveNonStaticPlatforms)
+	for (Platform* pPlatform : mvpActiveNonStaticPlatforms)
 	{
-		pPlatforms.push_back(pPlatform);
+		vpPlatforms.push_back(pPlatform);
 	}
-	for (Platform* pPlatform : mpAreaEffectPlatforms)
+	for (Platform* pPlatform : mvpAreaEffectPlatforms)
 	{
-		pPlatforms.push_back(pPlatform);
+		vpPlatforms.push_back(pPlatform);
 	}
-	return pPlatforms;
+	return vpPlatforms;
 }
 
 // PLATFORMS + ENEMIES
 std::vector <Entity*> Level::getAllActiveEntities() const
 {
-	std::vector <Entity*> entities;
-	for (Entity* pEnemy : mpActiveEnemies)
+	std::vector <Entity*> vpEntities;
+	for (Entity* pEnemy : mvpActiveEnemies)
 	{
-		entities.push_back(pEnemy);
+		vpEntities.push_back(pEnemy);
 	}
-	for (Platform* pPlatform : mpPlatforms)
+	for (Platform* pPlatform : mvpPlatforms)
 	{
-		entities.push_back(pPlatform);
+		vpEntities.push_back(pPlatform);
 	}
-	for (Platform* pPlatform : mpActiveNonStaticPlatforms)
+	for (Platform* pPlatform : mvpActiveNonStaticPlatforms)
 	{
-		entities.push_back(pPlatform);
+		vpEntities.push_back(pPlatform);
 	}
-	for (Platform* pPlatform : mpAreaEffectPlatforms)
+	for (Platform* pPlatform : mvpAreaEffectPlatforms)
 	{
-		entities.push_back(pPlatform);
+		vpEntities.push_back(pPlatform);
 	}
 
-	return entities;
+	return vpEntities;
 }
 
 Hitbox& Level::getHitbox() { return mHitbox; }
@@ -276,37 +272,27 @@ void Level::setUp(SDL_Renderer* pRenderer)
 		y2 = std::max( y2, pPlatform->getMovementManager().getHitbox().getBottomRight().getY() );
 	}
 
-	mArtFileX = x1;
-	mArtFileY = y1;
-	mArtFileWidth  = x2  - x1;
-	mArtFileHeight = y2  - y1;
-	mTrueLevelX2 = x2;
-	mTrueLevelY2 = y2;
-	mLevelX2  = x2 + 50;
-	mLevelY2  = y2 + 50;
+	mArtFileHitbox = Hitbox(x1, x2, y1, y2);
 
-	mStaticEntities.SetHitbox(	Hitbox(x1, mTrueLevelX2, y1, mTrueLevelY2));
-	mDynamicEntities.SetHitbox(	Hitbox(x1, mTrueLevelX2, y1, mTrueLevelY2));
+	mStaticEntities.SetHitbox(	Hitbox(x1, x2, y1, y2));
+	mDynamicEntities.SetHitbox(	Hitbox(x1, x2, y1, y2));
 
 	// set up static quad tree
-	for (Platform* pPlatform : mpPlatforms)
+	for (Platform* pPlatform : mvpPlatforms)
 	{
 		mStaticEntities.AddItem(pPlatform);
 	}
 
 	setUpArtFileTexture(pRenderer);
-	mHitbox = Hitbox(Vect2(0, 0), mLevelX2, mLevelY2);
+	mHitbox = Hitbox(0, x2 + 50, 0, y2 + 50); // for collision
 }
 
 void Level::setUpArtFileTexture(SDL_Renderer* pRenderer)
 {
 	if (mArtFileName != "")
 	{
-		std::string curName = "./ArtFiles/" + mArtFileName;
-		SDL_Surface* curSurface = AssetManager::getSurfaceFromFile(curName);
-		mpArtFileSurface = curSurface;
-		mpArtFileTexture = AssetManager::getTextureFromSurface(pRenderer, curSurface);
-		curSurface = nullptr;
+		mArtFileImage.setupImageObject(mArtFileName, mArtFileHitbox.getWidth(), mArtFileHitbox.getHeight(), EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);
+		mArtFileImage.setUpTexture(pRenderer);
 	}
 }
 
@@ -320,4 +306,4 @@ void LevelChunk::updateCoords(const Vect2& newVect2) { mHitbox.setTopLeft(newVec
 Hitbox& LevelChunk::getHitbox() { return mHitbox; }
 
 
-World::World(int worldNumber) { mWorldNumber = worldNumber; }
+World::World(const int worldNumber) { mWorldNumber = worldNumber; }

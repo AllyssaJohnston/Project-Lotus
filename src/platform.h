@@ -99,7 +99,7 @@ private:
 
 public:
 	Gate(const CoordsX1X2Y1Y2 coordsInput, const PGatePreset& preset);
-	Gate(const CoordsX1X2Y1Y2 coordsInput, const PGatePreset& preset, int codeNumber);
+	Gate(const CoordsX1X2Y1Y2 coordsInput, const PGatePreset& preset, const int codeNumber);
 
 	~Gate();
 
@@ -145,7 +145,7 @@ private:
 
 public:
 
-	PressurePlate(const CoordsX1X2Y1Y2 coordsInput, const PPressurePlatePreset& preset, int codeNumber);
+	PressurePlate(const CoordsX1X2Y1Y2 coordsInput, const PPressurePlatePreset& preset, const int codeNumber);
 	
 	~PressurePlate();
 
@@ -164,7 +164,7 @@ class MovingPlatform : public Platform
 {
 public:
 	
-	MovingPlatform(const CoordsX1X2Y1Y2 coordsInput, const PMovingPreset& preset, EEntityMovementPath movementPath);
+	MovingPlatform(const CoordsX1X2Y1Y2 coordsInput, const PMovingPreset& preset, const EEntityMovementPath movementPath);
 
 	~MovingPlatform();
 };
@@ -178,7 +178,7 @@ public:
 
 	AnimationManager mAreaEffectAnimationManager; // animation for area effect only
 
-	AreaEffectPlatform(const CoordsX1X2Y1Y2 hitboxCoords, const CoordsX1X2Y1Y2 areaEffectCoords, EDirection effectDirection,
+	AreaEffectPlatform(const CoordsX1X2Y1Y2 hitboxCoords, const CoordsX1X2Y1Y2 areaEffectCoords, const EDirection effectDirection,
 			const PAreaEffectPlatformPreset& preset);
 
 	~AreaEffectPlatform();

@@ -13,12 +13,12 @@ static CSavePointPreset gStaticSavePointPreset;
 struct CLotusCollectiblePreset : public CCollectiblePreset { CLotusCollectiblePreset(); };
 static CLotusCollectiblePreset gStaticLotusCollectiblePreset;
 
-struct CEndOfLevelPreset : public CCollectiblePreset { CEndOfLevelPreset(bool vertical); };
+struct CEndOfLevelPreset : public CCollectiblePreset { CEndOfLevelPreset(const bool vertical); };
 
 struct CMiniGameLevelPreset : public CCollectiblePreset
 {
-	LevelData nextLevelData;
-	CMiniGameLevelPreset(EEntityCharacterTypes enemyType, LevelData givenNextLevelData);
+	const LevelData nextLevelData;
+	CMiniGameLevelPreset(const EEntityCharacterTypes enemyType, const LevelData givenNextLevelData);
 
-	void setUpAnimationPresets(EEntityCharacterTypes enemyType);
+	void setUpAnimationPresets(const EEntityCharacterTypes enemyType);
 };

@@ -65,7 +65,7 @@ public:
 
 	void updateAnimationManager() override;
 
-	void setNextAnimationToPlay(EAnimationType nextAnimation);
+	void setNextAnimationToPlay(const EAnimationType nextAnimation);
 
 
 	void setTrapped() override;
@@ -82,7 +82,7 @@ public:
 
 	void updateInvincibilityCountDown();
 
-	bool shouldTakeDamageFromProjectile(std::string& projectileHostName);
+	bool shouldTakeDamageFromProjectile(const std::string& projectileHostName);
 
 
 	void resetStats() override;
@@ -95,7 +95,7 @@ public:
 class MultiStagedEnemy : public Enemy
 {
 protected:
-	std::vector <ECharacterModes> mStages;
+	std::vector <ECharacterModes> mvStages;
 	int mCurStage           = 0;
 	int mCheckpointCurStage = 0;
 

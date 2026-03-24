@@ -7,12 +7,12 @@ Player::Player() : Entity()
 	mEntityType				  = EEntityType_NON_STATIC;
 	mEntityClassType          = EEntityClassTypes_PLAYER;
 	mEntityCharacterType      = EEntityCharacterTypes_C_PLAYER;
-	mOriginalEntityCharacteristicTypes = { EEntityCharacteristicsTypes_NONE };
+	mvOriginalEntityCharacteristicTypes = { EEntityCharacteristicsTypes_NONE };
 
 	mFramesTakingDamageBeforeDeath = 7;
 
 	mMovementManager.setupMovementManager(Vect2(0, 0), gStaticPlayerPreset);
-	mAnimationManager.setupAnimationManager(gStaticPlayerPreset.mAnimationPresets, EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO);
+	mAnimationManager.setupAnimationManager(gStaticPlayerPreset.mvAnimationPresets, EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO);
 	if (DEBUG)
 	{
 		mImageObjectHitbox.setupImageObject("blue.bmp", gStaticPlayerPreset.mWidth, gStaticPlayerPreset.mHeight, EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);

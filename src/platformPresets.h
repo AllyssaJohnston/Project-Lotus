@@ -11,6 +11,9 @@ struct PPlatformPreset : public EntityPreset
 	bool						  mSplice        = false;
 	EHowToDetermineWidthHeight    mHowToDetermineWidthHeight = EHowToDetermineWidthHeight_CHUNK_IMAGES;
 
+	int mExtraWidth = 0;
+	int mExtraHeight = 0; 
+
 	PPlatformPreset();
 };
 
@@ -136,14 +139,14 @@ struct PMovingPreset : public PPlatformPreset
 
 struct PAreaEffectPlatformPreset : public PPlatformPreset
 {
-	std::vector <AnimationPreset> mUpAnimationPresets;
-	std::vector <AnimationPreset> mDownAnimationPresets;
-	std::vector <AnimationPreset> mLeftAnimationPresets;
-	std::vector <AnimationPreset> mRightAnimationPresets;
-	std::vector <AnimationPreset> mAreaEffectUpAnimationPresets;
-	std::vector <AnimationPreset> mAreaEffectDownAnimationPresets;
-	std::vector <AnimationPreset> mAreaEffectLeftAnimationPresets;
-	std::vector <AnimationPreset> mAreaEffectRightAnimationPresets;
+	std::vector <AnimationPreset> mvUpAnimationPresets;
+	std::vector <AnimationPreset> mvDownAnimationPresets;
+	std::vector <AnimationPreset> mvLeftAnimationPresets;
+	std::vector <AnimationPreset> mvRightAnimationPresets;
+	std::vector <AnimationPreset> mvAreaEffectUpAnimationPresets;
+	std::vector <AnimationPreset> mvAreaEffectDownAnimationPresets;
+	std::vector <AnimationPreset> mvAreaEffectLeftAnimationPresets;
+	std::vector <AnimationPreset> mvAreaEffectRightAnimationPresets;
 	int mAreaEffectMovement = 0;
 
 	PAreaEffectPlatformPreset();

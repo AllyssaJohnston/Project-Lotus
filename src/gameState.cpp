@@ -259,7 +259,7 @@ void GameStatePlay::useInput(GameStateManagerData& gameStateManagerData)
 				if (!mKeyboardData.mLastFrameKeyState[countEvent])
 				{
 					mWorldData.mGoToNextLevel = true;
-					mWorldData.mpNextLevelData = &mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mpLevels[mWorldData.mCurLevelNumber]->mNextLevelData;
+					mWorldData.mpNextLevelData = &mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber]->mNextLevelData;
 				}
 				break;
 			case EKeyboardInput_ESC: gameStateManagerData.mRunGame = false;			break;
@@ -305,7 +305,7 @@ void GameStatePlay::useInput(GameStateManagerData& gameStateManagerData)
 
 void GameStatePlay::render(EGameState curState)
 {
-	Level* pCurLevel = mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mpLevels[mWorldData.mCurLevelNumber];
+	Level* pCurLevel = mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber];
 	SDL_SetRenderDrawColor(mWorldData.mScreen.mpRenderer, 0, 0, 0, 1);
 	SDL_FRect screenRect{ 0.0, 0.0, (float)mWorldData.mScreen.mGameScreenWidth, (float)mWorldData.mScreen.mGameScreenHeight };
 	SDL_RenderFillRect(mWorldData.mScreen.mpRenderer, &screenRect);
@@ -315,7 +315,7 @@ void GameStatePlay::render(EGameState curState)
 
 	// platforms
 	// standard platforms
-	for (Platform* pPlatform : pCurLevel->mpPlatforms)
+	for (Platform* pPlatform : pCurLevel->mvpPlatforms)
 	{
 		if (pPlatform->mPrintViaChunk)
 		{
@@ -331,7 +331,7 @@ void GameStatePlay::render(EGameState curState)
 		}
 	}
 	// non static
-	for (Platform* pPlatform : pCurLevel->mpActiveNonStaticPlatforms)
+	for (Platform* pPlatform : pCurLevel->mvpActiveNonStaticPlatforms)
 	{
 		if (pPlatform->mPrintViaChunk)
 		{
@@ -347,15 +347,15 @@ void GameStatePlay::render(EGameState curState)
 		}
 	}
 	// area effect
-	for (AreaEffectPlatform* pPlatform : pCurLevel->mpAreaEffectPlatforms)
+	for (AreaEffectPlatform* pPlatform : pCurLevel->mvpAreaEffectPlatforms)
 	{
 		if (pPlatform->mIsVisible)
 		{
-			AnimationManager& animationManager = pPlatform->mAreaEffectAnimationManager;
-			ImageObject& curImageObject = *pPlatform->mAreaEffectAnimationManager.getCurImage();
-			EDirection imageDirection = pPlatform->getMovementManager().getCurFacingDirection();
-			EImageOffset imageOffsetType = EImageOffset_MIDDLE;
-			Hitbox& hitbox = pPlatform->mAreaEffectHitbox;
+			const AnimationManager& animationManager = pPlatform->mAreaEffectAnimationManager;
+			const ImageObject& curImageObject = *pPlatform->mAreaEffectAnimationManager.getCurImage();
+			const EDirection imageDirection = pPlatform->getMovementManager().getCurFacingDirection();
+			const EImageOffset imageOffsetType = EImageOffset_MIDDLE;
+			const Hitbox& hitbox = pPlatform->mAreaEffectHitbox;
 
 			if (pPlatform->mPrintViaChunk)
 			{
@@ -376,13 +376,13 @@ void GameStatePlay::render(EGameState curState)
 	}
 
 	// collectibles
-	for (Collectible* pCollectible : pCurLevel->mpActiveCollectibles)
+	for (Collectible* pCollectible : pCurLevel->mvpActiveCollectibles)
 	{
 		mWorldData.renderEntity(*pCollectible);
 	}
 
 	// enemies
-	for (Enemy* pEnemy : pCurLevel->mpActiveEnemies)
+	for (Enemy* pEnemy : pCurLevel->mvpActiveEnemies)
 	{
 		mWorldData.renderEntity(*pEnemy);
 	}
@@ -402,7 +402,7 @@ void GameStatePlay::render(EGameState curState)
 		EImageOffset offsetType = EImageOffset_LEFT_X_MIDDLE_Y;
 		bool rotating = true;
 		// sword
-		mWorldData.renderEntityWithHitbox(*mSlashManager.mAnimationManager.getCurImage(), mSlashManager.mpSlashImageHitboxTexture, offsetType,
+		mWorldData.renderEntityWithHitbox(*mSlashManager.mAnimationManager.getCurImage(), mSlashManager.mImageObjectImageHitbox.getTexture(), offsetType,
 				mSlashManager.mCurSlashDirection, slashImageHitbox, rotating, degreesToImageRotationDegrees(mSlashManager.mImageRotation, mSlashManager.mCurRotation));
 		if (DEBUG)
 		{
@@ -411,7 +411,7 @@ void GameStatePlay::render(EGameState curState)
 			rotating = false;
 			const float rotation = 0;
 			const Vect2 hitboxOffset = Vect2(0, slashImageHitbox.getHeight() / 2);
-			mWorldData.renderTexture(mSlashManager.mpHitboxTexture, mSlashManager.mHitbox, offsetType, hitboxOffset, mSlashManager.mCurSlashDirection, rotating, 0.0);
+			mWorldData.renderTexture(mSlashManager.mImageObjectHitbox.getTexture(), mSlashManager.mHitbox, offsetType, hitboxOffset, mSlashManager.mCurSlashDirection, rotating, 0.0);
 		}
 	}
 

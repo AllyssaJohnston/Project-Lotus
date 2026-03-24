@@ -1,14 +1,14 @@
 #pragma once
 #include "entityQuadTree.h"
 
-EntityQuadTree::EntityQuadTree(const Hitbox& givenHitbox, std::vector<Entity*>& pParentEntities)
+EntityQuadTree::EntityQuadTree(const Hitbox& givenHitbox, std::vector<Entity*>& vpParentEntities)
 {
 	mHitbox = givenHitbox;
-	for (Entity* pEntity : pParentEntities)
+	for (Entity* pEntity : vpParentEntities)
 	{
 		AddItem(pEntity);
 	}
-	if (mpEntities.size() > mNumPrefferedItems && mpEntities.size() != pParentEntities.size())
+	if (mvpEntities.size() > mNumPrefferedItems && mvpEntities.size() != vpParentEntities.size())
 	{
 		createChildrenQuads();
 	}
@@ -25,7 +25,7 @@ EntityQuadTree::~EntityQuadTree()
 	}
 	else
 	{
-		mpEntities.clear(); // don't delete them
+		mvpEntities.clear(); // don't delete them
 		mpQuadTopLeft		= nullptr;
 		mpQuadTopRight		= nullptr;
 		mpQuadBottomLeft	= nullptr;
@@ -50,18 +50,18 @@ void EntityQuadTree::AddItem(Entity& entityToAdd)
 
 	if (mHitbox.overlap(entityToAdd.getMovementManager().getHitbox()))
 	{
-		addToListIfUnique(mpEntities, &entityToAdd);
+		addToListIfUnique(mvpEntities, &entityToAdd);
 	}
 	if (entityToAdd.getSubClassType() == EEntitySubClassTypes_AREA_EFFECT)
 	{
-		AreaEffectPlatform& areaEffectPlatform = (AreaEffectPlatform&)(entityToAdd);
+		const AreaEffectPlatform& areaEffectPlatform = (AreaEffectPlatform&)(entityToAdd);
 		if (mHitbox.overlap(areaEffectPlatform.mAreaEffectHitbox))
 		{
-			addToListIfUnique(mpEntities, &entityToAdd);
+			addToListIfUnique(mvpEntities, &entityToAdd);
 		}
 	}
 
-	if (mpEntities.size() > mNumPrefferedItems)
+	if (mvpEntities.size() > mNumPrefferedItems)
 	{
 		createChildrenQuads();
 	}
@@ -80,18 +80,18 @@ void EntityQuadTree::AddItem(Entity* pEntityToAdd)
 
 	if (mHitbox.overlap(pEntityToAdd->getMovementManager().getHitbox()))
 	{
-		addToListIfUnique(mpEntities, pEntityToAdd);
+		addToListIfUnique(mvpEntities, pEntityToAdd);
 	}
 	if (pEntityToAdd->getSubClassType() == EEntitySubClassTypes_AREA_EFFECT)
 	{
-		AreaEffectPlatform* pAreaEffectPlatform = (AreaEffectPlatform*)pEntityToAdd;
-		if (mHitbox.overlap(pAreaEffectPlatform->mAreaEffectHitbox))
+		const AreaEffectPlatform& areaEffectPlatform = (AreaEffectPlatform&)pEntityToAdd;
+		if (mHitbox.overlap(areaEffectPlatform.mAreaEffectHitbox))
 		{
-			addToListIfUnique(mpEntities, pEntityToAdd);
+			addToListIfUnique(mvpEntities, pEntityToAdd);
 		}
 	}
 
-	if (mpEntities.size() > mNumPrefferedItems)
+	if (mvpEntities.size() > mNumPrefferedItems)
 	{
 		createChildrenQuads();
 	}
@@ -109,10 +109,10 @@ void EntityQuadTree::RemoveItem(const Entity& entityToRemove)
 	}
 	else
 	{
-		std::vector<Entity*>::iterator iter = std::find(mpEntities.begin(), mpEntities.end(), &entityToRemove);
-		if (iter != mpEntities.end())
+		std::vector<Entity*>::iterator iter = std::find(mvpEntities.begin(), mvpEntities.end(), &entityToRemove);
+		if (iter != mvpEntities.end())
 		{
-			mpEntities.erase(iter);
+			mvpEntities.erase(iter);
 		}
 		
 	}
@@ -129,12 +129,11 @@ void EntityQuadTree::RemoveItem(const Entity* const pEntityToRemove)
 	}
 	else
 	{
-		std::vector<Entity*>::iterator iter = std::find(mpEntities.begin(), mpEntities.end(), pEntityToRemove);
-		if (iter != mpEntities.end())
+		std::vector<Entity*>::iterator iter = std::find(mvpEntities.begin(), mvpEntities.end(), pEntityToRemove);
+		if (iter != mvpEntities.end())
 		{
-			mpEntities.erase(iter);
+			mvpEntities.erase(iter);
 		}
-
 	}
 }
 
@@ -149,7 +148,7 @@ void EntityQuadTree::getEntitiesInHitbox(std::vector<Entity*>& pList, const Hitb
 	}
 	else
 	{
-		for (Entity* pEntityToCheck : mpEntities)
+		for (Entity* pEntityToCheck : mvpEntities)
 		{
 			if (pEntityToCheck->getMovementManager().getHitbox().overlap(givenHitbox))
 			{
@@ -157,8 +156,8 @@ void EntityQuadTree::getEntitiesInHitbox(std::vector<Entity*>& pList, const Hitb
 			}
 			if (pEntityToCheck->getSubClassType() == EEntitySubClassTypes_AREA_EFFECT)
 			{
-				AreaEffectPlatform* pAreaEffectPlatform = (AreaEffectPlatform*)pEntityToCheck;
-				if (mHitbox.overlap(pAreaEffectPlatform->mAreaEffectHitbox))
+				const AreaEffectPlatform& areaEffectPlatform = (AreaEffectPlatform&)pEntityToCheck;
+				if (mHitbox.overlap(areaEffectPlatform.mAreaEffectHitbox))
 				{
 					addToListIfUnique(pList, pEntityToCheck);
 				}
@@ -178,7 +177,7 @@ void EntityQuadTree::getEntitiesInHitbox(std::vector<Entity*>& pList, const Hitb
 	}
 	else
 	{
-		for (Entity* pEntityToCheck : mpEntities)
+		for (Entity* pEntityToCheck : mvpEntities)
 		{
 			if (pEntityToCheck->getClassType() == classType)
 			{
@@ -188,8 +187,8 @@ void EntityQuadTree::getEntitiesInHitbox(std::vector<Entity*>& pList, const Hitb
 				}
 				if (classType == EEntitySubClassTypes_AREA_EFFECT && pEntityToCheck->getSubClassType() == EEntitySubClassTypes_AREA_EFFECT)
 				{
-					AreaEffectPlatform* pAreaEffectPlatform = (AreaEffectPlatform*)pEntityToCheck;
-					if (mHitbox.overlap(pAreaEffectPlatform->mAreaEffectHitbox))
+					const AreaEffectPlatform& areaEffectPlatform = (AreaEffectPlatform&)pEntityToCheck;
+					if (mHitbox.overlap(areaEffectPlatform.mAreaEffectHitbox))
 					{
 						addToListIfUnique(pList, pEntityToCheck);
 					}
@@ -211,10 +210,9 @@ void EntityQuadTree::createChildrenQuads()
 	int yMid = mHitbox.getTopLeft().getY() + quadHeight;
 
 
-	mpQuadTopLeft		= new EntityQuadTree(Hitbox(CoordsX1Y1WidthHeight(x1,   y1,		quadWidth, quadHeight)), mpEntities);
-	mpQuadTopRight		= new EntityQuadTree(Hitbox(CoordsX1Y1WidthHeight(xMid, y1,		quadWidth, quadHeight)), mpEntities);
-	mpQuadBottomLeft	= new EntityQuadTree(Hitbox(CoordsX1Y1WidthHeight(x1,	yMid,	quadWidth, quadHeight)), mpEntities);
-	mpQuadBottomRight	= new EntityQuadTree(Hitbox(CoordsX1Y1WidthHeight(xMid, yMid,	quadWidth, quadHeight)), mpEntities);
-
-	mpEntities.clear();
+	mpQuadTopLeft		= new EntityQuadTree(Hitbox(CoordsX1Y1WidthHeight(x1,   y1,		quadWidth, quadHeight)), mvpEntities);
+	mpQuadTopRight		= new EntityQuadTree(Hitbox(CoordsX1Y1WidthHeight(xMid, y1,		quadWidth, quadHeight)), mvpEntities);
+	mpQuadBottomLeft	= new EntityQuadTree(Hitbox(CoordsX1Y1WidthHeight(x1,	yMid,	quadWidth, quadHeight)), mvpEntities);
+	mpQuadBottomRight	= new EntityQuadTree(Hitbox(CoordsX1Y1WidthHeight(xMid, yMid,	quadWidth, quadHeight)), mvpEntities);
+	mvpEntities.clear();
 }

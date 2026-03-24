@@ -8,7 +8,7 @@ CCollectiblePreset::CCollectiblePreset() : EntityPreset()
 	mTypeName				= "COLLECTIBLE";
 
 	mCharacterMode  = ECharacterModes_STATIC;
-	mMovementCodes  = { EEntityMovements_NONE };
+	mvMovementCodes  = { EEntityMovements_NONE };
 	mMovementPath	= EEntityMovementPath_NONE;
 
 	mCurDirection = EDirection_LEFT;
@@ -27,16 +27,16 @@ CKeyPreset::CKeyPreset() : CCollectiblePreset()
 	mWidth	= 40;
 	mHeight = 40;
 
-	int maxImageWidth  = 50;
-	int maxImageHeight = 50;
+	const int maxImageWidth  = 50;
+	const int maxImageHeight = 50;
 
-	int imageOffsetX = 0;
-	int imageOffsetY = 0;
+	const int imageOffsetX = 0;
+	const int imageOffsetY = 0;
 
-	int  stationaryFrameRate = 0;
-	bool stationaryMustFinish = false;
-	std::vector <std::string> animationStationaryFileNames = { "Collectibles/key.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, animationStationaryFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, stationaryFrameRate, stationaryMustFinish));
+	const int  stationaryFrameRate = 0;
+	const bool stationaryMustFinish = false;
+	const std::vector <std::string> vAnimationStationaryFileNames = { "Collectibles/key.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, vAnimationStationaryFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, stationaryFrameRate, stationaryMustFinish));
 }
 
 CSavePointPreset::CSavePointPreset() : CCollectiblePreset()
@@ -47,16 +47,16 @@ CSavePointPreset::CSavePointPreset() : CCollectiblePreset()
 	mWidth = 40;
 	mHeight = 40;
 
-	int maxImageWidth  = 60;
-	int maxImageHeight = 60;
+	const int maxImageWidth  = 60;
+	const int maxImageHeight = 60;
 
-	int imageOffsetX = 0;
-	int imageOffsetY = 0;
+	const int imageOffsetX = 0;
+	const int imageOffsetY = 0;
 
-	int  stationaryFrameRate = 0;
-	bool stationaryMustFinish = false;
-	std::vector <std::string> animationStationaryFileNames = { "Collectibles/savePoint.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, animationStationaryFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, stationaryFrameRate, stationaryMustFinish));
+	const int  stationaryFrameRate = 0;
+	const bool stationaryMustFinish = false;
+	const std::vector <std::string> animationStationaryFileNames = { "Collectibles/savePoint.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, animationStationaryFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, stationaryFrameRate, stationaryMustFinish));
 }
 
 CLotusCollectiblePreset::CLotusCollectiblePreset() : CCollectiblePreset()
@@ -67,20 +67,20 @@ CLotusCollectiblePreset::CLotusCollectiblePreset() : CCollectiblePreset()
 	mWidth = 30;
 	mHeight = 30;
 
-	int maxImageWidth  = 40;
-	int maxImageHeight = 40;
+	const int maxImageWidth  = 40;
+	const int maxImageHeight = 40;
 
-	int imageOffsetX = 0;
-	int imageOffsetY = 0;
+	const int imageOffsetX = 0;
+	const int imageOffsetY = 0;
 
-	int  stationaryFrameRate = 0;
-	bool stationaryMustFinish = false;
-	std::vector <std::string> animationStationaryFileNames = { "Collectibles/lotusFlower.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, animationStationaryFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, stationaryFrameRate, stationaryMustFinish));
+	const int  stationaryFrameRate = 0;
+	const bool stationaryMustFinish = false;
+	const std::vector <std::string> animationStationaryFileNames = { "Collectibles/lotusFlower.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, animationStationaryFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, stationaryFrameRate, stationaryMustFinish));
 }
 
 
-CEndOfLevelPreset::CEndOfLevelPreset(bool vertical) : CCollectiblePreset()
+CEndOfLevelPreset::CEndOfLevelPreset(const bool vertical) : CCollectiblePreset()
 {
 	mEntityCharacterType	= EEntityCharacterTypes_C_END_OF_LEVEL;
 	mTypeName				= "END OF LEVEL";
@@ -88,30 +88,29 @@ CEndOfLevelPreset::CEndOfLevelPreset(bool vertical) : CCollectiblePreset()
 	mWidth = 40;
 	mHeight = 40;
 
-	int imageLongDim = 90;
-	int imageShortDim = 60;
+	const int imageLongDim = 90;
+	const int imageShortDim = 60;
 
-	int imageOffsetX = 0;
-	int imageOffsetY = 10;
+	const int imageOffsetX = 0;
+	const int imageOffsetY = 10;
 
-	int  stationaryFrameRate = 0;
-	bool stationaryMustFinish = false;
-
+	const int  stationaryFrameRate = 0;
+	const bool stationaryMustFinish = false;
 	if (vertical)
 	{
 		std::vector <std::string> animationVFileNames = { "Collectibles/portalV.bmp" };
-		mAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, animationVFileNames, imageShortDim, imageLongDim, imageOffsetX, imageOffsetY, stationaryFrameRate, stationaryMustFinish));
+		mvAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, animationVFileNames, imageShortDim, imageLongDim, imageOffsetX, imageOffsetY, stationaryFrameRate, stationaryMustFinish));
 
 	}
 	else // horizontal
 	{
 		std::vector <std::string> animationHFileNames = { "Collectibles/portalH.bmp" };
-		mAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, animationHFileNames, imageLongDim, imageShortDim, imageOffsetX, imageOffsetY, stationaryFrameRate, stationaryMustFinish));
+		mvAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, animationHFileNames, imageLongDim, imageShortDim, imageOffsetX, imageOffsetY, stationaryFrameRate, stationaryMustFinish));
 	}
 }
 
 
-CMiniGameLevelPreset::CMiniGameLevelPreset(EEntityCharacterTypes enemyType, LevelData givenNextLevelData) : CCollectiblePreset(), nextLevelData(givenNextLevelData)
+CMiniGameLevelPreset::CMiniGameLevelPreset(const EEntityCharacterTypes enemyType, const LevelData givenNextLevelData) : CCollectiblePreset(), nextLevelData(givenNextLevelData)
 {
 	mEntityCharacterType = EEntityCharacterTypes_C_MINI_GAME_LEVEL;
 	mTypeName = "MINI GAME LEVEL";
@@ -122,7 +121,7 @@ CMiniGameLevelPreset::CMiniGameLevelPreset(EEntityCharacterTypes enemyType, Leve
 	setUpAnimationPresets(enemyType);
 }
 
-void CMiniGameLevelPreset::setUpAnimationPresets(EEntityCharacterTypes enemyType)
+void CMiniGameLevelPreset::setUpAnimationPresets(const EEntityCharacterTypes enemyType)
 {
 	int maxImageWidth = 130;
 	int maxImageHeight = 130;
@@ -130,8 +129,8 @@ void CMiniGameLevelPreset::setUpAnimationPresets(EEntityCharacterTypes enemyType
 	int imageOffsetX = 0;
 	int imageOffsetY = 10;
 
-	int  frameRate = 14;
-	bool mustFinish = false;
+	const int  frameRate = 14;
+	const bool mustFinish = false;
 
 	std::vector <std::string> animationRunFileNames;
 	switch (enemyType)
@@ -150,5 +149,5 @@ void CMiniGameLevelPreset::setUpAnimationPresets(EEntityCharacterTypes enemyType
 									"EarthEnemies/DraguarBlossom/draguarBlossomAnimationGhost11.bmp",  "EarthEnemies/DraguarBlossom/draguarBlossomAnimationGhost12.bmp"};
 		break;
 	}
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_RUN, animationRunFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, frameRate, mustFinish));
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_RUN, animationRunFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, frameRate, mustFinish));
 }

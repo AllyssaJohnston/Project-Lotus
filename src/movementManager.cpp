@@ -61,7 +61,7 @@ void MovementManager::setUpMovementManagerInternal(const Vect2 startPosition, co
 	mPositionData.mLastFramePosition		=	startPosition;
 
 	mInputDriven = preset.mInputDriven;
-	mMovementData.setUp(preset.mMovementCodes, preset.mMovementCodes[0], preset.mMovementCodeInterval, preset.mCharacterMode);
+	mMovementData.setUp(preset.mvMovementCodes, preset.mvMovementCodes[0], preset.mMovementCodeInterval, preset.mCharacterMode);
 	mMovementData.mMovementAutoMoveRule     =	preset.mAutoMoveRule;
 	mMovementData.mBaseMovementVect2		=	preset.mMovementVect2;
 	mMovementData.mCurMovementVect2			=	preset.mMovementVect2;
@@ -78,7 +78,7 @@ void MovementManager::setUpMovementManagerInternal(const Vect2 startPosition, co
 }
 
 
-void MovementManager::setMovementState(EMovementStateIndex newState)
+void MovementManager::setMovementState(const EMovementStateIndex newState)
 {
 	if (mMovementData.getCharacterMode() == ECharacterModes_STATIC)
 	{
@@ -279,7 +279,7 @@ void MovementManager::move() { mPositionData.mHitbox.setTopLeft(mAttemptMove.mMo
 void MovementManager::moveToWantToMoveTo()  { mPositionData.mHitbox.setTopLeft(mAttemptMove.mWantToMoveTo); }
 #endif
 
-void MovementManager::push(int changeMovement, EDirection newDirection)
+void MovementManager::push(const int changeMovement, const EDirection newDirection)
 {
 	int movementX = 0;
 	int movementY = 0;
@@ -371,7 +371,7 @@ void MovementManager::useInput(const std::vector <KeyData>& vEventVect, const bo
 	}
 }
 
-void MovementManager::collided(EDirection directionOfCollision)
+void MovementManager::collided(const EDirection directionOfCollision)
 {
 	if (mMovementData.getCurMovementCode() != EEntityMovements_FALL && !mCollidedThisFrame)
 	{
@@ -422,7 +422,7 @@ void MovementManager::setOnGroundFalse()
 	mPositionData.mvCurGroundCharacteristics.clear();
 }
 
-void MovementManager::setOnGroundTrue(int curGroundMovementEffect, std::vector <EEntityCharacteristicsTypes> curGroundCharacteristics, EEntityEdgeType curGroundTop)
+void MovementManager::setOnGroundTrue(const int curGroundMovementEffect, const std::vector <EEntityCharacteristicsTypes> curGroundCharacteristics, const EEntityEdgeType curGroundTop)
 {
 	if (getMovementCode() == EEntityMovements_NONE && mMovementData.getCharacterMode() == ECharacterModes_STATIC)
 	{
@@ -467,7 +467,7 @@ bool MovementManager::isOnGround() const { return mPositionData.mOnGround; }
 
 int MovementManager::getMovementEffect() const { return mPositionData.mCurGroundMovementEffect; }
 
-bool MovementManager::inGroundCharacteristics(EEntityCharacteristicsTypes type) const { return mPositionData.inGroundCharacteristics(type); }
+bool MovementManager::inGroundCharacteristics(const EEntityCharacteristicsTypes type) const { return mPositionData.inGroundCharacteristics(type); }
 
 
 bool MovementManager::inJump() const { return mJumpingData.mAmJump; }
@@ -583,13 +583,13 @@ Hitbox& MovementManager::getHitbox() { return mPositionData.mHitbox; }
 
 EDirection MovementManager::getCurFacingDirection() const { return mPositionData.mFacing; }
 
-void MovementManager::setCurFacingDirection(EDirection direction) { mPositionData.mFacing = direction; }
+void MovementManager::setCurFacingDirection(const EDirection direction) { mPositionData.mFacing = direction; }
 
 EDirection MovementManager::getCurDirection()  const { return mMovementData.mCurDirection; }
 
 EDirection MovementManager::getCurDirectionY()  const { return mMovementData.mCurDirectionY; }
 
-void MovementManager::setCurDirection(EDirection dir) { mMovementData.mCurDirection = dir; mPositionData.mFacing = dir; }
+void MovementManager::setCurDirection(const EDirection dir) { mMovementData.mCurDirection = dir; mPositionData.mFacing = dir; }
 
 EDirection MovementManager::getLastFrameDirection() const { return mMovementData.mLastFrameDirection; }
 
@@ -645,9 +645,9 @@ void MovementManager::calculateYDirection()
 
 
 
-void MovementManager::setCurCharacterMode(ECharacterModes givenCharacterMode) { mMovementData.setCurCharacterMode(givenCharacterMode); }
+void MovementManager::setCurCharacterMode(const ECharacterModes givenCharacterMode) { mMovementData.setCurCharacterMode(givenCharacterMode); }
 
-void MovementManager::setCurMovementCode(EEntityMovements givenCharacterCode) { mMovementData.setCurMovementCode(givenCharacterCode); }
+void MovementManager::setCurMovementCode(const EEntityMovements givenCharacterCode) { mMovementData.setCurMovementCode(givenCharacterCode); }
 
 EEntityMovements MovementManager::getMovementCode() const { return mMovementData.getCurMovementCode(); }
 
@@ -678,7 +678,7 @@ void MovementManager::resetCurHitboxEdges()
 	mHaveStatusEffect			  = false;
 }
 
-EEntityEdgeType MovementManager::getEdgeType(EBoxSide boxSide) const
+EEntityEdgeType MovementManager::getEdgeType(const EBoxSide boxSide) const
 {
 	switch (boxSide) 
 	{
@@ -696,7 +696,7 @@ EEntityEdgeType MovementManager::getEdgeType(EBoxSide boxSide) const
 bool MovementManager::haveStatusEffect() { return mHaveStatusEffect;  }
 
 
-void MovementManager::setStartPosition(Vect2 newStartingPosition) { mStartPosition = newStartingPosition; }
+void MovementManager::setStartPosition(const Vect2 newStartingPosition) { mStartPosition = newStartingPosition; }
 
 void MovementManager::setCheckpointPosition() { mCheckpointPosition = mPositionData.mHitbox.getTopLeft(); }
 

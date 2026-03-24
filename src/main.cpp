@@ -43,25 +43,25 @@ void setUpAllTextures()
 	// Levels
 	for (World* pWorld : gameInstance.mWorldData.mpWorlds)
 	{
-		for (Level* pLevel : pWorld->mpLevels)
+		for (Level* pLevel : pWorld->mvpLevels)
 		{
 			//Platforms
-			for (Platform* pPlatform : pLevel->mpPlatforms)
+			for (Platform* pPlatform : pLevel->mvpPlatforms)
 			{
 				pPlatform->mAnimationManager.setUpAllTextures(screen.mpRenderer);
 			}
-			for (Platform* pPlatform : pLevel->mpAllNonStaticPlatforms)
+			for (Platform* pPlatform : pLevel->mvpAllNonStaticPlatforms)
 			{
 				pPlatform->mAnimationManager.setUpAllTextures(screen.mpRenderer);
 			}
-			for (AreaEffectPlatform* pPlatform : pLevel->mpAreaEffectPlatforms)
+			for (AreaEffectPlatform* pPlatform : pLevel->mvpAreaEffectPlatforms)
 			{
 				pPlatform->mAnimationManager.setUpAllTextures(screen.mpRenderer);
 				pPlatform->mAreaEffectAnimationManager.setUpAllTextures(screen.mpRenderer);
 			}
 
 			//enemies
-			for (Enemy* pEnemy : pLevel->mpAllEnemies)
+			for (Enemy* pEnemy : pLevel->mvpAllEnemies)
 			{
 				pEnemy->mAnimationManager.setUpAllTextures(screen.mpRenderer);
 				if (DEBUG)
@@ -72,7 +72,7 @@ void setUpAllTextures()
 			}
 
 			//collectibles
-			for (Collectible* pCollectible : pLevel->mpAllCollectibles)
+			for (Collectible* pCollectible : pLevel->mvpAllCollectibles)
 			{
 				pCollectible->mAnimationManager.setUpAllTextures(screen.mpRenderer);
 			}
@@ -103,6 +103,10 @@ void setUpAllTextures()
 			pElem->setTexture(screen.mpRenderer);
 		}
 	}
+
+	gameInstance.mSlashManager.mAnimationManager.setUpAllTextures(screen.mpRenderer);
+	gameInstance.mSlashManager.mImageObjectHitbox.setUpTexture(screen.mpRenderer);
+	gameInstance.mSlashManager.mImageObjectImageHitbox.setUpTexture(screen.mpRenderer);
 }
 
 int main(int argc, char* args[]) 
@@ -127,7 +131,7 @@ int main(int argc, char* args[])
 	createMenus(gameInstance.mMenuManager, gameInstance.mScreen, gameInstance.mMiniGameWorldData);
 	setUpAllTextures();
 
-	player.getMovementManager().setStartPosition(gameInstance.mWorldData.mpWorlds[gameInstance.mWorldData.mCurWorldNumber]->mpLevels[gameInstance.mWorldData.mCurLevelNumber]->mPlayerStartingPosition);
+	player.getMovementManager().setStartPosition(gameInstance.mWorldData.mpWorlds[gameInstance.mWorldData.mCurWorldNumber]->mvpLevels[gameInstance.mWorldData.mCurLevelNumber]->mPlayerStartingPosition);
 	gameInstance.mWorldData.resetStats();
 	
 

@@ -101,7 +101,7 @@ void MenuDataController::getUpdatedMenuBoxes(const EGameState curState, const bo
 
 void MenuDataController::updateUIElements()
 {
-	const Level& curLevel = *mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mpLevels[mWorldData.mCurLevelNumber];
+	const Level& curLevel = *mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber];
 
 	int curProjectileBoxIndex = -1;
 	for (int count = 0; count < mMenuManager.mpCurMenuPage->mvpImageBoxes.size(); count++)
@@ -255,7 +255,7 @@ std::string MenuDataController::updateGameStatBoxCurTextBoxMessage(const TextBox
 	switch (textBox.mData.mGameStatToDisplay)
 	{
 	case EUIBoxValueToDisplay_CUR_LEVEL_NUMBER:		return "CUR LEVEL: " + std::to_string(mWorldData.mCurWorldNumber) + " - " + std::to_string(mWorldData.mCurLevelNumber);
-	case EUIBoxValueToDisplay_CUR_ENEMIES_LEFT:		return std::to_string(mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mpLevels[mWorldData.mCurLevelNumber]->mpActiveEnemies.size());
+	case EUIBoxValueToDisplay_CUR_ENEMIES_LEFT:		return std::to_string(mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber]->mvpActiveEnemies.size());
 	case EUIBoxValueToDisplay_CUR_KEYS:				return std::to_string(mWorldData.mPlayer.mKeys);
 	case EUIBoxValueToDisplay_CUR_TARGETS:			return std::to_string(mWorldData.mPlayer.mTargets);
 	case EUIBoxValueToDisplay_CUR_COLLECTIBLES:		return std::to_string(mWorldData.mNumLotusCollectibles);
@@ -265,19 +265,19 @@ std::string MenuDataController::updateGameStatBoxCurTextBoxMessage(const TextBox
 	case EUIBoxValueToDisplay_LEVEL_RESET_KEY:		return keyboardToStringMap.at(SettingsManager::resetLevel);
 	case EUIBoxValueToDisplay_CHECKPOINT_RESET_KEY: return keyboardToStringMap.at(SettingsManager::resetCheckpoint);
 	case EUIBoxValueToDisplay_PROJECTILE_HORIZONTAL_KEY:
-		if (mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mpLevels[mWorldData.mCurLevelNumber]->mThrowProjectileAllowed)
+		if (mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber]->mThrowProjectileAllowed)
 		{
 			return keyboardToStringMap.at(SettingsManager::shootProjectileHorizontal);
 		}
 		return " ";
 	case EUIBoxValueToDisplay_PROJECTILE_VERTICAL_KEY:
-		if (mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mpLevels[mWorldData.mCurLevelNumber]->mThrowDownwardProjectileAllowed)
+		if (mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber]->mThrowDownwardProjectileAllowed)
 		{
 			return keyboardToStringMap.at(SettingsManager::shootProjectileVertical);
 		}
 		return " ";
 	case EUIBoxValueToDisplay_SLASH_KEY:
-		if (mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mpLevels[mWorldData.mCurLevelNumber]->mSlashAllowed)
+		if (mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber]->mSlashAllowed)
 		{
 			return keyboardToStringMap.at(SettingsManager::slash);
 		}

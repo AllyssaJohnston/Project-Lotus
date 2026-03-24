@@ -33,14 +33,14 @@ struct Outfit
 
 struct Animation
 {
-	EAnimationType				mAnimationType = EAnimationType_INVALID;
-	std::vector <Outfit*>		mvpOutfits;
-	int							mCurFrameNumber = 0;
-	int							mFrameRate = 0;
-	int							mCountDown = 0;
-	bool						mMustFinish = false;
+	const EAnimationType			mAnimationType = EAnimationType_INVALID;
+	std::vector <Outfit*>			mvpOutfits;
+	int								mCurFrameNumber = 0;
+	const int						mFrameRate = 0;
+	int								mCountDown = 0;
+	const bool						mMustFinish = false;
 
-	Animation(EAnimationType animationType, std::vector <Outfit*>& vpOutfits, int curFrameNumber, int frameRate, bool mustFinish);
+	Animation(const EAnimationType animationType, std::vector <Outfit*>& vpOutfits, const int curFrameNumber, const int frameRate, const bool mustFinish);
 
 	~Animation();
 
@@ -51,30 +51,27 @@ struct Animation
 	int getNextAnimationFrameNumber();
 };
 
-class AnimationPreset
+struct AnimationPreset
 {
-public:
-	EAnimationType              			mType;
-	std::vector <std::vector <std::string>>	mvvOutfitsWithFrameNames;
-	int										mFrameRate;
-	bool									mMustFinish;
+	EAnimationType mType;
+	std::vector <std::vector <std::string>> mvvOutfitsWithFrameNames;
+	
+	int  mFrameRate;
+	bool mMustFinish;
 
-	int                         			mMaxImageWidth;
-	int                         			mMaxImageHeight;
+	int mMaxImageWidth;
+	int mMaxImageHeight;
 
-	int                         			mImageOffsetX;
-	int                         			mImageOffsetY;
+	int mImageOffsetX;
+	int mImageOffsetY;
 
-	AnimationPreset(EAnimationType type, std::vector <std::vector <std::string>>& vvOutfitsWithFrameNames, int maxImageWidth, int maxImageHeight, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish);
-	AnimationPreset(EAnimationType type, std::vector <std::vector <std::string>>& vvOutfitsWithFrameNames, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish);
+	AnimationPreset(const EAnimationType type, const std::vector <std::vector <std::string>>& vvOutfitsWithFrameNames, const int maxImageWidth, const int maxImageHeight, const int imageOffsetX, const int imageOffsetY, const int frameRate, const bool mustFinish);
+	AnimationPreset(const EAnimationType type, const std::vector <std::vector <std::string>>& vvOutfitsWithFrameNames, const int imageOffsetX, const int imageOffsetY, const int frameRate, const bool mustFinish);
 
-	AnimationPreset(EAnimationType type, std::vector <std::string>& vFrameNames, int maxImageWidth, int maxImageHeight, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish);
-	AnimationPreset(EAnimationType type, std::vector <std::string>& vFrameNames, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish);
+	AnimationPreset(const EAnimationType type, const std::vector <std::string>& vFrameNames, const int maxImageWidth, const int maxImageHeight, const int imageOffsetX, const int imageOffsetY, const int frameRate, const bool mustFinish);
+	AnimationPreset(const EAnimationType type, const std::vector <std::string>& vFrameNames, const int imageOffsetX,  const int imageOffsetY, const int frameRate, const bool mustFinish);
 
-private:
-	void setUpByRef(EAnimationType type, std::vector <std::vector <std::string>>& vvOutfitsWithFrameNames, int maxImageWidth, int maxImageHeight, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish);
-
-	void setUpByVal(EAnimationType type, std::vector <std::vector <std::string>> vvOutfitsWithFrameNames, int maxImageWidth, int maxImageHeight, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish);
+	AnimationPreset(const std::vector <std::string>& vFrameNames);
 };
 
 
@@ -90,21 +87,21 @@ public:
 	AnimationManager();
 	~AnimationManager();
 
-	void setupAnimationManager(const std::vector <AnimationPreset>& vAnimationPresets, EHowToDetermineWidthHeight howToDetermineWidthHeight);
-	void setupAnimationManager(const std::vector <AnimationPreset>& vAnimationPresets, int maxImageWidth, int maxImageHeight, EHowToDetermineWidthHeight howToDetermineWidthHeight);
+	void setupAnimationManager(const std::vector <AnimationPreset>& vAnimationPresets, const EHowToDetermineWidthHeight howToDetermineWidthHeight);
+	void setupAnimationManager(const std::vector <AnimationPreset>& vAnimationPresets, const int maxImageWidth, const int maxImageHeight, const EHowToDetermineWidthHeight howToDetermineWidthHeight);
 
-	void setUpAnimation(const AnimationPreset& animationPreset, EHowToDetermineWidthHeight howToDetermineWidthHeight);
-	void setUpAnimation(const AnimationPreset& animationPreset, int maxImageWidth, int maxImageHeight, EHowToDetermineWidthHeight howToDetermineWidthHeight);
+	void setUpAnimation(const AnimationPreset& animationPreset, const EHowToDetermineWidthHeight howToDetermineWidthHeight);
+	void setUpAnimation(const AnimationPreset& animationPreset, const int maxImageWidth, const int maxImageHeight, const EHowToDetermineWidthHeight howToDetermineWidthHeight);
 
 	void setUpAllTextures(SDL_Renderer* pRenderer);
 
-	void updateAnimation(EAnimationType animationType);
+	void updateAnimation(const EAnimationType animationType);
 
-	void changeAnimation(EAnimationType animationType);
+	void changeAnimation(const EAnimationType animationType);
 
-	void changeOutfit(int outfitNum);
+	void changeOutfit(const int outfitNum);
 
-	bool haveAnimation(EAnimationType animationType) const;
+	bool haveAnimation(const EAnimationType animationType) const;
 
 	void restartCurAnimation();
 

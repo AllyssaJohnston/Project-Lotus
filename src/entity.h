@@ -8,17 +8,15 @@
 class Entity
 {
 protected:
-
 	EEntityClassTypes						  mEntityClassType					= EEntityClassTypes_ENTITY;
 	EEntitySubClassTypes                      mEntitySubClassType               = EEntitySubClassTypes_NA;
 	EEntityCharacterTypes					  mEntityCharacterType				= EEntityCharacterTypes_C_ENTITY;
 	EEntityType								  mEntityType						= EEntityType_INVALID;
 
-	std::vector <EEntityCharacteristicsTypes> mOriginalEntityCharacteristicTypes;
-	std::vector <EEntityCharacteristicsTypes> mCurrentEntityCharacteristicTypes;
+	std::vector <EEntityCharacteristicsTypes> mvOriginalEntityCharacteristicTypes;
+	std::vector <EEntityCharacteristicsTypes> mvCurrentEntityCharacteristicTypes;
 
 	ImageObject								  mImageObjectHitbox;
-	SDL_Texture*							  mpTexture							= nullptr;
 	SDL_Texture*							  mpHitboxTexture					= nullptr;
 
 	MovementManager							  mMovementManager; 
@@ -109,4 +107,3 @@ public:
 
 	virtual void setTrapped() { ; };
 };
-

@@ -4,22 +4,16 @@ Platform::Platform(const CoordsX1X2Y1Y2 coordsInput, const PPlatformPreset& pres
 {
 	setUpPlatformBaseStats(coordsInput, preset);
 
-	int width  = coordsInput.mX2 - coordsInput.mX1;
-	int height = coordsInput.mY2 - coordsInput.mY1;
+	const int width  = coordsInput.mX2 - coordsInput.mX1;
+	const int height = coordsInput.mY2 - coordsInput.mY1;
 	mMovementManager.setupMovementManager(Vect2(coordsInput.mX1, coordsInput.mY1), preset, width, height);
-	std::vector <AnimationPreset> animationPresets;
 	if (height > width)
 	{
-		animationPresets = preset.mVerticalAnimationPresets;
+		mAnimationManager.setupAnimationManager(preset.mVerticalAnimationPresets, width + preset.mExtraWidth, height + preset.mExtraHeight, mHowToDetermineWidthHeight);
 	}
 	else
 	{
-		animationPresets = preset.mHorizontalAnimationPresets;
-	}
-
-	if (animationPresets.size() > 0)
-	{
-		mAnimationManager.setupAnimationManager(animationPresets,   width + preset.mExtraWidth, height + preset.mExtraHeight, mHowToDetermineWidthHeight);
+		mAnimationManager.setupAnimationManager(preset.mHorizontalAnimationPresets, width + preset.mExtraWidth, height + preset.mExtraHeight, mHowToDetermineWidthHeight);
 	}
 }
 
@@ -56,10 +50,7 @@ void Platform::activate() { ; }
 void Platform::startCrumble() { ; }
 
 
-void Platform::setCheckpointStats()
-{
-	mMovementManager.setCheckpointPosition();
-}
+void Platform::setCheckpointStats() { mMovementManager.setCheckpointPosition(); }
 
 
 void Platform::preTick()
@@ -106,8 +97,8 @@ void Platform::died()
 Crate::Crate(const CoordsX1X2Y1Y2 coordsInput, const PCratePreset& preset) : Platform()
 {
 	setUpPlatformBaseStats(coordsInput, preset);
-	int width = coordsInput.mX2 - coordsInput.mX1;
-	int height = coordsInput.mY2 - coordsInput.mY1;
+	const int width = coordsInput.mX2 - coordsInput.mX1;
+	const int height = coordsInput.mY2 - coordsInput.mY1;
 	mMovementManager.setupMovementManager(Vect2(coordsInput.mX1, coordsInput.mY1), preset, width, height);
 	mAnimationManager.setupAnimationManager(preset.mHorizontalAnimationPresets, width + preset.mExtraWidth, height + preset.mExtraHeight, mHowToDetermineWidthHeight);
 	mIsMoveable = true;
@@ -151,8 +142,8 @@ Crumbling::Crumbling(const CoordsX1X2Y1Y2 coordsInput, const PCrumblingPreset& p
 	setUpPlatformBaseStats(coordsInput, preset);
 	mCheckpointIsVisible   = true;
 
-	int width			   = coordsInput.mX2 - coordsInput.mX1;
-	int height		   	   = coordsInput.mY2 - coordsInput.mY1;
+	const int width			   = coordsInput.mX2 - coordsInput.mX1;
+	const int height		   	   = coordsInput.mY2 - coordsInput.mY1;
 	mMovementManager.setupMovementManager(Vect2(coordsInput.mX1, coordsInput.mY1), preset, width, height);
 
 	mStartingHitboxEdges   = preset.mHitboxEdges;
@@ -169,10 +160,7 @@ void Crumbling::hide()
 	mIsVisible = false;
 }
 
-void Crumbling::startCrumble()
-{
-	mIsCrumbling = true;
-}
+void Crumbling::startCrumble() { mIsCrumbling = true; }
 
 void Crumbling::resetStats()
 {
@@ -218,12 +206,9 @@ void Crumbling::postTick()
 
 
 
-Gate::Gate(const CoordsX1X2Y1Y2 coordsInput, const PGatePreset& preset) : Platform()
-{ 
-	setUpGate(coordsInput, preset); 
-}
+Gate::Gate(const CoordsX1X2Y1Y2 coordsInput, const PGatePreset& preset) : Platform() {  setUpGate(coordsInput, preset);  }
 
-Gate::Gate(const CoordsX1X2Y1Y2 coordsInput, const PGatePreset& preset, int codeNumber) : Platform()
+Gate::Gate(const CoordsX1X2Y1Y2 coordsInput, const PGatePreset& preset, const int codeNumber) : Platform()
 {
 	setUpGate(coordsInput, preset);
 	mCodeNumber = codeNumber;
@@ -235,8 +220,8 @@ void Gate::setUpGate(const CoordsX1X2Y1Y2& coordsInput, const PGatePreset& prese
 {
 	setUpPlatformBaseStats(coordsInput, preset);
 	mCheckpointIsVisible = true;
-	int width			 = coordsInput.mX2 - coordsInput.mX1;
-	int height			 = coordsInput.mY2 - coordsInput.mY1;
+	const int width	 = coordsInput.mX2 - coordsInput.mX1;
+	const int height = coordsInput.mY2 - coordsInput.mY1;
 	mMovementManager.setupMovementManager(Vect2(coordsInput.mX1, coordsInput.mY1), preset, width, height);
 	mStartingHitboxEdges = preset.mHitboxEdges;
 	mHiddenHitboxEdges	 = preset.mHiddenHitboxEdges;
@@ -247,18 +232,15 @@ void Gate::setUpGate(const CoordsX1X2Y1Y2& coordsInput, const PGatePreset& prese
 void Gate::preTick()
 {
 	Platform::preTick();
-	if (mEntityCharacterType == EEntityCharacterTypes_P_PRESSURE_OPERATED_GATE)
+	if (mEntityCharacterType == EEntityCharacterTypes_P_PRESSURE_OPERATED_GATE && !mIsVisible)
 	{
-		if (mIsVisible == false)
+		mFramesSinceUnhidden += 1;
+		if (mFramesSinceUnhidden == 3)
 		{
-			mFramesSinceUnhidden += 1;
-			if (mFramesSinceUnhidden == 3)
-			{
-				mFramesSinceUnhidden = 0;
-				mIsVisible = true;
-				mMovementManager.permSetHitboxEdges(mStartingHitboxEdges);
+			mFramesSinceUnhidden = 0;
+			mIsVisible = true;
+			mMovementManager.permSetHitboxEdges(mStartingHitboxEdges);
 
-			}
 		}
 	}
 }
@@ -302,8 +284,8 @@ Target::Target(const CoordsX1X2Y1Y2 coordsInput, const PTargetPreset& preset) : 
 	setUpPlatformBaseStats(coordsInput, preset);
 
 	mCheckpointIsVisible = true;
-	int width			 = coordsInput.mX2 - coordsInput.mX1;
-	int height			 = coordsInput.mY2 - coordsInput.mY1;
+	const int width			 = coordsInput.mX2 - coordsInput.mX1;
+	const int height			 = coordsInput.mY2 - coordsInput.mY1;
 	mMovementManager.setupMovementManager(Vect2(coordsInput.mX1, coordsInput.mY1), preset, width, height);
 	mStartingHitboxEdges = preset.mHitboxEdges;
 	mHiddenHitboxEdges	 = preset.mHiddenHitboxEdges;
@@ -345,14 +327,14 @@ void Target::setCheckpointStats()
 
 
 
-PressurePlate::PressurePlate(const CoordsX1X2Y1Y2 coordsInput, const PPressurePlatePreset& preset, int codeNumber) : Platform()
+PressurePlate::PressurePlate(const CoordsX1X2Y1Y2 coordsInput, const PPressurePlatePreset& preset, const int codeNumber) : Platform()
 {
 	setUpPlatformBaseStats(coordsInput, preset);
 
 	mCodeNumber = codeNumber;
 	mCheckpointIsVisible = true;
-	int width			 = coordsInput.mX2 - coordsInput.mX1;
-	int height			 = coordsInput.mY2 - coordsInput.mY1;
+	const int width			 = coordsInput.mX2 - coordsInput.mX1;
+	const int height			 = coordsInput.mY2 - coordsInput.mY1;
 	mMovementManager.setupMovementManager(Vect2(coordsInput.mX1, coordsInput.mY1), preset, width, height);
 
 	mPrintViaChunk = false;
@@ -366,7 +348,7 @@ PressurePlate::~PressurePlate() { Platform::~Platform(); }
 void PressurePlate::preTick()
 {
 	Platform::preTick();
-	if (mIsActivated == true)
+	if (mIsActivated)
 	{
 		mFramesSinceUnactivated += 1;
 		if (mFramesSinceUnactivated == 3)
@@ -377,10 +359,7 @@ void PressurePlate::preTick()
 	}
 }
 
-void PressurePlate::activate()
-{
-	mIsActivated = true;
-}
+void PressurePlate::activate() { mIsActivated = true; }
 
 void PressurePlate::resetStats()
 {
@@ -405,19 +384,13 @@ void PressurePlate::setCheckpointStats()
 
 
 
-MovingPlatform::MovingPlatform(const CoordsX1X2Y1Y2 coordsInput, const PMovingPreset& preset, EEntityMovementPath movementPath) : Platform(coordsInput, preset)
+MovingPlatform::MovingPlatform(const CoordsX1X2Y1Y2 coordsInput, const PMovingPreset& preset, const EEntityMovementPath movementPath) : Platform(coordsInput, preset)
 {
 	setUpPlatformBaseStats(coordsInput, preset);
 
-	int width  = coordsInput.mX2 - coordsInput.mX1;
-	int height = coordsInput.mY2 - coordsInput.mY1;
-
-	EDirection curDirection = EDirection_LEFT;
-	if (movementPath == EEntityMovementPath_VERTICAL)
-	{
-		curDirection = EDirection_DOWN;
-	}
-
+	const int width  = coordsInput.mX2 - coordsInput.mX1;
+	const int height = coordsInput.mY2 - coordsInput.mY1;
+	const EDirection curDirection = (movementPath == EEntityMovementPath_VERTICAL) ? EDirection_DOWN : EDirection_LEFT;
 	mMovementManager.setupMovementManager(Vect2(coordsInput.mX1, coordsInput.mY1), preset, movementPath, curDirection, width, height);
 }
 
@@ -426,48 +399,41 @@ MovingPlatform::~MovingPlatform() { Platform::~Platform(); }
 
 
 
-AreaEffectPlatform::AreaEffectPlatform(const CoordsX1X2Y1Y2 hitboxCoords, const CoordsX1X2Y1Y2 areaEffectCoords, EDirection effectDirection,
+AreaEffectPlatform::AreaEffectPlatform(const CoordsX1X2Y1Y2 hitboxCoords, const CoordsX1X2Y1Y2 areaEffectCoords, const EDirection effectDirection,
 		const PAreaEffectPlatformPreset& preset) : Platform()
 {
 	setUpPlatformBaseStats(hitboxCoords, preset);
 
-	int width  = hitboxCoords.mX2 - hitboxCoords.mX1;
-	int height = hitboxCoords.mY2 - hitboxCoords.mY1;
-	int areaEffectWidth  = areaEffectCoords.mX2 - areaEffectCoords.mX1;
-	int areaEffectHeight = areaEffectCoords.mY2 - areaEffectCoords.mY1;
+	const int width  = hitboxCoords.mX2 - hitboxCoords.mX1;
+	const int height = hitboxCoords.mY2 - hitboxCoords.mY1;
+	const int areaEffectWidth  = areaEffectCoords.mX2 - areaEffectCoords.mX1;
+	const int areaEffectHeight = areaEffectCoords.mY2 - areaEffectCoords.mY1;
 	mAreaEffectHitbox = Hitbox(Vect2(areaEffectCoords.mX1, areaEffectCoords.mY1), areaEffectWidth, areaEffectHeight);
 
 	mAreaEffectMovement  = preset.mAreaEffectMovement;
 	mEffectDirection = effectDirection;
-
-	std::vector <AnimationPreset>  animationPresets;
-	std::vector <AnimationPreset> areaEffectAnimationPresets;
-
 	switch (effectDirection)
 	{
 	case EDirection_LEFT:
-		animationPresets			= preset.mLeftAnimationPresets;
-		areaEffectAnimationPresets	= preset.mAreaEffectLeftAnimationPresets;
+		mAnimationManager.setupAnimationManager(			preset.mvLeftAnimationPresets,			  width,			  height,			mHowToDetermineWidthHeight);
+		mAreaEffectAnimationManager.setupAnimationManager(	preset.mvAreaEffectLeftAnimationPresets,  areaEffectWidth,    areaEffectHeight, mHowToDetermineWidthHeight);
 		break;
 	case EDirection_RIGHT:
-		animationPresets			= preset.mRightAnimationPresets;
-		areaEffectAnimationPresets	= preset.mAreaEffectRightAnimationPresets;
+		mAnimationManager.setupAnimationManager(			preset.mvRightAnimationPresets,			  width,			  height,			mHowToDetermineWidthHeight);
+		mAreaEffectAnimationManager.setupAnimationManager(	preset.mvAreaEffectRightAnimationPresets, areaEffectWidth,    areaEffectHeight, mHowToDetermineWidthHeight);
 		break;
 	case EDirection_UP:
-		animationPresets			= preset.mUpAnimationPresets;
-		areaEffectAnimationPresets	= preset.mAreaEffectUpAnimationPresets;
+		mAnimationManager.setupAnimationManager(			preset.mvUpAnimationPresets,			  width,			  height,			mHowToDetermineWidthHeight);
+		mAreaEffectAnimationManager.setupAnimationManager(	preset.mvAreaEffectUpAnimationPresets,    areaEffectWidth,    areaEffectHeight, mHowToDetermineWidthHeight);
 		break;
 	case EDirection_DOWN:
-		animationPresets			= preset.mDownAnimationPresets;
-		areaEffectAnimationPresets	= preset.mAreaEffectDownAnimationPresets;
+		mAnimationManager.setupAnimationManager(			preset.mvDownAnimationPresets,			  width,			  height,			mHowToDetermineWidthHeight);
+		mAreaEffectAnimationManager.setupAnimationManager(	preset.mvAreaEffectDownAnimationPresets,  areaEffectWidth,    areaEffectHeight, mHowToDetermineWidthHeight);
 		break;
 	default:
 		SDL_assert(false);
 		break;
 	}
-
-	mAnimationManager.setupAnimationManager(			animationPresets,			width,				height,				mHowToDetermineWidthHeight);
-	mAreaEffectAnimationManager.setupAnimationManager(	areaEffectAnimationPresets, areaEffectWidth,	areaEffectHeight,	mHowToDetermineWidthHeight);
 }
 
 AreaEffectPlatform::~AreaEffectPlatform() { Platform::~Platform(); }

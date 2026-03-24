@@ -12,15 +12,15 @@ RidingIsland::RidingIsland(Entity& ridingObject, Entity& objectToRide)
 {
     mpTop  = &ridingObject;
     mpBase = &objectToRide;
-    mpRidingContacts.push_back(&ridingObject);
-    mpRidingContacts.push_back(&objectToRide);
+    mvpRidingContacts.push_back(&ridingObject);
+    mvpRidingContacts.push_back(&objectToRide);
 }
 
 RidingIsland::~RidingIsland()
 {
     mpTop  = nullptr;
     mpBase = nullptr;
-    for (Entity* ridingContact : mpRidingContacts)
+    for (Entity* ridingContact : mvpRidingContacts)
     {
         ridingContact = nullptr;
     }
@@ -30,10 +30,10 @@ void RidingIsland::moveRidingContacts()
 {
     if (mpBase->getMovementManager().getPath() == EEntityMovementPath_HORIZONTAL or mpBase->getMovementManager().getPath() == EEntityMovementPath_HORIZONTAL_CAN_FALL)
     {
-        int ridingContactMove = mpBase->getMovementManager().getXChange();
+        const int ridingContactMove = mpBase->getMovementManager().getXChange();
         if (ridingContactMove != 0)
         {
-            for (Entity* pCurContact : mpRidingContacts)
+            for (Entity* pCurContact : mvpRidingContacts)
             {
                 if (pCurContact != mpBase)
                 {
@@ -46,7 +46,7 @@ void RidingIsland::moveRidingContacts()
     {
         if (mpBase->getMovementManager().getCurDirectionY() == EDirection_UP)
         {
-            for (Entity* pCurContact : mpRidingContacts)
+            for (Entity* pCurContact : mvpRidingContacts)
             {
                 if (pCurContact != mpBase)
                 {
@@ -61,14 +61,14 @@ void RidingIsland::moveRidingContacts()
 void RidingIsland::separateRidingContacts()
 {
     EBoxSide axis;
-    for (int count = (int)mpRidingContacts.size() - 1; count > 0; count--)
+    for (int count = (int)mvpRidingContacts.size() - 1; count > 0; count--)
     {
-        Entity* entity1 = mpRidingContacts[count];
-        Entity* entity2 = mpRidingContacts[count - 1];
-        bool doSeparate = true;
-        bool above = entity1->getMovementManager().getHitbox().getCenter().getY() < entity2->getMovementManager().getHitbox().getCenter().getY();
-        if (above)
+        Entity* entity1 = mvpRidingContacts[count];
+        Entity* entity2 = mvpRidingContacts[count - 1];
+        const bool doSeparate = true;
+        if (entity1->getMovementManager().getHitbox().getCenter().getY() < entity2->getMovementManager().getHitbox().getCenter().getY())
         {
+            // above
             axis = entity1->getMovementManager().getHitbox().separate(entity2->getMovementManager().getHitbox(), doSeparate);
         }
         else
@@ -80,7 +80,7 @@ void RidingIsland::separateRidingContacts()
 
 void RidingIsland::addRidingContact(Entity& entity)
 {
-    if (std::find(mpRidingContacts.begin(), mpRidingContacts.end(), &entity) != mpRidingContacts.end())
+    if (std::find(mvpRidingContacts.begin(), mvpRidingContacts.end(), &entity) != mvpRidingContacts.end())
     {
         // already in list
         return;
@@ -94,15 +94,15 @@ void RidingIsland::addRidingContact(Entity& entity)
     {
         mpTop = &entity;
     }
-    for (int count = 0; count < mpRidingContacts.size(); count++)
+    for (int count = 0; count < mvpRidingContacts.size(); count++)
     {
-        if (entity.getMovementManager().getHitbox().getCenter().getY() <= mpRidingContacts[count]->getMovementManager().getHitbox().getCenter().getY())
+        if (entity.getMovementManager().getHitbox().getCenter().getY() <= mvpRidingContacts[count]->getMovementManager().getHitbox().getCenter().getY())
         {
-            mpRidingContacts.insert(mpRidingContacts.cbegin() + count, &entity);
+            mvpRidingContacts.insert(mvpRidingContacts.cbegin() + count, &entity);
             return;
         }
     }
-    mpRidingContacts.push_back(&entity);
+    mvpRidingContacts.push_back(&entity);
 }
 
 
@@ -112,7 +112,7 @@ CollisionManager::CollisionManager(){}
 
 CollisionManager::~CollisionManager()
 {
-    for (Entity* crate : mpCrateContacts)
+    for (Entity* crate : mvpCrateContacts)
     {
         delete crate;
     }
@@ -121,7 +121,7 @@ CollisionManager::~CollisionManager()
 void CollisionManager::postTick()
 {   
     bool moveCrates = true;
-    for (Collision& curCollision : mCollisionsToSeparate)
+    for (Collision& curCollision : mvCollisionsToSeparate)
     {
         bool doSeparate = true;
         EBoxSide separationPath = curCollision.mEntity1.getMovementManager().getHitbox().separate(curCollision.mEntity2.getMovementManager().getHitbox(), doSeparate);
@@ -130,13 +130,12 @@ void CollisionManager::postTick()
             moveCrates = false;
         }
     }
-
-    mCollisionsToSeparate.clear();
+    mvCollisionsToSeparate.clear();
 
     if ((mCrateContactMovementIncrement != 0) and moveCrates)
     {
         mCrateInactiveFrames = 0;
-        for (Entity* pCurCrate : mpCrateContacts)
+        for (Entity* pCurCrate : mvpCrateContacts)
         {
             pCurCrate->getMovementManager().getHitbox().updateTopLeftX(mCrateContactMovementIncrement);
         }
@@ -146,7 +145,7 @@ void CollisionManager::postTick()
         mCrateInactiveFrames += 1;
         if (mCrateInactiveFrames > 5)
         {
-            mpCrateContacts.clear();
+            mvpCrateContacts.clear();
             mCrateInactiveFrames = 0;
         }
     }
@@ -154,17 +153,17 @@ void CollisionManager::postTick()
     mCrateContactMovementIncrement = 0;
     moveRidingIslands();
     updateLastFrameRidingIslands();
-    mRidingIslands.clear();
-    mLastFrameCollisions.clear();
-    for (Collision collision : mThisFrameCollisions) {
-        mLastFrameCollisions.push_back(collision);
+    mvRidingIslands.clear();
+    mvLastFrameCollisions.clear();
+    for (Collision& collision : mvThisFrameCollisions) {
+        mvLastFrameCollisions.push_back(collision);
     }
-    mThisFrameCollisions.clear();
+    mvThisFrameCollisions.clear();
 }
 
 bool CollisionManager::isInThisFrameCollisions(const Entity& curEntity) const
 {
-    for (const Collision& curCollision : mThisFrameCollisions)
+    for (const Collision& curCollision : mvThisFrameCollisions)
     {
         if (&curCollision.mEntity1 == &curEntity or &curCollision.mEntity2 == &curEntity)
         {
@@ -192,7 +191,7 @@ void CollisionManager::entitiesCollidedHorizontal(Entity& curEntity1, Entity& cu
 
     if (!isInThisFrameCollisions(*pMovingEntity))
     {
-        mThisFrameCollisions.push_back(Collision(curEntity1, curEntity2));
+        mvThisFrameCollisions.push_back(Collision(curEntity1, curEntity2));
     }
     
     pMovingEntity = nullptr;
@@ -299,16 +298,16 @@ void CollisionManager::entitiesCollidedVertical(Entity& curEntity1, Entity& curE
 void CollisionManager::addCollision(Entity& curEntity1, Entity& curEntity2) 
 {
     Collision collisionToAdd = Collision(curEntity1, curEntity2);
-    if (std::find(mThisFrameCollisions.begin(), mThisFrameCollisions.end(), collisionToAdd) == mThisFrameCollisions.end())
+    if (std::find(mvThisFrameCollisions.begin(), mvThisFrameCollisions.end(), collisionToAdd) == mvThisFrameCollisions.end())
     {
         // unique collision
-        mThisFrameCollisions.push_back(collisionToAdd);
+        mvThisFrameCollisions.push_back(collisionToAdd);
     }
 }
 
 void CollisionManager::moveRidingIslands()
 {
-    for (RidingIsland& curRidingIsland : mRidingIslands)
+    for (RidingIsland& curRidingIsland : mvRidingIslands)
     {
         curRidingIsland.moveRidingContacts();
     }
@@ -316,7 +315,7 @@ void CollisionManager::moveRidingIslands()
 
 void CollisionManager::moveLastFrameRidingIslands()
 {
-    for (RidingIsland& curRidingIsland : mLastFrameRidingIslands)
+    for (RidingIsland& curRidingIsland : mvLastFrameRidingIslands)
     {
         curRidingIsland.moveRidingContacts();
     }
@@ -324,14 +323,14 @@ void CollisionManager::moveLastFrameRidingIslands()
 
 void CollisionManager::addCrateContact(Entity& crate)
 {
-    if (std::find(mpCrateContacts.begin(), mpCrateContacts.end(), &crate) == mpCrateContacts.end())
+    if (std::find(mvpCrateContacts.begin(), mvpCrateContacts.end(), &crate) == mvpCrateContacts.end())
     {
         // not already in the list
-        mpCrateContacts.push_back(&crate);
+        mvpCrateContacts.push_back(&crate);
     }
 }
 
-bool CollisionManager::isInCrateContacts(const Entity& crate) const { return std::find(mpCrateContacts.begin(), mpCrateContacts.end(), &crate) != mpCrateContacts.end(); }
+bool CollisionManager::isInCrateContacts(const Entity& crate) const { return std::find(mvpCrateContacts.begin(), mvpCrateContacts.end(), &crate) != mvpCrateContacts.end(); }
 
 void CollisionManager::setCrateContactMovementIncrement(int movementIncrementInput) { mCrateContactMovementIncrement = movementIncrementInput; }
 
@@ -342,12 +341,12 @@ void CollisionManager::addRidingContact(Entity& ridingObject, Entity& objectToRi
         // can't ride this object
         return;
     }
-    Hitbox ridingObjectHitbox = ridingObject.getMovementManager().getHitbox();
-    Hitbox objectToRideHitbox = objectToRide.getMovementManager().getHitbox();
-    int xOverlap = rangeOverlapDistance(ridingObjectHitbox.getTopLeft().getX(), ridingObjectHitbox.getBottomRight().getX(), objectToRideHitbox.getTopLeft().getX(), objectToRideHitbox.getBottomRight().getX());
-    int ridingObjectMovement = ridingObject.getMovementManager().getMovementVect2().getX();
-    int objectToRideMovement = objectToRide.getMovementManager().getMovementVect2().getX();
-    int greatestMovementIncrement = std::max(ridingObjectMovement, objectToRideMovement);
+    const Hitbox ridingObjectHitbox = ridingObject.getMovementManager().getHitbox();
+    const Hitbox objectToRideHitbox = objectToRide.getMovementManager().getHitbox();
+    const int xOverlap = rangeOverlapDistance(ridingObjectHitbox.getTopLeft().getX(), ridingObjectHitbox.getBottomRight().getX(), objectToRideHitbox.getTopLeft().getX(), objectToRideHitbox.getBottomRight().getX());
+    const int ridingObjectMovement = ridingObject.getMovementManager().getMovementVect2().getX();
+    const int objectToRideMovement = objectToRide.getMovementManager().getMovementVect2().getX();
+    const int greatestMovementIncrement = std::max(ridingObjectMovement, objectToRideMovement);
     if (xOverlap >= greatestMovementIncrement)
     {
         RidingIsland* ridingIsland = returnRidingIslandEntityIn(ridingObject);
@@ -362,15 +361,15 @@ void CollisionManager::addRidingContact(Entity& ridingObject, Entity& objectToRi
             ridingIsland->addRidingContact(ridingObject);
             return;
         }
-        mRidingIslands.push_back(RidingIsland(ridingObject, objectToRide));
+        mvRidingIslands.push_back(RidingIsland(ridingObject, objectToRide));
     }
 }
 
 RidingIsland* CollisionManager::returnRidingIslandEntityIn(const Entity& entity)
 {
-    for (RidingIsland& curIsland : mRidingIslands)
+    for (RidingIsland& curIsland : mvRidingIslands)
     {      
-        for (Entity* pCurContact : curIsland.mpRidingContacts)
+        for (Entity* pCurContact : curIsland.mvpRidingContacts)
         {
             if (&entity == pCurContact)
             {
@@ -383,9 +382,9 @@ RidingIsland* CollisionManager::returnRidingIslandEntityIn(const Entity& entity)
 
 RidingIsland* CollisionManager::returnLastFrameRidingIsland(const Entity& entity)
 {
-    for (RidingIsland& curIsland : mLastFrameRidingIslands)
+    for (RidingIsland& curIsland : mvLastFrameRidingIslands)
     {
-        for (Entity* pCurContact : curIsland.mpRidingContacts)
+        for (Entity* pCurContact : curIsland.mvpRidingContacts)
         {
             if (&entity == pCurContact)
             {
@@ -396,4 +395,4 @@ RidingIsland* CollisionManager::returnLastFrameRidingIsland(const Entity& entity
     return nullptr;
 }
 
-void CollisionManager::updateLastFrameRidingIslands() { mLastFrameRidingIslands = mRidingIslands; }
+void CollisionManager::updateLastFrameRidingIslands() { mvLastFrameRidingIslands = mvRidingIslands; }

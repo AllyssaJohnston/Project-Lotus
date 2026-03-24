@@ -46,7 +46,7 @@ Enemy::~Enemy() { Entity::~Entity(); }
 void Enemy::setUpEnemyBaseStats(const Vect2& positionInput, const EEnemyPreset& preset)
 {
 	setUpBaseStats(preset);
-	mAnimationManager.setupAnimationManager(preset.mAnimationPresets, EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO);
+	mAnimationManager.setupAnimationManager(preset.mvAnimationPresets, EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO);
 	mMovementManager.setupMovementManager(positionInput, preset);
 
 	if (DEBUG)
@@ -122,7 +122,7 @@ void Enemy::updateAnimationManager()
 	}
 }
 
-void Enemy::setNextAnimationToPlay(EAnimationType nextAnimation) { mNextAnimationToPlay = nextAnimation; }
+void Enemy::setNextAnimationToPlay(const EAnimationType nextAnimation) { mNextAnimationToPlay = nextAnimation; }
 
 
 void Enemy::setTrapped() { mBrain.setTrapped(); }
@@ -159,7 +159,7 @@ void Enemy::updateInvincibilityCountDown()
 	mInvincibleToOwnProjectile = mShotProjectileInvincibilityCountDown > 0;
 }
 
-bool Enemy::shouldTakeDamageFromProjectile(std::string& projectileHostName) { return !(projectileHostName == mName and mInvincibleToOwnProjectile); }
+bool Enemy::shouldTakeDamageFromProjectile(const std::string& projectileHostName) { return !(projectileHostName == mName and mInvincibleToOwnProjectile); }
 
 void Enemy::resetStats()
 {
@@ -186,7 +186,7 @@ void Enemy::setCheckpointStats()
 
 
 
-MultiStagedEnemy::MultiStagedEnemy(const Vect2& positionInput, const EEnemyPreset& preset) : Enemy(positionInput, preset), mStages(preset.mStages)
+MultiStagedEnemy::MultiStagedEnemy(const Vect2& positionInput, const EEnemyPreset& preset) : Enemy(positionInput, preset), mvStages(preset.mvStages)
 {
 	setUpEnemyBaseStats(positionInput, preset);
 	mEnemyType = EEnemyType_MULTISTAGED;
@@ -198,14 +198,14 @@ MultiStagedEnemy::~MultiStagedEnemy() { Enemy::~Enemy(); }
 void MultiStagedEnemy::nextState() 
 {
 	mCurStage += 1;
-	if (mCurStage >= (int)mStages.size())
+	if (mCurStage >= (int)mvStages.size())
 	{
 		mAmAlive = false;
-		mCurStage = (int)mStages.size() - 1;
+		mCurStage = (int)mvStages.size() - 1;
 	}
 	else
 	{
-		mMovementManager.setCurCharacterMode(mStages[mCurStage]);
+		mMovementManager.setCurCharacterMode(mvStages[mCurStage]);
 	}
 }
 
@@ -241,12 +241,12 @@ void MultiStagedEnemy::resetStats()
 {
 	Entity::resetStats();
 	mCurStage = 0;
-	mMovementManager.setCurCharacterMode(mStages[mCurStage]);
+	mMovementManager.setCurCharacterMode(mvStages[mCurStage]);
 }
 
 void MultiStagedEnemy::resetToCheckpoint()
 {
 	Entity::resetToCheckpoint();
 	mCurStage = mCheckpointCurStage;
-	mMovementManager.setCurCharacterMode(mStages[mCurStage]);
+	mMovementManager.setCurCharacterMode(mvStages[mCurStage]);
 }

@@ -15,12 +15,12 @@ private:
 
 	bool mHasChildrenQuads = false;
 	int mNumPrefferedItems = 6;
-	std::vector<Entity*> mpEntities;
+	std::vector<Entity*> mvpEntities;
 	
 public:
 	EntityQuadTree(){}
 
-	EntityQuadTree(const Hitbox& givenHitbox, std::vector<Entity*>& pParentEntities);
+	EntityQuadTree(const Hitbox& givenHitbox, std::vector<Entity*>& vpParentEntities);
 	
 	~EntityQuadTree();
 
@@ -34,11 +34,10 @@ public:
 	void RemoveItem(const Entity& entityToRemove);
 	void RemoveItem(const Entity* const pEntityToRemove);
 
-	void getEntitiesInHitbox(std::vector<Entity*>& pList, const Hitbox& givenHitbox) const;
+	void getEntitiesInHitbox(std::vector<Entity*>& vpList, const Hitbox& givenHitbox) const;
 
-	void getEntitiesInHitbox(std::vector<Entity*>& pList, const Hitbox& givenHitbox, EEntityClassTypes classType) const;
+	void getEntitiesInHitbox(std::vector<Entity*>& vpList, const Hitbox& givenHitbox, const EEntityClassTypes classType) const;
 
 private:
 	void createChildrenQuads();
-
 };

@@ -7,7 +7,7 @@ Collectible::Collectible(const Vect2 position, const CCollectiblePreset& preset)
 	mEntityCharacterType = preset.mEntityCharacterType;
 
 	mMovementManager.setupMovementManager(position, preset, preset.mWidth, preset.mHeight);
-	mAnimationManager.setupAnimationManager(preset.mAnimationPresets, preset.mAnimationPresets[0].mMaxImageWidth, preset.mAnimationPresets[0].mMaxImageHeight, EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO);
+	mAnimationManager.setupAnimationManager(preset.mvAnimationPresets, preset.mvAnimationPresets[0].mMaxImageWidth, preset.mvAnimationPresets[0].mMaxImageHeight, EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO);
 	mVulnerableToProjectiles = false;
 }
 
@@ -15,12 +15,9 @@ Collectible::~Collectible() { Entity::~Entity(); }
 
 bool Collectible::isAmPickedUp() const { return mAmPickedUp; }
 
-void Collectible::setAmPickedUp(bool amPickedUp) { mAmPickedUp = amPickedUp; }
+void Collectible::setAmPickedUp(const bool amPickedUp) { mAmPickedUp = amPickedUp; }
 
-void Collectible::tick() 
-{
-	mMovementManager.calcMovement();
-}
+void Collectible::tick() { mMovementManager.calcMovement(); }
 
 void Collectible::setCheckpointStats()
 {
@@ -42,7 +39,7 @@ void Collectible::resetToCheckpoint()
 
 bool Collectible::isPermanentlyPickedUp() const { return mPermanentlyAmPickedUp; }
 
-void Collectible::setPermanentlyPickedUp(bool amPickedUp) { mPermanentlyAmPickedUp = amPickedUp; }
+void Collectible::setPermanentlyPickedUp(const bool amPickedUp) { mPermanentlyAmPickedUp = amPickedUp; }
 
 
 

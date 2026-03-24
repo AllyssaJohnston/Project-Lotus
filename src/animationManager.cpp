@@ -10,14 +10,12 @@ Outfit::~Outfit()
 }
 
 
-Animation::Animation(EAnimationType animationType, std::vector <Outfit*>& vpOutfits, int curFrameNumber, int frameRate, bool mustFinish)
+Animation::Animation(const EAnimationType animationType, std::vector <Outfit*>& vpOutfits, const int curFrameNumber, const int frameRate, const bool mustFinish) 
+		: mAnimationType(animationType), mCurFrameNumber(curFrameNumber), mFrameRate(frameRate), mMustFinish(mustFinish)
 {
-	mAnimationType = animationType;
 	mvpOutfits = vpOutfits;
 	mCurFrameNumber = curFrameNumber;
-	mFrameRate = frameRate;
 	mCountDown = frameRate;
-	mMustFinish = mustFinish;
 }
 
 Animation::~Animation()
@@ -46,35 +44,24 @@ int Animation::getNextAnimationFrameNumber() { return mCurFrameNumber; }
 
 
 
-AnimationPreset::AnimationPreset(EAnimationType type, std::vector <std::vector <std::string>>& vvOutfitsWithFrameNames, int maxImageWidth, int maxImageHeight, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish)
-		{ setUpByRef(type, vvOutfitsWithFrameNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, frameRate, mustFinish); }
+AnimationPreset::AnimationPreset(const EAnimationType type, const std::vector<std::vector<std::string>>& vvOutfitsWithFrameNames, const int maxImageWidth, const int maxImageHeight, 
+		const int imageOffsetX, const int imageOffsetY, const int frameRate, const bool mustFinish) : mType(type), mvvOutfitsWithFrameNames(vvOutfitsWithFrameNames), mFrameRate(frameRate),
+		mMustFinish(mustFinish), mMaxImageWidth(maxImageWidth), mMaxImageHeight(maxImageHeight), mImageOffsetX(imageOffsetX), mImageOffsetY(imageOffsetY) {; }
 
-AnimationPreset::AnimationPreset(EAnimationType type, std::vector <std::vector <std::string>>& vvOutfitsWithFrameNames, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish)
-		{ setUpByRef(type, vvOutfitsWithFrameNames, INT_MAX, INT_MAX, imageOffsetX, imageOffsetY, frameRate, mustFinish); }
+AnimationPreset::AnimationPreset(const EAnimationType type, const std::vector<std::vector<std::string>>& vvOutfitsWithFrameNames, const int imageOffsetX, const int imageOffsetY, 
+		const int frameRate, const bool mustFinish) : mType(type), mvvOutfitsWithFrameNames(vvOutfitsWithFrameNames), mFrameRate(frameRate), mMustFinish(mustFinish), 
+		mMaxImageWidth(INT_MAX), mMaxImageHeight(INT_MAX), mImageOffsetX(imageOffsetX), mImageOffsetY(imageOffsetY) { ; }
 
-AnimationPreset::AnimationPreset(EAnimationType type, std::vector <std::string>& vFrameNames, int maxImageWidth, int maxImageHeight, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish)
-		{ setUpByVal(type, std::vector<std::vector<std::string>>{vFrameNames}, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, frameRate, mustFinish); }
+AnimationPreset::AnimationPreset(const EAnimationType type, const std::vector<std::string>& vFrameNames, const int maxImageWidth, const int maxImageHeight, 
+		const int imageOffsetX, const int imageOffsetY, const int frameRate, const bool mustFinish) : mType(type), mvvOutfitsWithFrameNames(std::vector<std::vector<std::string>>{vFrameNames}),
+		mFrameRate(frameRate), mMustFinish(mustFinish), mMaxImageWidth(maxImageWidth), mMaxImageHeight(maxImageHeight), mImageOffsetX(imageOffsetX), mImageOffsetY(imageOffsetY) {; }
 
-AnimationPreset::AnimationPreset(EAnimationType type, std::vector <std::string>& vFrameNames, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish)
-		{ setUpByVal(type, std::vector<std::vector<std::string>>{vFrameNames}, INT_MAX, INT_MAX, imageOffsetX, imageOffsetY, frameRate, mustFinish); }
+AnimationPreset::AnimationPreset(const EAnimationType type, const std::vector<std::string>& vFrameNames, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish)
+		: mType(type), mvvOutfitsWithFrameNames(std::vector<std::vector<std::string>>{vFrameNames}), mFrameRate(frameRate), mMustFinish(mustFinish), 
+		mMaxImageWidth(INT_MAX), mMaxImageHeight(INT_MAX), mImageOffsetX(imageOffsetX), mImageOffsetY(imageOffsetY) { ; }
 
-void AnimationPreset::setUpByRef(EAnimationType type, std::vector <std::vector <std::string>>& vvOutfitsWithFrameNames, int maxImageWidth, int maxImageHeight, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish)
-{
-	mType = type;
-	mvvOutfitsWithFrameNames = vvOutfitsWithFrameNames;
-	mFrameRate = frameRate;
-	mMustFinish = mustFinish;
-
-	mMaxImageWidth = maxImageWidth;
-	mMaxImageHeight = maxImageHeight;
-
-	mImageOffsetX = imageOffsetX;
-	mImageOffsetY = imageOffsetY;
-}
-
-void AnimationPreset::setUpByVal(EAnimationType type, std::vector <std::vector <std::string>> vvOutfitsWithFrameNames, int maxImageWidth, int maxImageHeight, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish) 
-	{ setUpByRef(type, vvOutfitsWithFrameNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, frameRate, mustFinish); }
-
+AnimationPreset::AnimationPreset(const std::vector <std::string>& vFrameNames) : mType(EAnimationType_STATIONARY), mvvOutfitsWithFrameNames(std::vector<std::vector<std::string>>{vFrameNames}), 
+		mFrameRate(0), mMustFinish(false), mMaxImageWidth(INT_MAX), mMaxImageHeight(INT_MAX), mImageOffsetX(0), mImageOffsetY(0) {; }
 
 
 AnimationManager::AnimationManager()
@@ -93,7 +80,7 @@ AnimationManager::~AnimationManager()
 	mpCurImage = nullptr;
 }
 
-void AnimationManager::setupAnimationManager(const std::vector <AnimationPreset>& vAnimationPresets, EHowToDetermineWidthHeight howToDetermineWidthHeight)
+void AnimationManager::setupAnimationManager(const std::vector <AnimationPreset>& vAnimationPresets, const EHowToDetermineWidthHeight howToDetermineWidthHeight)
 {
 	for (const AnimationPreset& preset : vAnimationPresets)
 	{
@@ -103,7 +90,7 @@ void AnimationManager::setupAnimationManager(const std::vector <AnimationPreset>
 	mpCurImage = mpCurAnimation->mvpOutfits[mCurOutfitIndex]->mvpFrames[0];
 }
 
-void AnimationManager::setupAnimationManager(const std::vector <AnimationPreset>& vAnimationPresets, int maxImageWidth, int maxImageHeight, EHowToDetermineWidthHeight howToDetermineWidthHeight)
+void AnimationManager::setupAnimationManager(const std::vector <AnimationPreset>& vAnimationPresets, const int maxImageWidth, const int maxImageHeight, const EHowToDetermineWidthHeight howToDetermineWidthHeight)
 {
 	for (const AnimationPreset& preset : vAnimationPresets)
 	{
@@ -113,10 +100,10 @@ void AnimationManager::setupAnimationManager(const std::vector <AnimationPreset>
 	mpCurImage = mpCurAnimation->mvpOutfits[mCurOutfitIndex]->mvpFrames[0];
 }
 
-void AnimationManager::setUpAnimation(const AnimationPreset& animationPreset, EHowToDetermineWidthHeight howToDetermineWidthHeight)
+void AnimationManager::setUpAnimation(const AnimationPreset& animationPreset, const EHowToDetermineWidthHeight howToDetermineWidthHeight)
 		{ setUpAnimation(animationPreset, animationPreset.mMaxImageWidth, animationPreset.mMaxImageHeight, howToDetermineWidthHeight); }
 
-void AnimationManager::setUpAnimation(const AnimationPreset& animationPreset, int maxImageWidth, int maxImageHeight, EHowToDetermineWidthHeight howToDetermineWidthHeight)
+void AnimationManager::setUpAnimation(const AnimationPreset& animationPreset, const int maxImageWidth, const int maxImageHeight, const EHowToDetermineWidthHeight howToDetermineWidthHeight)
 {
 	std::vector <Outfit*> vpOutfits;
 	float imageRatio = -1;
@@ -233,7 +220,7 @@ void AnimationManager::setUpAllTextures(SDL_Renderer* pRenderer)
 	}
 }
 
-void AnimationManager::updateAnimation(EAnimationType animationType)
+void AnimationManager::updateAnimation(const EAnimationType animationType)
 {
 	if (haveAnimation(animationType))
 	{
@@ -254,7 +241,7 @@ void AnimationManager::updateAnimation(EAnimationType animationType)
 	}
 }
 
-bool AnimationManager::haveAnimation(EAnimationType animationType) const
+bool AnimationManager::haveAnimation(const EAnimationType animationType) const
 {
 	for (const Animation* const pAnimation : mvpAnimations)
 	{
@@ -266,7 +253,7 @@ bool AnimationManager::haveAnimation(EAnimationType animationType) const
 	return false;
 }
 
-void AnimationManager::changeAnimation(EAnimationType animationType)
+void AnimationManager::changeAnimation(const EAnimationType animationType)
 {
 	restartCurAnimation();
 	for (Animation* const pAnimation : mvpAnimations)
@@ -279,7 +266,7 @@ void AnimationManager::changeAnimation(EAnimationType animationType)
 	}
 }
 
-void AnimationManager::changeOutfit(int outfitNum)
+void AnimationManager::changeOutfit(const int outfitNum)
 {
 	if (outfitNum > -1 and outfitNum < (int)mpCurAnimation->mvpOutfits.size())
 	{

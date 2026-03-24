@@ -6,7 +6,7 @@ CPlayerPreset::CPlayerPreset() : EntityPreset()
 	mTypeName				= "PLAYER";
 	
 	mCharacterMode			= ECharacterModes_MOVING;
-	mMovementCodes			= { EEntityMovements_INPUT };
+	mvMovementCodes			= { EEntityMovements_INPUT };
 	mMovementPath           = EEntityMovementPath_HORIZONTAL_CAN_FALL;
 
 	mInputDriven			= true;
@@ -22,48 +22,47 @@ CPlayerPreset::CPlayerPreset() : EntityPreset()
 
 	mWidth = 30;
 	mHeight = 70;
-	int imageOffsetX		= 0;
-	int imageOffsetY		= 0;
-	int maxImageWidth       = 125;
-	int maxImageHeight      = 100;
+	const int imageOffsetX		= 0;
+	const int imageOffsetY		= 0;
+	const int maxImageWidth       = 125;
+	const int maxImageHeight      = 100;
 
-	int  standardStandFrameRate		= 7;
-	bool standardStandMustFinish		= false;
-	std::vector <std::string> standardAnimationStandFileNames	= { "Lotus/LotusStanding.bmp" };
-	std::vector <std::string> bWAnimationStandFileNames			= { "Lotus/LotusStandingBW.bmp" };
-	std::vector <std::vector<std::string>> mStandOutfits = { standardAnimationStandFileNames, bWAnimationStandFileNames };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, mStandOutfits, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, standardStandFrameRate, standardStandMustFinish));
-
-
-	int  standardRunFrameRate = 7;
-	bool standardRunMustFinish = false;
-	std::vector <std::string> standardAnimationRunFileNames = { "Lotus/LotusWalk.bmp" };
-	std::vector <std::string> bWAnimationRunFileNames		= { "Lotus/LotusWalkBW.bmp" };
-	std::vector <std::vector<std::string>> mRunOutfits = { standardAnimationRunFileNames, bWAnimationRunFileNames };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_RUN,  mRunOutfits,  maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, standardRunFrameRate, standardRunMustFinish));
+	const int  standardStandFrameRate		= 7;
+	const bool standardStandMustFinish		= false;
+	const std::vector <std::string> vStandardAnimationStandFileNames	= { "Lotus/LotusStanding.bmp" };
+	const std::vector <std::string> vBWAnimationStandFileNames			= { "Lotus/LotusStandingBW.bmp" };
+	const std::vector <std::vector<std::string>> vvStandOutfits = { vStandardAnimationStandFileNames, vBWAnimationStandFileNames };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, vvStandOutfits, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, standardStandFrameRate, standardStandMustFinish));
 
 
-	int  standardJumpFrameRate = 12;
-	bool standardJumpMustFinish = false;
-	std::vector <std::string> standardAnimationJumpFileNames	= { "Lotus/LotusJump.bmp" };
-	std::vector <std::string> bWAnimationJumpFileNames			= { "Lotus/LotusJumpBW.bmp" };
-	std::vector <std::vector<std::string>> mJumpOutfits = { standardAnimationJumpFileNames, bWAnimationJumpFileNames };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_JUMP, mJumpOutfits, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, standardJumpFrameRate, standardJumpMustFinish));
+	const int  standardRunFrameRate = 7;
+	const bool standardRunMustFinish = false;
+	const std::vector <std::string> vStandardAnimationRunFileNames	= { "Lotus/LotusWalk.bmp" };
+	const std::vector <std::string> vBWAnimationRunFileNames		= { "Lotus/LotusWalkBW.bmp" };
+	const std::vector <std::vector<std::string>> vvRunOutfits = { vStandardAnimationRunFileNames, vBWAnimationRunFileNames };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_RUN, vvRunOutfits,  maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, standardRunFrameRate, standardRunMustFinish));
 
 
-	int  standardFallFrameRate = 12;
-	bool standardFallMustFinish = false;
-	std::vector <std::string> standardAnimationFallFileNames	= { "Lotus/LotusFall.bmp" };
-	std::vector <std::string> bWAnimationFallFileNames			= { "Lotus/LotusFallBW.bmp" };
-	std::vector <std::vector<std::string>> mFallOutfits = { standardAnimationFallFileNames, bWAnimationFallFileNames };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_FALL, mFallOutfits, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, standardFallFrameRate, standardFallMustFinish));
+	const int  standardJumpFrameRate = 12;
+	const bool standardJumpMustFinish = false;
+	const std::vector <std::string> vStandardAnimationJumpFileNames	= { "Lotus/LotusJump.bmp" };
+	const std::vector <std::string> vBWAnimationJumpFileNames		= { "Lotus/LotusJumpBW.bmp" };
+	const std::vector <std::vector<std::string>> vvJumpOutfits = { vStandardAnimationJumpFileNames, vBWAnimationJumpFileNames };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_JUMP, vvJumpOutfits, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, standardJumpFrameRate, standardJumpMustFinish));
 
 
-	int  standardWallGripFrameRate = 7;
-	bool standardWallGripMustFinish = false;
-	std::vector <std::string> standardAnimationWallGripFileNames	= { "Lotus/LotusWallGrip.bmp" };
-	std::vector <std::string> bWAnimationWallGripFileNames			= { "Lotus/LotusWallGripBW.bmp" };
-	std::vector <std::vector<std::string>> mWallGripOutfits = { standardAnimationWallGripFileNames, bWAnimationWallGripFileNames };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_WALL_GRIP, mWallGripOutfits, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, standardWallGripFrameRate, standardWallGripMustFinish));
+	const int  standardFallFrameRate = 12;
+	const bool standardFallMustFinish = false;
+	const std::vector <std::string> vStandardAnimationFallFileNames	= { "Lotus/LotusFall.bmp" };
+	const std::vector <std::string> vBWAnimationFallFileNames		= { "Lotus/LotusFallBW.bmp" };
+	const std::vector <std::vector<std::string>> vvFallOutfits = { vStandardAnimationFallFileNames, vBWAnimationFallFileNames };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_FALL, vvFallOutfits, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, standardFallFrameRate, standardFallMustFinish));
+
+
+	const int  standardWallGripFrameRate = 7;
+	const bool standardWallGripMustFinish = false;
+	const std::vector <std::string> vStandardAnimationWallGripFileNames	= { "Lotus/LotusWallGrip.bmp" };
+	const std::vector <std::string> vBWAnimationWallGripFileNames		= { "Lotus/LotusWallGripBW.bmp" };
+	const std::vector <std::vector<std::string>> vvWallGripOutfits = { vStandardAnimationWallGripFileNames, vBWAnimationWallGripFileNames };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_WALL_GRIP, vvWallGripOutfits, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, standardWallGripFrameRate, standardWallGripMustFinish));
 }
-

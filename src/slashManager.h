@@ -10,14 +10,14 @@
 #include "projectilePresets.h"
 #include "uiHelpers.h"
 
-int getEntityDistance(Entity& entity, const Entity& otherEntity, const Hitbox& slashHitbox, int degrees);
+int getEntityDistance(const Entity& entity, const Entity& otherEntity, const Hitbox& slashHitbox, const int degrees);
 
 struct EntityDistance
 {
 	Entity& mEntity;
-	int mDistance    = INT_MAX;
+	int mDistance = INT_MAX;
 
-	EntityDistance(Entity& entity, int distance);
+	EntityDistance(Entity& entity, const int distance);
 
 	~EntityDistance() { ; }
 };
@@ -40,9 +40,7 @@ public:
 	Hitbox mHitbox							= Hitbox(Vect2(0,0), 10, 10);
 	AnimationManager mAnimationManager;
 	ImageObject mImageObjectHitbox;
-	SDL_Texture* mpHitboxTexture			= nullptr; // actual slash hitbox
 	ImageObject mImageObjectImageHitbox;
-	SDL_Texture* mpSlashImageHitboxTexture	= nullptr; // sword hitbox
 	int mImageRotation						= 180;
 
 	SlashManager();

@@ -23,7 +23,7 @@ ERatPreset::ERatPreset() : EEnemyPreset()
 	mEntityCharacterType    = EEntityCharacterTypes_E_RAT;
 	mTypeName				= "RAT";
 	
-	mMovementCodes			= {EEntityMovements_WALK};
+	mvMovementCodes			= {EEntityMovements_WALK};
 	mMovementPath           = EEntityMovementPath_HORIZONTAL_CAN_FALL;
 	mMovementVect2			= Vect2(5, 5);
 	
@@ -34,19 +34,19 @@ ERatPreset::ERatPreset() : EEnemyPreset()
 	mWidth = 60;
 	mHeight = 25;
 
-	mImageOffsetX = 0;
-	mImageOffsetY = 5;
-	int maxImageWidth       = 90;
-	int maxImageHeight      = 90;
-	int  runFrameRate		= 15;
-	bool runMustFinish		= false;
-	std::vector <std::string> animationRunFileNames = { "EarthEnemies/DraguarBlossom/draguarBlossomAnimation01.bmp", "EarthEnemies/DraguarBlossom/draguarBlossomAnimation02.bmp",
-														"EarthEnemies/DraguarBlossom/draguarBlossomAnimation03.bmp", "EarthEnemies/DraguarBlossom/draguarBlossomAnimation04.bmp",
-														"EarthEnemies/DraguarBlossom/draguarBlossomAnimation05.bmp", "EarthEnemies/DraguarBlossom/draguarBlossomAnimation06.bmp",
-														"EarthEnemies/DraguarBlossom/draguarBlossomAnimation07.bmp", "EarthEnemies/DraguarBlossom/draguarBlossomAnimation08.bmp",
-														"EarthEnemies/DraguarBlossom/draguarBlossomAnimation09.bmp", "EarthEnemies/DraguarBlossom/draguarBlossomAnimation10.bmp",
-														"EarthEnemies/DraguarBlossom/draguarBlossomAnimation11.bmp", "EarthEnemies/DraguarBlossom/draguarBlossomAnimation12.bmp"};
-	mAnimationPresets = { AnimationPreset(EAnimationType_RUN, animationRunFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, runFrameRate, runMustFinish) };
+	const int imageOffsetX = 0;
+	const int imageOffsetY = 5;
+	const int maxImageWidth       = 90;
+	const int maxImageHeight      = 90;
+	const int  runFrameRate		= 15;
+	const bool runMustFinish		= false;
+	const std::vector <std::string> vAnimationRunFileNames = { "EarthEnemies/DraguarBlossom/draguarBlossomAnimation01.bmp", "EarthEnemies/DraguarBlossom/draguarBlossomAnimation02.bmp",
+																"EarthEnemies/DraguarBlossom/draguarBlossomAnimation03.bmp", "EarthEnemies/DraguarBlossom/draguarBlossomAnimation04.bmp",
+																"EarthEnemies/DraguarBlossom/draguarBlossomAnimation05.bmp", "EarthEnemies/DraguarBlossom/draguarBlossomAnimation06.bmp",
+																"EarthEnemies/DraguarBlossom/draguarBlossomAnimation07.bmp", "EarthEnemies/DraguarBlossom/draguarBlossomAnimation08.bmp",
+																"EarthEnemies/DraguarBlossom/draguarBlossomAnimation09.bmp", "EarthEnemies/DraguarBlossom/draguarBlossomAnimation10.bmp",
+																"EarthEnemies/DraguarBlossom/draguarBlossomAnimation11.bmp", "EarthEnemies/DraguarBlossom/draguarBlossomAnimation12.bmp"};
+	mvAnimationPresets = { AnimationPreset(EAnimationType_RUN, vAnimationRunFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, runFrameRate, runMustFinish) };
 }
 
 //SEEDLING
@@ -55,7 +55,7 @@ EFastRatPreset::EFastRatPreset() : EEnemyPreset()
 	mEntityCharacterType    = EEntityCharacterTypes_E_FAST_RAT;
 	mTypeName				= "FAST RAT";
 	
-	mMovementCodes			= { EEntityMovements_WALK };
+	mvMovementCodes			= { EEntityMovements_WALK };
 	mMovementPath           = EEntityMovementPath_HORIZONTAL_CAN_FALL;
 	mMovementVect2			= Vect2(6, 6);
 	
@@ -66,17 +66,16 @@ EFastRatPreset::EFastRatPreset() : EEnemyPreset()
 	mWidth = 15;
 	mHeight = 40;
 
-	mImageOffsetX = 0;
-	mImageOffsetY = 5;
-	int maxImageWidth       = 70;
-	int maxImageHeight      = 70;
-	int  runFrameRate		= 20;
-	bool runMustFinish		= false;
-	std::vector <std::string> animationRunFileNames = { "EarthEnemies/Seedling/seedlingAnimation02.bmp", "EarthEnemies/Seedling/seedlingAnimation01.bmp",
-														"EarthEnemies/Seedling/seedlingAnimation02.bmp", "EarthEnemies/Seedling/seedlingAnimation03.bmp",
-														"EarthEnemies/Seedling/seedlingAnimation02.bmp", "EarthEnemies/Seedling/seedlingAnimation04.bmp"};
-
-	mAnimationPresets = { AnimationPreset(EAnimationType_RUN, animationRunFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, runFrameRate, runMustFinish) };
+	const int imageOffsetX = 0;
+	const int imageOffsetY = 5;
+	const int maxImageWidth       = 70;
+	const int maxImageHeight      = 70;
+	const int  runFrameRate		= 20;
+	const bool runMustFinish		= false;
+	const std::vector <std::string> vAnimationRunFileNames = { "EarthEnemies/Seedling/seedlingAnimation02.bmp", "EarthEnemies/Seedling/seedlingAnimation01.bmp",
+																"EarthEnemies/Seedling/seedlingAnimation02.bmp", "EarthEnemies/Seedling/seedlingAnimation03.bmp",
+																"EarthEnemies/Seedling/seedlingAnimation02.bmp", "EarthEnemies/Seedling/seedlingAnimation04.bmp"};
+	mvAnimationPresets = { AnimationPreset(EAnimationType_RUN, vAnimationRunFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, runFrameRate, runMustFinish) };
 }
 
 //SHROOM VIPER
@@ -85,7 +84,7 @@ EBouncyRatPreset::EBouncyRatPreset() : EEnemyPreset()
 	mEntityCharacterType    = EEntityCharacterTypes_E_BOUNCY_RAT;
 	mTypeName = "BOUNCY RAT";
 
-	mMovementCodes			= { EEntityMovements_WALK };
+	mvMovementCodes			= { EEntityMovements_WALK };
 	mMovementPath           = EEntityMovementPath_HORIZONTAL_CAN_FALL;
 	mMovementVect2			= Vect2(4, 4);
 	
@@ -96,16 +95,16 @@ EBouncyRatPreset::EBouncyRatPreset() : EEnemyPreset()
 	mWidth = 50;
 	mHeight = 25;
 
-	mImageOffsetX = 0;
-	mImageOffsetY = 10;
-	int maxImageWidth       = 80;
-	int maxImageHeight      = 80;
+	const int imageOffsetX = 0;
+	const int imageOffsetY = 10;
+	const int maxImageWidth  = 80;
+	const int maxImageHeight = 80;
 
-	int  runFrameRate		= 15;
-	bool runMustFinish		= false;
-	std::vector <std::string> animationRunFileNames = { "EarthEnemies/ShroomViper/shroomViperAnimation01.bmp", "EarthEnemies/ShroomViper/shroomViperAnimation02.bmp",
-														"EarthEnemies/ShroomViper/shroomViperAnimation04.bmp" };
-	mAnimationPresets = { AnimationPreset(EAnimationType_RUN, animationRunFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, runFrameRate, runMustFinish) };
+	const int  runFrameRate  = 15;
+	const bool runMustFinish = false;
+	const std::vector <std::string> vAnimationRunFileNames = { "EarthEnemies/ShroomViper/shroomViperAnimation01.bmp", "EarthEnemies/ShroomViper/shroomViperAnimation02.bmp",
+																"EarthEnemies/ShroomViper/shroomViperAnimation04.bmp" };
+	mvAnimationPresets = { AnimationPreset(EAnimationType_RUN, vAnimationRunFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, runFrameRate, runMustFinish) };
 }
 
 //FROCODILE
@@ -114,7 +113,7 @@ EFrogPreset::EFrogPreset() : EEnemyPreset()
 	mEntityCharacterType    = EEntityCharacterTypes_E_FROG;
 	mTypeName				= "FROG";
 	
-	mMovementCodes			= { EEntityMovements_JUMP };
+	mvMovementCodes			= { EEntityMovements_JUMP };
 	mMovementPath           = EEntityMovementPath_HORIZONTAL_CAN_FALL;
 	
 	mMovementVect2			= Vect2(5, 3);
@@ -127,25 +126,25 @@ EFrogPreset::EFrogPreset() : EEnemyPreset()
 	mWidth					= 60;
 	mHeight					= 35;
 
-	mImageOffsetX           = 0;
-	mImageOffsetY		    = 10;
-	int maxImageWidth       = 100;
-	int maxImageHeight      = 100;
-	int  stationaryFrameRate = 0;
-	bool stationaryMustFinish = false;
-	std::vector <std::string> animationStationaryFileNames = { "EarthEnemies/Frocodile/frocodileAnimation01.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, animationStationaryFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, stationaryFrameRate, stationaryMustFinish));
+	const int imageOffsetX			= 0;
+	const int imageOffsetY			= 10;
+	const int maxImageWidth			= 100;
+	const int maxImageHeight		= 100;
+	const int  stationaryFrameRate	= 0;
+	const bool stationaryMustFinish = false;
+	const std::vector <std::string> vAnimationStationaryFileNames = { "EarthEnemies/Frocodile/frocodileAnimation01.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, vAnimationStationaryFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, stationaryFrameRate, stationaryMustFinish));
 
 
-	int  jumpFrameRate = 10;
-	bool jumpMustFinish = false;
-	std::vector <std::string> animationJumpFileNames = { "EarthEnemies/Frocodile/frocodileAnimation02.bmp", "EarthEnemies/Frocodile/frocodileAnimation03.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_JUMP, animationJumpFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, jumpFrameRate, jumpMustFinish));
+	const int  jumpFrameRate = 10;
+	const bool jumpMustFinish = false;
+	const std::vector <std::string> vAnimationJumpFileNames = { "EarthEnemies/Frocodile/frocodileAnimation02.bmp", "EarthEnemies/Frocodile/frocodileAnimation03.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_JUMP, vAnimationJumpFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, jumpFrameRate, jumpMustFinish));
 
-	int  fallFrameRate = 10;
-	bool fallMustFinish = false;
-	std::vector <std::string> animationFallFileNames = { "EarthEnemies/Frocodile/frocodileAnimation04.bmp", "EarthEnemies/Frocodile/frocodileAnimation05.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_FALL, animationFallFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, fallFrameRate, fallMustFinish));
+	const int  fallFrameRate = 10;
+	const bool fallMustFinish = false;
+	const std::vector <std::string> vAnimationFallFileNames = { "EarthEnemies/Frocodile/frocodileAnimation04.bmp", "EarthEnemies/Frocodile/frocodileAnimation05.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_FALL, vAnimationFallFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, fallFrameRate, fallMustFinish));
 }
 
 //FROG SHROOM
@@ -154,7 +153,7 @@ EBouncyFrogPreset::EBouncyFrogPreset() : EEnemyPreset()
 	mEntityCharacterType    = EEntityCharacterTypes_E_BOUNCY_FROG;
 	mTypeName				= "FROG";
 
-	mMovementCodes			= { EEntityMovements_JUMP };
+	mvMovementCodes			= { EEntityMovements_JUMP };
 	mMovementPath           = EEntityMovementPath_HORIZONTAL_CAN_FALL;
 	
 	mMovementVect2			= Vect2(5, 3);
@@ -167,26 +166,26 @@ EBouncyFrogPreset::EBouncyFrogPreset() : EEnemyPreset()
 	mWidth					= 60;
 	mHeight					= 35;
 
-	mImageOffsetX           = 0;
-	mImageOffsetY		    = 10;
-	int maxImageWidth       = 100;
-	int maxImageHeight      = 100;
+	const int imageOffsetX			= 0;
+	const int imageOffsetY			= 10;
+	const int maxImageWidth			= 100;
+	const int maxImageHeight		= 100;
 
-	int  stationaryFrameRate = 0;
-	bool stationaryMustFinish = false;
-	std::vector <std::string> animationStationaryFileNames = { "EarthEnemies/FrogShroom/frogShroomAnimation01.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, animationStationaryFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, stationaryFrameRate, stationaryMustFinish));
+	const int  stationaryFrameRate = 0;
+	const bool stationaryMustFinish = false;
+	const std::vector <std::string> vAnimationStationaryFileNames = { "EarthEnemies/FrogShroom/frogShroomAnimation01.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, vAnimationStationaryFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, stationaryFrameRate, stationaryMustFinish));
 
 
-	int  jumpFrameRate = 12;
-	bool jumpMustFinish = false;
-	std::vector <std::string> animationJumpFileNames = { "EarthEnemies/FrogShroom/frogShroomAnimation02.bmp", "EarthEnemies/FrogShroom/frogShroomAnimation03.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_JUMP, animationJumpFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, jumpFrameRate, jumpMustFinish));
+	const int  jumpFrameRate = 12;
+	const bool jumpMustFinish = false;
+	const std::vector <std::string> vAnimationJumpFileNames = { "EarthEnemies/FrogShroom/frogShroomAnimation02.bmp", "EarthEnemies/FrogShroom/frogShroomAnimation03.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_JUMP, vAnimationJumpFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, jumpFrameRate, jumpMustFinish));
 
-	int  fallFrameRate = 12;
-	bool fallMustFinish = false;
-	std::vector <std::string> animationFallFileNames = { "EarthEnemies/FrogShroom/frogShroomAnimation04.bmp", "EarthEnemies/FrogShroom/frogShroomAnimation05.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_FALL, animationFallFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, fallFrameRate, fallMustFinish));
+	const int  fallFrameRate = 12;
+	const bool fallMustFinish = false;
+	const std::vector <std::string> vAnimationFallFileNames = { "EarthEnemies/FrogShroom/frogShroomAnimation04.bmp", "EarthEnemies/FrogShroom/frogShroomAnimation05.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_FALL, vAnimationFallFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, fallFrameRate, fallMustFinish));
 }
 
 //SPIDERIG
@@ -195,7 +194,7 @@ EHidingRatPreset::EHidingRatPreset() : EEnemyPreset()
 	mEntityCharacterType    = EEntityCharacterTypes_E_HIDING_RAT;
 	mTypeName				= "HIDING RAT";
 
-	mMovementCodes			= { EEntityMovements_WALK, EEntityMovements_NONE };
+	mvMovementCodes			= { EEntityMovements_WALK, EEntityMovements_NONE };
 	mMovementPath           = EEntityMovementPath_HORIZONTAL_CAN_FALL;
 	mMovementCodeInterval	= 100;
 
@@ -208,22 +207,22 @@ EHidingRatPreset::EHidingRatPreset() : EEnemyPreset()
 	mWidth					= 60;
 	mHeight					= 25;
 
-	mImageOffsetX           = 0;
-	mImageOffsetY           = 5;
-	int maxImageWidth       = 90;
-	int maxImageHeight      = 90;
+	const int imageOffsetX           = 0;
+	const int imageOffsetY           = 5;
+	const int maxImageWidth       = 90;
+	const int maxImageHeight      = 90;
 
-	int  stationaryFrameRate = 0;
-	bool stationaryMustFinish = false;
-	std::vector <std::string> animationStationaryFileNames = { "EarthEnemies/Spiderig/spiderigAnimation04.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, animationStationaryFileNames, maxImageWidth, maxImageHeight - 20, mImageOffsetX, mImageOffsetY, stationaryFrameRate, stationaryMustFinish));
+	const int  stationaryFrameRate = 0;
+	const bool stationaryMustFinish = false;
+	const std::vector <std::string> vAnimationStationaryFileNames = { "EarthEnemies/Spiderig/spiderigAnimation04.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, vAnimationStationaryFileNames, maxImageWidth, maxImageHeight - 20, imageOffsetX, imageOffsetY, stationaryFrameRate, stationaryMustFinish));
 
 
-	int  runFrameRate = 15;
-	bool runMustFinish = false;
-	std::vector <std::string> animationRunFileNames = { "EarthEnemies/Spiderig/spiderigAnimation01.bmp", "EarthEnemies/Spiderig/spiderigAnimation02.bmp","EarthEnemies/Spiderig/spiderigAnimation01.bmp",
-														"EarthEnemies/Spiderig/spiderigAnimation03.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_RUN, animationRunFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, runFrameRate, runMustFinish));
+	const int  runFrameRate = 15;
+	const bool runMustFinish = false;
+	const std::vector <std::string> vAnimationRunFileNames = { "EarthEnemies/Spiderig/spiderigAnimation01.bmp", "EarthEnemies/Spiderig/spiderigAnimation02.bmp","EarthEnemies/Spiderig/spiderigAnimation01.bmp",
+																"EarthEnemies/Spiderig/spiderigAnimation03.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_RUN, vAnimationRunFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, runFrameRate, runMustFinish));
 }
 
 
@@ -232,10 +231,10 @@ EHidingRatPreset::EHidingRatPreset() : EEnemyPreset()
 EFireRatPreset::EFireRatPreset() : EEnemyPreset()
 {
 	mEntityCharacterType    = EEntityCharacterTypes_E_FIRE_RAT;
-	mEntityCharacteristicTypes = { EEntityCharacteristicsTypes_FIRE_RESISTENT };
+	mvEntityCharacteristicTypes = { EEntityCharacteristicsTypes_FIRE_RESISTENT };
 	mTypeName				= "FIRE RAT";
 	
-	mMovementCodes			= {EEntityMovements_WALK};
+	mvMovementCodes			= {EEntityMovements_WALK};
 	mMovementPath           = EEntityMovementPath_HORIZONTAL_CAN_FALL;
 	mMovementVect2			= Vect2(5, 5);
 	
@@ -246,25 +245,24 @@ EFireRatPreset::EFireRatPreset() : EEnemyPreset()
 	mWidth					= 60;
 	mHeight					= 35;
 
-	mImageOffsetX           = 0;
-	mImageOffsetY           = 5;
-	int maxImageWidth       = 90;
-	int maxImageHeight      = 90;
-
-	int  runFrameRate = 22;
-	bool runMustFinish = false;
-	std::vector <std::string> animationRunFileNames = { "FireEnemies/Firmus/firmusAnimation01.bmp", "FireEnemies/Firmus/firmusAnimation02.bmp" };
-	mAnimationPresets = { AnimationPreset(EAnimationType_RUN, animationRunFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, runFrameRate, runMustFinish) };
+	const int imageOffsetX		= 0;
+	const int imageOffsetY		= 5;
+	const int maxImageWidth		= 90;
+	const int maxImageHeight	= 90;
+	const int  runFrameRate = 22;
+	const bool runMustFinish = false;
+	const std::vector <std::string> vAnimationRunFileNames = { "FireEnemies/Firmus/firmusAnimation01.bmp", "FireEnemies/Firmus/firmusAnimation02.bmp" };
+	mvAnimationPresets = { AnimationPreset(EAnimationType_RUN, vAnimationRunFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, runFrameRate, runMustFinish) };
 }
 
 //FIERLINE
 EFireBatVPreset::EFireBatVPreset() : EEnemyPreset()
 {
 	mEntityCharacterType    = EEntityCharacterTypes_E_FIRE_BAT_V;
-	mEntityCharacteristicTypes = { EEntityCharacteristicsTypes_FIRE_RESISTENT };
+	mvEntityCharacteristicTypes = { EEntityCharacteristicsTypes_FIRE_RESISTENT };
 	mTypeName				= "FIRE BAT V";
 	
-	mMovementCodes			= {EEntityMovements_FLY};
+	mvMovementCodes			= {EEntityMovements_FLY};
 	mMovementPath           = EEntityMovementPath_VERTICAL;
 	mMovementVect2			= Vect2(0, 4);
 	
@@ -275,28 +273,28 @@ EFireBatVPreset::EFireBatVPreset() : EEnemyPreset()
 	mWidth					= 50;
 	mHeight					= 50;
 
-	mImageOffsetX           = 0;
-	mImageOffsetY           = 0;
-	int maxImageWidth       = 160;
-	int maxImageHeight      = 160;
+	const int imageOffsetX		= 0;
+	const int imageOffsetY		= 0;
+	const int maxImageWidth		= 160;
+	const int maxImageHeight	= 160;
 
-	int  flyFrameRate		= 15;
-	bool flyMustFinish		= false;
-	std::vector <std::string> animationFlyFileNames = { "FireEnemies/Fierline/fierlineAnimation01.bmp", "FireEnemies/Fierline/fierlineAnimation02.bmp",
-														"FireEnemies/Fierline/fierlineAnimation03.bmp", "FireEnemies/Fierline/fierlineAnimation04.bmp",
-														"FireEnemies/Fierline/fierlineAnimation05.bmp", "FireEnemies/Fierline/fierlineAnimation04.bmp",
-														"FireEnemies/Fierline/fierlineAnimation03.bmp", "FireEnemies/Fierline/fierlineAnimation02.bmp" };
-	mAnimationPresets = { AnimationPreset(EAnimationType_FLY, animationFlyFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, flyFrameRate, flyMustFinish) };
+	const int  flyFrameRate		= 15;
+	const bool flyMustFinish	= false;
+	const std::vector <std::string> vAnimationFlyFileNames = { "FireEnemies/Fierline/fierlineAnimation01.bmp", "FireEnemies/Fierline/fierlineAnimation02.bmp",
+																"FireEnemies/Fierline/fierlineAnimation03.bmp", "FireEnemies/Fierline/fierlineAnimation04.bmp",
+																"FireEnemies/Fierline/fierlineAnimation05.bmp", "FireEnemies/Fierline/fierlineAnimation04.bmp",
+																"FireEnemies/Fierline/fierlineAnimation03.bmp", "FireEnemies/Fierline/fierlineAnimation02.bmp" };
+	mvAnimationPresets = { AnimationPreset(EAnimationType_FLY, vAnimationFlyFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, flyFrameRate, flyMustFinish) };
 }
 
 //FIRIKIN
 EFireFrogPreset::EFireFrogPreset() : EEnemyPreset()
 {
 	mEntityCharacterType    = EEntityCharacterTypes_E_FIRE_FROG;
-	mEntityCharacteristicTypes = { EEntityCharacteristicsTypes_FIRE_RESISTENT };
+	mvEntityCharacteristicTypes = { EEntityCharacteristicsTypes_FIRE_RESISTENT };
 	mTypeName = "FIRE FROG";
 	
-	mMovementCodes			= {EEntityMovements_JUMP, EEntityMovements_NONE};
+	mvMovementCodes			= {EEntityMovements_JUMP, EEntityMovements_NONE};
 	mMovementPath           = EEntityMovementPath_HORIZONTAL_CAN_FALL;
 	mMovementCodeInterval	= 100;
 
@@ -310,36 +308,36 @@ EFireFrogPreset::EFireFrogPreset() : EEnemyPreset()
 	mWidth = 45;
 	mHeight = 40;
 
-	mImageOffsetX = 0;
-	mImageOffsetY = 5;
-	int maxImageWidth       = 120;
-	int maxImageHeight      = 100;
+	const int imageOffsetX = 0;
+	const int imageOffsetY = 5;
+	const int maxImageWidth       = 120;
+	const int maxImageHeight      = 100;
 
-	int  stationaryFrameRate = 0;
-	bool stationaryMustFinish = false;
-	std::vector <std::string> animationStationaryFileNames = { "FireEnemies/Firikin/firikinAnimation01.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, animationStationaryFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, stationaryFrameRate, stationaryMustFinish));
+	const int  stationaryFrameRate = 0;
+	const bool stationaryMustFinish = false;
+	const std::vector <std::string> vAnimationStationaryFileNames = { "FireEnemies/Firikin/firikinAnimation01.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, vAnimationStationaryFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, stationaryFrameRate, stationaryMustFinish));
 
 
-	int  jumpFrameRate = 10;
-	bool jumpMustFinish = false;
-	std::vector <std::string> animationJumpFileNames = { "FireEnemies/Firikin/firikinAnimation02.bmp", "FireEnemies/Firikin/firikinAnimation03.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_JUMP, animationJumpFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, jumpFrameRate, jumpMustFinish));
+	const int  jumpFrameRate = 10;
+	const bool jumpMustFinish = false;
+	const std::vector <std::string> vAnimationJumpFileNames = { "FireEnemies/Firikin/firikinAnimation02.bmp", "FireEnemies/Firikin/firikinAnimation03.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_JUMP, vAnimationJumpFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, jumpFrameRate, jumpMustFinish));
 
-	int  fallFrameRate = 0;
-	bool fallMustFinish = false;
-	std::vector <std::string> animationFallFileNames = { "FireEnemies/Firikin/firikinAnimation05.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_FALL, animationFallFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, fallFrameRate, fallMustFinish));
+	const int  fallFrameRate = 0;
+	const bool fallMustFinish = false;
+	const std::vector <std::string> vAnimationFallFileNames = { "FireEnemies/Firikin/firikinAnimation05.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_FALL, vAnimationFallFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, fallFrameRate, fallMustFinish));
 }
 
 //SCORPUS
 ESnailPreset::ESnailPreset() : EEnemyPreset()
 {
 	mEntityCharacterType    = EEntityCharacterTypes_E_SNAIL;
-	mEntityCharacteristicTypes = { EEntityCharacteristicsTypes_CRUSH_RESISTENT, EEntityCharacteristicsTypes_SPIKE_RESISTENT, EEntityCharacteristicsTypes_FIRE_RESISTENT };
+	mvEntityCharacteristicTypes = { EEntityCharacteristicsTypes_CRUSH_RESISTENT, EEntityCharacteristicsTypes_SPIKE_RESISTENT, EEntityCharacteristicsTypes_FIRE_RESISTENT };
 	mTypeName = "SNAIL";
 
-	mMovementCodes			= {EEntityMovements_WALK};
+	mvMovementCodes			= {EEntityMovements_WALK};
 	mMovementPath           = EEntityMovementPath_HORIZONTAL_CAN_FALL;
 	mMovementVect2			= Vect2(6, 5);
 	
@@ -350,25 +348,25 @@ ESnailPreset::ESnailPreset() : EEnemyPreset()
 	mWidth					= 60;
 	mHeight					= 35;
 
-	mImageOffsetX			= 0;
-	mImageOffsetY			= 5;
-	int maxImageWidth       = 160;
-	int maxImageHeight      = 160;
+	const int imageOffsetX		= 0;
+	const int imageOffsetY		= 5;
+	const int maxImageWidth		= 160;
+	const int maxImageHeight	= 160;
 
-	int  runFrameRate		= 15;
-	bool runMustFinish		= false;
-	std::vector <std::string> animationRunFileNames = { "FireEnemies/Scorpus/scorpusAnimation01.bmp", "FireEnemies/Scorpus/scorpusAnimation02.bmp", "FireEnemies/Scorpus/scorpusAnimation03.bmp" };
-	mAnimationPresets = { AnimationPreset(EAnimationType_RUN, animationRunFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, runFrameRate, runMustFinish) };
+	const int  runFrameRate		= 15;
+	const bool runMustFinish		= false;
+	const std::vector <std::string> vAnimationRunFileNames = { "FireEnemies/Scorpus/scorpusAnimation01.bmp", "FireEnemies/Scorpus/scorpusAnimation02.bmp", "FireEnemies/Scorpus/scorpusAnimation03.bmp" };
+	mvAnimationPresets = { AnimationPreset(EAnimationType_RUN, vAnimationRunFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, runFrameRate, runMustFinish) };
 }
 
 //GEM BUG
 ESpikeySnailPreset::ESpikeySnailPreset() : EEnemyPreset()
 {
 	mEntityCharacterType    = EEntityCharacterTypes_E_SPIKEY_SNAIL;
-	mEntityCharacteristicTypes = { EEntityCharacteristicsTypes_CRUSH_RESISTENT, EEntityCharacteristicsTypes_SPIKE_RESISTENT, EEntityCharacteristicsTypes_FIRE_RESISTENT };
+	mvEntityCharacteristicTypes = { EEntityCharacteristicsTypes_CRUSH_RESISTENT, EEntityCharacteristicsTypes_SPIKE_RESISTENT, EEntityCharacteristicsTypes_FIRE_RESISTENT };
 	mTypeName = "SPIKEY SNAIL";
 
-	mMovementCodes			= {EEntityMovements_WALK};
+	mvMovementCodes			= {EEntityMovements_WALK};
 	mMovementPath           = EEntityMovementPath_HORIZONTAL_CAN_FALL;
 	mMovementVect2			= Vect2(5, 5);
 	
@@ -379,26 +377,26 @@ ESpikeySnailPreset::ESpikeySnailPreset() : EEnemyPreset()
 	mWidth = 60;
 	mHeight = 30;
 
-	mImageOffsetX = 0;
-	mImageOffsetY = 5;
-	int maxImageWidth       = 90;
-	int maxImageHeight      = 90;
-	int  runFrameRate		= 15;
-	bool runMustFinish		= false;
-	std::vector <std::string> animationRunFileNames = { "FireEnemies/GemBug/gemBugAnimation01.bmp", "FireEnemies/GemBug/gemBugAnimation02.bmp", "FireEnemies/GemBug/gemBugAnimation03.bmp" };
-	mAnimationPresets = { AnimationPreset(EAnimationType_RUN, animationRunFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, runFrameRate, runMustFinish) };
+	const int imageOffsetX = 0;
+	const int imageOffsetY = 5;
+	const int maxImageWidth       = 90;
+	const int maxImageHeight      = 90;
+	const int  runFrameRate		= 15;
+	const bool runMustFinish		= false;
+	const std::vector <std::string> vAnimationRunFileNames = { "FireEnemies/GemBug/gemBugAnimation01.bmp", "FireEnemies/GemBug/gemBugAnimation02.bmp", "FireEnemies/GemBug/gemBugAnimation03.bmp" };
+	mvAnimationPresets = { AnimationPreset(EAnimationType_RUN, vAnimationRunFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, runFrameRate, runMustFinish) };
 }
 
 //GEM WALKER
 ESpikeySnailChameleonPreset::ESpikeySnailChameleonPreset() : EEnemyPreset()
 {
 	mEntityCharacterType    = EEntityCharacterTypes_E_SPIKEY_SNAIL_CHAMELEON;
-	mEntityCharacteristicTypes = { EEntityCharacteristicsTypes_CRUSH_RESISTENT, EEntityCharacteristicsTypes_SPIKE_RESISTENT, EEntityCharacteristicsTypes_FIRE_RESISTENT };
+	mvEntityCharacteristicTypes = { EEntityCharacteristicsTypes_CRUSH_RESISTENT, EEntityCharacteristicsTypes_SPIKE_RESISTENT, EEntityCharacteristicsTypes_FIRE_RESISTENT };
 	mTypeName				= "SPIKEY SNAIL CHAMELEON";
 
-	mStages					= { ECharacterModes_STATIC, ECharacterModes_MOVING };
-	mCharacterMode			= mStages[0];
-	mMovementCodes			= {EEntityMovements_WALK};
+	mvStages				= { ECharacterModes_STATIC, ECharacterModes_MOVING };
+	mCharacterMode			= mvStages[0];
+	mvMovementCodes			= {EEntityMovements_WALK};
 	mMovementPath           = EEntityMovementPath_HORIZONTAL_CAN_FALL;
 	
 	mMovementVect2			= Vect2(4, 5);
@@ -410,26 +408,26 @@ ESpikeySnailChameleonPreset::ESpikeySnailChameleonPreset() : EEnemyPreset()
 	mWidth = 60;
 	mHeight = 60;
 
-	mImageOffsetX = 0;
-	mImageOffsetY = 5;
-	int maxImageWidth       = 90;
-	int maxImageHeight      = 90;
+	const int imageOffsetX = 0;
+	const int imageOffsetY = 5;
+	const int maxImageWidth       = 90;
+	const int maxImageHeight      = 90;
 
-	int  stationaryFrameRate = 0;
-	bool stationaryMustFinish = false;
-	std::vector <std::string> animationStationaryFileNames = { "FireEnemies/GemWalker/gemWalkerAnimation03.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, animationStationaryFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, stationaryFrameRate, stationaryMustFinish));
+	const int  stationaryFrameRate = 0;
+	const bool stationaryMustFinish = false;
+	const std::vector <std::string> vAnimationStationaryFileNames = { "FireEnemies/GemWalker/gemWalkerAnimation03.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, vAnimationStationaryFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, stationaryFrameRate, stationaryMustFinish));
 
 
-	int  runFrameRate = 15;
-	bool runMustFinish = false;
-	std::vector <std::string> animationRunFileNames = { "FireEnemies/GemWalker/gemWalkerAnimation01.bmp", "FireEnemies/GemWalker/gemWalkerAnimation02.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_RUN, animationRunFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, runFrameRate, runMustFinish));
+	const int  runFrameRate = 15;
+	const bool runMustFinish = false;
+	const std::vector <std::string> vAnimationRunFileNames = { "FireEnemies/GemWalker/gemWalkerAnimation01.bmp", "FireEnemies/GemWalker/gemWalkerAnimation02.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_RUN, vAnimationRunFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, runFrameRate, runMustFinish));
 
-	int  fallFrameRate = 15;
-	bool fallMustFinish = false;
-	std::vector <std::string> animationFallFileNames = { "FireEnemies/GemWalker/gemWalkerAnimation02.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_FALL, animationFallFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, fallFrameRate, fallMustFinish));
+	const int  fallFrameRate = 15;
+	const bool fallMustFinish = false;
+	const std::vector <std::string> vAnimationFallFileNames = { "FireEnemies/GemWalker/gemWalkerAnimation02.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_FALL, vAnimationFallFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, fallFrameRate, fallMustFinish));
 }
 
 
@@ -439,10 +437,10 @@ ESpikeySnailChameleonPreset::ESpikeySnailChameleonPreset() : EEnemyPreset()
 EBatHPreset::EBatHPreset() : EEnemyPreset()
 {
 	mEntityCharacterType    = EEntityCharacterTypes_E_BAT_H;
-	mEntityCharacteristicTypes = { EEntityCharacteristicsTypes_ELECTRICITY_RESISTENT };
+	mvEntityCharacteristicTypes = { EEntityCharacteristicsTypes_ELECTRICITY_RESISTENT };
 	mTypeName = "BAT H";
 
-	mMovementCodes			= {EEntityMovements_FLY};
+	mvMovementCodes			= {EEntityMovements_FLY};
 	mMovementPath           = EEntityMovementPath_HORIZONTAL;
 	mMovementVect2			= Vect2(4, 0);
 	
@@ -452,25 +450,25 @@ EBatHPreset::EBatHPreset() : EEnemyPreset()
 
 	mWidth					= 160;
 	mHeight					= 30;
-	mImageOffsetX           = 0;
-	mImageOffsetY           = 0;
-
-	int maxImageWidth       = 200;
-	int maxImageHeight      = 130;
-	int  flyFrameRate		= 15;
-	bool flyMustFinish		= false;
-	std::vector <std::string> animationFlyFileNames = {"WaterEnemies/Glata/GlataAnimation01.bmp", "WaterEnemies/Glata/GlataAnimation02.bmp", "WaterEnemies/Glata/GlataAnimation03.bmp"};
-	mAnimationPresets = { AnimationPreset(EAnimationType_FLY, animationFlyFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, flyFrameRate, flyMustFinish) };
+	
+	const int imageOffsetX		= 0;
+	const int imageOffsetY		= 0;
+	const int maxImageWidth		= 200;
+	const int maxImageHeight	= 130;
+	const int  flyFrameRate		= 15;
+	const bool flyMustFinish	= false;
+	std::vector <std::string> vAnimationFlyFileNames = {"WaterEnemies/Glata/GlataAnimation01.bmp", "WaterEnemies/Glata/GlataAnimation02.bmp", "WaterEnemies/Glata/GlataAnimation03.bmp"};
+	mvAnimationPresets = { AnimationPreset(EAnimationType_FLY, vAnimationFlyFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, flyFrameRate, flyMustFinish) };
 }
 
 //SERPHISH
 EBatVPreset::EBatVPreset() : EEnemyPreset()
 {
 	mEntityCharacterType    = EEntityCharacterTypes_E_BAT_V;
-	mEntityCharacteristicTypes = { EEntityCharacteristicsTypes_ELECTRICITY_RESISTENT };
+	mvEntityCharacteristicTypes = { EEntityCharacteristicsTypes_ELECTRICITY_RESISTENT };
 	mTypeName = "BAT V";
 	
-	mMovementCodes			= {EEntityMovements_FLY};
+	mvMovementCodes			= {EEntityMovements_FLY};
 	mMovementPath           = EEntityMovementPath_VERTICAL;
 	mMovementVect2			= Vect2(0, 4);
 	
@@ -480,26 +478,26 @@ EBatVPreset::EBatVPreset() : EEnemyPreset()
 
 	mWidth = 30;
 	mHeight = 140;
-	mImageOffsetX = 0;
-	mImageOffsetY = 0;
+	const int imageOffsetX = 0;
+	const int imageOffsetY = 0;
 
-	int maxImageWidth       = 95;
-	int maxImageHeight      = 160;
+	const int maxImageWidth       = 95;
+	const int maxImageHeight      = 160;
 
-	int  flyFrameRate		= 15;
-	bool flyMustFinish		= false;
-	std::vector <std::string> animationFlyFileNames = {"WaterEnemies/Serphish/SerphishAnimation01.bmp", "WaterEnemies/Serphish/SerphishAnimation02.bmp"};
-	mAnimationPresets = { AnimationPreset(EAnimationType_FLY, animationFlyFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, flyFrameRate, flyMustFinish) };
+	const int  flyFrameRate		= 15;
+	const bool flyMustFinish		= false;
+	const std::vector <std::string> vAnimationFlyFileNames = {"WaterEnemies/Serphish/SerphishAnimation01.bmp", "WaterEnemies/Serphish/SerphishAnimation02.bmp"};
+	mvAnimationPresets = { AnimationPreset(EAnimationType_FLY, vAnimationFlyFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, flyFrameRate, flyMustFinish) };
 }
 
 //JELISH
 EBatDPreset::EBatDPreset() : EEnemyPreset()
 {
 	mEntityCharacterType    = EEntityCharacterTypes_E_BAT_D;
-	mEntityCharacteristicTypes = { EEntityCharacteristicsTypes_ELECTRICITY_RESISTENT };
+	mvEntityCharacteristicTypes = { EEntityCharacteristicsTypes_ELECTRICITY_RESISTENT };
 	mTypeName = "BAT H";
 
-	mMovementCodes			= {EEntityMovements_FLY};
+	mvMovementCodes			= {EEntityMovements_FLY};
 	mMovementPath           = EEntityMovementPath_DIAGONAL;
 	mMovementVect2			= Vect2(4, 4);
 	
@@ -509,26 +507,25 @@ EBatDPreset::EBatDPreset() : EEnemyPreset()
 
 	mWidth = 30;
 	mHeight = 50;
-	mImageOffsetX = 0;
-	mImageOffsetY = 10;
 
-	int maxImageWidth       = 80;
-	int maxImageHeight      = 100;
-
-	int  flyFrameRate		= 15;
-	bool flyMustFinish		= false;
-	std::vector <std::string> animationFlyFileNames = {"WaterEnemies/Jelish/JelishAnimation01.bmp", "WaterEnemies/Jelish/JelishAnimation02.bmp", "WaterEnemies/Jelish/JelishAnimation03.bmp"};
-	mAnimationPresets = { AnimationPreset(EAnimationType_FLY, animationFlyFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, flyFrameRate, flyMustFinish) };
+	const int imageOffsetX		= 0;
+	const int imageOffsetY		= 10;
+	const int maxImageWidth		= 80;
+	const int maxImageHeight	= 100;
+	const int  flyFrameRate		= 15;
+	const bool flyMustFinish	= false;
+	const std::vector <std::string> vAnimationFlyFileNames = {"WaterEnemies/Jelish/JelishAnimation01.bmp", "WaterEnemies/Jelish/JelishAnimation02.bmp", "WaterEnemies/Jelish/JelishAnimation03.bmp"};
+	mvAnimationPresets = { AnimationPreset(EAnimationType_FLY, vAnimationFlyFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, flyFrameRate, flyMustFinish) };
 }
 
 //SHELL BEAST
 EHidingSnailPreset::EHidingSnailPreset() : EEnemyPreset()
 {
 	mEntityCharacterType    = EEntityCharacterTypes_E_HIDING_SNAIL;
-	mEntityCharacteristicTypes = { EEntityCharacteristicsTypes_CRUSH_RESISTENT, EEntityCharacteristicsTypes_ELECTRICITY_RESISTENT };
+	mvEntityCharacteristicTypes = { EEntityCharacteristicsTypes_CRUSH_RESISTENT, EEntityCharacteristicsTypes_ELECTRICITY_RESISTENT };
 	mTypeName				= "HIDING SNAIL";
 
-	mMovementCodes			= {EEntityMovements_WALK, EEntityMovements_NONE };
+	mvMovementCodes			= {EEntityMovements_WALK, EEntityMovements_NONE };
 	mMovementPath           = EEntityMovementPath_HORIZONTAL_CAN_FALL;
 	mMovementCodeInterval	= 80;
 
@@ -540,34 +537,34 @@ EHidingSnailPreset::EHidingSnailPreset() : EEnemyPreset()
 
 	mWidth = 80;
 	mHeight = 50;
-	mImageOffsetX = 0;
-	mImageOffsetY = 5;
+	const int imageOffsetX = 0;
+	const int imageOffsetY = 5;
 
 	int maxImageWidth       = 110;
 	int maxImageHeight      = 110;
-
-	int  stationaryFrameRate = 0;
-	bool stationaryMustFinish = false;
-	std::vector <std::string> animationStationaryFileNames = { "WaterEnemies/ShellBeast/ShellBeastAnimation01.bmp" };
-	mAnimationPresets = { AnimationPreset(EAnimationType_STATIONARY, animationStationaryFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, stationaryFrameRate, stationaryMustFinish) };
+	
+	const int  stationaryFrameRate = 0;
+	const bool stationaryMustFinish = false;
+	const std::vector <std::string> vAnimationStationaryFileNames = { "WaterEnemies/ShellBeast/ShellBeastAnimation01.bmp" };
+	mvAnimationPresets = { AnimationPreset(EAnimationType_STATIONARY, vAnimationStationaryFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, stationaryFrameRate, stationaryMustFinish) };
 
 	maxImageWidth       = 180;
 	maxImageHeight      = 170;
 
 	int  runFrameRate = 15;
 	bool runMustFinish = false;
-	std::vector <std::string> animationRunFileNames = { "WaterEnemies/ShellBeast/ShellBeastAnimation02.bmp", "WaterEnemies/ShellBeast/ShellBeastAnimation03.bmp", "WaterEnemies/ShellBeast/ShellBeastAnimation04.bmp" };
-	mAnimationPresets = { AnimationPreset(EAnimationType_RUN, animationRunFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, runFrameRate, runMustFinish) };
+	const std::vector <std::string> vAnimationRunFileNames = { "WaterEnemies/ShellBeast/ShellBeastAnimation02.bmp", "WaterEnemies/ShellBeast/ShellBeastAnimation03.bmp", "WaterEnemies/ShellBeast/ShellBeastAnimation04.bmp" };
+	mvAnimationPresets = { AnimationPreset(EAnimationType_RUN, vAnimationRunFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, runFrameRate, runMustFinish) };
 }
 
 //SPINE SHELL
 EGrabbingSnailPreset::EGrabbingSnailPreset() : EEnemyPreset()
 {
 	mEntityCharacterType    = EEntityCharacterTypes_E_GRABBING_SNAIL;
-	mEntityCharacteristicTypes = { EEntityCharacteristicsTypes_CRUSH_RESISTENT, EEntityCharacteristicsTypes_ELECTRICITY_RESISTENT };
+	mvEntityCharacteristicTypes = { EEntityCharacteristicsTypes_CRUSH_RESISTENT, EEntityCharacteristicsTypes_ELECTRICITY_RESISTENT };
 	mTypeName				= "GRABBING SNAIL";
 
-	mMovementCodes			= {EEntityMovements_WALK};
+	mvMovementCodes			= {EEntityMovements_WALK};
 	mMovementPath           = EEntityMovementPath_HORIZONTAL_CAN_FALL;
 	mMovementVect2			= Vect2(3, 5);
 	
@@ -579,23 +576,23 @@ EGrabbingSnailPreset::EGrabbingSnailPreset() : EEnemyPreset()
 
 	mWidth					= 90;
 	mHeight					= 30;
-	mImageOffsetX           = 0;
-	mImageOffsetY           = 5;
+	const int imageOffsetX	= 0;
+	const int imageOffsetY	= 5;
 
-	int maxImageWidth       = 170;
-	int maxImageHeight      = 100;
+	const int maxImageWidth		= 170;
+	const int maxImageHeight	= 100;
 
-	int  runFrameRate = 12;
-	bool runMustFinish = false;
-	std::vector <std::string> animationRunFileNames = { "WaterEnemies/SpineShell/SpineShellAnimation01.bmp", "WaterEnemies/SpineShell/SpineShellAnimation02.bmp",
-														"WaterEnemies/SpineShell/SpineShellAnimation03.bmp", "WaterEnemies/SpineShell/SpineShellAnimation04.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_RUN, animationRunFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, runFrameRate, runMustFinish));
+	const int  runFrameRate = 12;
+	const bool runMustFinish = false;
+	const std::vector <std::string> vAnimationRunFileNames = { "WaterEnemies/SpineShell/SpineShellAnimation01.bmp", "WaterEnemies/SpineShell/SpineShellAnimation02.bmp",
+																"WaterEnemies/SpineShell/SpineShellAnimation03.bmp", "WaterEnemies/SpineShell/SpineShellAnimation04.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_RUN, vAnimationRunFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, runFrameRate, runMustFinish));
 
-	int  grabbingFrameRate = 8;
-	bool grabbingMustFinish = true;
-	std::vector <std::string> animationGrabbingFileNames = {	"WaterEnemies/SpineShell/SpineShellAnimation01.bmp", "WaterEnemies/SpineShell/SpineShellAnimation05.bmp",
-																"WaterEnemies/SpineShell/SpineShellAnimation06.bmp", "WaterEnemies/SpineShell/SpineShellAnimation07.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_GRABBING, animationGrabbingFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, grabbingFrameRate, grabbingMustFinish));
+	const int  grabbingFrameRate = 8;
+	const bool grabbingMustFinish = true;
+	const std::vector <std::string> vAnimationGrabbingFileNames = {	"WaterEnemies/SpineShell/SpineShellAnimation01.bmp", "WaterEnemies/SpineShell/SpineShellAnimation05.bmp",
+																	"WaterEnemies/SpineShell/SpineShellAnimation06.bmp", "WaterEnemies/SpineShell/SpineShellAnimation07.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_GRABBING, vAnimationGrabbingFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, grabbingFrameRate, grabbingMustFinish));
 }
 
 
@@ -606,7 +603,7 @@ EWalkingFrogPreset::EWalkingFrogPreset() : EEnemyPreset()
 	mEntityCharacterType    = EEntityCharacterTypes_E_WALKING_FROG;
 	mTypeName				= "WALKING FROG";
 	
-	mMovementCodes		    = { EEntityMovements_WALK, EEntityMovements_JUMP };
+	mvMovementCodes		    = { EEntityMovements_WALK, EEntityMovements_JUMP };
 	mMovementPath           = EEntityMovementPath_HORIZONTAL_CAN_FALL;
 	mMovementCodeInterval   = 80;
 	
@@ -619,42 +616,42 @@ EWalkingFrogPreset::EWalkingFrogPreset() : EEnemyPreset()
 	
 	mWidth					= 30;
 	mHeight					= 20;
-	mImageOffsetX           = 0;
-	mImageOffsetY		    = 10;
+	const int imageOffsetX	= 0;
+	const int imageOffsetY	= 10;
 
-	int maxImageWidth       = 60;
-	int maxImageHeight      = 60;
+	const int maxImageWidth		= 60;
+	const int maxImageHeight	= 60;
 
-	int  stationaryFrameRate = 0;
-	bool stationaryMustFinish = false;
-	std::vector <std::string> animationStationaryFileNames = { "AirEnemies/Motha/mothaAnimation01.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, animationStationaryFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, stationaryFrameRate, stationaryMustFinish));
+	const int  stationaryFrameRate = 0;
+	const bool stationaryMustFinish = false;
+	const std::vector <std::string> vAnimationStationaryFileNames = { "AirEnemies/Motha/mothaAnimation01.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_STATIONARY, vAnimationStationaryFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, stationaryFrameRate, stationaryMustFinish));
 
-	int  walkFrameRate = 10;
-	bool walkMustFinish = false;
-	std::vector <std::string> animationWalkFileNames = { "AirEnemies/Motha/mothaAnimation01.bmp", "AirEnemies/Motha/mothaAnimation02.bmp", "AirEnemies/Motha/mothaAnimation03.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_RUN, animationWalkFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, walkFrameRate, walkMustFinish));
+	const int  walkFrameRate = 10;
+	const bool walkMustFinish = false;
+	const std::vector <std::string> vAnimationWalkFileNames = { "AirEnemies/Motha/mothaAnimation01.bmp", "AirEnemies/Motha/mothaAnimation02.bmp", "AirEnemies/Motha/mothaAnimation03.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_RUN, vAnimationWalkFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, walkFrameRate, walkMustFinish));
 
 
-	int  jumpFrameRate = 10;
-	bool jumpMustFinish = false;
-	std::vector <std::string> animationJumpFileNames = { "AirEnemies/Motha/mothaAnimation05.bmp", "AirEnemies/Motha/mothaAnimation06.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_JUMP, animationJumpFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, jumpFrameRate, jumpMustFinish));
+	const int  jumpFrameRate = 10;
+	const bool jumpMustFinish = false;
+	const std::vector <std::string> vAnimationJumpFileNames = { "AirEnemies/Motha/mothaAnimation05.bmp", "AirEnemies/Motha/mothaAnimation06.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_JUMP, vAnimationJumpFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, jumpFrameRate, jumpMustFinish));
 
-	int  fallFrameRate = 10;
-	bool fallMustFinish = false;
-	std::vector <std::string> animationFallFileNames = { "AirEnemies/Motha/mothaAnimation08.bmp", "AirEnemies/Motha/mothaAnimation09.bmp" };
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_FALL, animationFallFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, fallFrameRate, fallMustFinish));
+	const int  fallFrameRate = 10;
+	const bool fallMustFinish = false;
+	const std::vector <std::string> vAnimationFallFileNames = { "AirEnemies/Motha/mothaAnimation08.bmp", "AirEnemies/Motha/mothaAnimation09.bmp" };
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_FALL, vAnimationFallFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, fallFrameRate, fallMustFinish));
 }
 
 //SWOOPER
 ESlowBatHPreset::ESlowBatHPreset() : EEnemyPreset()
 {
 	mEntityCharacterType    = EEntityCharacterTypes_E_BAT_H;
-	mEntityCharacteristicTypes = { EEntityCharacteristicsTypes_ELECTRICITY_RESISTENT };
+	mvEntityCharacteristicTypes = { EEntityCharacteristicsTypes_ELECTRICITY_RESISTENT };
 	mTypeName				= "SLOW BAT H";
 
-	mMovementCodes			= {EEntityMovements_FLY};
+	mvMovementCodes			= {EEntityMovements_FLY};
 	mMovementPath           = EEntityMovementPath_HORIZONTAL;
 	mMovementVect2			= Vect2(2, 0);
 	
@@ -664,33 +661,31 @@ ESlowBatHPreset::ESlowBatHPreset() : EEnemyPreset()
 	
 	mWidth = 80;
 	mHeight = 20;
-	mImageOffsetX = 0;
-	mImageOffsetY = 0;
-
-	int maxImageWidth       = 180;
-	int maxImageHeight      = 180;
-
-	int  flyFrameRate		= 8;
-	bool flyMustFinish		= false;
-	std::vector <std::string> animationFlyFileNames = {		"AirEnemies/Swooper/SwooperAnimation01.bmp", "AirEnemies/Swooper/SwooperAnimation02.bmp", "AirEnemies/Swooper/SwooperAnimation03.bmp",
-															"AirEnemies/Swooper/SwooperAnimation04.bmp", "AirEnemies/Swooper/SwooperAnimation05.bmp", "AirEnemies/Swooper/SwooperAnimation06.bmp",
-															"AirEnemies/Swooper/SwooperAnimation07.bmp", "AirEnemies/Swooper/SwooperAnimation08.bmp", "AirEnemies/Swooper/SwooperAnimation09.bmp",
-															"AirEnemies/Swooper/SwooperAnimation10.bmp", "AirEnemies/Swooper/SwooperAnimation11.bmp", "AirEnemies/Swooper/SwooperAnimation12.bmp",
-															"AirEnemies/Swooper/SwooperAnimation13.bmp", "AirEnemies/Swooper/SwooperAnimation12.bmp", "AirEnemies/Swooper/SwooperAnimation11.bmp",
-															"AirEnemies/Swooper/SwooperAnimation10.bmp", "AirEnemies/Swooper/SwooperAnimation09.bmp", "AirEnemies/Swooper/SwooperAnimation08.bmp",
-															"AirEnemies/Swooper/SwooperAnimation07.bmp", "AirEnemies/Swooper/SwooperAnimation06.bmp", "AirEnemies/Swooper/SwooperAnimation05.bmp",
-															"AirEnemies/Swooper/SwooperAnimation04.bmp", "AirEnemies/Swooper/SwooperAnimation03.bmp", "AirEnemies/Swooper/SwooperAnimation02.bmp"};
-	mAnimationPresets = { AnimationPreset(EAnimationType_FLY, animationFlyFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, flyFrameRate, flyMustFinish) };
+	const int mImageOffsetX = 0;
+	const int mImageOffsetY = 0;
+	const int maxImageWidth       = 180;
+	const int maxImageHeight      = 180;
+	const int  flyFrameRate		= 8;
+	const bool flyMustFinish		= false;
+	const std::vector <std::string> vAnimationFlyFileNames = {	"AirEnemies/Swooper/SwooperAnimation01.bmp", "AirEnemies/Swooper/SwooperAnimation02.bmp", "AirEnemies/Swooper/SwooperAnimation03.bmp",
+																"AirEnemies/Swooper/SwooperAnimation04.bmp", "AirEnemies/Swooper/SwooperAnimation05.bmp", "AirEnemies/Swooper/SwooperAnimation06.bmp",
+																"AirEnemies/Swooper/SwooperAnimation07.bmp", "AirEnemies/Swooper/SwooperAnimation08.bmp", "AirEnemies/Swooper/SwooperAnimation09.bmp",
+																"AirEnemies/Swooper/SwooperAnimation10.bmp", "AirEnemies/Swooper/SwooperAnimation11.bmp", "AirEnemies/Swooper/SwooperAnimation12.bmp",
+																"AirEnemies/Swooper/SwooperAnimation13.bmp", "AirEnemies/Swooper/SwooperAnimation12.bmp", "AirEnemies/Swooper/SwooperAnimation11.bmp",
+																"AirEnemies/Swooper/SwooperAnimation10.bmp", "AirEnemies/Swooper/SwooperAnimation09.bmp", "AirEnemies/Swooper/SwooperAnimation08.bmp",
+																"AirEnemies/Swooper/SwooperAnimation07.bmp", "AirEnemies/Swooper/SwooperAnimation06.bmp", "AirEnemies/Swooper/SwooperAnimation05.bmp",
+																"AirEnemies/Swooper/SwooperAnimation04.bmp", "AirEnemies/Swooper/SwooperAnimation03.bmp", "AirEnemies/Swooper/SwooperAnimation02.bmp"};
+	mvAnimationPresets = { AnimationPreset(EAnimationType_FLY, vAnimationFlyFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, flyFrameRate, flyMustFinish) };
 }
 
 //FELIGA
 EProjectileBatVPreset::EProjectileBatVPreset() : EEnemyPreset()
 {
 	mEntityCharacterType    = EEntityCharacterTypes_E_BAT_V;
-	mEntityCharacteristicTypes = { EEntityCharacteristicsTypes_ELECTRICITY_RESISTENT };
+	mvEntityCharacteristicTypes = { EEntityCharacteristicsTypes_ELECTRICITY_RESISTENT };
 	mTypeName				= "PROJECTILE BAT V";
 	
-	mMovementCodes			= {EEntityMovements_FLY};
+	mvMovementCodes			= {EEntityMovements_FLY};
 	mMovementPath           = EEntityMovementPath_VERTICAL;
 	mMovementVect2			= Vect2(0, 4);
 	
@@ -702,19 +697,17 @@ EProjectileBatVPreset::EProjectileBatVPreset() : EEnemyPreset()
 
 	mWidth = 45;
 	mHeight = 70;
-	mImageOffsetX = 0;
-	mImageOffsetY = 0;
+	const int imageOffsetX		= 0;
+	const int imageOffsetY		= 0;
+	const int maxImageWidth		= 70;
+	const int maxImageHeight    = 250;
+	const int  flyFrameRate		= 15;
+	const bool flyMustFinish	= false;
+	const std::vector <std::string> vAnimationFlyFileNames = {"AirEnemies/Feliga/FeligaAnimation01.bmp", "AirEnemies/Feliga/FeligaAnimation02.bmp", "AirEnemies/Feliga/FeligaAnimation03.bmp"};
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_FLY, vAnimationFlyFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, flyFrameRate, flyMustFinish));
 
-	int maxImageWidth       = 70;
-	int maxImageHeight      = 250;
-
-	int  flyFrameRate		= 15;
-	bool flyMustFinish		= false;
-	std::vector <std::string> animationFlyFileNames = {"AirEnemies/Feliga/FeligaAnimation01.bmp", "AirEnemies/Feliga/FeligaAnimation02.bmp", "AirEnemies/Feliga/FeligaAnimation03.bmp"};
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_FLY, animationFlyFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, flyFrameRate, flyMustFinish));
-
-	int  projectileFrameRate  = 15;
-	bool projectileMustFinish = true;
-	std::vector <std::string> animationProjectileFileNames = {"AirEnemies/Feliga/FeligaAnimation04.bmp"};
-	mAnimationPresets.push_back(AnimationPreset(EAnimationType_SHOOTING_PROJECTILE, animationProjectileFileNames, maxImageWidth, maxImageHeight, mImageOffsetX, mImageOffsetY, projectileFrameRate, projectileMustFinish));
+	const int  projectileFrameRate  = 15;
+	const bool projectileMustFinish = true;
+	const  std::vector <std::string> vAnimationProjectileFileNames = {"AirEnemies/Feliga/FeligaAnimation04.bmp"};
+	mvAnimationPresets.push_back(AnimationPreset(EAnimationType_SHOOTING_PROJECTILE, vAnimationProjectileFileNames, maxImageWidth, maxImageHeight, imageOffsetX, imageOffsetY, projectileFrameRate, projectileMustFinish));
 }
