@@ -6,5 +6,5 @@ class FlyingState : public MovementState
 	MovementData& mMovementData;
 public:
 	FlyingState(PositionData&, MovementData&, AttemptMove&);
-	virtual void calcMove(bool moveHorizontal);
+	virtual void calcMove(const bool moveHorizontal);
 };

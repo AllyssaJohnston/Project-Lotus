@@ -42,11 +42,10 @@ void CombatCharacter::postTick()
         updateAmAlive();
 
         // update all of the modifiers, removing them if neccessary
-        updateModifiers(mHealthModifiers);
-        updateModifiers(mAttackDamageModifiers);
-        updateModifiers(mHealthModifiers);
-        updateModifiers(mHealthCapacityModifiers);
-        updateModifiers(mDefenseCapacityModifiers);
+        updateModifiers(mvHealthModifiers);
+        updateModifiers(mvAttackDamageModifiers);
+        updateModifiers(mvHealthCapacityModifiers);
+        updateModifiers(mvDefenseCapacityModifiers);
     }
 }
 
@@ -57,10 +56,10 @@ void CombatCharacter::resetStats()
     mCurHealth      = mStandardHealthCapacity;
     mCurDefense     = 0;
     mTurnsToPass    = 0;
-    mAttackDamageModifiers.clear();
-    mHealthModifiers.clear();
-    mHealthCapacityModifiers.clear();
-    mDefenseCapacityModifiers.clear();
+    mvAttackDamageModifiers.clear();
+    mvHealthModifiers.clear();
+    mvHealthCapacityModifiers.clear();
+    mvDefenseCapacityModifiers.clear();
     mCombatMovementManager.resetStats();
 }
 
@@ -82,12 +81,12 @@ void CombatCharacter::updateAmAlive()
 
 int CombatCharacter::getCurDamage() const
 { 
-    if (mAttackDamageModifiers.size() == 0)
+    if (mvAttackDamageModifiers.size() == 0)
     {
         return mStandardAttackDamage;
     }
-    float damage = 0.0;
-    for (const std::pair<float, int>& modifier : mAttackDamageModifiers)
+    float damage = 0.0f;
+    for (const std::pair<float, int>& modifier : mvAttackDamageModifiers)
     {
         damage += mStandardAttackDamage * modifier.first;
     }
@@ -104,7 +103,7 @@ void CombatCharacter::addDamageModifier(const float multiplier, const int numTur
     }
     else
     {
-        mAttackDamageModifiers.push_back(std::pair<float, int>(multiplier, numTurns));
+        mvAttackDamageModifiers.push_back(std::pair<float, int>(multiplier, numTurns));
     }
 }
 
@@ -120,38 +119,38 @@ void CombatCharacter::takeDamage(const int damageToTake)
     updateAmAlive();
 }
 
-std::vector<std::pair<float, int>> CombatCharacter::getDamageModifiers() const { return mAttackDamageModifiers; }
+std::vector<std::pair<float, int>> CombatCharacter::getDamageModifiers() const { return mvAttackDamageModifiers; }
 
 
 int CombatCharacter::getCurHealth() const { return mCurHealth; }
 
 int CombatCharacter::getCurHealthModifier() const 
 {
-    if (mHealthModifiers.size() == 0)
+    if (mvHealthModifiers.size() == 0)
     {
         return 0;
     }
     int healthLoss = 0;
-    for (const std::pair<int, int>& modifier : mHealthModifiers)
+    for (const std::pair<int, int>& modifier : mvHealthModifiers)
     {
         healthLoss += modifier.first;
     }
     return healthLoss;
 }
 
-void CombatCharacter::addHealthModifier(const int amount, const int numTurns) { mHealthModifiers.push_back(std::pair<int, int>(amount, numTurns)); }
+void CombatCharacter::addHealthModifier(const int amount, const int numTurns) { mvHealthModifiers.push_back(std::pair<int, int>(amount, numTurns)); }
 
-std::vector<std::pair<int, int>> CombatCharacter::getHealthModifiers() const { return mHealthModifiers; }
+std::vector<std::pair<int, int>> CombatCharacter::getHealthModifiers() const { return mvHealthModifiers; }
 
 
 int CombatCharacter::getCurHealthCapacity() const 
 {
-    if (mHealthCapacityModifiers.size() == 0)
+    if (mvHealthCapacityModifiers.size() == 0)
     {
         return mStandardHealthCapacity;
     }
-    float healthCapacity = 0.0;
-    for (const std::pair<float, int>& modifier : mHealthCapacityModifiers)
+    float healthCapacity = 0.0f;
+    for (const std::pair<float, int>& modifier : mvHealthCapacityModifiers)
     {
         healthCapacity += mStandardHealthCapacity * modifier.first;
     }
@@ -172,11 +171,11 @@ void CombatCharacter::addHealthCapacityModifier(const float multiplier, const in
     }
     else
     {
-        mHealthCapacityModifiers.push_back(std::pair<float, int>(multiplier, numTurns));
+        mvHealthCapacityModifiers.push_back(std::pair<float, int>(multiplier, numTurns));
     }
 }
 
-std::vector<std::pair<float, int>> CombatCharacter::getHealthCapacityModifiers() const { return mHealthCapacityModifiers; }
+std::vector<std::pair<float, int>> CombatCharacter::getHealthCapacityModifiers() const { return mvHealthCapacityModifiers; }
 
 
 void CombatCharacter::heal(const int amount)
@@ -194,12 +193,12 @@ int CombatCharacter::getCurDefense() const { return mCurDefense; }
 
 int CombatCharacter::getCurDefenseCapacity() const
 {
-    if (mDefenseCapacityModifiers.size() == 0)
+    if (mvDefenseCapacityModifiers.size() == 0)
     {
         return mStandardDefenseCapacity;
     }
-    float defenseCapacity = 0.0;
-    for (const std::pair<float, int>& modifier : mDefenseCapacityModifiers)
+    float defenseCapacity = 0.0f;
+    for (const std::pair<float, int>& modifier : mvDefenseCapacityModifiers)
     {
         defenseCapacity += mStandardDefenseCapacity * modifier.first;
     }
@@ -221,11 +220,11 @@ void CombatCharacter::addDefenseCapacityModifier(const float multiplier, const i
     }
     else
     {
-        mDefenseCapacityModifiers.push_back(std::pair<float, int>(multiplier, numTurns));
+        mvDefenseCapacityModifiers.push_back(std::pair<float, int>(multiplier, numTurns));
     }
 }
 
-std::vector<std::pair<float, int>> CombatCharacter::getDefenseCapacityModifiers() const { return mDefenseCapacityModifiers; }
+std::vector<std::pair<float, int>> CombatCharacter::getDefenseCapacityModifiers() const { return mvDefenseCapacityModifiers; }
 
 
 int CombatCharacter::getStuns() const { return mTurnsToPass; }
@@ -238,19 +237,19 @@ void CombatCharacter::revertToState(CombatCharacter& prevState)
     mAmAlive                    = prevState.mAmAlive;
 
     mStandardAttackDamage       = prevState.mStandardAttackDamage;
-    mAttackDamageModifiers      = prevState.mAttackDamageModifiers;
+    mvAttackDamageModifiers     = prevState.mvAttackDamageModifiers;
 
     mHealAmount                 = prevState.mHealAmount;
 
     mCurHealth                  = prevState.mCurHealth;
-    mHealthModifiers            = prevState.mHealthModifiers;
+    mvHealthModifiers           = prevState.mvHealthModifiers;
 
     mStandardHealthCapacity     = prevState.mStandardHealthCapacity;
-    mHealthCapacityModifiers    = prevState.mHealthCapacityModifiers;
+    mvHealthCapacityModifiers   = prevState.mvHealthCapacityModifiers;
 
     mCurDefense                 = prevState.mCurDefense;
     mStandardDefenseCapacity    = prevState.mStandardDefenseCapacity;
-    mDefenseCapacityModifiers   = prevState.mDefenseCapacityModifiers;
+    mvDefenseCapacityModifiers  = prevState.mvDefenseCapacityModifiers;
 
     mTurnsToPass                = prevState.mTurnsToPass;
 

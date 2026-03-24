@@ -2,7 +2,7 @@
 
 void Grid::preTick()
 {
-    for (Tile* pTile : mpTiles)
+    for (Tile* pTile : mvpTiles)
     {
         pTile->preTick();
     }
@@ -10,18 +10,18 @@ void Grid::preTick()
     resetAllTilesModes(ECombatTileMode_NOT_SELECTED);
 }
 
-int Grid::getIndex(int x, int y) const { return x * (mNumCols) + y; }
+int Grid::getIndex(const int x, const int y) const { return (x * mNumCols) + y; }
 
 Tile* Grid::findTile(const TileCoords& tileCoords) const
 {
     if (isLegalCoords(tileCoords.mRow, tileCoords.mCol))
     {
-        return mpTiles[getIndex(tileCoords.mRow, tileCoords.mCol)];
+        return mvpTiles[getIndex(tileCoords.mRow, tileCoords.mCol)];
     }
     return nullptr;
 }
 
-void Grid::createGrid(int numRows, int numCols)
+void Grid::createGrid(const int numRows, const int numCols)
 {
     mNumRows = numRows;
     mNumCols = numCols;
@@ -33,7 +33,7 @@ void Grid::createGrid(int numRows, int numCols)
         curX = mStartX;
         for (int col = 0; col < mNumCols; col++)
         {
-            mpTiles.push_back(new Tile(createTileName(row, col), row, col, CoordsX1Y1WidthHeight(curX, curY, mTileWidth, mTileHeight), preset));
+            mvpTiles.push_back(new Tile(createTileName(row, col), row, col, CoordsX1Y1WidthHeight(curX, curY, mTileWidth, mTileHeight), preset));
             curX += mTileWidth + mSpacing;
         }
         curY += mTileHeight + mSpacing;
@@ -41,7 +41,7 @@ void Grid::createGrid(int numRows, int numCols)
     mIsSetup = true;
 }
 
-void Grid::setMouseTile(int mouseX, int mouseY)
+void Grid::setMouseTile(const int mouseX, const int mouseY)
 {
     int endX = mStartX + ((mTileWidth + mSpacing) * mNumCols);
     int endY = mStartY + ((mTileHeight + mSpacing) * mNumRows);
@@ -55,10 +55,10 @@ void Grid::setMouseTile(int mouseX, int mouseY)
     int row = (mouseY - mStartY) / (mTileHeight + mSpacing);
     int col = (mouseX - mStartX) / (mTileWidth + mSpacing);
 
-    mpMouseTile = mpTiles[getIndex(row, col)];
+    mpMouseTile = mvpTiles[getIndex(row, col)];
 }
 
-void Grid::setMouseTileMode(ECombatTileMode mode)
+void Grid::setMouseTileMode(const ECombatTileMode mode)
 {
     if (mpMouseTile != nullptr)
     {
@@ -70,15 +70,15 @@ Tile* Grid::getMouseTile() const { return mpMouseTile; }
 
 void Grid::resetTileColors()
 {
-    for (Tile* pTile : mpTiles)
+    for (Tile* pTile : mvpTiles)
     {
         pTile->resetCurColor();
     }
 }
 
-void Grid::resetAllTilesModes(ECombatTileMode tileMode)
+void Grid::resetAllTilesModes(const ECombatTileMode tileMode)
 {
-    for (Tile* pTile : mpTiles)
+    for (Tile* pTile : mvpTiles)
     {
         if (pTile->getLastFrameMode() == ECombatTileMode_SELECTED)
         {
@@ -87,11 +87,11 @@ void Grid::resetAllTilesModes(ECombatTileMode tileMode)
     }
 }
 
-bool Grid::isLegalCoords(int row, int col) const { return (row >= 0 and row < mNumRows and col >= 0 and col < mNumCols); }
+bool Grid::isLegalCoords(const int row, const int col) const { return (row >= 0 and row < mNumRows and col >= 0 and col < mNumCols); }
 
 void Grid::printGrid(const ScreenObject& screen) const
 {
-    for (Tile* pCurTile : mpTiles)
+    for (Tile* pCurTile : mvpTiles)
     {
         drawRect(pCurTile->mHitbox, pCurTile->mCurColor, screen);
     }

@@ -45,6 +45,7 @@
     <ClInclude Include="src\enemyPresets.h" />
     <ClInclude Include="src\entity.h" />
     <ClInclude Include="src\gameState.h" />
+    <ClInclude Include="src\gLevels.h" />
     <ClInclude Include="src\globals.h" />
     <ClInclude Include="src\ImageHelpers.h" />
     <ClInclude Include="src\levelEffects.h" />

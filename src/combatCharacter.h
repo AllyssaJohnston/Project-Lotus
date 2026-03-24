@@ -25,18 +25,18 @@ private:
     bool mAmAlive = true;
 
     int mStandardAttackDamage = -1;
-    std::vector<std::pair<float, int>> mAttackDamageModifiers;  // multiplier amount, num turns
+    std::vector<std::pair<float, int>> mvAttackDamageModifiers;  // multiplier amount, num turns
 
     int mHealAmount = -1;
     int mCurHealth = -1;
-    std::vector<std::pair<int, int>> mHealthModifiers;         // flat amount, num turns
+    std::vector<std::pair<int, int>> mvHealthModifiers;         // flat amount, num turns
     
     int mStandardHealthCapacity = -1;
-    std::vector<std::pair<float, int>> mHealthCapacityModifiers; // multiplier amount, num turns
+    std::vector<std::pair<float, int>> mvHealthCapacityModifiers; // multiplier amount, num turns
 
     int mCurDefense = 0;
     int mStandardDefenseCapacity = -1;
-    std::vector<std::pair<float, int>> mDefenseCapacityModifiers; // multiplier amount, num turns
+    std::vector<std::pair<float, int>> mvDefenseCapacityModifiers; // multiplier amount, num turns
 
     int mTurnsToPass = 0;
 public:
@@ -124,11 +124,9 @@ public:
 private:
     void updateAmAlive();
 
-    void updateModifiers(std::vector<std::pair<float, int>>& modifierlist);
+    void updateModifiers(std::vector<std::pair<float, int>>& vModifierlist);
 
-    void updateModifiers(std::vector<std::pair<int, int>>& modifierlist);
+    void updateModifiers(std::vector<std::pair<int, int>>& vModifierlist);
 };
 
 struct SortCharacterByTileRow { bool operator()(const CombatCharacter* const pChar1, const CombatCharacter* const pChar2) const; };
-
-

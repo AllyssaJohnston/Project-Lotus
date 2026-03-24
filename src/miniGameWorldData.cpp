@@ -2,16 +2,16 @@
 
 MiniGameWorldData::~MiniGameWorldData()
 {
-    for (MiniGameWorld* pWorld : mpMiniGameWorlds)
+    for (MiniGameWorld* pWorld : mvpMiniGameWorlds)
     {
         delete pWorld;
     }
-    mpMiniGameWorlds.clear();
+    mvpMiniGameWorlds.clear();
 }
 
-void MiniGameWorldData::resetStage() { mpMiniGameWorlds[mCurWorldNumber]->mpLevels[mCurLevelNumber]->mpStages[mCurStageNumber]->resetStats(); }
+void MiniGameWorldData::resetStage() { mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mvpStages[mCurStageNumber]->resetStats(); }
 
-void MiniGameWorldData::setNextLevel(int worldNumber, int levelNumber, int stageNumber)
+void MiniGameWorldData::setNextLevel(const int worldNumber, const int levelNumber, const int stageNumber)
 {
     mCurWorldNumber = worldNumber;
     mCurLevelNumber = levelNumber;
@@ -21,27 +21,27 @@ void MiniGameWorldData::setNextLevel(int worldNumber, int levelNumber, int stage
 
 void MiniGameWorldData::goToNextLevel()
 {
-    if (mCurStageNumber + 1 < (int)mpMiniGameWorlds[mCurWorldNumber]->mpLevels[mCurLevelNumber]->mpStages.size())
+    if (mCurStageNumber + 1 < (int)mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mvpStages.size())
     {
         // go to next stage
         mCurStageNumber++;
     }
-    else if (mCurLevelNumber + 1 < (int)mpMiniGameWorlds[mCurWorldNumber]->mpLevels.size())
+    else if (mCurLevelNumber + 1 < (int)mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels.size())
     {
         mCurStageNumber = 0;
         mCurLevelNumber++;
     }
-    else if (mCurWorldNumber + 1 < (int)mpMiniGameWorlds.size())
+    else if (mCurWorldNumber + 1 < (int)mvpMiniGameWorlds.size())
     {
         mCurStageNumber = 0;
         mCurLevelNumber = 0;
         mCurWorldNumber++;
     }
-    mpMiniGameWorlds[mCurWorldNumber]->mpLevels[mCurLevelNumber]->mpStages[mCurStageNumber]->resetStats();
+    mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mvpStages[mCurStageNumber]->resetStats();
 }
 
-bool MiniGameWorldData::onLastStage() const { return mCurStageNumber + 1 >= mpMiniGameWorlds[mCurWorldNumber]->mpLevels[mCurLevelNumber]->mpStages.size(); }
+bool MiniGameWorldData::onLastStage() const { return mCurStageNumber + 1 >= mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mvpStages.size(); }
 
-MiniGameLevel* MiniGameWorldData::getLevel() const { return mpMiniGameWorlds[mCurWorldNumber]->mpLevels[mCurLevelNumber]; }
+MiniGameLevel* MiniGameWorldData::getLevel() const { return mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]; }
 
-MiniGameStage* MiniGameWorldData::getStage() const { return mpMiniGameWorlds[mCurWorldNumber]->mpLevels[mCurLevelNumber]->mpStages[mCurStageNumber]; }
+MiniGameStage* MiniGameWorldData::getStage() const { return mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mvpStages[mCurStageNumber]; }

@@ -6,5 +6,5 @@ class StandingState : public MovementState
 	MovementData& mMovementData;
 public:
 	StandingState(PositionData&, MovementData&, AttemptMove&);
-	void calcMove(bool moveHorizontal);
+	void calcMove(const bool moveHorizontal);
 };

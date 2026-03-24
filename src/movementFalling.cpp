@@ -2,16 +2,15 @@
 
 FallingState::FallingState(PositionData& pos, MovementData& mov, JumpingData& jump, AttemptMove& move) : mMovementData(mov), mJumpData(jump), MovementState(pos, move) {  mStateName = "FallingState"; }
 
-void FallingState::tickUpdate(bool moveHorizontal)
+void FallingState::tickUpdate(const bool moveHorizontal)
 {
 	updateAccelerationY();
 	MovementState::tickUpdate(moveHorizontal);
 }
 
-void FallingState::calcMove(bool moveHorizontal)
+void FallingState::calcMove(const bool moveHorizontal)
 {
-	Vect2 topLeft = mPositionData.mHitbox.getTopLeft();
-	mAttemptMove.mWantToMoveTo = topLeft;
+	mAttemptMove.mWantToMoveTo = mPositionData.mHitbox.getTopLeft();
 	mAttemptMove.mWantToMoveTo.changeY(int(mMovementData.mCurMovementVect2.getY() * mMovementData.mAccelerationY));
 	mMovementData.mCurDirectionY = EDirection_DOWN;
 
@@ -40,7 +39,7 @@ void FallingState::updateAccelerationY()
 {
 	if (mFramesInState >= mMovementData.mMinFramesToAccelerate && !mPositionData.mOnGround)
 	{
-		int framesSinceAccelerating = mFramesInState - mMovementData.mMinFramesToAccelerate;
+		const int framesSinceAccelerating = mFramesInState - mMovementData.mMinFramesToAccelerate;
 		mMovementData.mAccelerationY = 1.0f + (float(framesSinceAccelerating) / 60.0f);
 		if (ceil(mMovementData.mCurMovementVect2.getY() * mMovementData.mAccelerationY) > 12.0f)
 		{

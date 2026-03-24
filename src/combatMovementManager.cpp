@@ -1,7 +1,7 @@
 #include "combatMovementManager.h"
 
 CombatMovementManager::CombatMovementManager(Tile& startingTile, const CombatCharacterPreset& preset) : mType(preset.mMoveType), 
-        mNum(preset.mMoveNum), mOut(preset.mMoveOut), mStartingTile(startingTile), mpCurTile(&startingTile), mAttacks(preset.mAttacks) { ; }
+        mNum(preset.mMoveNum), mOut(preset.mMoveOut), mStartingTile(startingTile), mpCurTile(&startingTile), mvAttacks(preset.mvAttacks) { ; }
 
 CombatMovementManager::~CombatMovementManager()
 {
@@ -10,7 +10,7 @@ CombatMovementManager::~CombatMovementManager()
 
 void CombatMovementManager::CombatMovementManager::postTick()
 {
-    for (Attack& attack : mAttacks)
+    for (Attack& attack : mvAttacks)
     {
         attack.postTick();
     }
@@ -19,7 +19,7 @@ void CombatMovementManager::CombatMovementManager::postTick()
 void CombatMovementManager::resetStats()
 {
     setCurTile(&mStartingTile);
-    for (Attack& attack : mAttacks)
+    for (Attack& attack : mvAttacks)
     {
         attack.mCurCooldown = 0;
     }
@@ -32,13 +32,13 @@ void CombatMovementManager::setCurTile(Tile* pTileInput)
     mHitbox.setTopLeftY(mpCurTile->mHitbox.getBottomRight().getY() - mHitbox.getHeight());
 }
 
-std::vector<TileCoords> CombatMovementManager::getMoveTileCoords() const { return mTileCoords; }
+std::vector<TileCoords> CombatMovementManager::getMoveTileCoords() const { return mvTileCoords; }
 
-void CombatMovementManager::setMoveTiles() { mTileCoords = returnTileCoords(*mpCurTile, mType, mNum, mOut, EDirection_ALL); }
+void CombatMovementManager::setMoveTiles() { mvTileCoords = returnTileCoords(*mpCurTile, mType, mNum, mOut, EDirection_ALL); }
 
 bool CombatMovementManager::isTileInMoveRange(const Tile& givenTile) const
 {
-    for (const TileCoords& curTileCoord : mTileCoords)
+    for (const TileCoords& curTileCoord : mvTileCoords)
     {
         if (givenTile.mRow == curTileCoord.mRow and givenTile.mCol == curTileCoord.mCol)
         {
@@ -48,7 +48,7 @@ bool CombatMovementManager::isTileInMoveRange(const Tile& givenTile) const
     return false;
 }
 
-std::vector<Attack>& CombatMovementManager::getAttacks() { return mAttacks; }
+std::vector<Attack>& CombatMovementManager::getAttacks() { return mvAttacks; }
 
 Tile* CombatMovementManager::getCurTile() const { return mpCurTile; }
 

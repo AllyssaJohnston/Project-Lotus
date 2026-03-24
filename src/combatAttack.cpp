@@ -4,27 +4,19 @@ SpecialEffect::SpecialEffect(const SpecialEffectPreset& preset) : mType(preset.m
 
 Attack::Attack(const ECombatActionGridPattern type, ECombatCharacterType targetType, const int num, const int out, const ECombatAttackCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name, const std::string description)
     : mType(type), mAttackTargetType(targetType), mNum(num), mOut(out), mCategory(category), mDamagePercent(damagePercent), mConsecPenaltyPercent(consecPenalty), mCooldownAmount(cooldownAmount), mName(name)
-{
-    mDescription = name + ": " + description;
-}
+    { mDescription = name + ": " + description; }
 
 Attack::Attack(const ECombatActionGridPattern type, ECombatCharacterType targetType, const int num, const int out, const ECombatAttackCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name)
     : mType(type), mAttackTargetType(targetType), mNum(num), mOut(out), mCategory(category), mDamagePercent(damagePercent), mConsecPenaltyPercent(consecPenalty), mCooldownAmount(cooldownAmount), mName(name)
-{
-    mDescription = name + ": " + returnDescriptionOfGridPattern(type, num, out);
-}
+    { mDescription = name + ": " + returnDescriptionOfGridPattern(type, num, out); }
 
 Attack::Attack(const ECombatActionGridPattern type, ECombatCharacterType targetType, const ECombatAttackCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name, const std::string description)
     : mType(type), mAttackTargetType(targetType), mCategory(category), mDamagePercent(damagePercent), mConsecPenaltyPercent(consecPenalty), mCooldownAmount(cooldownAmount), mName(name)
-{
-    mDescription = name + ": " + description;
-}
+    { mDescription = name + ": " + description; }
 
 Attack::Attack(const ECombatActionGridPattern type, ECombatCharacterType targetType, const ECombatAttackCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name)
     : mType(type), mAttackTargetType(targetType), mCategory(category), mDamagePercent(damagePercent), mConsecPenaltyPercent(consecPenalty), mCooldownAmount(cooldownAmount), mName(name)
-{
-    mDescription = name + ": " + returnDescriptionOfGridPattern(type, -1, -1);
-}
+    { mDescription = name + ": " + returnDescriptionOfGridPattern(type, -1, -1); }
 
 int Attack::getConsecUses() const { return mCurConsecUses; }
 

@@ -6,7 +6,7 @@
 
 struct MiniGameWorldData
 {
-    std::vector <MiniGameWorld*>	mpMiniGameWorlds;
+    std::vector <MiniGameWorld*>	mvpMiniGameWorlds;
     int                             mCurWorldNumber = 0;
     int								mCurLevelNumber = 0;
     int                             mCurStageNumber = 0;
@@ -22,7 +22,7 @@ struct MiniGameWorldData
 
     void resetStage();
 
-    void setNextLevel(int worldNumber, int levelNumber, int stageNumber);
+    void setNextLevel(const int worldNumber, const int levelNumber, const int stageNumber);
 
     void goToNextLevel();
 

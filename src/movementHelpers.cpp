@@ -2,7 +2,7 @@
 
 MovementState::MovementState(PositionData& pos, AttemptMove& move) : mPositionData(pos), mAttemptMove(move) { ; }
 
-void MovementState::tickUpdate(bool moveHorizontal) 
+void MovementState::tickUpdate(const bool moveHorizontal) 
 {
 	mFramesInState++;
 	calcMove(moveHorizontal);
@@ -20,14 +20,13 @@ void MovementState::printState()
 }
 
 
-bool PositionData::inGroundCharacteristics(EEntityCharacteristicsTypes type) const { return (std::find(mCurGroundCharacteristics.begin(), mCurGroundCharacteristics.end(), type) != mCurGroundCharacteristics.end()); }
+bool PositionData::inGroundCharacteristics(const EEntityCharacteristicsTypes type) const { return (std::find(mvCurGroundCharacteristics.begin(), mvCurGroundCharacteristics.end(), type) != mvCurGroundCharacteristics.end()); }
 
 
 
-void MovementData::setUp(const std::vector<EEntityMovements>& movementCodes,  const EEntityMovements& curMovementCode, const int& movementCodeInterval, 
-						 const ECharacterModes& curCharacterMode)
+void MovementData::setUp(const std::vector<EEntityMovements>& vMovementCodes,  const EEntityMovements& curMovementCode, const int& movementCodeInterval, const ECharacterModes& curCharacterMode)
 {
-	mMovementCodes = movementCodes;
+	mvMovementCodes = vMovementCodes;
 	mCurMovementCode = curMovementCode;
 	mMovementCodeCountDown = movementCodeInterval;
 	mMovementCodeInterval = movementCodeInterval;
@@ -35,13 +34,13 @@ void MovementData::setUp(const std::vector<EEntityMovements>& movementCodes,  co
 	mCharacterMode = curCharacterMode;
 }
 
-void MovementData::setCurCharacterMode(ECharacterModes newMode) { mCharacterMode = newMode; }
+void MovementData::setCurCharacterMode(const ECharacterModes newMode) { mCharacterMode = newMode; }
 
 ECharacterModes MovementData::getCharacterMode() const { return mCharacterMode;  }
 
 bool MovementData::updateMovementCodeCountDown(bool onGround)
 {
-	if (mMovementCodes.size() > 1)
+	if (mvMovementCodes.size() > 1)
 	{
 		mMovementCodeCountDown -= 1;
 		if (mMovementCodeCountDown < 0 && onGround)
@@ -59,18 +58,18 @@ void MovementData::updateCurMovementCode()
 {
 	resetMovementCodeCountDown();
 	mCurMovementCodeIndex += 1;
-	if (mCurMovementCodeIndex >= mMovementCodes.size())
+	if (mCurMovementCodeIndex >= mvMovementCodes.size())
 	{
 		mCurMovementCodeIndex = 0;
 	}
-	mCurMovementCode = mMovementCodes[mCurMovementCodeIndex];
+	mCurMovementCode = mvMovementCodes[mCurMovementCodeIndex];
 }
 
-void MovementData::setCurMovementCode(EEntityMovements newCode)
+void MovementData::setCurMovementCode(const EEntityMovements newCode)
 {
-	for (int count = 0; count < mMovementCodes.size(); count++)
+	for (int count = 0; count < mvMovementCodes.size(); count++)
 	{
-		if (mMovementCodes[count] == newCode)
+		if (mvMovementCodes[count] == newCode)
 		{
 			mCurMovementCode = newCode;
 			mCurMovementCodeIndex = count;
@@ -84,7 +83,7 @@ EEntityMovements MovementData::getCurMovementCode() const { return mCurMovementC
 void MovementData::reset()
 {
 	resetMovementCodeCountDown();
-	setCurMovementCode(mMovementCodes[0]);
+	setCurMovementCode(mvMovementCodes[0]);
 }
 
 

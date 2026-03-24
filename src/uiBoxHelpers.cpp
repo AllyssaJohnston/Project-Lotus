@@ -1,5 +1,6 @@
 #include "uiBoxHelpers.h"
 
+std::map<const char*, std::map<int, SDL_Point>> FontSizeChart::mFontChart;
 
 UIBoxData::UIBoxData(EUIBoxValueToDisplay gameStatToDisplay, int combatCharacterIndex, bool showDuringAllCharacters, int attackNum, ECombatAttackCategoryType attackCategory, 
 	EUIBoxType type, std::vector <EMiniGameState>& vMiniGameStateWhenToShowList) : mGameStatToDisplay(gameStatToDisplay), mCombatCharacterIndex(combatCharacterIndex),
@@ -7,59 +8,43 @@ UIBoxData::UIBoxData(EUIBoxValueToDisplay gameStatToDisplay, int combatCharacter
 
 
 
-UIPositionInfo::UIPositionInfo(EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, Hitbox hitbox, Edges margins)
+UIPositionInfo::UIPositionInfo(const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const Hitbox hitbox, const Edges margins)
 	: mPositionAlignH(positionAlignH), mPositionAlignV(positionAlignV), mMaxWidth(hitbox.getWidth()), mMaxHeight(hitbox.getHeight()), mMargins(margins)
 { mPosition = hitbox.getTopLeft() + Vect2(margins.mLeft, margins.mTop) - Vect2(margins.mRight, margins.mBottom); }
 
-UIPositionInfo::UIPositionInfo(EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, int maxWidth, int maxHeight, Edges margins)
+UIPositionInfo::UIPositionInfo(const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const int maxWidth, const int maxHeight, const Edges margins)
 	: mPositionAlignH(positionAlignH), mPositionAlignV(positionAlignV), mMaxWidth(maxWidth), mMaxHeight(maxHeight), mMargins(margins)
 	{ mPosition = Vect2(0, 0); }
 
-UIPositionInfo::UIPositionInfo(int rotation, EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, Hitbox hitbox, Edges margins)
+UIPositionInfo::UIPositionInfo(const int rotation, const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const Hitbox hitbox, const Edges margins)
 	: mRotation(rotation), mPositionAlignH(positionAlignH), mPositionAlignV(positionAlignV), mMaxWidth(hitbox.getWidth()), mMaxHeight(hitbox.getHeight()), mMargins(margins)
 	{ mPosition = hitbox.getTopLeft() + Vect2(margins.mLeft, margins.mTop) - Vect2(margins.mRight, margins.mBottom); }
 
-UIPositionInfo::UIPositionInfo(int rotation, EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, int maxWidth, int maxHeight, Edges margins)
+UIPositionInfo::UIPositionInfo(const int rotation, const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const int maxWidth, const int maxHeight, const  Edges margins)
 	: mRotation(rotation), mPositionAlignH(positionAlignH), mPositionAlignV(positionAlignV), mMaxWidth(maxWidth), mMaxHeight(maxHeight), mMargins(margins) 
 	{ mPosition = Vect2(0, 0); }
 
 
-TextBoxSizeInfo::TextBoxSizeInfo(int standardSize, int highlightSize, int outlineWidth) : mStandardFontSize(standardSize), mHighlightedFontSize(highlightSize), mOutlineWidth(outlineWidth) { ; }
+TextBoxSizeInfo::TextBoxSizeInfo(const int standardSize, const int highlightSize, const int outlineWidth) : mStandardFontSize(standardSize), mHighlightedFontSize(highlightSize), 
+		mOutlineWidth(outlineWidth) { ; }
 
-TextBoxSizeInfo::TextBoxSizeInfo(int standardSize, int highlightSize) :mStandardFontSize(standardSize), mHighlightedFontSize(highlightSize) { ; }
+TextBoxSizeInfo::TextBoxSizeInfo(const int standardSize, const int highlightSize) :mStandardFontSize(standardSize), mHighlightedFontSize(highlightSize) { ; }
 
-TextBoxSizeInfo::TextBoxSizeInfo(int standardSize) : mStandardFontSize(standardSize), mHighlightedFontSize(standardSize) { ; }
+TextBoxSizeInfo::TextBoxSizeInfo(const int standardSize) : mStandardFontSize(standardSize), mHighlightedFontSize(standardSize) { ; }
 
 
-TextBoxColorInfo::TextBoxColorInfo(SDL_Color standardTextColor, SDL_Color highlightedTextColor, SDL_Color standardTextBoxColor, SDL_Color highlightedTextBoxColor, 
-		SDL_Color outlineColor, SDL_Color highlightedOutlineColor)
+TextBoxColorInfo::TextBoxColorInfo(const SDL_Color standardTextColor, const SDL_Color highlightedTextColor, const SDL_Color standardTextBoxColor, const SDL_Color highlightedTextBoxColor,
+		const SDL_Color outlineColor, const SDL_Color highlightedOutlineColor)
 		: mStandardTextColor(standardTextColor), mHighlightedTextColor(highlightedTextColor), mStandardTextBoxColor(standardTextBoxColor), mHighlightedTextBoxColor(highlightedTextBoxColor),
-		mOutlineColor(outlineColor), mHighlightedOutlineColor(highlightedOutlineColor) 
-{ 
-	mDisabledOutlineColor = StyleManager::black;
-	mDisabledTextBoxColor = StyleManager::slate;
-	mHighlightedDisabledTextBoxColor = StyleManager::darkSlate;
-	mDisabledTextColor = StyleManager::black;
-}
+		mOutlineColor(outlineColor), mHighlightedOutlineColor(highlightedOutlineColor) {; }
 
 TextBoxColorInfo::TextBoxColorInfo(SDL_Color standardTextColor, SDL_Color standardTextBoxColor) : mStandardTextColor(standardTextColor), mHighlightedTextColor(standardTextColor), 
-	mStandardTextBoxColor(standardTextBoxColor), mHighlightedTextBoxColor(standardTextBoxColor) 
-{ 
-	mDisabledOutlineColor = StyleManager::clear;
-	mDisabledTextBoxColor = StyleManager::clear;
-	mHighlightedDisabledTextBoxColor = StyleManager::clear;
-	mDisabledTextColor = StyleManager::clear;
-}
+	mStandardTextBoxColor(standardTextBoxColor), mHighlightedTextBoxColor(standardTextBoxColor), mDisabledOutlineColor(StyleManager::clear), mDisabledTextBoxColor(StyleManager::clear),
+	mHighlightedDisabledTextBoxColor(StyleManager::clear), mDisabledTextColor(StyleManager::clear) { ; }
 
-TextBoxColorInfo::TextBoxColorInfo(SDL_Color standardTextColor) : mStandardTextColor(standardTextColor), mHighlightedTextColor(standardTextColor)
-{
-	mStandardTextBoxColor				= StyleManager::clear;
-	mHighlightedTextBoxColor			= StyleManager::clear;
-	mDisabledOutlineColor				= StyleManager::clear;
-	mDisabledTextBoxColor				= StyleManager::clear;
-	mHighlightedDisabledTextBoxColor	= StyleManager::clear;
-	mDisabledTextColor					= StyleManager::clear;
-}
+TextBoxColorInfo::TextBoxColorInfo(SDL_Color standardTextColor) : mStandardTextColor(standardTextColor), mHighlightedTextColor(standardTextColor), mStandardTextBoxColor(StyleManager::clear),
+		mHighlightedTextBoxColor(StyleManager::clear), mDisabledOutlineColor(StyleManager::clear), mDisabledTextBoxColor(StyleManager::clear), 
+		mHighlightedDisabledTextBoxColor(StyleManager::clear), mDisabledTextColor(StyleManager::clear) { ; }
 
 
 

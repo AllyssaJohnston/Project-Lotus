@@ -51,9 +51,9 @@ TextBox::~TextBox()
 	mvpCurLineHitboxes = nullptr;	
 }
 
-void TextBox::setUp(SDL_Renderer* pRenderer, FontSizeChart& fontSizeChart) 
+void TextBox::setUp(SDL_Renderer* pRenderer) 
 {
-	mMaxFontSizeGivenText = calcMaxFontSizeGivenText(fontSizeChart);
+	mMaxFontSizeGivenText = calcMaxFontSizeGivenText();
 	if (DEBUG && mHighlightedFontSize > mMaxFontSizeGivenText && !mSetUp)
 	{
 		std::cout << "Font size too big: " + mMessage + "\n max size: " + std::to_string(mMaxFontSizeGivenText) + " requested size: " + std::to_string(mHighlightedFontSize) << "\n";
@@ -64,7 +64,7 @@ void TextBox::setUp(SDL_Renderer* pRenderer, FontSizeChart& fontSizeChart)
 		mStandardFontSize = std::min(mStandardFontSize, mMaxFontSizeGivenText);
 	}
 
-	updateTextLines(mMessage, fontSizeChart);
+	updateTextLines(mMessage);
 	setTexture(pRenderer);
 	updateHitboxes();
 	if (!mSetUp)
@@ -75,15 +75,15 @@ void TextBox::setUp(SDL_Renderer* pRenderer, FontSizeChart& fontSizeChart)
 	}
 }
 
-void TextBox::updateTextScaling(const float textScaling, FontSizeChart& fontSizeChart, SDL_Renderer* pRenderer)
+void TextBox::updateTextScaling(const float textScaling, SDL_Renderer* pRenderer)
 {
 	// attempt to increase text size by using font size chart
 	// if fail, go to max possible text size that will fit
-	std::map<int, SDL_Point>& fontChart = fontSizeChart.mFontChart[mvFontFile];
-	SDL_assert(mOrgStandardFontSize >= fontSizeChart.mMinFontSize && mOrgStandardFontSize <= fontSizeChart.mMaxFontSize);
+	std::map<int, SDL_Point>& fontChart = FontSizeChart::mFontChart[mvFontFile];
+	SDL_assert(mOrgStandardFontSize >= FontSizeChart::mMinFontSize && mOrgStandardFontSize <= FontSizeChart::mMaxFontSize);
 	int goalStandardFontSizeX = (int)(fontChart[mOrgStandardFontSize].x * textScaling);
 	int goalStandardFontSizeY = (int)(fontChart[mOrgStandardFontSize].y * textScaling);
-	SDL_assert(mOrgHighlightedFontSize >= fontSizeChart.mMinFontSize && mOrgHighlightedFontSize <= fontSizeChart.mMaxFontSize);
+	SDL_assert(mOrgHighlightedFontSize >= FontSizeChart::mMinFontSize && mOrgHighlightedFontSize <= FontSizeChart::mMaxFontSize);
 	int goalHighlightedFontSizeX = (int)(fontChart[mOrgHighlightedFontSize].x * textScaling);
 	int goalHighlightedFontSizeY = (int)(fontChart[mOrgHighlightedFontSize].y * textScaling);
 
@@ -110,17 +110,17 @@ void TextBox::updateTextScaling(const float textScaling, FontSizeChart& fontSize
 }
 
 // update the message, update the hitboxes, and shrink size down to max if needed
-void TextBox::updateMessage(SDL_Renderer* pRenderer, FontSizeChart& fontSizeChart, const std::string textMessage)
+void TextBox::updateMessage(SDL_Renderer* pRenderer, const std::string textMessage)
 {
 	mMessage = textMessage;
-	setUp(pRenderer, fontSizeChart);
+	setUp(pRenderer);
 }
 
-void TextBox::updateTextLines(const std::string text, FontSizeChart& fontSizeChart)
+void TextBox::updateTextLines(const std::string text)
 {
 	int curFontSize = getIsHighlighted() ? mHighlightedFontSize : mStandardFontSize;
-	SDL_assert(curFontSize >= fontSizeChart.mMinFontSize && curFontSize <= fontSizeChart.mMaxFontSize);
-	int numCharsPerLine = mMaxWidth / fontSizeChart.mFontChart[mvFontFile][curFontSize].x;
+	SDL_assert(curFontSize >= FontSizeChart::mMinFontSize && curFontSize <= FontSizeChart::mMaxFontSize);
+	int numCharsPerLine = mMaxWidth / FontSizeChart::mFontChart[mvFontFile][curFontSize].x;
 	SDL_assert(numCharsPerLine > 0);
 	mvTextLines = tokenizeByStringLength(text, numCharsPerLine);
 }
@@ -434,11 +434,11 @@ void TextBox::changeState(ETextBoxState state)
 	mState = state;
 }
 
-int TextBox::calcMaxFontSizeGivenText(FontSizeChart& fontSizeChart) const
+int TextBox::calcMaxFontSizeGivenText() const
 {
 	int totalChars = (int)mMessage.length();
-	int maxFontSizeGivenText = fontSizeChart.mMinFontSize;
-	const std::map<int, SDL_Point>& fontChart = fontSizeChart.mFontChart[mvFontFile];
+	int maxFontSizeGivenText = FontSizeChart::mMinFontSize;
+	const std::map<int, SDL_Point>& fontChart = FontSizeChart::mFontChart[mvFontFile];
 	for (std::map<int, SDL_Point>::const_iterator iter = fontChart.begin(); iter != fontChart.end(); ++iter)
 	{
 		int curFontWidth = iter->second.x;
@@ -583,10 +583,10 @@ void HealthBox::updatePosFromBlockSpace(const Hitbox& blockSpace)
 
 void HealthBox::updateRatio(float curRatio) { mHealthLeftBox.mpCurHitbox->setWidth((int)std::max(mMaxWidth * curRatio, 1.0f)); }
 
-void HealthBox::updateMessage(SDL_Renderer* pRenderer, FontSizeChart& fontSizeChart, const std::string updatedMessage, float curRatio)
+void HealthBox::updateMessage(SDL_Renderer* pRenderer, const std::string updatedMessage, float curRatio)
 {
 	bool haveSetUp = mHealthText.mSetUp;
-	mHealthText.updateMessage(pRenderer, fontSizeChart, updatedMessage);
+	mHealthText.updateMessage(pRenderer, updatedMessage);
 	updateRatio(curRatio);
 	if (!haveSetUp)
 	{

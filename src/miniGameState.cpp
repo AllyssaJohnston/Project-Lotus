@@ -2,9 +2,9 @@
 
 MiniGameState::MiniGameState(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData) : mKeyboardData(keyboardData), mData(data), mWorldData(worldData) {}
 
-void MiniGameState::useInput(EMiniGameState curStateEnum, ScreenObject& screenObject) 
+void MiniGameState::useInput(const EMiniGameState curStateEnum, const ScreenObject& screenObject) 
 {
-	if (mKeyboardData.mKeyState[int(EKeyboardInput_P)] == true)
+	if (mKeyboardData.mKeyState[int(EKeyboardInput_P)])
 	{
 		if (!mWorldData.onLastStage() or mWorldData.onLastStage() and (mWorldData.getLevel()->mNextLevelData.mType == ELevelType_MINI_GAME))
 		{
@@ -27,14 +27,14 @@ void MiniGameState::useInput(EMiniGameState curStateEnum, ScreenObject& screenOb
 		Vect2 pos((int)(x / screenObject.mGameScreenToGameLevelChunkRatio), (int)(y / screenObject.mGameScreenToGameLevelChunkRatio));
 		
 		highlightTile(pos);
-		if (mKeyboardData.mKeyState[int(EKeyboardInput_MOUSE_LEFT)] == true)
+		if (mKeyboardData.mKeyState[int(EKeyboardInput_MOUSE_LEFT)])
 		{
 			selectTile(pos);
 		}
 	}
 };
 
-void MiniGameState::highlightTile(Vect2 pos)
+void MiniGameState::highlightTile(const Vect2& pos)
 {
 	Grid& grid = mWorldData.getStage()->mGrid;
 	grid.setMouseTileMode(ECombatTileMode_NOT_SELECTED);
@@ -46,13 +46,14 @@ void MiniGameState::highlightTile(Vect2 pos)
 		{
 			pMouseTile->setMode(ECombatTileMode_HIGHLIGHTED);
 		}
+		pMouseTile = nullptr;
 	}
 }
 
 
 MiniGamePlayerWaitForMoveInput::MiniGamePlayerWaitForMoveInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData) : MiniGameState(keyboardData, data, worldData){;}
 
-void MiniGamePlayerWaitForMoveInput::selectTile(const Vect2 pos)
+void MiniGamePlayerWaitForMoveInput::selectTile(const Vect2& pos)
 {
 	Grid& grid = mWorldData.getStage()->mGrid;
 	grid.setMouseTile(pos.getX(), pos.getY());
@@ -61,6 +62,7 @@ void MiniGamePlayerWaitForMoveInput::selectTile(const Vect2 pos)
 	{
 		pMouseTile->setMode(ECombatTileMode_SELECTED);
 		moveToTile(*pMouseTile);
+		pMouseTile = nullptr;
 	}
 }
 
@@ -99,7 +101,7 @@ void MiniGamePlayerMoveCharacter::postTick()
 
 MiniGamePlayerWaitForActionInput::MiniGamePlayerWaitForActionInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData) : MiniGameState(keyboardData, data, worldData){;}
 
-void MiniGamePlayerWaitForActionInput::postTick(EMiniGameState nextStateEnum)
+void MiniGamePlayerWaitForActionInput::postTick(const EMiniGameState nextStateEnum)
 {
 	if (nextStateEnum == EMiniGameState_BUFFER)
 	{
@@ -142,7 +144,7 @@ void MiniGamePlayerWaitForAttackOptionInput::postTick(Attack& attack)
 
 MiniGamePlayerWaitForAttackDirectionInput::MiniGamePlayerWaitForAttackDirectionInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData) : MiniGameState(keyboardData, data, worldData){;}
 
-void MiniGamePlayerWaitForAttackDirectionInput::postTick(EDirection curAttackDirection)
+void MiniGamePlayerWaitForAttackDirectionInput::postTick(const EDirection curAttackDirection)
 {
 	mData.mCurAttackDirection = curAttackDirection;
 	mData.mNextMiniGameState = EMiniGameState_PLAYER_COMPLETE_ACTION_ATTACK;
@@ -151,16 +153,17 @@ void MiniGamePlayerWaitForAttackDirectionInput::postTick(EDirection curAttackDir
 
 MiniGamePlayerWaitForAttackTileInput::MiniGamePlayerWaitForAttackTileInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData) : MiniGameState(keyboardData, data, worldData) { ; }
 
-void MiniGamePlayerWaitForAttackTileInput::selectTile(const Vect2 pos)
+void MiniGamePlayerWaitForAttackTileInput::selectTile(const Vect2& pos)
 {
 	Grid& grid = mWorldData.getStage()->mGrid;
 	grid.setMouseTile(pos.getX(), pos.getY());
 	Tile* pMouseTile = grid.getMouseTile();
-	if (pMouseTile != nullptr && tileInAttackRange(*mData.mpCurAttack, mData.mCurAttackDirection, mWorldData.getStage()->mGrid, pMouseTile, mData.getCharacter()->mCombatMovementManager.getCurTile()))
+	if (pMouseTile != nullptr && tileInAttackRange(*mData.mpCurAttack, mData.mCurAttackDirection, grid, pMouseTile, mData.getCharacter()->mCombatMovementManager.getCurTile()))
 	{
 		pMouseTile->setMode(ECombatTileMode_SELECTED);
-		mData.mpTilesToAttack = { pMouseTile };
+		mData.mvpTilesToAttack = { pMouseTile };
 		postTick();
+		pMouseTile = nullptr;
 	}
 }
 
@@ -202,29 +205,29 @@ void MiniGamePlayerCompleteActionAttack::attackTiles()
 	}
 	else
 	{
-		Grid& grid = mWorldData.getStage()->mGrid;
-		std::vector <Tile* > pTilesToAttack;
+		const Grid& grid = mWorldData.getStage()->mGrid;
+		std::vector <Tile* > vpTilesToAttack;
 		if (mData.mpCurAttack->mType == ECombatActionGridPattern_WHOLE_GRID)
 		{
-			pTilesToAttack = grid.mpTiles;
+			vpTilesToAttack = grid.mvpTiles;
 		}
-		else if (mData.mpTilesToAttack.size() > 0)
+		else if (mData.mvpTilesToAttack.size() > 0)
 		{
-			pTilesToAttack = mData.mpTilesToAttack;
+			vpTilesToAttack = mData.mvpTilesToAttack;
 		}
 		else
 		{
-			std::vector <TileCoords> tileCoords = returnTileCoords(*mData.getCharacter()->mCombatMovementManager.getCurTile(), mData.mpCurAttack->mType, mData.mpCurAttack->mNum, mData.mpCurAttack->mOut, mData.mCurAttackDirection);
-			for (const TileCoords& curCoords : tileCoords)
+			const std::vector <TileCoords> vTileCoords = returnTileCoords(*mData.getCharacter()->mCombatMovementManager.getCurTile(), mData.mpCurAttack->mType, mData.mpCurAttack->mNum, mData.mpCurAttack->mOut, mData.mCurAttackDirection);
+			for (const TileCoords& curCoords : vTileCoords)
 			{
 				Tile* pTile = grid.findTile(curCoords);
 				if (pTile != nullptr)
 				{
-					pTilesToAttack.push_back(pTile);
+					vpTilesToAttack.push_back(pTile);
 				}
 			}
 		}
-		combatManager.attackMultipleTiles(*mData.getCharacter(), pTilesToAttack, *mData.mpCurAttack);
+		combatManager.attackMultipleTiles(*mData.getCharacter(), vpTilesToAttack, *mData.mpCurAttack);
 	}
 	postTick();
 }
@@ -292,21 +295,21 @@ void MiniGameEnemyMoveCharacter::tick()
 
 void MiniGameEnemyMoveCharacter::decideTileToMoveTo()
 {
-	MiniGameStage*	 pCurStage		= mWorldData.getStage();
-	Grid&			 grid			= pCurStage->mGrid;
-	CombatManager&   combatManager	= pCurStage->mCombatManager;
-	CombatCharacter& curEnemy		= *mData.getCharacter();
-	Tile&			 curEnemyTile	= *curEnemy.mCombatMovementManager.getCurTile();
+	MiniGameStage*			pCurStage		= mWorldData.getStage();
+	const Grid&				grid			= pCurStage->mGrid;
+	const CombatManager&	combatManager	= pCurStage->mCombatManager;
+	CombatCharacter&		curEnemy		= *mData.getCharacter();
+	Tile&					curEnemyTile	= *curEnemy.mCombatMovementManager.getCurTile();
 	mData.mTicks = 0;
 
 	// get all tiles that enemy can actually move to
-	std::vector <Tile*> pAllPossibleMoveTiles;
+	std::vector <Tile*> vpAllPossibleMoveTiles;
 	for (TileCoords& curTileCoords : curEnemy.mCombatMovementManager.getMoveTileCoords())
 	{
 		Tile* pCurTile = grid.findTile(curTileCoords);
 		if (pCurTile != nullptr && isPlayableTile(*pCurTile) && !combatManager.characterOnTile(*pCurTile))
 		{
-			pAllPossibleMoveTiles.push_back(pCurTile);
+			vpAllPossibleMoveTiles.push_back(pCurTile);
 		}
 	}
 
@@ -314,13 +317,13 @@ void MiniGameEnemyMoveCharacter::decideTileToMoveTo()
 	int maxNumberOfCharactersCanAttack = 0;
 	float minDistanceFromPlayer = FLT_MAX;
 	Tile* pBestTileToMoveTo = nullptr;
-	for (Tile* pMoveTile : pAllPossibleMoveTiles)
+	for (Tile* pMoveTile : vpAllPossibleMoveTiles)
 	{
-		std::vector<Tile*> playerTiles = returnTilesFromAttacksWithPlayersOnThem(mWorldData, pMoveTile, curEnemy.mCombatMovementManager.getAttacks(), EDirection_ALL);
-		int curNumCharactersCanAttack = (int)playerTiles.size();
-		for (Tile* pPlayerTile : playerTiles)
+		std::vector<Tile*> vpPlayerTiles = returnTilesFromAttacksWithPlayersOnThem(mWorldData, pMoveTile, curEnemy.mCombatMovementManager.getAttacks(), EDirection_ALL);
+		int curNumCharactersCanAttack = (int)vpPlayerTiles.size();
+		for (Tile* pPlayerTile : vpPlayerTiles)
 		{
-			float curDistance = getDistanceBetweenTiles(*pMoveTile, *pPlayerTile);
+			const float curDistance = getDistanceBetweenTiles(*pMoveTile, *pPlayerTile);
 			if (curNumCharactersCanAttack > maxNumberOfCharactersCanAttack)
 			{
 				// can attack more things
@@ -349,9 +352,9 @@ void MiniGameEnemyMoveCharacter::decideTileToMoveTo()
 	Tile* pCurTileToMoveTo = &curEnemyTile;
 	for (CombatCharacter* pCurCharacter : combatManager.getCurAlivePlayers())
 	{
-		for (Tile* pCurTile : pAllPossibleMoveTiles)
+		for (Tile* pCurTile : vpAllPossibleMoveTiles)
 		{
-			float distance = getDistanceBetweenTiles(*pCurTile, *pCurCharacter->mCombatMovementManager.getCurTile());
+			const float distance = getDistanceBetweenTiles(*pCurTile, *pCurCharacter->mCombatMovementManager.getCurTile());
 			if (distance < minDistanceFromPlayer)
 			{
 				minDistanceFromPlayer = distance;
@@ -364,7 +367,7 @@ void MiniGameEnemyMoveCharacter::decideTileToMoveTo()
 
 void MiniGameEnemyMoveCharacter::postTick()
 {
-	mData.mNextMiniGameState	= EMiniGameState_ENEMY_TAKE_ACTION;
+	mData.mNextMiniGameState = EMiniGameState_ENEMY_TAKE_ACTION;
 	mData.mpTileLastMovedTo = mData.mpTileToMoveTo;
 	mData.mpTileToMoveTo = nullptr;
 }
@@ -407,9 +410,9 @@ void MiniGameEnemyTakeAction::tick()
 
 bool MiniGameEnemyTakeAction::shouldAttack()
 {
-	Grid& grid				= mWorldData.getStage()->mGrid;
+	const Grid& grid		= mWorldData.getStage()->mGrid;
 	Attack* pBestAttack		= nullptr;
-	std::vector<Tile*> pBestTilesToAttack;
+	std::vector<Tile*> vpBestTilesToAttack;
 	float maxDamageOutput	= -1.0f;
 	EDirection attackDir	= EDirection_NONE;
 
@@ -422,23 +425,22 @@ bool MiniGameEnemyTakeAction::shouldAttack()
 			continue;
 		}
 		Tile* pTile = nullptr;
-		std::vector <Tile*> pTilesToAttackWithCharacters;
+		std::vector <Tile*> vpTilesToAttackWithCharacters;
 		EDirection curBestDirection = EDirection_INVALID;
-		CombatCharacter* pCharacterWithLowestHealth = nullptr;
 		
 		switch (attack.mNumTilesToAttack)
 		{
 		case ECombatNumTilesToAttack_ALL:
 			curBestDirection = EDirection_ALL;
-			pTilesToAttackWithCharacters = returnTilesFromAttackWithPlayersOnThem(mWorldData, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
+			vpTilesToAttackWithCharacters = returnTilesFromAttackWithPlayersOnThem(mWorldData, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
 			break;
 		case ECombatNumTilesToAttack_DIRECTION:
 			for (int i = 0; i < 4; i++)
 			{
-				std::vector <Tile*> pCurDirectionalTilesToAttackWithCharacters = returnTilesFromAttackWithPlayersOnThem(mWorldData, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, (EDirection)i);
-				if (pCurDirectionalTilesToAttackWithCharacters.size() > pTilesToAttackWithCharacters.size())
+				const std::vector <Tile*> vpCurDirectionalTilesToAttackWithCharacters = returnTilesFromAttackWithPlayersOnThem(mWorldData, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, (EDirection)i);
+				if (vpCurDirectionalTilesToAttackWithCharacters.size() > vpTilesToAttackWithCharacters.size())
 				{
-					pTilesToAttackWithCharacters = pCurDirectionalTilesToAttackWithCharacters;
+					vpTilesToAttackWithCharacters = vpCurDirectionalTilesToAttackWithCharacters;
 					curBestDirection = (EDirection)i;
 				}
 			}
@@ -448,7 +450,7 @@ bool MiniGameEnemyTakeAction::shouldAttack()
 			pTile = returnTileFromAttackWithLowestHealthPlayer(mWorldData, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
 			if (pTile != nullptr)
 			{
-				pTilesToAttackWithCharacters = { pTile };
+				vpTilesToAttackWithCharacters = { pTile };
 			}
 			pTile = nullptr;
 			break;
@@ -456,36 +458,36 @@ bool MiniGameEnemyTakeAction::shouldAttack()
 			SDL_assert(false);
 		}
 
-		float damageOutput = pTilesToAttackWithCharacters.size() * getDamageOutput(attack, mData.getCharacter()->getCurDamage());
-		if (damageOutput > maxDamageOutput && (pTilesToAttackWithCharacters.size() != 0) && !(attack.mCategory == ECombatAttackCategoryType_ATTACK && ((int)damageOutput) == 0))
+		const float damageOutput = (int)vpTilesToAttackWithCharacters.size() * getDamageOutput(attack, mData.getCharacter()->getCurDamage());
+		if (damageOutput > maxDamageOutput && ((int)vpTilesToAttackWithCharacters.size() != 0) && !(attack.mCategory == ECombatAttackCategoryType_ATTACK && ((int)damageOutput) == 0))
 		{
 			maxDamageOutput		= damageOutput;
-			pBestTilesToAttack	= pTilesToAttackWithCharacters;
+			vpBestTilesToAttack = vpTilesToAttackWithCharacters;
 			pBestAttack			= &attack;
 			attackDir			= curBestDirection;
 		}
-		pTilesToAttackWithCharacters.clear();
+		vpTilesToAttackWithCharacters.clear();
 	}
 	
 
-	if (pBestTilesToAttack.size() == 0)
+	if (vpBestTilesToAttack.size() == 0)
 	{
 		return false;
 	}
 
 	mData.mpCurAttack			= pBestAttack;
-	mData.mpTilesToAttack		= pBestTilesToAttack;
+	mData.mvpTilesToAttack		= vpBestTilesToAttack;
 	mData.mCurAttackDirection	= attackDir;
 	pBestAttack = nullptr;
-	pBestTilesToAttack.clear();
+	vpBestTilesToAttack.clear();
 	return true;
 }
 
 bool MiniGameEnemyTakeAction::shouldDefend()
 {
 	MiniGameStage* pStage = mWorldData.getStage();
-	Grid& grid = pStage->mGrid;
-	CombatManager& combatManager = pStage->mCombatManager;
+	const Grid& grid = pStage->mGrid;
+	const CombatManager& combatManager = pStage->mCombatManager;
 	Tile* pCurTile = mData.getCharacter()->mCombatMovementManager.getCurTile();
 
 	for (CombatCharacter* pCharacter : combatManager.getCurAlivePlayers())
@@ -515,7 +517,7 @@ bool MiniGameEnemyTakeAction::shouldDefend()
 // can only heal if heal amount is greater than zero
 bool MiniGameEnemyTakeAction::shouldHeal() { return mData.getCharacter()->getHealAmount() > 0 && mData.getCharacter()->returnIsLowHealth(); }
 
-void MiniGameEnemyTakeAction::performAttack() { mWorldData.getStage()->mCombatManager.attackMultipleTiles(*mData.getCharacter(), mData.mpTilesToAttack, *mData.mpCurAttack); }
+void MiniGameEnemyTakeAction::performAttack() { mWorldData.getStage()->mCombatManager.attackMultipleTiles(*mData.getCharacter(), mData.mvpTilesToAttack, *mData.mpCurAttack); }
 
 void MiniGameEnemyTakeAction::postTick()
 {
@@ -571,14 +573,14 @@ void MiniGameBuffer::postTick()
 	mData.mDefended = false;
 
 	mData.mpCurAttack = nullptr;
-	mData.mpTilesToAttack.clear();
+	mData.mvpTilesToAttack.clear();
 	mData.mpTargetCharacter = nullptr;
 	mData.mCurAttackDirection = EDirection_NONE;
 
 	// check if game is over
-	MiniGameLevel& level = *mWorldData.getLevel();
+	const MiniGameLevel& level = *mWorldData.getLevel();
 	MiniGameStage& stage = *mWorldData.getStage();
-	GameOverStats stats = stage.mCombatManager.getGameOverStats();
+	const GameOverStats& stats = stage.mCombatManager.getGameOverStats();
 	if (stats.mGameOver)
 	{
 		if (!stats.mWonGame)
@@ -597,6 +599,7 @@ void MiniGameBuffer::postTick()
 				mData.mNextMiniGameState = EMiniGameState_EXIT;
 			}
 		}
+		stage.mCombatManager.resetStats();
 	}
 	else 
 	{
@@ -612,5 +615,3 @@ void MiniGameBuffer::postTick()
 MiniGameBuildNextLevel::MiniGameBuildNextLevel(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData) : MiniGameState(keyboardData, data, worldData) { ; }
 
 MiniGameExit::MiniGameExit(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData) : MiniGameState(keyboardData, data, worldData) { ; }
-
-

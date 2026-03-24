@@ -6,6 +6,6 @@ class WalkingState : public MovementState
 	MovementData& mMovementData;
 public:
 	WalkingState(PositionData&, MovementData&, AttemptMove&);
-	void calcMove(bool moveHorizontal);
+	void calcMove(const bool moveHorizontal);
 	void autoMove();
 };

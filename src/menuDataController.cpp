@@ -1,8 +1,8 @@
 #include "menuDataController.h"
 
 MenuDataController::MenuDataController(MenuManager& menuManager, WorldData& worldData, MiniGameStateManagerData& miniGameStateManagerData,
-	MiniGameWorldData& miniWorldData, ScreenObject& screen, FontSizeChart& fontSizeChart, KeyboardData& keyboardData) : mMenuManager(menuManager), mWorldData(worldData), mMiniGameStateManagerData(miniGameStateManagerData),
-	mMiniGameWorldData(miniWorldData), mScreen(screen), mFontSizeChart(fontSizeChart), mKeyboardData(keyboardData) { ; }
+	MiniGameWorldData& miniWorldData, ScreenObject& screen, KeyboardData& keyboardData) : mMenuManager(menuManager), mWorldData(worldData), mMiniGameStateManagerData(miniGameStateManagerData),
+	mMiniGameWorldData(miniWorldData), mScreen(screen), mKeyboardData(keyboardData) { ; }
 
 
 void MenuDataController::getUpdatedMenuBoxes(const EGameState curState, const bool forceUpdate)
@@ -62,7 +62,7 @@ void MenuDataController::getUpdatedMenuBoxes(const EGameState curState, const bo
 
 		if ((pCurTextBox->mMessage != updatedMessage) or !pCurTextBox->mSetUp)
 		{
-			pCurTextBox->updateMessage(pRenderer, mFontSizeChart, updatedMessage);
+			pCurTextBox->updateMessage(pRenderer, updatedMessage);
 			updated = true;
 		}
 	}
@@ -74,7 +74,7 @@ void MenuDataController::getUpdatedMenuBoxes(const EGameState curState, const bo
 		if ((pHealthBox->mHealthText.mMessage != updatedMessage) or !pHealthBox->mHealthText.mSetUp)
 		{
 			float ratio = updateHealthStatBoxCurTextBoxRatio(*pHealthBox);
-			pHealthBox->updateMessage(pRenderer, mFontSizeChart, updatedMessage, ratio);
+			pHealthBox->updateMessage(pRenderer, updatedMessage, ratio);
 			updated = true;
 		}
 		else
@@ -86,7 +86,7 @@ void MenuDataController::getUpdatedMenuBoxes(const EGameState curState, const bo
 
 	if (SettingsManager::lastTextScale != SettingsManager::textScale)
 	{
-		mMenuManager.mpCurMenuPage->updateTextScaling(mFontSizeChart, mScreen.mpRenderer);
+		mMenuManager.mpCurMenuPage->updateTextScaling(mScreen.mpRenderer);
 	}
 
 	if (updated)

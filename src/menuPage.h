@@ -77,7 +77,7 @@ public:
 
 	void setDefaultSelectedBox();
 
-	void updateTextScaling(FontSizeChart& fontSizeChart, SDL_Renderer* pRenderer);
+	void updateTextScaling(SDL_Renderer* pRenderer);
 
 	void adjustBlocks();
 

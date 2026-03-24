@@ -3,45 +3,42 @@
 #include "combatManager.h"
 #include "worldHelpers.h"
 
-class MiniGameStage
+struct MiniGameStage
 {
-public:
-    int mStageNumber;
+    const int mStageNumber;
 
     Grid mGrid;
     CombatManager mCombatManager;
 
 
-    MiniGameStage(int stageNumber);
+    MiniGameStage(const int stageNumber);
 
     void preTick();
 
     void resetStats();
 };
 
-class MiniGameLevel
+struct MiniGameLevel
 {
-public:
-    int mLevelNumber;
+    const int mLevelNumber;
 
-    std::vector<MiniGameStage*> mpStages;
+    std::vector<MiniGameStage*> mvpStages;
 
     // either mini game level or main game level
     LevelData mNextLevelData;
 
-    MiniGameLevel(int levelNumber, LevelData nextLevelData);
+    MiniGameLevel(const int levelNumber, const LevelData nextLevelData);
 
     ~MiniGameLevel();
 };
 
-class MiniGameWorld
+struct MiniGameWorld
 {
-public:
-    int mWorldNumber;
+   const int mWorldNumber;
 
-    std::vector<MiniGameLevel*> mpLevels;
+    std::vector<MiniGameLevel*> mvpLevels;
 
-    MiniGameWorld(int worldNumber);
+    MiniGameWorld(const int worldNumber);
 
     ~MiniGameWorld();
 };

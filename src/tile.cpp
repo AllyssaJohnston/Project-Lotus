@@ -4,12 +4,9 @@ Tile::Tile(const std::string name, int row, int col, const CoordsX1Y1WidthHeight
     : mName(name), mType(preset.mType), mRow(row), mCol(col), mRegularColor(preset.mRegularColor), 
     mCurColor(preset.mRegularColor), mHitbox(coords) { ; }
 
-void Tile::preTick()
-{
-    mLastFrameMode = mCurMode;
-}
+void Tile::preTick() { mLastFrameMode = mCurMode; }
 
-void Tile::setMode(ECombatTileMode newMode) { mCurMode = newMode; }
+void Tile::setMode(const ECombatTileMode newMode) { mCurMode = newMode; }
 
 ECombatTileMode Tile::getLastFrameMode() const { return mLastFrameMode; }
 
@@ -22,7 +19,7 @@ void Tile::setType(const TilePreset& preset)
     mType = preset.mType;
 }
 
-void Tile::setType(ECombatTileType type, const SDL_Color& regularColor) 
+void Tile::setType(const ECombatTileType type, const SDL_Color& regularColor)
 {
     mRegularColor = regularColor;
     mCurColor = regularColor;

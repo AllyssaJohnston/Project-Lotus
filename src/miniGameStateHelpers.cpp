@@ -7,18 +7,18 @@ MiniGameStateData::~MiniGameStateData()
 	mpTargetCharacter = nullptr;
 	mpTileToMoveTo = nullptr;
 	mpTileLastMovedTo = nullptr;
-	for (Tile* pTile : mpTilesToAttack)
+	for (Tile* pTile : mvpTilesToAttack)
 	{
 		pTile = nullptr;
 	}
-	mpTilesToAttack.clear();
+	mvpTilesToAttack.clear();
 }
 
 CombatCharacter* MiniGameStateData::getCharacter() const { return mpCharacter; }
 
 int MiniGameStateData::getCharacterIndex() const { return mCharacterIndex; }
 
-void MiniGameStateData::setCharacter(CombatCharacter* pCharacter, int index)
+void MiniGameStateData::setCharacter(CombatCharacter* pCharacter, const int index)
 {
 	mpCharacter = pCharacter;
 	mCharacterIndex = index;
@@ -29,7 +29,7 @@ void MiniGameStateData::reset()
 	mpCharacter = nullptr;
 	mCharacterIndex = -1;
 	mpTileToMoveTo = nullptr;
-	mpTilesToAttack.clear();
+	mvpTilesToAttack.clear();
 	mpCurAttack = nullptr;
 	mCurAttackDirection = EDirection_INVALID;
 	mGoingToAttack = false;
@@ -46,30 +46,30 @@ void MiniGameStateData::reset()
 
 std::vector <Tile*> returnTilesFromAttackWithPlayersOnThem(const MiniGameWorldData& worldData, const Tile* const pReferenceTile, const Attack& curAttack, EDirection direction)
 {
-	std::vector <Tile*> pTilesWithPlayers;
-	MiniGameStage* pStage = worldData.getStage();
-	Grid& grid = pStage->mGrid;
-	CombatManager& combatManager = pStage->mCombatManager;
+	std::vector <Tile*> vpTilesWithPlayers;
+	MiniGameStage& stage = *worldData.getStage();
+	const Grid& grid = stage.mGrid;
+	const CombatManager& combatManager = stage.mCombatManager;
 
 	if (!curAttack.canUse())
 	{
-		return pTilesWithPlayers;
+		return vpTilesWithPlayers;
 	}
 
 	if (curAttack.mType == ECombatActionGridPattern_WHOLE_GRID)
 	{
 		// just return the tiles with players
-		for (CombatCharacter* pCurCharacterToTest : combatManager.getCurAliveCharacters())
+		for (const CombatCharacter* pCurCharacterToTest : combatManager.getCurAliveCharacters())
 		{
 			if (pCurCharacterToTest->mType == ECombatCharacterType_PLAYER)
 			{
-				pTilesWithPlayers.push_back(pCurCharacterToTest->mCombatMovementManager.getCurTile());
+				vpTilesWithPlayers.push_back(pCurCharacterToTest->mCombatMovementManager.getCurTile());
 			}
 		}
 	}
 	else
 	{
-		for (TileCoords& curTileCoord : returnTileCoords(*pReferenceTile, curAttack.mType, curAttack.mNum, curAttack.mOut, direction))
+		for (const TileCoords& curTileCoord : returnTileCoords(*pReferenceTile, curAttack.mType, curAttack.mNum, curAttack.mOut, direction))
 		{
 			Tile* pCurAttackTile = grid.findTile(curTileCoord);
 			if (pCurAttackTile == nullptr)
@@ -80,20 +80,20 @@ std::vector <Tile*> returnTilesFromAttackWithPlayersOnThem(const MiniGameWorldDa
 			{
 				if (pCurCharacterToTest->mType == ECombatCharacterType_PLAYER && pCurCharacterToTest->mCombatMovementManager.getCurTile() == pCurAttackTile)
 				{
-					pTilesWithPlayers.push_back(pCurAttackTile);
+					vpTilesWithPlayers.push_back(pCurAttackTile);
 				}
 			}
 		}
 	}
-	return pTilesWithPlayers;
+	return vpTilesWithPlayers;
 }
 
 std::vector <Tile*> returnTilesFromAttacksWithPlayersOnThem(const MiniGameWorldData& worldData, const Tile* const pReferenceTile, const std::vector<Attack>& attacks, const EDirection direction)
 {
 	std::vector <Tile*> pTilesWithPlayers;
-	MiniGameStage* pStage = worldData.getStage();
-	Grid& grid = pStage->mGrid;
-	CombatManager& combatManager = pStage->mCombatManager;
+	MiniGameStage& stage = *worldData.getStage();
+	const Grid& grid = stage.mGrid;
+	const CombatManager& combatManager = stage.mCombatManager;
 
 	for (const Attack& curAttack : attacks)
 	{
@@ -115,9 +115,9 @@ std::vector <Tile*> returnTilesFromAttacksWithPlayersOnThem(const MiniGameWorldD
 Tile* returnTileFromAttackWithLowestHealthPlayer(const MiniGameWorldData& worldData, const Tile* const pReferenceTile, const Attack& curAttack, const EDirection direction)
 {
 	CombatCharacter* pLowestHealthPlayer = nullptr;
-	MiniGameStage* pStage = worldData.getStage();
-	Grid& grid = pStage->mGrid;
-	CombatManager& combatManager = pStage->mCombatManager;
+	MiniGameStage& stage = *worldData.getStage();
+	const Grid& grid = stage.mGrid;
+	const CombatManager& combatManager = stage.mCombatManager;
 
 	if (!curAttack.canUse())
 	{
@@ -137,9 +137,9 @@ Tile* returnTileFromAttackWithLowestHealthPlayer(const MiniGameWorldData& worldD
 	}
 	else
 	{
-		for (TileCoords& curTileCoord : returnTileCoords(*pReferenceTile, curAttack.mType, curAttack.mNum, curAttack.mOut, direction))
+		for (const TileCoords& curTileCoord : returnTileCoords(*pReferenceTile, curAttack.mType, curAttack.mNum, curAttack.mOut, direction))
 		{
-			Tile* pCurAttackTile = grid.findTile(curTileCoord);
+			const Tile* pCurAttackTile = grid.findTile(curTileCoord);
 			if (pCurAttackTile == nullptr)
 			{
 				continue;
@@ -168,7 +168,7 @@ bool tileInAttackRange(const Attack& attack, const EDirection attackDirection, c
 	{
 		return true;
 	}
-	for (TileCoords& coords : returnTileCoords(*pTileToAttackFrom, attack.mType, attack.mNum, attack.mOut, (attack.mNumTilesToAttack == ECombatNumTilesToAttack_DIRECTION ? attackDirection : EDirection_ALL)))
+	for (const TileCoords& coords : returnTileCoords(*pTileToAttackFrom, attack.mType, attack.mNum, attack.mOut, (attack.mNumTilesToAttack == ECombatNumTilesToAttack_DIRECTION ? attackDirection : EDirection_ALL)))
 	{
 		Tile* pTile = grid.findTile(coords);
 		if (pTile != nullptr && pTile == pGivenTile)
@@ -185,7 +185,7 @@ std::vector <Tile*> returnTilesWithoutCharacters(const CombatManager& combatMana
 	std::vector <Tile*> pTilesWithoutCharacters = listOfTiles;
 	for (int countTile = (int)pTilesWithoutCharacters.size() - 1; countTile > -1; countTile--)
 	{
-		Tile* pCurTile = pTilesWithoutCharacters[countTile];
+		const Tile* pCurTile = pTilesWithoutCharacters[countTile];
 		for (CombatCharacter* pCurCharacter : combatManager.getCurAliveCharacters())
 		{
 			if (pCurCharacter->mCombatMovementManager.getCurTile() == pCurTile)
@@ -208,13 +208,13 @@ std::string getCharacterChangesString(const CombatManager& combatManager, const 
 		const CombatCharacter* pCharacter = pCurAliveCharacters[i];
 		const CombatCharacter& preTickCharacter = preTickCharacters[i];
 
-		int curHealth = pCharacter->getCurHealth();
-		int prevHealth = preTickCharacter.getCurHealth();
+		const int curHealth = pCharacter->getCurHealth();
+		const int prevHealth = preTickCharacter.getCurHealth();
 		if (pCharacter->isAlive() && preTickCharacter.isAlive())
 		{
 			
-			int curDefense = pCharacter->getCurDefense();
-			int prevDefense = preTickCharacter.getCurDefense();
+			const int curDefense = pCharacter->getCurDefense();
+			const int prevDefense = preTickCharacter.getCurDefense();
 			if (curHealth > prevHealth) // healed
 			{
 				curLine += pCharacter->mName + " healed " + std::to_string(curHealth - prevHealth) + " ";
@@ -239,8 +239,8 @@ std::string getCharacterChangesString(const CombatManager& combatManager, const 
 				curLine += pCharacter->mName + " gained " + std::to_string(curDefense - prevDefense) + " defense ";
 			}
 
-			int prevHealthModifier = preTickCharacter.getCurHealthModifier();
-			int curHealthModifier = pCharacter->getCurHealthModifier();
+			const int prevHealthModifier = preTickCharacter.getCurHealthModifier();
+			const int curHealthModifier = pCharacter->getCurHealthModifier();
 			if (curHealthModifier < 0 && curHealthModifier != prevHealthModifier)
 			{
 				curLine += pCharacter->mName + "'s is healing " + std::to_string(curHealthModifier) + " each turn";
@@ -250,10 +250,10 @@ std::string getCharacterChangesString(const CombatManager& combatManager, const 
 				curLine += pCharacter->mName + "'s is posioned " + std::to_string(curHealthModifier) + " each turn";
 			}
 
-			int baseHealthCapacity = pCharacter->getBaseHealthCapacity();
-			int prevBaseHealthCapacity = preTickCharacter.getBaseHealthCapacity();
-			int curHealthCapacity = pCharacter->getCurHealthCapacity();
-			int prevCurHealthCapacity = preTickCharacter.getBaseHealthCapacity();
+			const int baseHealthCapacity = pCharacter->getBaseHealthCapacity();
+			const int prevBaseHealthCapacity = preTickCharacter.getBaseHealthCapacity();
+			const int curHealthCapacity = pCharacter->getCurHealthCapacity();
+			const int prevCurHealthCapacity = preTickCharacter.getBaseHealthCapacity();
 			if (baseHealthCapacity < prevBaseHealthCapacity)
 			{
 				curLine += pCharacter->mName + "'s total health capacity permanently dropped to " + std::to_string(baseHealthCapacity) + " ";
@@ -271,10 +271,10 @@ std::string getCharacterChangesString(const CombatManager& combatManager, const 
 				curLine += pCharacter->mName + "'s total health capacity increased to " + std::to_string(curHealthCapacity) + " ";
 			}
 
-			int baseDefenseCapacity = pCharacter->getBaseDefenseCapacity();
-			int prevBaseDefenseCapacity = preTickCharacter.getBaseDefenseCapacity();
-			int curDefenseCapacity = pCharacter->getCurDefenseCapacity();
-			int prevDefenseCapacity = preTickCharacter.getCurDefenseCapacity();
+			const int baseDefenseCapacity = pCharacter->getBaseDefenseCapacity();
+			const int prevBaseDefenseCapacity = preTickCharacter.getBaseDefenseCapacity();
+			const int curDefenseCapacity = pCharacter->getCurDefenseCapacity();
+			const int prevDefenseCapacity = preTickCharacter.getCurDefenseCapacity();
 			if (baseDefenseCapacity < prevBaseDefenseCapacity)
 			{
 				curLine += pCharacter->mName + "'s total defense capacity permanently dropped to " + std::to_string(baseDefenseCapacity) + " ";
@@ -292,10 +292,10 @@ std::string getCharacterChangesString(const CombatManager& combatManager, const 
 				curLine += pCharacter->mName + "'s total defense capacity increased to " + std::to_string(curDefenseCapacity) + " ";
 			}
 
-			int baseDamage = pCharacter->getBaseDamage();
-			int prevBaseDamage = preTickCharacter.getBaseDamage();
-			int curDamage = pCharacter->getCurDamage();
-			int prevCurDamage = preTickCharacter.getCurDamage();
+			const int baseDamage = pCharacter->getBaseDamage();
+			const int prevBaseDamage = preTickCharacter.getBaseDamage();
+			const int curDamage = pCharacter->getCurDamage();
+			const int prevCurDamage = preTickCharacter.getCurDamage();
 			if (baseDamage < prevBaseDamage)
 			{
 				curLine += pCharacter->mName + "'s total attack damage permanently dropped to " + std::to_string(baseDamage) + " ";
@@ -313,8 +313,8 @@ std::string getCharacterChangesString(const CombatManager& combatManager, const 
 				curLine += pCharacter->mName + "'s total attack damage increased to " + std::to_string(curDamage) + " ";
 			}
 
-			int stuns = pCharacter->getStuns();
-			int prevStuns = preTickCharacter.getStuns();
+			const int stuns = pCharacter->getStuns();
+			const int prevStuns = preTickCharacter.getStuns();
 			if (stuns > 0 && prevStuns == 0)
 			{
 				curLine += pCharacter->mName + " lost " + std::to_string(stuns) + (stuns == 1 ? " turn " : " turns ");
@@ -348,7 +348,7 @@ void setUpForBufferState(const MiniGameWorldData& worldData, MiniGameStateData& 
 {
 	CombatManager& combatManager = worldData.getStage()->mCombatManager;
 	combatManager.postTick();
-	int oldIndex = data.getCharacterIndex();
+	const int oldIndex = data.getCharacterIndex();
 	int index = -1;
 	CombatCharacter* pNextCharacter = combatManager.returnNextAliveCharacter(*data.getCharacter(), index);
 	data.setCharacter(pNextCharacter, index);
@@ -361,7 +361,7 @@ void setUpForBufferState(const MiniGameWorldData& worldData, MiniGameStateData& 
 	data.mPostBufferGameState = getPostBufferState(*pNextCharacter);
 	data.mNextMiniGameState = EMiniGameState_BUFFER;
 	data.mGoingToAttack = false;
-	data.mpTilesToAttack.clear();
+	data.mvpTilesToAttack.clear();
 	data.mTicks = 0;
 }
 

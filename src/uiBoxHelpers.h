@@ -166,28 +166,28 @@ struct UIBoxData
 
 struct UIPositionInfo
 {
-	int   mRotation = 0;
+	const int mRotation = 0;
 
-	Vect2            mPosition;
-	EUIPositionAlign mPositionAlignH; // only affects x coord
-	EUIPositionAlign mPositionAlignV; // only affects y coord
+	Vect2 mPosition;
+	const EUIPositionAlign mPositionAlignH;
+	const EUIPositionAlign mPositionAlignV;
 
-	int mMaxWidth;
-	int mMaxHeight;
-	Edges            mMargins;
+	const int mMaxWidth;
+	const int mMaxHeight;
+	const Edges mMargins;
 
-	UIPositionInfo(EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, Hitbox hitbox, Edges margins);
-	UIPositionInfo(EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, int maxWidth, int maxHeight, Edges margins);
+	UIPositionInfo(const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const Hitbox hitbox, const Edges margins);
+	UIPositionInfo(const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const int maxWidth, const int maxHeight, const Edges margins);
 
-	UIPositionInfo(int rotation, EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, Hitbox hitbox, Edges margins);
-	UIPositionInfo(int rotation, EUIPositionAlign positionAlignH, EUIPositionAlign positionAlignV, int maxWidth, int maxHeight, Edges margins);
+	UIPositionInfo(const int rotation, const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const Hitbox hitbox, const Edges margins);
+	UIPositionInfo(const int rotation, const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const int maxWidth, const int maxHeight, const Edges margins);
 };
 
 struct TextBoxSizeInfo
 {
-	int	mStandardFontSize;
-	int	mHighlightedFontSize;
-	int	mOutlineWidth = 0;
+	const int	mStandardFontSize;
+	const int	mHighlightedFontSize;
+	const int	mOutlineWidth = 0;
 
 	TextBoxSizeInfo(int standardSize, int highlightSize, int outlineWidth);
 	TextBoxSizeInfo(int standardSize, int highlightSize);
@@ -196,24 +196,25 @@ struct TextBoxSizeInfo
 
 struct TextBoxColorInfo
 {
-	SDL_Color mStandardTextColor;
-	SDL_Color mHighlightedTextColor;
-	SDL_Color mDisabledTextColor				= StyleManager::black;
+	const SDL_Color mStandardTextColor;
+	const SDL_Color mHighlightedTextColor;
+	const SDL_Color mDisabledTextColor					= StyleManager::black;
 
-	SDL_Color mStandardTextBoxColor;
-	SDL_Color mHighlightedTextBoxColor;
-	SDL_Color mDisabledTextBoxColor;
-	SDL_Color mHighlightedDisabledTextBoxColor;
+	const SDL_Color mStandardTextBoxColor;
+	const SDL_Color mHighlightedTextBoxColor;
+	const SDL_Color mDisabledTextBoxColor				= StyleManager::black;
+	const SDL_Color mHighlightedDisabledTextBoxColor	= StyleManager::darkSlate;
 
-	SDL_Color mOutlineColor						= StyleManager::black;
-	SDL_Color mHighlightedOutlineColor			= StyleManager::black;
-	SDL_Color mDisabledOutlineColor				= StyleManager::black;
+	const SDL_Color mOutlineColor						= StyleManager::black;
+	const SDL_Color mHighlightedOutlineColor			= StyleManager::black;
+	const SDL_Color mDisabledOutlineColor				= StyleManager::black;
 	
 	// selectable box
-	TextBoxColorInfo(SDL_Color standardTextColor, SDL_Color highlightedTextColor, SDL_Color standardTextBoxColor, SDL_Color highlightedTextBoxColor, SDL_Color outlineColor, SDL_Color highlightedOutlineColor);
+	TextBoxColorInfo(const SDL_Color standardTextColor, const SDL_Color highlightedTextColor, const SDL_Color standardTextBoxColor, const SDL_Color highlightedTextBoxColor, 
+			const SDL_Color outlineColor, const SDL_Color highlightedOutlineColor);
 	// non selectable boxes
-	TextBoxColorInfo(SDL_Color standardTextColor, SDL_Color standardTextBoxColor);
-	TextBoxColorInfo(SDL_Color standardTextColor);
+	TextBoxColorInfo(const SDL_Color standardTextColor, const SDL_Color standardTextBoxColor);
+	TextBoxColorInfo(const SDL_Color standardTextColor);
 };
 
 struct FontSizeChart
@@ -223,7 +224,7 @@ struct FontSizeChart
 
 	// can't easily make static, since all values would have to be provided at start
 	// font name maps to a map of font sizes paired with actual sizing details
-	std::map<const char*, std::map<int, SDL_Point>> mFontChart;
+	static std::map<const char*, std::map<int, SDL_Point>> mFontChart;
 
 	void createFontChart(const char*, SDL_Renderer* pRenderer);
 };

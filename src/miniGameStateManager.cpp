@@ -46,11 +46,11 @@ void MiniGameStateManager::start()
 	mData.mLastFrameStateEnum = EMiniGameState_INVALID;
 	mData.mCurStateEnum = EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT;
 	mpCurState = mpStates[mData.mCurStateEnum];
-	while (!mData.mPreviousStateDatas.empty())
+	while (!mData.msPreviousStateDatas.empty())
 	{
-		mData.mPreviousStateDatas.top().second.~MiniGameStateData();
-		mData.mPreviousStateDatas.pop();
-		mData.mPreTickCharacters.pop();
+		mData.msPreviousStateDatas.top().second.~MiniGameStateData();
+		mData.msPreviousStateDatas.pop();
+		mData.msvPreTickCharacters.pop();
 	}
 	mData.mStateData.mDebugLine = " ";
 	setUp = true;
@@ -61,12 +61,12 @@ void MiniGameStateManager::preTick()
 {
 	MiniGameStage& stage = *mWorldData.getStage();
 	CombatManager& combatManager = stage.mCombatManager;
-	if (mData.mLastFrameStateEnum != mData.mCurStateEnum || mData.mPreviousStateDatas.empty())
+	if (mData.mLastFrameStateEnum != mData.mCurStateEnum || mData.msPreviousStateDatas.empty())
 	{
 		// changed state
-		mData.mPreTickCharacters.push(combatManager.createCombatCharacterSnapShots());
-		mData.mPreviousStateDatas.push(std::pair<EMiniGameState, MiniGameStateData>(mData.mCurStateEnum, mData.mStateData));
-		mData.mRoundNum.push(combatManager.getRoundNum());
+		mData.msvPreTickCharacters.push(combatManager.createCombatCharacterSnapShots());
+		mData.msPreviousStateDatas.push(std::pair<EMiniGameState, MiniGameStateData>(mData.mCurStateEnum, mData.mStateData));
+		mData.msRoundNum.push(combatManager.getRoundNum());
 	}
 	mData.mLastFrameStateEnum = mData.mCurStateEnum;
 
@@ -105,31 +105,31 @@ void MiniGameStateManager::postTick()
 void MiniGameStateManager::undo()
 {
 	bool doneOnce = false;
-	if (mData.mPreviousStateDatas.empty())
+	if (mData.msPreviousStateDatas.empty())
 	{
 		return;
 	}
-	mData.mPreviousStateDatas.pop();
-	mData.mPreTickCharacters.pop();
+	mData.msPreviousStateDatas.pop();
+	mData.msvPreTickCharacters.pop();
 
-	while (!mData.mPreviousStateDatas.empty() && (!isWaitForInput(mData.mCurStateEnum) || !doneOnce))
+	while (!mData.msPreviousStateDatas.empty() && (!isWaitForInput(mData.mCurStateEnum) || !doneOnce))
 	{
 		doneOnce = true;
-		mData.mCurStateEnum = mData.mPreviousStateDatas.top().first;
-		mData.mStateData = mData.mPreviousStateDatas.top().second;
-		mData.mPreviousStateDatas.pop();
-		mData.mLastFrameStateEnum = mData.mPreviousStateDatas.empty() ? EMiniGameState_INVALID : mData.mPreviousStateDatas.top().first;
+		mData.mCurStateEnum = mData.msPreviousStateDatas.top().first;
+		mData.mStateData = mData.msPreviousStateDatas.top().second;
+		mData.msPreviousStateDatas.pop();
+		mData.mLastFrameStateEnum = mData.msPreviousStateDatas.empty() ? EMiniGameState_INVALID : mData.msPreviousStateDatas.top().first;
 
-		std::vector<CombatCharacter>& preTickCharacters = mData.mPreTickCharacters.top();
+		std::vector<CombatCharacter>& vPreTickCharacters = mData.msvPreTickCharacters.top();
 		CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 		for (int i = 0; i < (int)combatManager.getAllCharacters().size(); i++)
 		{
-			combatManager.getFromAllCharacters(i)->revertToState(preTickCharacters[i]);
+			combatManager.getFromAllCharacters(i)->revertToState(vPreTickCharacters[i]);
 		}
-		mData.mPreTickCharacters.pop();
+		mData.msvPreTickCharacters.pop();
 		mData.mTicksSinceUndo++;
-		combatManager.setRound(mData.mRoundNum.top());
-		mData.mRoundNum.pop();
+		combatManager.setRound(mData.msRoundNum.top());
+		mData.msRoundNum.pop();
 	}
 	updateCurState(mData.mCurStateEnum);
 	mData.mTicksSinceUndo = 0;
@@ -144,26 +144,26 @@ void MiniGameStateManager::printBoard(const ScreenObject& screenObject)
 
 void MiniGameStateManager::printCharacters(const ScreenObject& screenObject)
 {
-	CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
+	const CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 	// characters in play
 	// sort characters by row, so that characters on rows further down print over characters on rows further up
-	std::vector<CombatCharacter*> pCharactersInPrintOrder = combatManager.getCurAliveCharacters();
-	std::sort(pCharactersInPrintOrder.begin(), pCharactersInPrintOrder.end(), SortCharacterByTileRow());
-	for (CombatCharacter* pCurCombatCharacter : pCharactersInPrintOrder)
+	std::vector<CombatCharacter*> vpCharactersInPrintOrder = combatManager.getCurAliveCharacters();
+	std::sort(vpCharactersInPrintOrder.begin(), vpCharactersInPrintOrder.end(), SortCharacterByTileRow());
+	for (CombatCharacter* pCurCombatCharacter : vpCharactersInPrintOrder)
 	{
-		SDL_FRect curEntityPositionToPrintTo = hitboxToScreenRect(pCurCombatCharacter->mCombatMovementManager.mHitbox, screenObject);
+		const SDL_FRect curEntityPositionToPrintTo = hitboxToScreenRect(pCurCombatCharacter->mCombatMovementManager.mHitbox, screenObject);
 		SDL_RenderTextureRotated(screenObject.mpRenderer, pCurCombatCharacter->mModel.getTexture(), NULL, &curEntityPositionToPrintTo, NULL, NULL, SDL_FLIP_NONE);
 	}
 
 	// ghost enemies
-	pCharactersInPrintOrder = combatManager.getGhostEnemies();
-	std::sort(pCharactersInPrintOrder.begin(), pCharactersInPrintOrder.end(), SortCharacterByTileRow());
-	Uint8 alpha = 128; // 50% transparency
-	for (CombatCharacter* pCurCombatCharacter : pCharactersInPrintOrder)
+	vpCharactersInPrintOrder = combatManager.getGhostEnemies();
+	std::sort(vpCharactersInPrintOrder.begin(), vpCharactersInPrintOrder.end(), SortCharacterByTileRow());
+	const Uint8 alpha = 128; // 50% transparency
+	for (CombatCharacter* pCurCombatCharacter : vpCharactersInPrintOrder)
 	{
 		// center x and align with bottom
-		SDL_FRect curEntityPositionToPrintTo = hitboxToScreenRect(pCurCombatCharacter->mCombatMovementManager.mHitbox, screenObject);
-		Uint8 setAlpha = SDL_SetTextureAlphaMod(pCurCombatCharacter->mModel.getTexture(), alpha);
+		const SDL_FRect curEntityPositionToPrintTo = hitboxToScreenRect(pCurCombatCharacter->mCombatMovementManager.mHitbox, screenObject);
+		const Uint8 setAlpha = SDL_SetTextureAlphaMod(pCurCombatCharacter->mModel.getTexture(), alpha);
 		SDL_RenderTextureRotated(screenObject.mpRenderer, pCurCombatCharacter->mModel.getTexture(), NULL, &curEntityPositionToPrintTo, NULL, NULL, SDL_FLIP_NONE);
 		SDL_SetTextureAlphaMod(pCurCombatCharacter->mModel.getTexture(), 255); // set it back so that it doesn't stay at 50% forever
 	}
@@ -175,10 +175,9 @@ void MiniGameStateManager::updateTileColors()
 	bool colorWholeGrid = false;
 
 	// figure out if SELECTED OR HIGHLIGHTED
-	for (Tile* pCurTile : grid.mpTiles)
+	for (Tile* pCurTile : grid.mvpTiles)
 	{
-		SDL_Color curColor = pCurTile->mCurColor;
-		SDL_Color colorToDraw = curColor;
+		const SDL_Color curColor = pCurTile->mCurColor;
 		float alpha = 0.0f;
 		if (pCurTile->getMode() == ECombatTileMode_SELECTED)
 		{
@@ -188,21 +187,21 @@ void MiniGameStateManager::updateTileColors()
 		{
 			alpha = .35f;
 		}
-		SDL_Color curWhite{ 255, 255, 255, (Uint8)alpha };
-		colorToDraw = blendColors(&curColor, &curWhite, alpha);
+		const SDL_Color curWhite{ 255, 255, 255, (Uint8)alpha };
+		const SDL_Color colorToDraw = blendColors(&curColor, &curWhite, alpha);
 
 		pCurTile->setCurColor(colorToDraw);
 	}
 
 	// SHOW MOVE and ATTACK TILES
-	CombatCharacter* pCurCombatCharacter = mData.mStateData.getCharacter();
+	const CombatCharacter* pCurCombatCharacter = mData.mStateData.getCharacter();
 	ECombatActionType tileType = ECombatActionType_INVALID;
-	std::vector <TileCoords> tileCoordsList;
+	std::vector <TileCoords> vTileCoordsList;
 	switch (mData.mCurStateEnum)
 	{
 	case EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT:
 	case EMiniGameState_ENEMY_MOVE_CHARACTER:
-		tileCoordsList = pCurCombatCharacter->mCombatMovementManager.getMoveTileCoords();
+		vTileCoordsList = pCurCombatCharacter->mCombatMovementManager.getMoveTileCoords();
 		tileType = ECombatActionType_MOVE;
 		break;
 	case EMiniGameState_PLAYER_WAIT_FOR_ATTACK_TILE_INPUT:
@@ -217,11 +216,11 @@ void MiniGameStateManager::updateTileColors()
 			}
 			else if (mData.mStateData.mpCurAttack->mNumTilesToAttack == ECombatNumTilesToAttack_DIRECTION and mData.mStateData.mCurAttackDirection != EDirection_NONE and mData.mStateData.mCurAttackDirection != EDirection_INVALID)
 			{
-				tileCoordsList = returnTileCoords(*pCurCombatCharacter->mCombatMovementManager.getCurTile(), mData.mStateData.mpCurAttack->mType, mData.mStateData.mpCurAttack->mNum, mData.mStateData.mpCurAttack->mOut, mData.mStateData.mCurAttackDirection);
+				vTileCoordsList = returnTileCoords(*pCurCombatCharacter->mCombatMovementManager.getCurTile(), mData.mStateData.mpCurAttack->mType, mData.mStateData.mpCurAttack->mNum, mData.mStateData.mpCurAttack->mOut, mData.mStateData.mCurAttackDirection);
 			}
 			else
 			{
-				tileCoordsList = returnTileCoords(*pCurCombatCharacter->mCombatMovementManager.getCurTile(), mData.mStateData.mpCurAttack->mType, mData.mStateData.mpCurAttack->mNum, mData.mStateData.mpCurAttack->mOut, EDirection_ALL);
+				vTileCoordsList = returnTileCoords(*pCurCombatCharacter->mCombatMovementManager.getCurTile(), mData.mStateData.mpCurAttack->mType, mData.mStateData.mpCurAttack->mNum, mData.mStateData.mpCurAttack->mOut, EDirection_ALL);
 			}
 		}
 		break;
@@ -231,14 +230,14 @@ void MiniGameStateManager::updateTileColors()
 
 	if (colorWholeGrid)
 	{
-		for (Tile* pTile : grid.mpTiles)
+		for (Tile* pTile : grid.mvpTiles)
 		{
 			colorTile(*pTile, tileType);
 		}
 	}
 	else
 	{
-		for (const TileCoords& tileCoord : tileCoordsList)
+		for (const TileCoords& tileCoord : vTileCoordsList)
 		{
 			Tile* pTile = grid.findTile(tileCoord);
 			if (pTile == nullptr)
@@ -252,10 +251,10 @@ void MiniGameStateManager::updateTileColors()
 
 void MiniGameStateManager::colorTile(Tile& tile, const ECombatActionType tileType)
 {
-	CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
+	const CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 	if (isPlayableTile(tile))
 	{
-		SDL_Color& curColor = tile.mCurColor;
+		const SDL_Color& curColor = tile.mCurColor;
 		SDL_Color otherColor;
 		switch (tileType)
 		{
@@ -273,8 +272,8 @@ void MiniGameStateManager::colorTile(Tile& tile, const ECombatActionType tileTyp
 			SDL_assert(false);
 			break;
 		}
-		float alpha = .25;
-		SDL_Color updatedColor = blendColors(&curColor, &otherColor, alpha);
+		const float alpha = .25;
+		const SDL_Color updatedColor = blendColors(&curColor, &otherColor, alpha);
 		tile.setCurColor(updatedColor);
 	}
 }
@@ -289,13 +288,13 @@ void MiniGameStateManager::updateCurState(EMiniGameState state)
 void MiniGameStateManager::createDebugLog()
 {
 	// state data at the start of the tick
-	if (mData.mPreviousStateDatas.empty())
+	if (mData.msPreviousStateDatas.empty())
 	{
 		mData.mStateData.mDebugLine = " ";
 		return;
 	}
 
-	MiniGameStateData& preTickStateData = mData.mPreviousStateDatas.top().second;
+	const MiniGameStateData& preTickStateData = mData.msPreviousStateDatas.top().second;
 	// current state data is post tick
 	std::string line;
 
@@ -346,7 +345,7 @@ void MiniGameStateManager::createDebugLog()
 
 	}
 
-	std::string characterChanges = getCharacterChangesString(mWorldData.getStage()->mCombatManager, mData.mPreTickCharacters.top());
+	const std::string characterChanges = getCharacterChangesString(mWorldData.getStage()->mCombatManager, mData.msvPreTickCharacters.top());
 	if (line != "" && characterChanges != "")
 	{
 		line += ". " + characterChanges;

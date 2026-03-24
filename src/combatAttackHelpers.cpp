@@ -14,11 +14,11 @@ std::string getSpecialEffectAndNotes(const Attack& attack)
 {
 	std::string message = returnDescriptionCharacterAttack(attack.mNumTilesToAttack, attack.mAttackTargetType) + ". ";
 	message += (attack.mDamageDistanceDependent ? "Damage is distance dependent." : "");
-	for (SpecialEffect curSpecialEffect : attack.mCharacterTileSpecialEffects)
+	for (SpecialEffect curSpecialEffect : attack.mvCharacterTileSpecialEffects)
 	{
 		message += curSpecialEffect.mName + ". ";
 	}
-	for (SpecialEffect curSpecialEffect : attack.mGenericSpecialEffects)
+	for (SpecialEffect curSpecialEffect : attack.mvGenericSpecialEffects)
 	{
 		message += curSpecialEffect.mName + ". ";
 	}

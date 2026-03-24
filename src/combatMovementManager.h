@@ -10,17 +10,17 @@
 class CombatMovementManager
 {
 private:
-    std::vector<Attack>         mAttacks; // attack, attack cooldown pair
+    std::vector<Attack>         mvAttacks; // attack, attack cooldown pair
     ECombatActionGridPattern    mType = ECombatActionGridPattern_INVALID;
     int                         mNum;
     int                         mOut;
-    std::vector <TileCoords>    mTileCoords;
+    std::vector <TileCoords>    mvTileCoords;
 
     Tile& mStartingTile;
     Tile* mpCurTile;
 
 public:
-    Hitbox      mHitbox;
+    Hitbox mHitbox;
 
     CombatMovementManager(Tile& startingTile, const CombatCharacterPreset& preset);
 

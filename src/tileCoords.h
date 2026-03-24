@@ -2,9 +2,8 @@
 
 struct TileCoords
 {
-    int mRow = -1;
-    int mCol = -1;
+    const int mRow = -1;
+    const int mCol = -1;
 
-    TileCoords(int row, int col);
+    TileCoords(const int row, const int col);
 };
-

@@ -12,38 +12,39 @@ struct TextBoxPreset
 	TextBoxPreset() { ; }
 };
 
-struct StandardTextBoxPreset : public TextBoxPreset { StandardTextBoxPreset(std::string message); };
+struct StandardTextBoxPreset : public TextBoxPreset { StandardTextBoxPreset(const std::string message); };
 
-struct MiniGameStatBoxPreset : public TextBoxPreset { MiniGameStatBoxPreset(EUIBoxValueToDisplay gameStateValueToDisplay);  };
+struct MiniGameStatBoxPreset : public TextBoxPreset { MiniGameStatBoxPreset(const EUIBoxValueToDisplay gameStateValueToDisplay);  };
 
 struct MiniGameCharacterBoxPreset : public TextBoxPreset
 {
-	MiniGameCharacterBoxPreset(int characterIndex,										bool showDuringAllCharacters, EUIBoxValueToDisplay characterStatToDisplay);
-	MiniGameCharacterBoxPreset(int characterIndex,										bool showDuringAllCharacters, EUIBoxValueToDisplay characterStatToDisplay,	std::vector <EMiniGameState> miniGameStateWhenToShowList);
-	MiniGameCharacterBoxPreset(int characterIndex, ECombatCharacterType characterType,	bool showDuringAllCharacters, EUIBoxValueToDisplay characterStatToDisplay,	std::vector <EMiniGameState> miniGameStateWhenToShowList);
-	MiniGameCharacterBoxPreset(int characterIndex,										bool showDuringAllCharacters, std::string message,							std::vector <EMiniGameState> miniGameStateWhenToShowList);
-	MiniGameCharacterBoxPreset(int characterIndex, ECombatCharacterType characterType,	bool showDuringAllCharacters, EUIBoxValueToDisplay characterStatToDisplay);
-	MiniGameCharacterBoxPreset(int characterIndex,										bool showDuringAllCharacters, std::string message);
+	MiniGameCharacterBoxPreset(const int characterIndex,											const bool showDuringAllCharacters, const EUIBoxValueToDisplay characterStatToDisplay);
+	MiniGameCharacterBoxPreset(const int characterIndex,											const bool showDuringAllCharacters, const EUIBoxValueToDisplay characterStatToDisplay,  const std::vector <EMiniGameState> vMiniGameStateWhenToShowList);
+	MiniGameCharacterBoxPreset(const int characterIndex, const ECombatCharacterType characterType,	const bool showDuringAllCharacters, const EUIBoxValueToDisplay characterStatToDisplay,  const std::vector <EMiniGameState> vMiniGameStateWhenToShowList);
+	MiniGameCharacterBoxPreset(const int characterIndex,											const bool showDuringAllCharacters, const std::string message,							const std::vector <EMiniGameState> vMiniGameStateWhenToShowList);
+	MiniGameCharacterBoxPreset(const int characterIndex, const ECombatCharacterType characterType,  const bool showDuringAllCharacters, const EUIBoxValueToDisplay characterStatToDisplay);
+	MiniGameCharacterBoxPreset(const int characterIndex,											const bool showDuringAllCharacters, const std::string message);
 };
 
-struct MiniGamePlayerBoxPreset : public TextBoxPreset {	 MiniGamePlayerBoxPreset(EUIBoxValueToDisplay characterStatToDisplay, std::vector <EMiniGameState> miniGameStateWhenToShowList); };
+struct MiniGamePlayerBoxPreset : public TextBoxPreset {	 MiniGamePlayerBoxPreset(const EUIBoxValueToDisplay characterStatToDisplay, const std::vector <EMiniGameState> vMiniGameStateWhenToShowList); };
 
-struct MiniGameCharacterAttackBoxPreset : public TextBoxPreset { MiniGameCharacterAttackBoxPreset(int characterIndex, bool showDuringAllCharacters, EUIBoxValueToDisplay characterStatToDisplay, int attackNum); };
+struct MiniGameCharacterAttackBoxPreset : public TextBoxPreset { MiniGameCharacterAttackBoxPreset(const int characterIndex, const bool showDuringAllCharacters, const EUIBoxValueToDisplay characterStatToDisplay, const int attackNum); };
 
-struct MiniGamePlayerAttackBoxPreset : public TextBoxPreset { MiniGamePlayerAttackBoxPreset(int characterIndex, bool showDuringAllCharacters, EUIBoxValueToDisplay characterStatToDisplay, int attackNum, ECombatAttackCategoryType attackCategory, std::vector <EMiniGameState> miniGameStateWhenToShowList); };
+struct MiniGamePlayerAttackBoxPreset : public TextBoxPreset { MiniGamePlayerAttackBoxPreset(const int characterIndex, const bool showDuringAllCharacters, const EUIBoxValueToDisplay characterStatToDisplay, const int attackNum, 
+		const ECombatAttackCategoryType attackCategory, const std::vector <EMiniGameState> miniGameStateWhenToShowList); };
 
 struct MiniGameUnknownAttackBoxPreset : public TextBoxPreset 
 { 
-	MiniGameUnknownAttackBoxPreset(int characterIndex, bool showDuringAllCharacters, EUIBoxValueToDisplay characterStatToDisplay, int attackNum, ECombatAttackCategoryType attackCategory, std::vector <EMiniGameState> miniGameStateWhenToShowList, EUIBoxType type);
-	MiniGameUnknownAttackBoxPreset(int characterIndex, bool showDuringAllCharacters, std::string message, int attackNum, ECombatAttackCategoryType attackCategory, std::vector <EMiniGameState> miniGameStateWhenToShowList, EUIBoxType type); 
+	MiniGameUnknownAttackBoxPreset(const int characterIndex, const bool showDuringAllCharacters, const EUIBoxValueToDisplay characterStatToDisplay, const int attackNum, const ECombatAttackCategoryType attackCategory, const std::vector <EMiniGameState> vMiniGameStateWhenToShowList, const EUIBoxType type);
+	MiniGameUnknownAttackBoxPreset(const int characterIndex, const bool showDuringAllCharacters, const std::string message,							const int attackNum, const ECombatAttackCategoryType attackCategory, const std::vector <EMiniGameState> vMiniGameStateWhenToShowList, const EUIBoxType type);
 };
 
 
-struct MiniGameBoxPreset : public TextBoxPreset { MiniGameBoxPreset(std::string message, std::vector <EMiniGameState> miniGameStateWhenToShowList); };
+struct MiniGameBoxPreset : public TextBoxPreset { MiniGameBoxPreset(const std::string message, const std::vector <EMiniGameState> vMiniGameStateWhenToShowList); };
 
-struct MiniGameDirectionBoxPreset : public TextBoxPreset { MiniGameDirectionBoxPreset(std::string message, std::vector <EMiniGameState> miniGameStateWhenToShowList, EDirection direction); };
+struct MiniGameDirectionBoxPreset : public TextBoxPreset { MiniGameDirectionBoxPreset(const std::string message, const std::vector <EMiniGameState> vMiniGameStateWhenToShowList, const EDirection direction); };
 
-struct GameStatBoxPreset : public TextBoxPreset { GameStatBoxPreset(EUIBoxValueToDisplay gameStateValueToDisplay); };
+struct GameStatBoxPreset : public TextBoxPreset { GameStatBoxPreset(const EUIBoxValueToDisplay gameStateValueToDisplay); };
 
 
 // IMAGE BOXES
@@ -52,13 +53,13 @@ struct ImageBoxPreset
 	UIBoxData mData;
 };
 
-struct DontAutoShowImageBoxPreset : public ImageBoxPreset { DontAutoShowImageBoxPreset(EUIBoxType id); };
+struct DontAutoShowImageBoxPreset : public ImageBoxPreset { DontAutoShowImageBoxPreset(const EUIBoxType id); };
 
 struct MiniGameCharacterImageBoxPreset : public ImageBoxPreset 
 {
-	MiniGameCharacterImageBoxPreset(int characterIndex,										bool showDuringAllCharacters);
-	MiniGameCharacterImageBoxPreset(int characterIndex,										bool showDuringAllCharacters,	std::vector <EMiniGameState> miniGameStateWhenToShowList);
-	MiniGameCharacterImageBoxPreset(int characterIndex, ECombatCharacterType characterType,	bool showDuringAllCharacters,	std::vector <EMiniGameState> miniGameStateWhenToShowList);
+	MiniGameCharacterImageBoxPreset(const int characterIndex,											const bool showDuringAllCharacters);
+	MiniGameCharacterImageBoxPreset(const int characterIndex,											const bool showDuringAllCharacters, const std::vector <EMiniGameState> vMiniGameStateWhenToShowList);
+	MiniGameCharacterImageBoxPreset(const int characterIndex, const ECombatCharacterType characterType, const bool showDuringAllCharacters, const std::vector <EMiniGameState> vMiniGameStateWhenToShowList);
 };
 
 
@@ -68,22 +69,22 @@ struct ShapeBoxPreset
 	UIBoxData			mData;
 	EShapeBoxClass		mType = EShapeBoxClass_INVALID;
 
-	ShapeBoxPreset(EShapeBoxClass type);
+	ShapeBoxPreset(const EShapeBoxClass type);
 };
 
 struct MiniGameCharacterShapeBoxPreset : public ShapeBoxPreset 
 {
-	MiniGameCharacterShapeBoxPreset(EShapeBoxClass type, int characterIndex,										bool showDuringAllCharacters);
-	MiniGameCharacterShapeBoxPreset(EShapeBoxClass type, int characterIndex,										bool showDuringAllCharacters, std::vector <EMiniGameState> miniGameStateWhenToShowList);
-	MiniGameCharacterShapeBoxPreset(EShapeBoxClass type, int characterIndex, ECombatCharacterType characterType,	bool showDuringAllCharacters, std::vector <EMiniGameState> miniGameStateWhenToShowList);
-	MiniGameCharacterShapeBoxPreset(EShapeBoxClass type, std::vector <EMiniGameState> miniGameStateWhenToShowList);
+	MiniGameCharacterShapeBoxPreset(const EShapeBoxClass type, const int characterIndex,											const bool showDuringAllCharacters);
+	MiniGameCharacterShapeBoxPreset(const EShapeBoxClass type, const int characterIndex,											const bool showDuringAllCharacters, const std::vector <EMiniGameState> vMiniGameStateWhenToShowList);
+	MiniGameCharacterShapeBoxPreset(const EShapeBoxClass type, const int characterIndex, const ECombatCharacterType characterType,  const bool showDuringAllCharacters, const std::vector <EMiniGameState> vMiniGameStateWhenToShowList);
+	MiniGameCharacterShapeBoxPreset(const EShapeBoxClass type,																											const std::vector <EMiniGameState> vMiniGameStateWhenToShowList);
 };
 
-struct MiniGameCharacterAttackShapeBoxPreset : public ShapeBoxPreset { MiniGameCharacterAttackShapeBoxPreset(EShapeBoxClass type, int characterIndex, bool showDuringAllCharacters, int attackNum); };
+struct MiniGameCharacterAttackShapeBoxPreset : public ShapeBoxPreset { MiniGameCharacterAttackShapeBoxPreset(const EShapeBoxClass type, const int characterIndex, const bool showDuringAllCharacters, const int attackNum); };
 
-struct MiniGamePlayerAttackShapeBoxPreset : public ShapeBoxPreset { MiniGamePlayerAttackShapeBoxPreset(EShapeBoxClass type, int characterIndex, bool showDuringAllCharacters, int attackNum, ECombatAttackCategoryType attackCategory, std::vector <EMiniGameState> miniGameStateWhenToShowList); };
+struct MiniGamePlayerAttackShapeBoxPreset : public ShapeBoxPreset { MiniGamePlayerAttackShapeBoxPreset(const EShapeBoxClass type, const int characterIndex, const bool showDuringAllCharacters, const int attackNum, const ECombatAttackCategoryType attackCategory, const std::vector <EMiniGameState> miniGameStateWhenToShowList); };
 
-struct MiniGameUnknownAttackShapeBoxPreset : public ShapeBoxPreset { MiniGameUnknownAttackShapeBoxPreset(EShapeBoxClass type, int characterIndex, bool showDuringAllCharacters, int attackNum, ECombatAttackCategoryType attackCategory, std::vector <EMiniGameState> miniGameStateWhenToShowList, EUIBoxType uiType); };
+struct MiniGameUnknownAttackShapeBoxPreset : public ShapeBoxPreset { MiniGameUnknownAttackShapeBoxPreset(const EShapeBoxClass type, const int characterIndex, const bool showDuringAllCharacters, const int attackNum, const ECombatAttackCategoryType attackCategory, const std::vector <EMiniGameState> miniGameStateWhenToShowList, const EUIBoxType uiType); };
 
 
 

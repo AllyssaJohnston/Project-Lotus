@@ -7,7 +7,7 @@ struct SpecialEffectPreset
     ECombatSpecialEffectTypes   mType               = ECombatSpecialEffectTypes_INVALID;
     ECombatCharacterType        mAttackTargetType   = ECombatCharacterType_INVALID;
     std::string                 mName = "";
-    float                       mAmount = 0.0;
+    float                       mAmount = 0.0f;
     int                         mTurns = 1;
 
     SpecialEffectPreset() { ; }

@@ -10,45 +10,42 @@ private:
     Tile* mpMouseTile = nullptr; // tile under mouse pointer
     bool mIsSetup = false;
 public:
-    int         mNumRows = -1;
-    int         mNumCols = -1;
+    int   mNumRows = -1;
+    int   mNumCols = -1;
 
-    const int   mStartX = 20;
-    const int   mStartY = 375;
+    const int   mStartX     = 20;
+    const int   mStartY     = 375;
     const int   mTileWidth  = 25;
     const int   mTileHeight = 25;
-    const int   mSpacing = 5;
+    const int   mSpacing    = 5;
 
-    std::vector <Tile*> mpTiles;
-
+    std::vector <Tile*> mvpTiles;
 
     Grid() { ; }
 
-    void createGrid(int numRows, int numCols);
+    void createGrid(const int numRows, const int numCols);
 
     void preTick();
 
-    int getIndex(int x, int y) const;
+    int getIndex(const int x, const int y) const;
 
     Tile* findTile(const TileCoords& tileCoords) const;
 
    
 
-    void setMouseTile(int mouseX, int mouseY);
+    void setMouseTile(const int mouseX, const int mouseY);
 
-    void setMouseTileMode(ECombatTileMode mode);
+    void setMouseTileMode(const ECombatTileMode mode);
 
     Tile* getMouseTile() const;
 
     void resetTileColors();
 
-    void resetAllTilesModes(ECombatTileMode tileMode);
+    void resetAllTilesModes(const ECombatTileMode tileMode);
 
-    bool isLegalCoords(int row, int col) const;
+    bool isLegalCoords(const int row, const int col) const;
 
     void printGrid(const ScreenObject& screen) const;
 
     bool isSetUp() const;
 };
-
-

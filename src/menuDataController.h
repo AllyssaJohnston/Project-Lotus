@@ -27,11 +27,10 @@ private:
 	MiniGameWorldData& mMiniGameWorldData;
 	ScreenObject& mScreen;
 	KeyboardData& mKeyboardData;
-	FontSizeChart& mFontSizeChart;
 
 public:
 	MenuDataController(MenuManager& menuManager, WorldData& worldData, MiniGameStateManagerData& miniGameStateManagerData,
-		MiniGameWorldData& miniWorldData, ScreenObject& screen, FontSizeChart& fontSizeChart, KeyboardData& keyboardData);
+		MiniGameWorldData& miniWorldData, ScreenObject& screen, KeyboardData& keyboardData);
 
 	void getUpdatedMenuBoxes(const EGameState curState, bool forceUpdate);
 

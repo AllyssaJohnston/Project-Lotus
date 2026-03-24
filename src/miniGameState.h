@@ -20,18 +20,18 @@ struct MiniGameState
 
     virtual void tick() { ; }
 
-    void highlightTile(const Vect2 pos);
+    void highlightTile(const Vect2& pos);
 
-    void useInput(EMiniGameState curStateEnum, ScreenObject& screenObject);
+    void useInput(const EMiniGameState curStateEnum, const ScreenObject& screenObject);
 
-    virtual void selectTile(const Vect2 pos) { ; }
+    virtual void selectTile(const Vect2& pos) { ; }
 };
 
 struct MiniGamePlayerWaitForMoveInput : public MiniGameState
 {
     MiniGamePlayerWaitForMoveInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
 
-    void selectTile(const Vect2 pos) override;
+    void selectTile(const Vect2& pos) override;
     void moveToTile(Tile& givenTile);
 
     void postTick(Tile& tileToMoveTo);
@@ -50,7 +50,7 @@ struct MiniGamePlayerWaitForActionInput : public MiniGameState
 {
     MiniGamePlayerWaitForActionInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
 
-    void postTick(EMiniGameState nextStateEnum);
+    void postTick(const EMiniGameState nextStateEnum);
 };
 
 struct MiniGamePlayerWaitForAttackOptionInput : public MiniGameState
@@ -64,14 +64,14 @@ struct MiniGamePlayerWaitForAttackDirectionInput : public MiniGameState
 {
     MiniGamePlayerWaitForAttackDirectionInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
 
-    void postTick(EDirection curAttackDirection);
+    void postTick(const EDirection curAttackDirection);
 };
 
 struct MiniGamePlayerWaitForAttackTileInput : public MiniGameState
 {
     MiniGamePlayerWaitForAttackTileInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
 
-    void selectTile(const Vect2 pos) override;
+    void selectTile(const Vect2& pos) override;
 
     void postTick();
 };

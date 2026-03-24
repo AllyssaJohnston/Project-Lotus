@@ -2,18 +2,15 @@
 
 std::string createTileName(const int row, const int col) { return std::to_string(row) + " " + std::to_string(col); }
 
-bool characterTypeFit(ECombatCharacterType targetType, ECombatAttackTargetAlive targetAlive, ECombatCharacterType givenCharacterType, bool givenCharacterAlive)
+bool characterTypeFit(const ECombatCharacterType targetType, const ECombatAttackTargetAlive targetAlive, const ECombatCharacterType givenCharacterType, const bool givenCharacterAlive)
 {
 	if (targetType == ECombatCharacterType_CHARACTER || targetType == givenCharacterType)
 	{
 		switch (targetAlive)
 		{
-		case ECombatAttackTargetAlive_ALIVE:
-			return givenCharacterAlive;
-		case ECombatAttackTargetAlive_DEAD:
-			return !givenCharacterAlive;
-		default:
-			SDL_assert(false);
+		case ECombatAttackTargetAlive_ALIVE: return givenCharacterAlive;
+		case ECombatAttackTargetAlive_DEAD:  return !givenCharacterAlive;
+		default: SDL_assert(false);
 		}
 	}
 	return false;
@@ -24,15 +21,9 @@ std::string returnDescriptionOfGridPattern(const ECombatActionGridPattern moveAt
 	std::string type;
 	switch (moveAttackType)
 	{
-	case ECombatActionGridPattern_SQUARE:
-		type = "SQUARE";
-		break;
-	case ECombatActionGridPattern_CROSS:
-		type = "CROSS";
-		break;
-	case ECombatActionGridPattern_CHECKERBOARD:
-		type = "CHECKERBOARD";
-		break;
+	case ECombatActionGridPattern_SQUARE:		type = "SQUARE";		break;
+	case ECombatActionGridPattern_CROSS:		type = "CROSS";			break;
+	case ECombatActionGridPattern_CHECKERBOARD: type = "CHECKERBOARD";	break;
 	case ECombatActionGridPattern_WHOLE_GRID: return "WHOLE GRID";
 	default:
 		SDL_assert(false);
@@ -52,15 +43,9 @@ std::string returnDescriptionCharacterAttack(const ECombatNumTilesToAttack numTi
 	std::string target;
 	switch (targetType)
 	{
-	case ECombatCharacterType_CHARACTER:
-		target = "CHARACTER";
-		break;
-	case ECombatCharacterType_PLAYER:
-		target = "PLAYER";
-		break;
-	case ECombatCharacterType_ENEMY:
-		target = "ENEMY";
-		break;
+	case ECombatCharacterType_CHARACTER:	target = "CHARACTER";	break;
+	case ECombatCharacterType_PLAYER:		target = "PLAYER";		break;
+	case ECombatCharacterType_ENEMY:		target = "ENEMY";		break;
 	default:
 		SDL_assert(false);
 		break;

@@ -295,11 +295,11 @@ void MenuPage::setDefaultSelectedBox()
 }
 
 
-void MenuPage::updateTextScaling(FontSizeChart& fontSizeChart, SDL_Renderer* pRenderer)
+void MenuPage::updateTextScaling(SDL_Renderer* pRenderer)
 {
 	for (TextBox* pTextBox : getAllTextBoxes())
 	{
-		pTextBox->updateTextScaling(SettingsManager::textScale, fontSizeChart, pRenderer);
+		pTextBox->updateTextScaling(SettingsManager::textScale, pRenderer);
 	}
 }
 

@@ -84,9 +84,9 @@ public:
 	int mFramesInState = 0;
 	MovementState(PositionData& pos, AttemptMove& move);
 	void printState();
-	virtual void calcMove(bool moveHorizontal) = 0;
+	virtual void calcMove(const bool moveHorizontal) = 0;
 	virtual void startedState();
-	virtual void tickUpdate(bool moveHorizontal);
+	virtual void tickUpdate(const bool moveHorizontal);
 	virtual void left() { ; }
 	virtual void right() { ; }
 	virtual void landed() { ; }
@@ -103,7 +103,7 @@ struct PositionData
 	HitboxEdges	mCurHitboxEdges;
 	
 	bool		mOnGround = false;
-	std::vector <EEntityCharacteristicsTypes>	mCurGroundCharacteristics;
+	std::vector <EEntityCharacteristicsTypes>	mvCurGroundCharacteristics;
 	int											mCurGroundMovementEffect	= 0;  // Addition to X velocity
 	EEntityEdgeType								mCurGroundTop				= EEntityEdgeType_INVALID;
 	
@@ -112,7 +112,7 @@ struct PositionData
 	Vect2 mCurPosition;
 	Vect2 mLastFramePosition;
 
-	bool inGroundCharacteristics(EEntityCharacteristicsTypes type) const;
+	bool inGroundCharacteristics(const EEntityCharacteristicsTypes type) const;
 };
 
 class MovementData
@@ -134,16 +134,14 @@ public:
 	
 	EEntityMovementPath mPath = EEntityMovementPath_INVALID;
 
-	void setUp(	const std::vector<EEntityMovements>& movementCodes,  const EEntityMovements& curMovementCode, const int& movementCodeInterval, 
-				const ECharacterModes& characterMode);
+	void setUp(const std::vector<EEntityMovements>& vMovementCodes,  const EEntityMovements& curMovementCode, const int& movementCodeInterval, const ECharacterModes& characterMode);
 
-	void setCurCharacterMode(ECharacterModes newMode);
-
+	void setCurCharacterMode(const ECharacterModes newMode);
 
 
 	ECharacterModes getCharacterMode() const;
 
-	bool updateMovementCodeCountDown(bool onGround);
+	bool updateMovementCodeCountDown(const bool onGround);
 
 	void resetMovementCodeCountDown();
 
@@ -151,17 +149,15 @@ private:
 	void updateCurMovementCode();
 
 public:
-	void setCurMovementCode(EEntityMovements newCode);
+	void setCurMovementCode(const EEntityMovements newCode);
 
 	EEntityMovements getCurMovementCode() const;
 
 
-
 	void reset();
 
-
 private:
-	std::vector<EEntityMovements> mMovementCodes;
+	std::vector<EEntityMovements> mvMovementCodes;
 	EEntityMovements			  mCurMovementCode	= EEntityMovements_INVALID;
 	int							  mCurMovementCodeIndex		= 0;
 	int							  mMovementCodeCountDown	= -1; //how long before switching movement codes
@@ -189,6 +185,5 @@ struct AttemptMove
 	bool mInterrupted = false;
 
 	AttemptMove() { ; }
-	AttemptMove(Vect2 wantToMoveTo) : mWantToMoveTo(wantToMoveTo) { ; }
+	AttemptMove(const Vect2 wantToMoveTo) : mWantToMoveTo(wantToMoveTo) { ; }
 };
-

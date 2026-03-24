@@ -3,9 +3,4 @@
 
 StationaryState::StationaryState(PositionData& pos, MovementData& mov, AttemptMove& move) : mMovementData(mov), MovementState(pos, move) { mStateName = "StationaryState"; }
 
-void StationaryState::calcMove(bool moveHorizontal)
-{
-	Vect2 topLeft = mPositionData.mHitbox.getTopLeft();
-	mAttemptMove.mWantToMoveTo = topLeft;
-}
-
+void StationaryState::calcMove(const bool moveHorizontal) { mAttemptMove.mWantToMoveTo = mPositionData.mHitbox.getTopLeft(); }

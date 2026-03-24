@@ -40,4 +40,4 @@ struct StyleManager
 	~StyleManager();
 };
 
-SDL_Color blendColors(SDL_Color* pColor1, SDL_Color* pColor2, float blendPercent);
+SDL_Color blendColors(const SDL_Color* pColor1, const SDL_Color* pColor2, const float blendPercent);

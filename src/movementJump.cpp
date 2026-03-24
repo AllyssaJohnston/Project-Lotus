@@ -4,11 +4,10 @@
 
 JumpingState::JumpingState(PositionData& pos, MovementData& movData, JumpingData& jump, AttemptMove& move) : mMovementData(movData), mJumpData(jump), MovementState(pos, move) { mStateName = "JumpingState"; }
 
-void JumpingState::calcMove(bool moveHorizontal)
+void JumpingState::calcMove(const bool moveHorizontal)
 {
 	// Update Y
-	Vect2 topLeft = mPositionData.mHitbox.getTopLeft();
-	mAttemptMove.mWantToMoveTo = topLeft;
+	mAttemptMove.mWantToMoveTo = mPositionData.mHitbox.getTopLeft();
 	mAttemptMove.mWantToMoveTo.changeY(-mMovementData.mCurMovementVect2.getY() * 2);
 	updateJumpDistanceLeft();
 
@@ -36,7 +35,7 @@ void JumpingState::updateJumpDistanceLeft()
 	}
 }
 
-void JumpingState::startJump(float jumpMultiplier)
+void JumpingState::startJump(const float jumpMultiplier)
 {
 	if (mJumpData.mNumCurJumps < mJumpData.mNumMaxJumps)
 	{

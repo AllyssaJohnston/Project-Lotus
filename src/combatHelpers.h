@@ -105,7 +105,7 @@ struct GameOverStats
 };
 
 
-bool characterTypeFit(ECombatCharacterType targetType, ECombatAttackTargetAlive targetAlive, ECombatCharacterType givenCharacterType, bool givenCharacterAlive);
+bool characterTypeFit(const ECombatCharacterType targetType, const ECombatAttackTargetAlive targetAlive, const ECombatCharacterType givenCharacterType, const bool givenCharacterAlive);
 
 std::string returnDescriptionOfGridPattern(const ECombatActionGridPattern moveAttackType, const int num, const int out);
 

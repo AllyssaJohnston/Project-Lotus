@@ -8,6 +8,7 @@
 #include <chrono>
 
 #include "globals.h"
+#include "gLevels.h"
 #include "player.h"
 #include "image.h"
 #include "platform.h"
@@ -79,11 +80,11 @@ void setUpAllTextures()
 	}
 
 	//MiniGame Levels
-	for (MiniGameWorld* pWorld : gameInstance.mMiniGameWorldData.mpMiniGameWorlds)
+	for (MiniGameWorld* pWorld : gameInstance.mMiniGameWorldData.mvpMiniGameWorlds)
 	{
-		for (MiniGameLevel* pLevel : pWorld->mpLevels)
+		for (MiniGameLevel* pLevel : pWorld->mvpLevels)
 		{
-			for (MiniGameStage* pStage : pLevel->mpStages)
+			for (MiniGameStage* pStage : pLevel->mvpStages)
 			{
 				//Characters
 				for (CombatCharacter* pCharacter : pStage->mCombatManager.getAllCharacters())
@@ -112,7 +113,7 @@ int main(int argc, char* args[])
 	gameInstance.mMiniGameWorldData.mCheatLevelNumber = CHEAT_MINI_LEVEL;
 	gameInstance.mMiniGameWorldData.mCheatStageNumber = CHEAT_MINI_STAGE;
 
-	std::string basePath = SDL_GetBasePath();
+	const std::string basePath = SDL_GetBasePath();
 	bool runGame = true;
 
 	if (TTF_Init() < 0)

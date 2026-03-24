@@ -7,11 +7,11 @@ class JumpingState : public MovementState
 	JumpingData& mJumpData;
 public:
 	JumpingState(PositionData&, MovementData&, JumpingData&, AttemptMove&);
-	void calcMove(bool moveHorizontal);
+	void calcMove(const bool moveHorizontal);
 	bool isOver();
 
 	void updateJumpDistanceLeft();
-	void startJump(float jumpMultiplier);
+	void startJump(const float jumpMultiplier);
 	void endJump();
 	void landed();
 	void startWallJump();

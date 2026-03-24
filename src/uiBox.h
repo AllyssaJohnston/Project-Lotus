@@ -88,11 +88,11 @@ public:
 
 	~TextBox();
 
-	void setUp(SDL_Renderer* pRenderer, FontSizeChart& fontSizeChart);
+	void setUp(SDL_Renderer* pRenderer);
 
-	void updateTextScaling(const float textScaling, FontSizeChart& fontSizeChart, SDL_Renderer* pRenderer);
+	void updateTextScaling(const float textScaling, SDL_Renderer* pRenderer);
 
-	void updateMessage(SDL_Renderer* pRenderer, FontSizeChart& fontSizeChart, const std::string textMessage);
+	void updateMessage(SDL_Renderer* pRenderer, const std::string textMessage);
 
 	void updateTexture(SDL_Renderer* pRenderer);
 
@@ -125,7 +125,7 @@ private:
 
 	void changeState(ETextBoxState state);
 
-	int calcMaxFontSizeGivenText(FontSizeChart& fontSizeChart) const;
+	int calcMaxFontSizeGivenText() const;
 
 	Hitbox& getCurHitboxForState();
 
@@ -133,7 +133,7 @@ private:
 
 	std::vector<SDL_Texture*>& getTexturesForState();
 
-	void updateTextLines(const std::string text, FontSizeChart& fontSizeChart);
+	void updateTextLines(const std::string text);
 
 	void updateHitboxesInternal(const bool isHighlighted, Hitbox& hitbox, std::vector<Hitbox>& vHitboxes);
 
@@ -180,7 +180,7 @@ public:
 
 	void updatePosFromBlockSpace(const Hitbox& blockSpace) override;
 
-	void updateMessage(SDL_Renderer* pRenderer, FontSizeChart& fontSizeChart, const std::string updatedMessage, float curRatio);
+	void updateMessage(SDL_Renderer* pRenderer, const std::string updatedMessage, float curRatio);
 
 	void updateRatio(float curRatio);
 

@@ -206,7 +206,7 @@ void CombatManager::tickAll()
     createCurAliveCharacterList();
 }
 
-void CombatManager::attackMultipleTiles(CombatCharacter& attackingCharacter, std::vector <Tile*>& pTilesToAttack, Attack& characterAttack)
+void CombatManager::attackMultipleTiles(CombatCharacter& attackingCharacter, const std::vector <Tile*>& pTilesToAttack, Attack& characterAttack)
 {
     for (Tile* pTile : pTilesToAttack)
     {
@@ -223,7 +223,7 @@ void CombatManager::attackMultipleTiles(CombatCharacter& attackingCharacter, std
     characterAttack.use();
 }
 
-void CombatManager::attack(CombatCharacter& attackingCharacter, Tile& givenTile, Attack& characterAttack)
+void CombatManager::attack(CombatCharacter& attackingCharacter, const Tile& givenTile, Attack& characterAttack)
 {
     for (CombatCharacter* pCurCharacter : mpCurAliveCombatCharacters)
     {
@@ -254,8 +254,8 @@ void CombatManager::attackInternal(CombatCharacter& attackingCharacter, CombatCh
     int damageToTake = (int)getDamageOutput(attack, attackingCharacter.getCurDamage()); 
     if (damageToTake > 0 && attack.mDamageDistanceDependent)
     {
-        Tile* pAttackingCharacterTile = attackingCharacter.mCombatMovementManager.getCurTile();
-        float distance = getDistanceBetweenTiles(*attackedCharacter.mCombatMovementManager.getCurTile(), *pAttackingCharacterTile);
+        const Tile* pAttackingCharacterTile = attackingCharacter.mCombatMovementManager.getCurTile();
+        const float distance = getDistanceBetweenTiles(*attackedCharacter.mCombatMovementManager.getCurTile(), *pAttackingCharacterTile);
 
         damageToTake -= int(attack.mDamageDropOff * distance);
         damageToTake = std::max(damageToTake, 0);
@@ -265,8 +265,7 @@ void CombatManager::attackInternal(CombatCharacter& attackingCharacter, CombatCh
 
 void CombatManager::characterTileSpecialEffect(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Attack& attack)
 {
-    std::vector<CombatCharacter*> pCharacters;
-    for (const SpecialEffect& specialEffect : attack.mCharacterTileSpecialEffects)
+    for (const SpecialEffect& specialEffect : attack.mvCharacterTileSpecialEffects)
     {
         if (!characterTypeFit(specialEffect.mAttackTargetType, attack.mAttackTargetAlive, attackedCharacter.mType, attackedCharacter.isAlive()))
         {
@@ -275,33 +274,19 @@ void CombatManager::characterTileSpecialEffect(CombatCharacter& attackingCharact
 
         switch (specialEffect.mType)
         {
-        case ECombatSpecialEffectTypes_STUN:
-            attackedCharacter.stun(specialEffect.mTurns);
-            break;
-
-        case ECombatSpecialEffectTypes_POISON:
-            attackedCharacter.addHealthModifier(((int)specialEffect.mAmount), specialEffect.mTurns);
-            break;
-
-        case ECombatSpecialEffectTypes_HEAL:
-            attackedCharacter.heal((int)specialEffect.mAmount);
-            break;
-
-        case ECombatSpecialEffectTypes_FULL_HEAL:
-            attackedCharacter.fullHeal();
-            break;
-          
-        default:
-            SDL_assert(false);
-            break;
+        case ECombatSpecialEffectTypes_STUN:        attackedCharacter.stun(specialEffect.mTurns);                                               break;
+        case ECombatSpecialEffectTypes_POISON:      attackedCharacter.addHealthModifier(((int)specialEffect.mAmount), specialEffect.mTurns);    break;
+        case ECombatSpecialEffectTypes_HEAL:        attackedCharacter.heal((int)specialEffect.mAmount);                                         break;
+        case ECombatSpecialEffectTypes_FULL_HEAL:   attackedCharacter.fullHeal();                                                               break;
+        default: SDL_assert(false); break;
         }
     }
 }
 
 void CombatManager::genericSpecialEffect(CombatCharacter& attackingCharacter, const Attack& attack)
 {
-    std::vector<CombatCharacter*> pCharacters;
-    for (const SpecialEffect& specialEffect : attack.mGenericSpecialEffects)
+    std::vector<CombatCharacter*> vpCharacters;
+    for (const SpecialEffect& specialEffect : attack.mvGenericSpecialEffects)
     {
         switch (specialEffect.mType)
         {
@@ -313,19 +298,19 @@ void CombatManager::genericSpecialEffect(CombatCharacter& attackingCharacter, co
             switch (specialEffect.mAttackTargetType)
             {
             case ECombatCharacterType_CHARACTER:
-                pCharacters = getCurAliveCharacters();
+                vpCharacters = getCurAliveCharacters();
                 break;
             case ECombatCharacterType_PLAYER:
-                pCharacters = getCurAlivePlayers();
+                vpCharacters = getCurAlivePlayers();
                 break;
             case ECombatCharacterType_ENEMY:
-                pCharacters = getCurAliveEnemies();
+                vpCharacters = getCurAliveEnemies();
                 break;
             default:
                 SDL_assert(false);
                 break;
             }
-            for (CombatCharacter* pCharacter : pCharacters)
+            for (CombatCharacter* pCharacter : vpCharacters)
             {
                 switch (specialEffect.mType)
                 {
@@ -348,16 +333,16 @@ void CombatManager::genericSpecialEffect(CombatCharacter& attackingCharacter, co
 // return copy of all characters
 std::vector<CombatCharacter> CombatManager::createCombatCharacterSnapShots()
 {
-    std::vector<CombatCharacter> snapShots;
+    std::vector<CombatCharacter> vSnapShots;
     for (CombatCharacter* pCharacter : mpAllCombatCharacters)
     {
-        snapShots.push_back(*pCharacter);
+        vSnapShots.push_back(*pCharacter);
     }
-    return snapShots;
+    return vSnapShots;
 }
 
 
-bool CombatManager::characterOnTile(const Tile& tile)
+bool CombatManager::characterOnTile(const Tile& tile) const
 {
     for (CombatCharacter* pCurCharacterToTest : mpCurAliveCombatCharacters)
     {
@@ -387,7 +372,7 @@ CombatCharacter* CombatManager::returnMouseCharacter(const Hitbox& mouseHitbox, 
 
 int CombatManager::getRoundNum() { return mRounds; }
 
-GameOverStats CombatManager::getGameOverStats()
+GameOverStats CombatManager::getGameOverStats() const
 {
     GameOverStats stats = GameOverStats();
     int numPlayers = 0;
@@ -410,13 +395,11 @@ GameOverStats CombatManager::getGameOverStats()
 
     if (numPlayers == 0)
     {
-        resetStats();
         stats.mGameOver = true;
         stats.mWonGame = false;
     }
     else if (numEnemies == 0)
     {
-        resetStats();
         stats.mGameOver = true;
         stats.mWonGame = true;
     }

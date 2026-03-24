@@ -14,8 +14,6 @@
 #include "movementStationary.h"
 
 
-
-
 const int numMovementStates = 6;
 
 class MovementManager 
@@ -25,7 +23,7 @@ private:
 	Vect2 mStartPosition;
 	Vect2 mCheckpointPosition;
 
-	std::array<MovementState*, numMovementStates> mMovementStates;
+	std::array<MovementState*, numMovementStates> mvpMovementStates;
 	EMovementStateIndex mCurMovementState			= EMovementStateIndex_STANDING;
 	EMovementStateIndex mLastMovementState          = EMovementStateIndex_STANDING;
 
@@ -65,7 +63,7 @@ public:
 	void setupMovementManager(const Vect2 startPosition, const Vect2 movementVect, const EntityPreset& preset, const EDirection curDirectionX, const EDirection curDirectionY);
 
 
-	void setMovementState(EMovementStateIndex index);
+	void setMovementState(const EMovementStateIndex index);
 
 	std::array<MovementState*, numMovementStates> getMovementStates() const;
 
@@ -93,29 +91,29 @@ public:
 #endif
 
 
-	void push(int changeMovement, EDirection givenDirection);
+	void push(const int changeMovement, const EDirection givenDirection);
 		
 		
 
-	void useInput(std::vector<KeyData>& eventVect, bool useHorizontalInput, bool canWallJump);
+	void useInput(const std::vector<KeyData>& vEventVect, const bool useHorizontalInput, const bool canWallJump);
 
-	void collided(EDirection direction);
+	void collided(const EDirection direction);
 
 
 	void setOnGroundFalse();
 
-	void setOnGroundTrue(int curGroundMovementEffect, std::vector<EEntityCharacteristicsTypes> curGroundCharacteristics, EEntityEdgeType curGroundTop);
+	void setOnGroundTrue(const int curGroundMovementEffect, const std::vector<EEntityCharacteristicsTypes> vCurGroundCharacteristics, const EEntityEdgeType curGroundTop);
 
 	bool isOnGround() const;
 
 	int getMovementEffect() const;
 
-	bool inGroundCharacteristics(EEntityCharacteristicsTypes type) const;
+	bool inGroundCharacteristics(const EEntityCharacteristicsTypes type) const;
 		
 
 	bool inJump() const;
 
-	void jump(float jumpMultipler);
+	void jump(const float jumpMultipler);
 
 	bool collideWithBouncy();
 
@@ -123,7 +121,7 @@ public:
 
 	int getCurJumps();
 
-	void setMaxJumps(int maxJumps);
+	void setMaxJumps(const int maxJumps);
 
 
 	void left();
@@ -145,13 +143,13 @@ public:
 
 	EDirection getCurFacingDirection() const;
 
-	void setCurFacingDirection(EDirection direction);
+	void setCurFacingDirection(const EDirection direction);
 
 	EDirection getCurDirection() const;
 
 	EDirection getCurDirectionY() const;
 
-	void setCurDirection(EDirection dir);
+	void setCurDirection(const EDirection dir);
 
 	EDirection getLastFrameDirection() const;
 		
@@ -165,9 +163,9 @@ public:
 
 
 
-	void setCurCharacterMode(ECharacterModes givenCharacterMode);
+	void setCurCharacterMode(const ECharacterModes givenCharacterMode);
 
-	void setCurMovementCode(EEntityMovements givenCharacterCode);
+	void setCurMovementCode(const EEntityMovements givenCharacterCode);
 
 	EEntityMovements getMovementCode() const;
 
@@ -179,22 +177,21 @@ public:
 		
 	HitboxEdges getHitboxEdges() const;
 
-	void setCurHitboxEdges(const HitboxEdges&, int interval);
+	void setCurHitboxEdges(const HitboxEdges& edges, const int interval);
 
-	void permSetHitboxEdges(const HitboxEdges&);
+	void permSetHitboxEdges(const HitboxEdges& edges);
 
 	void resetCurHitboxEdges();
 
-	EEntityEdgeType getEdgeType(EBoxSide boxSide) const;
+	EEntityEdgeType getEdgeType(const EBoxSide boxSide) const;
 
 
 	bool haveStatusEffect();
 
 
-	void setStartPosition(Vect2 newStartingPosition);
+	void setStartPosition(const Vect2 newStartingPosition);
 
 	void setCheckpointPosition();
-
 
 	
 	AttemptMove& getAttemptMove();
@@ -203,6 +200,4 @@ public:
 	bool getReceivedInputThisFrame() const;
 
 	void printState() const;
-
-
 };

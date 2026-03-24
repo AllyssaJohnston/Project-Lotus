@@ -60,23 +60,23 @@ public:
 
     void tickAll();
 
-    void attack(CombatCharacter& attackingCharacter, Tile& givenTile, Attack& attack);
+    void attack(CombatCharacter& attackingCharacter, const Tile& givenTile, Attack& attack);
 
     void attack(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, Attack& attack);
 
-    void attackMultipleTiles(CombatCharacter& attackingCharacter, std::vector <Tile*>& pTilesToAttack, Attack& attack);
+    void attackMultipleTiles(CombatCharacter& attackingCharacter, const std::vector <Tile*>& pTilesToAttack, Attack& attack);
 
 
     std::vector<CombatCharacter> createCombatCharacterSnapShots();
     
     
-    bool characterOnTile(const Tile& tile);
+    bool characterOnTile(const Tile& tile) const;
 
     CombatCharacter* returnMouseCharacter(const Hitbox& mouseHitbox, const float screenRatio, int& outIndex);
 
     int getRoundNum();
 
-    GameOverStats getGameOverStats();
+    GameOverStats getGameOverStats() const;
 
     void resetStats();
 

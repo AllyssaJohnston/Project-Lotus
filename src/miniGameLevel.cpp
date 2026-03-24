@@ -1,36 +1,30 @@
 #include "miniGameLevel.h"
 
-MiniGameStage::MiniGameStage(int stageNumber) : mStageNumber(stageNumber) { ; }
+MiniGameStage::MiniGameStage(const int stageNumber) : mStageNumber(stageNumber) { ; }
 
-void MiniGameStage::preTick()
-{
-    mGrid.preTick();
-}
+void MiniGameStage::preTick() { mGrid.preTick(); }
 
-void MiniGameStage::resetStats()
-{
-    mCombatManager.resetStats();
-}
+void MiniGameStage::resetStats() { mCombatManager.resetStats(); }
 
-MiniGameLevel::MiniGameLevel(int levelNumber, LevelData nextLevelData) : mLevelNumber(levelNumber), mNextLevelData(nextLevelData) { ; }
+MiniGameLevel::MiniGameLevel(const int levelNumber, const LevelData nextLevelData) : mLevelNumber(levelNumber), mNextLevelData(nextLevelData) { ; }
 
 MiniGameLevel::~MiniGameLevel() 
 { 
-    for (MiniGameStage* pStage : mpStages)
+    for (MiniGameStage* pStage : mvpStages)
     {
         delete pStage;
     }
-    mpStages.clear();
+    mvpStages.clear();
 }
 
 
-MiniGameWorld::MiniGameWorld(int worldNumber) : mWorldNumber(worldNumber) { ; }
+MiniGameWorld::MiniGameWorld(const int worldNumber) : mWorldNumber(worldNumber) { ; }
 
 MiniGameWorld::~MiniGameWorld() {
 
-    for (MiniGameLevel* pLevel : mpLevels)
+    for (MiniGameLevel* pLevel : mvpLevels)
     {
         delete pLevel;
     }
-    mpLevels.clear();
+    mvpLevels.clear();
 }

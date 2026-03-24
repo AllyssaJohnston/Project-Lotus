@@ -21,7 +21,7 @@ const SDL_Color StyleManager::clear         = {0,   0,   0,   0};
 
 StyleManager::~StyleManager() { fontName = nullptr; }
 
-SDL_Color blendColors(SDL_Color* pColor1, SDL_Color* pColor2, float blendPercent)
+SDL_Color blendColors(const SDL_Color* pColor1, const SDL_Color* pColor2, const float blendPercent)
 {
 	SDL_Color newColor;
 	newColor.r = Uint8(pColor1->r * (1 - blendPercent)) + Uint8(pColor2->r * blendPercent);
