@@ -3,17 +3,15 @@
 
 #define GO_TO_MAIN_WORLD -1
 
-class LevelInfo
+struct LevelInfo
 {
-public:
 	bool mDoubleJumpAllowed                 = false;
 	bool mThrowProjectileAllowed            = false;
 	bool mThrowDownwardProjectileAllowed    = false;
 	bool mSlashAllowed                      = false;
 	bool mMustKillAllEnemies                = false;
 
-	LevelInfo(bool doubleJumpAllowed, bool throwProjectileAllowed, bool throwDownwardProjectileAllowed, bool slashAllowed, 
-            bool mustKillAllEnemies);
+	LevelInfo(bool doubleJumpAllowed, bool throwProjectileAllowed, bool throwDownwardProjectileAllowed, bool slashAllowed, bool mustKillAllEnemies);
 };
 
 enum ELevelType
@@ -40,9 +38,8 @@ struct LevelData
     LevelData(int worldNumber, int levelNumber, int stageNumber);
 };
 
-class CanGoToNextLevelResults
+struct CanGoToNextLevelResults
 {
-public:
     LevelData* mpNextLevelData = nullptr;
     bool mCanGoToNextLevel = false;
 
@@ -50,5 +47,3 @@ public:
 
     CanGoToNextLevelResults(LevelData* pNextLevelData);
 };
-
-
