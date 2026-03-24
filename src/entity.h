@@ -16,9 +16,6 @@ protected:
 	std::vector <EEntityCharacteristicsTypes> mvOriginalEntityCharacteristicTypes;
 	std::vector <EEntityCharacteristicsTypes> mvCurrentEntityCharacteristicTypes;
 
-	ImageObject								  mImageObjectHitbox;
-	SDL_Texture*							  mpHitboxTexture					= nullptr;
-
 	MovementManager							  mMovementManager; 
 	int										  mMovementEffect					= 0;
 
@@ -35,6 +32,7 @@ public:
 	std::string								  mName								= "Invalid";
 	std::string								  mTypeName							= "Invalid";
 	AnimationManager						  mAnimationManager;
+	ImageObject								  mHitboxImage;
 
 	bool								      mIsVisible						= true;
 	bool									  mStartingIsVisible				= true;
@@ -54,7 +52,7 @@ public:
 
 	Entity() {}
 
-	virtual ~Entity();
+	virtual ~Entity() { ; }
 
 	void setUpBaseStats(const EntityPreset& preset);
 
@@ -77,20 +75,11 @@ public:
 	virtual void preTick();
 	virtual void tick();
 	virtual void postTick();
-
-
-	ImageObject& getImageObjectHitbox();
 	
-
-	SDL_Texture* getTexture() const;
-	void setTexture(SDL_Texture* texture);
-
-	SDL_Texture* getHitboxTexture() const;
-	void setHitboxTexture(SDL_Texture* texture);
+	virtual void setUpAllTextures(SDL_Renderer* pRenderer);
 
 
 	MovementManager& getMovementManager();
-	
 	int getMovementEffect() const;
 
 
@@ -98,7 +87,6 @@ public:
 	int getClassType() const;
 	int getSubClassType() const;
 	EEntityCharacterTypes getCharacterType()  const;
-
 
 
 	std::vector <EEntityCharacteristicsTypes> getCurCharacteristics() const;

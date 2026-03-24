@@ -29,4 +29,7 @@ public:
     void setCheckpointStats() override { ; } // no projectile checkpoint
 
     std::string getHostName() const;
+
+    void setUpAllTextures(SDL_Renderer* pRenderer) override;
+
 };

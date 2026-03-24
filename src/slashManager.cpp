@@ -15,8 +15,8 @@ SlashManager::SlashManager()
 	mAnimationManager.setupAnimationManager(PlayerProjectilePreset(EEntityMovementPath_HORIZONTAL).mvAnimationPresets, EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO);
 	if (DEBUG)
 	{
-		mImageObjectHitbox.setupImageObject("blue.bmp", mHitbox.getWidth(), mHitbox.getHeight(), EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);
-		mImageObjectImageHitbox.setupImageObject("pink.bmp", mAnimationManager.getCurImage()->mIdealImageWidth, mAnimationManager.getCurImage()->mIdealImageHeight, EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);
+		mTipHitboxImage.setupImageObject("blue.bmp", mHitbox.getWidth(), mHitbox.getHeight(), EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);
+		mHitboxImage.setupImageObject("pink.bmp", mAnimationManager.getCurImage()->mIdealImageWidth, mAnimationManager.getCurImage()->mIdealImageHeight, EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);
 	}
 }
 
@@ -116,5 +116,15 @@ void SlashManager::tick(MovementManager& playerMovementManager)
 				}
 			}
 		}
+	}
+}
+
+void SlashManager::setUpAllTextures(SDL_Renderer* pRenderer)
+{
+	mAnimationManager.setUpAllTextures(pRenderer);
+	if (DEBUG)
+	{
+		mTipHitboxImage.setUpTexture(pRenderer);
+		mHitboxImage.setUpTexture(pRenderer);
 	}
 }

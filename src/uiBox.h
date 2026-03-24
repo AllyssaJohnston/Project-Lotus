@@ -94,9 +94,7 @@ public:
 
 	void updateMessage(SDL_Renderer* pRenderer, const std::string textMessage);
 
-	void updateTexture(SDL_Renderer* pRenderer);
-
-	void setTexture(SDL_Renderer* pRenderer) override;
+	void setUpTexture(SDL_Renderer* pRenderer) override;
 
 
 	bool getIsHighlighted() const;
@@ -152,7 +150,7 @@ public:
 
 	void updatePosFromBlockSpace(const Hitbox& blockSpace) override;
 
-	void setTexture(SDL_Renderer* pRenderer) override;
+	void setUpTexture(SDL_Renderer* pRenderer) override;
 };
 
 class ShapeBox : public UIBox
@@ -165,7 +163,7 @@ public:
 
 	void updatePosFromBlockSpace(const Hitbox& blockSpace) override;
 
-	void setTexture(SDL_Renderer* pRenderer) override { ; }
+	void setUpTexture(SDL_Renderer* pRenderer) override { ; }
 };
 
 class HealthBox : public UIBox
@@ -184,6 +182,5 @@ public:
 
 	void updateRatio(float curRatio);
 
-	void setTexture(SDL_Renderer* pRenderer) override { ; }
+	void setUpTexture(SDL_Renderer* pRenderer) override { ; }
 };
-

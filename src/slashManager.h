@@ -39,8 +39,8 @@ public:
 	Vect2 mCenterOfRotation					= Vect2(0, 0);
 	Hitbox mHitbox							= Hitbox(Vect2(0,0), 10, 10);
 	AnimationManager mAnimationManager;
-	ImageObject mImageObjectHitbox;
-	ImageObject mImageObjectImageHitbox;
+	ImageObject mTipHitboxImage;
+	ImageObject mHitboxImage;
 	int mImageRotation						= 180;
 
 	SlashManager();
@@ -50,4 +50,6 @@ public:
 	void updateCurCenterPoint(MovementManager& playerMovementManager);
 
 	void tick(MovementManager& playerMovementManager);
+
+	void setUpAllTextures(SDL_Renderer* pRenderer);
 };

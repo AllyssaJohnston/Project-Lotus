@@ -1,14 +1,5 @@
 #include "entity.h"
 
-Entity::~Entity()
-{
-	if (mpHitboxTexture)
-	{
-		SDL_DestroyTexture(mpHitboxTexture);
-	}
-	mpHitboxTexture = nullptr;
-}
-
 void Entity::setUpBaseStats(const EntityPreset& preset)
 {
 	mTypeName						   = preset.mTypeName;
@@ -83,10 +74,7 @@ void Entity::died() { mAmAlive = false; }
 bool Entity::getAmAlive() const { return mAmAlive; }
 
 
-void Entity::preTick()
-{
-	mTookDamageThisFrame = false;
-}
+void Entity::preTick() { mTookDamageThisFrame = false; }
 
 void Entity::tick() { return; }
 
@@ -97,12 +85,7 @@ void Entity::postTick()
 }
 
 
-ImageObject& Entity::getImageObjectHitbox() { return mImageObjectHitbox; }
-
-
-SDL_Texture* Entity::getHitboxTexture() const { return mpHitboxTexture; }
-
-void Entity::setHitboxTexture(SDL_Texture* texture) { mpHitboxTexture = texture; }
+void Entity::setUpAllTextures(SDL_Renderer* pRenderer) { mAnimationManager.setUpAllTextures(pRenderer); }
 
 
 MovementManager& Entity::getMovementManager() { return mMovementManager; }

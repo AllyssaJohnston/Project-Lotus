@@ -10,7 +10,7 @@ Projectile::Projectile(const Vect2 positionInput, const ProjectilePreset& preset
     mMovementManager.setCurFacingDirection(curDirection);
     if (DEBUG)
     {
-        mImageObjectHitbox.setupImageObject("blue.bmp", preset.mWidth, preset.mHeight, EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);
+        mHitboxImage.setupImageObject("blue.bmp", preset.mWidth, preset.mHeight, EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);
     }
 }
 
@@ -24,7 +24,7 @@ Projectile::Projectile(const Vect2 positionInput, const Vect2 movementVect, cons
     mMovementManager.setCurFacingDirection(curDirectionX);
     if (DEBUG)
     {
-        mImageObjectHitbox.setupImageObject("blue.bmp", preset.mWidth, preset.mHeight, EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);
+        mHitboxImage.setupImageObject("blue.bmp", preset.mWidth, preset.mHeight, EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);
     }
 }
 
@@ -57,3 +57,12 @@ void Projectile::takeDamage() { died(); }
 void Projectile::died() { mAmAlive = false; }
 
 std::string Projectile::getHostName() const { return mHostName; }
+
+void Projectile::setUpAllTextures(SDL_Renderer* pRenderer)
+{
+    mAnimationManager.setUpAllTextures(pRenderer);
+    if (DEBUG)
+    {
+        mHitboxImage.setUpTexture(pRenderer);
+    }
+}

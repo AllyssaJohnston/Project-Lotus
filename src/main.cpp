@@ -34,10 +34,6 @@ LevelChunk& curLevelChunk	= gameInstance.mWorldData.mCurLevelChunk;
 void setUpAllTextures()
 {
 	//Player
-	if (DEBUG)
-	{
-		player.setHitboxTexture(AssetManager::getTextureFromSurface(screen.mpRenderer, player.getImageObjectHitbox().getSurface()));
-	}
 	player.setUpAllTextures(screen.mpRenderer);
 
 	// Levels
@@ -48,33 +44,27 @@ void setUpAllTextures()
 			//Platforms
 			for (Platform* pPlatform : pLevel->mvpPlatforms)
 			{
-				pPlatform->mAnimationManager.setUpAllTextures(screen.mpRenderer);
+				pPlatform->setUpAllTextures(screen.mpRenderer);
 			}
 			for (Platform* pPlatform : pLevel->mvpAllNonStaticPlatforms)
 			{
-				pPlatform->mAnimationManager.setUpAllTextures(screen.mpRenderer);
+				pPlatform->setUpAllTextures(screen.mpRenderer);
 			}
 			for (AreaEffectPlatform* pPlatform : pLevel->mvpAreaEffectPlatforms)
 			{
-				pPlatform->mAnimationManager.setUpAllTextures(screen.mpRenderer);
-				pPlatform->mAreaEffectAnimationManager.setUpAllTextures(screen.mpRenderer);
+				pPlatform->setUpAllTextures(screen.mpRenderer);
 			}
 
 			//enemies
 			for (Enemy* pEnemy : pLevel->mvpAllEnemies)
 			{
-				pEnemy->mAnimationManager.setUpAllTextures(screen.mpRenderer);
-				if (DEBUG)
-				{
-					pEnemy->setHitboxTexture(AssetManager::getTextureFromSurface(screen.mpRenderer, pEnemy->getImageObjectHitbox().getSurface()));
-
-				}
+				pEnemy->setUpAllTextures(screen.mpRenderer);
 			}
 
 			//collectibles
 			for (Collectible* pCollectible : pLevel->mvpAllCollectibles)
 			{
-				pCollectible->mAnimationManager.setUpAllTextures(screen.mpRenderer);
+				pCollectible->setUpAllTextures(screen.mpRenderer);
 			}
 		}
 	}
@@ -100,13 +90,11 @@ void setUpAllTextures()
 	{
 		for (UIElement* pElem : pMenuPage->mvpElems)
 		{
-			pElem->setTexture(screen.mpRenderer);
+			pElem->setUpTexture(screen.mpRenderer);
 		}
 	}
 
-	gameInstance.mSlashManager.mAnimationManager.setUpAllTextures(screen.mpRenderer);
-	gameInstance.mSlashManager.mImageObjectHitbox.setUpTexture(screen.mpRenderer);
-	gameInstance.mSlashManager.mImageObjectImageHitbox.setUpTexture(screen.mpRenderer);
+	gameInstance.mSlashManager.setUpAllTextures(screen.mpRenderer);
 }
 
 int main(int argc, char* args[]) 

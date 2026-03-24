@@ -15,7 +15,7 @@ Player::Player() : Entity()
 	mAnimationManager.setupAnimationManager(gStaticPlayerPreset.mvAnimationPresets, EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO);
 	if (DEBUG)
 	{
-		mImageObjectHitbox.setupImageObject("blue.bmp", gStaticPlayerPreset.mWidth, gStaticPlayerPreset.mHeight, EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);
+		mHitboxImage.setupImageObject("blue.bmp", gStaticPlayerPreset.mWidth, gStaticPlayerPreset.mHeight, EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);
 	}
 
 	mVulnerableToProjectiles = true;
@@ -149,4 +149,11 @@ void Player::updateTargets(int targets) { mTargets += targets; }
 void Player::addHeldCollectible(Collectible* pCurCollectible) { mpCurHeldCollectibles.push_back(pCurCollectible); }
 
 
-void Player::setUpAllTextures(SDL_Renderer* pRenderer) { mAnimationManager.setUpAllTextures(pRenderer); }
+void Player::setUpAllTextures(SDL_Renderer* pRenderer) 
+{ 
+	mAnimationManager.setUpAllTextures(pRenderer); 
+	if (DEBUG)
+	{
+		mHitboxImage.setUpTexture(pRenderer);
+	}
+}

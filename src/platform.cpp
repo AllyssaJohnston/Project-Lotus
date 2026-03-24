@@ -437,3 +437,9 @@ AreaEffectPlatform::AreaEffectPlatform(const CoordsX1X2Y1Y2 hitboxCoords, const 
 }
 
 AreaEffectPlatform::~AreaEffectPlatform() { Platform::~Platform(); }
+
+void AreaEffectPlatform::setUpAllTextures(SDL_Renderer* pRenderer)
+{
+	mAnimationManager.setUpAllTextures(pRenderer);
+	mAreaEffectAnimationManager.setUpAllTextures(pRenderer);
+}

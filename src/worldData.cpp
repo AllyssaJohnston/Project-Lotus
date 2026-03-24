@@ -1938,12 +1938,7 @@ void WorldData::playerShootProjectile(EEntityMovementPath path)
 			}
 
 			Projectile* pProjectile = new Projectile(Vect2(projectileX1, projectileY1), preset, projectileDirection, mPlayer.mName);
-			pProjectile->mAnimationManager.setUpAllTextures(mScreen.mpRenderer);
-			if (DEBUG)
-			{
-				pProjectile->setHitboxTexture(AssetManager::getTextureFromSurface(mScreen.mpRenderer, pProjectile->getImageObjectHitbox().getSurface()));
-			}
-			pProjectile->getHostName() = mPlayer.mName;
+			pProjectile->setUpAllTextures(mScreen.mpRenderer);
 			mpProjectiles.push_back(pProjectile);
 			pProjectile = nullptr;
 		}
@@ -1987,8 +1982,7 @@ void WorldData::enemyShootProjectile(Enemy& curEnemy)
 	}
 
 	Projectile* pProjectile = new Projectile(Vect2(projectileX1 + moveX, projectileY1 + moveY), Vect2(std::abs(moveX), std::abs(moveY)), preset, projectileDirectionX, projectileDirectionY, curEnemy.mName);
-	pProjectile->mAnimationManager.setUpAllTextures(mScreen.mpRenderer);
-	pProjectile->setHitboxTexture(AssetManager::getTextureFromSurface(mScreen.mpRenderer, pProjectile->getImageObjectHitbox().getSurface()));
+	pProjectile->setUpAllTextures(mScreen.mpRenderer);
 	mpProjectiles.push_back(pProjectile);
 	const bool doSeparate = true;
 	pProjectile->getMovementManager().getHitbox().separate(curEnemy.getMovementManager().getHitbox(), doSeparate);
@@ -2251,7 +2245,7 @@ void WorldData::renderTexture(SDL_Texture* pTexture, const Hitbox& hitbox, EImag
 void WorldData::renderEntityWithHitbox(Entity& curEntity)
 {
 	const Vect2 hitboxOffset = Vect2(0, 0);
-	renderTexture(curEntity.getHitboxTexture(), curEntity.getMovementManager().getHitbox(), hitboxOffset);
+	renderTexture(curEntity.mHitboxImage.getTexture(), curEntity.getMovementManager().getHitbox(), hitboxOffset);
 	renderEntity(curEntity);
 }
 

@@ -401,17 +401,17 @@ void GameStatePlay::render(EGameState curState)
 		
 		EImageOffset offsetType = EImageOffset_LEFT_X_MIDDLE_Y;
 		bool rotating = true;
-		// sword
-		mWorldData.renderEntityWithHitbox(*mSlashManager.mAnimationManager.getCurImage(), mSlashManager.mImageObjectImageHitbox.getTexture(), offsetType,
+		// sword hitbox
+		mWorldData.renderEntityWithHitbox(*mSlashManager.mAnimationManager.getCurImage(), mSlashManager.mHitboxImage.getTexture(), offsetType,
 				mSlashManager.mCurSlashDirection, slashImageHitbox, rotating, degreesToImageRotationDegrees(mSlashManager.mImageRotation, mSlashManager.mCurRotation));
 		if (DEBUG)
 		{
-			// slash hitbox
+			// slash tip hitbox
 			offsetType = EImageOffset_PRINT_TOP_LEFT;
 			rotating = false;
 			const float rotation = 0;
 			const Vect2 hitboxOffset = Vect2(0, slashImageHitbox.getHeight() / 2);
-			mWorldData.renderTexture(mSlashManager.mImageObjectHitbox.getTexture(), mSlashManager.mHitbox, offsetType, hitboxOffset, mSlashManager.mCurSlashDirection, rotating, 0.0);
+			mWorldData.renderTexture(mSlashManager.mTipHitboxImage.getTexture(), mSlashManager.mHitbox, offsetType, hitboxOffset, mSlashManager.mCurSlashDirection, rotating, 0.0);
 		}
 	}
 

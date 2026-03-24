@@ -60,7 +60,7 @@ public:
 
 	bool isActive() override;
 
-	void setTexture(SDL_Renderer* pRenderer) override;
+	void setUpTexture(SDL_Renderer* pRenderer) override;
 
 	std::vector<UIBox*> getAllBoxes();
 

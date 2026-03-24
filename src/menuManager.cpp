@@ -25,7 +25,7 @@ void MenuManager::setAllTextBoxTextures()
 	{
 		for (TextBox* pTextBox : pPage->getAllTextBoxes())
 		{
-			pTextBox->updateTexture(mScreen.mpRenderer);
+			pTextBox->setUpTexture(mScreen.mpRenderer);
 		}
 	}
 }

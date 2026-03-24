@@ -65,6 +65,5 @@ public:
 	void addHeldCollectible(Collectible* pCurCollectible);
 
 
-	void setUpAllTextures(SDL_Renderer* pRenderer);
-
+	void setUpAllTextures(SDL_Renderer* pRenderer) override;
 };

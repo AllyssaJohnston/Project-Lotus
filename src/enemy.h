@@ -90,6 +90,8 @@ public:
 	void resetToCheckpoint() override;
 
 	void setCheckpointStats() override;
+
+	void setUpAllTextures(SDL_Renderer* pRenderer);
 };
 
 class MultiStagedEnemy : public Enemy

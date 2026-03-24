@@ -409,7 +409,7 @@ void createMiniGameCharacterStatsMenu(MenuManager& menuManager, const ScreenObje
 	if (pMiniGameMenuPage->mvpElems.size() > characterStatsBlockNum && pMiniGameMenuPage->mvpElems[characterStatsBlockNum])
 	{
 		//replace the character stat block
-		pStatBlock->setTexture(screen.mpRenderer);
+		pStatBlock->setUpTexture(screen.mpRenderer);
 		pStatBlock->setMaxSize();
 		pMiniGameMenuPage->deleteBlock((UIBlock*)pMiniGameMenuPage->mvpElems[characterStatsBlockNum]);
 		pMiniGameMenuPage->mvpElems[characterStatsBlockNum] = pStatBlock;
@@ -463,7 +463,7 @@ void createMiniGameCharacterSelectionMenu(MenuManager& menuManager, const Screen
 	if ((int)pCharacterOptionsDetailsBlock->mvpSubElems.size() > characterSelectionPanelBlockNum && pCharacterOptionsDetailsBlock->mvpSubElems[characterSelectionPanelBlockNum])
 	{
 		// replace the attack panel block
-		pCharacterSelectionPanel->setTexture(screen.mpRenderer);
+		pCharacterSelectionPanel->setUpTexture(screen.mpRenderer);
 		pCharacterSelectionPanel->setMaxSize();
 		pMiniGameMenuPage->deleteBlock((UIBlock*)pCharacterOptionsDetailsBlock->mvpSubElems[characterSelectionPanelBlockNum]);
 		pCharacterOptionsDetailsBlock->mvpSubElems[characterSelectionPanelBlockNum] = pCharacterSelectionPanel;
@@ -555,7 +555,7 @@ void createMiniGameCharacterAttackPanel(MenuManager& menuManager, const ScreenOb
 	if ((int)pCharacterOptionsDetailsBlock->mvpSubElems.size() > attackPanelBlockNum && pCharacterOptionsDetailsBlock->mvpSubElems[attackPanelBlockNum])
 	{
 		//replace the attack panel block
-		pAttackBlock->setTexture(screen.mpRenderer);
+		pAttackBlock->setUpTexture(screen.mpRenderer);
 		pAttackBlock->setMaxSize();
 		pMiniGameMenuPage->deleteBlock((UIBlock*)pCharacterOptionsDetailsBlock->mvpSubElems[attackPanelBlockNum]);
 		pCharacterOptionsDetailsBlock->mvpSubElems[attackPanelBlockNum] = pAttackBlock;
@@ -792,7 +792,7 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 			pHoverBlock->mvpSubElems.push_back(pHealBlock);
 
 			//add block
-			pHoverBlock->setTexture(screen.mpRenderer);
+			pHoverBlock->setUpTexture(screen.mpRenderer);
 			pHoverBlock->setMaxSize();
 			pMiniGameMenuPage->mvpHoverBlocks.push_back(pHoverBlock);
 			pHoverBlock = nullptr;

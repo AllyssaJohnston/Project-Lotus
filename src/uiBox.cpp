@@ -65,7 +65,7 @@ void TextBox::setUp(SDL_Renderer* pRenderer)
 	}
 
 	updateTextLines(mMessage);
-	setTexture(pRenderer);
+	setUpTexture(pRenderer);
 	updateHitboxes();
 	if (!mSetUp)
 	{
@@ -105,7 +105,7 @@ void TextBox::updateTextScaling(const float textScaling, SDL_Renderer* pRenderer
 		}
 	}
 
-	setTexture(pRenderer);
+	setUpTexture(pRenderer);
 	updateHitboxes();
 }
 
@@ -125,13 +125,7 @@ void TextBox::updateTextLines(const std::string text)
 	mvTextLines = tokenizeByStringLength(text, numCharsPerLine);
 }
 
-void TextBox::updateTexture(SDL_Renderer* pRenderer)
-{
-	setTexture(pRenderer);
-	updateHitboxes();
-}
-
-void TextBox::setTexture(SDL_Renderer* pRenderer)
+void TextBox::setUpTexture(SDL_Renderer* pRenderer)
 {
 	deleteTextures();
 
@@ -536,7 +530,7 @@ ImageBox::ImageBox(const ImageBoxPreset preset, const UIPositionInfo positionInf
 
 void ImageBox::updatePosFromBlockSpace(const Hitbox& blockSpace) { mpCurHitbox->setTopLeft(getUpdatedPosFromBlockSpace(blockSpace)); }
 
-void ImageBox::setTexture(SDL_Renderer* pRenderer) { mImageObject.setUpTexture(pRenderer); }
+void ImageBox::setUpTexture(SDL_Renderer* pRenderer) { mImageObject.setUpTexture(pRenderer); }
 
 
 ShapeBox::ShapeBox(const ShapeBoxPreset preset, const UIPositionInfo positionInfo, const SDL_Color color) : UIBox(preset.mData), mShapeType(preset.mType), mColor(color)
@@ -597,4 +591,3 @@ void HealthBox::updateMessage(SDL_Renderer* pRenderer, const std::string updated
 	mHealthLeftBox.mShow = mShow;
 	mHealthText.mShow = mShow;
 }
-

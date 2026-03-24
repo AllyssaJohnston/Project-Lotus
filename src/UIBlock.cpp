@@ -408,11 +408,11 @@ bool UIBlock::isActive() { return mHitbox.getWidth() > 0 || mHitbox.getHeight() 
 
 void UIBlock::updatePosFromBlockSpace(const Hitbox& blockSpace) { mHitbox.setTopLeft(getUpdatedPosFromBlockSpace(blockSpace)); }
 
-void UIBlock::setTexture(SDL_Renderer* pRenderer)
+void UIBlock::setUpTexture(SDL_Renderer* pRenderer)
 {
 	for (UIElement* pElem : mvpSubElems)
 	{
-		pElem->setTexture(pRenderer);
+		pElem->setUpTexture(pRenderer);
 	}
 }
 

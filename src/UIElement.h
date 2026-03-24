@@ -24,7 +24,7 @@ public:
 
 	virtual bool isActive() = 0;
 
-	virtual void setTexture(SDL_Renderer* pRenderer) = 0;
+	virtual void setUpTexture(SDL_Renderer* pRenderer) = 0;
 
 protected:
 	// returns the topleft coord the elem should move to according to the given blockspace and the elem's 

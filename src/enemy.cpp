@@ -51,7 +51,7 @@ void Enemy::setUpEnemyBaseStats(const Vect2& positionInput, const EEnemyPreset& 
 
 	if (DEBUG)
 	{
-		mImageObjectHitbox.setupImageObject("blue.bmp", preset.mWidth, preset.mHeight, EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);
+		mHitboxImage.setupImageObject("blue.bmp", preset.mWidth, preset.mHeight, EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);
 	}
 
 	mProjectileInterval  = preset.mProjectileInterval;
@@ -183,6 +183,14 @@ void Enemy::setCheckpointStats()
 	mBrain.setCheckpointStats();
 }
 
+void Enemy::setUpAllTextures(SDL_Renderer* pRenderer)
+{
+	mAnimationManager.setUpAllTextures(pRenderer);
+	if (DEBUG)
+	{
+		mHitboxImage.setUpTexture(pRenderer);
+	}
+}
 
 
 

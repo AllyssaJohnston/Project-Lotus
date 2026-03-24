@@ -182,4 +182,6 @@ public:
 			const PAreaEffectPlatformPreset& preset);
 
 	~AreaEffectPlatform();
+
+	void setUpAllTextures(SDL_Renderer* pRenderer) override;
 };
