@@ -2,6 +2,7 @@
 #include <SDL3/SDL.h>
 #include <vector>
 #include "helpers.h"
+#include "worldHelpers.h"
 
 
 struct GameStateManagerData
@@ -11,8 +12,18 @@ struct GameStateManagerData
     bool                        mRunGame = true;
 };
 
-struct GameStateData
+class GameStateData
 {
+public:
     EGameState mNextGameState = EGameState_INVALID;
     bool mCleanNextState = false;
+private:
+    const LevelData* mpNextLevelData = nullptr;
+
+public:
+    void setNextLevelData(const LevelData* pNextLevelData);
+
+    void resetNextLevelData();
+
+    const LevelData* getNextLevelData();
 };

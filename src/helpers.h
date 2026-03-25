@@ -46,7 +46,7 @@ enum EMiniGameState
 	EMiniGameState_CHARACTER_STUNNED,
 	EMiniGameState_BUFFER,
 	EMiniGameState_EXIT,
-	EMiniGameState_BUILD_NEXT_LEVEL,
+	EMiniGameState_GO_TO_NEXT_LEVEL,
 	EMiniGameState_MAX
 };
 

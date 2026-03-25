@@ -1,8 +1,6 @@
 #pragma once
 #include "hitbox.h"
 
-#define GO_TO_MAIN_WORLD -1
-
 struct LevelInfo
 {
 	bool mDoubleJumpAllowed                 = false;

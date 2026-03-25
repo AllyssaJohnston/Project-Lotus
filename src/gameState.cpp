@@ -84,8 +84,6 @@ void GameState::useMouseCursor()
 	mMenuManager.mpCurMenuPage->setMouseTextbox(mMouseHitbox);
 }
 
-// TODO add next level data to game state data. Have game manager sort out what type of level it is and how to 
-// start it
 void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 {
 	TextBox* pCurSelectedTextBox = mMenuManager.mpCurMenuPage->getCurSelectedTextBox();
@@ -112,13 +110,11 @@ void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 		break;
 	case ETextBoxFunction_PLAY_LEVEL_BOX:
 		mMenuManager.setCurMenuPage(mMenuManager.mvpMenuPages[int(EMenuPageType_MAIN_GAME_MENU)]);
-		mGameStateData.mNextGameState = EGameState_PLAY;
-		//TODO
+		mGameStateData.setNextLevelData(&pCurSelectedTextBox->mData.mLevelData);
 		break;
 	case ETextBoxFunction_PLAY_MINI_GAME_BOX:
 		mMenuManager.setCurMenuPage(mMenuManager.mvpMenuPages[int(EMenuPageType_MINI_GAME_MENU)]);
-		mGameStateData.mNextGameState = EGameState_PLAY_MINI_GAME;
-		miniStateManager.mWorldData.setNextLevel(miniStateManager.mWorldData.mCheatWorldNumber, miniStateManager.mWorldData.mCheatLevelNumber, miniStateManager.mWorldData.mCheatStageNumber);
+		mGameStateData.setNextLevelData(miniStateManager.mWorldData.mpCheatLevelData);
 		break;
 	case ETextBoxFunction_ATTACK_CUR_COMBAT_CHARACTER_BOX:
 		if (miniStateManager.mData.mCurStateEnum == EMiniGameState_PLAYER_WAIT_FOR_ACTION_INPUT)
@@ -231,18 +227,7 @@ void GameStatePlay::tick(GameStateManagerData& gameStateManagerData, MiniGameSta
 		// GO TO NEXT LEVEL
 		if (mWorldData.mGoToNextLevel)
 		{
-			switch (mWorldData.mpNextLevelData->mType)
-			{
-			case ELevelType_PLATFORMING:
-				mWorldData.setNextLevel(mWorldData.mpNextLevelData->mWorldNumber, mWorldData.mpNextLevelData->mLevelNumber);
-
-				break;
-
-			case ELevelType_MINI_GAME:
-				mGameStateData.mNextGameState = EGameState_PLAY_MINI_GAME;
-				mGameStateData.mCleanNextState = true;
-			}
-
+			mGameStateData.setNextLevelData(mWorldData.mpCurNextLevelData);
 		}
 	}
 
@@ -277,8 +262,7 @@ void GameStatePlay::useInput(GameStateManagerData& gameStateManagerData)
 				if (!repeat)
 				{
 					std::cout << "skip level: " << std::endl;
-					mWorldData.mGoToNextLevel = true;
-					mWorldData.mpNextLevelData = &mWorldData.mvpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber]->mNextLevelData;
+					mGameStateData.setNextLevelData(&mWorldData.mvpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber]->mNextLevelData);
 				}
 				break;
 			case EKeyboardInput_M:
@@ -485,6 +469,7 @@ void GameStatePlayMiniGame::tick(GameStateManagerData& gameStateManagerData, Min
 	if (mMiniGameStateManager.mData.mCurStateEnum == EMiniGameState_EXIT)
 	{
 		mGameStateData.mNextGameState = EGameState_PLAY; // go back to main game next
+		mGameStateData.setNextLevelData(mMiniGameStateManager.mWorldData.getNextLevelData());
 	}
 
 	render(gameStateManagerData.mCurStateEnum);

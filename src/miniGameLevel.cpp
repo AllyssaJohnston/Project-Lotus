@@ -1,12 +1,12 @@
 #include "miniGameLevel.h"
 
-MiniGameStage::MiniGameStage(const int stageNumber) : mStageNumber(stageNumber) { ; }
+MiniGameStage::MiniGameStage(const int stageNumber, const LevelData nextLevelData) : mStageNumber(stageNumber), mNextLevelData(nextLevelData) { ; }
 
 void MiniGameStage::preTick() { mGrid.preTick(); }
 
 void MiniGameStage::resetStats() { mCombatManager.resetStats(); }
 
-MiniGameLevel::MiniGameLevel(const int levelNumber, const LevelData nextLevelData) : mLevelNumber(levelNumber), mNextLevelData(nextLevelData) { ; }
+MiniGameLevel::MiniGameLevel(const int levelNumber) : mLevelNumber(levelNumber) { ; }
 
 MiniGameLevel::~MiniGameLevel() 
 { 

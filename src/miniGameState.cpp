@@ -8,7 +8,7 @@ void MiniGameState::useInput(const EMiniGameState curStateEnum, const ScreenObje
 	if (mKeyboardData.mKeyState[int(EKeyboardInput_P)])
 	{
 		std::cout << "skip level: " << std::endl;
-		mData.mNextMiniGameState = buildNextLevel(mWorldData, mWorldData.getLevel()->mNextLevelData) ? EMiniGameState_BUILD_NEXT_LEVEL : EMiniGameState_EXIT;
+		mData.mNextMiniGameState = EMiniGameState_GO_TO_NEXT_LEVEL;
 		return;
 	}
 
@@ -568,6 +568,7 @@ void MiniGameBuffer::postTick()
 	const MiniGameLevel& level = *mWorldData.getLevel();
 	MiniGameStage& stage = *mWorldData.getStage();
 	const GameOverStats& stats = stage.mCombatManager.getGameOverStats();
+	
 	if (stats.mGameOver)
 	{
 		if (!stats.mWonGame)
@@ -577,7 +578,7 @@ void MiniGameBuffer::postTick()
 		}
 		else
 		{
-			mData.mNextMiniGameState = buildNextLevel(mWorldData, mWorldData.getLevel()->mNextLevelData) ? EMiniGameState_BUILD_NEXT_LEVEL : EMiniGameState_EXIT;
+			mData.mNextMiniGameState = EMiniGameState_GO_TO_NEXT_LEVEL;
 		}
 		stage.mCombatManager.resetStats();
 	}

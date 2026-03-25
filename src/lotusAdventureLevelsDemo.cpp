@@ -452,12 +452,12 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 	// MG LEVEL 0
 	if (build)
 	{
-		pMGCurWorld->mvpLevels.push_back(new MiniGameLevel(mgLevelNumber, LevelData(GO_TO_MAIN_WORLD, GO_TO_MAIN_WORLD)));
+		pMGCurWorld->mvpLevels.push_back(new MiniGameLevel(mgLevelNumber));
 		pMGCurLevel = pMGCurWorld->mvpLevels[mgLevelNumber];
 
 		// STAGE 0
 		mgStageNumber = 0;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(mgWorldNumber, mgLevelNumber, mgStageNumber + 1)));
 		pMGCurStage		= pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager	= &pMGCurStage->mCombatManager;
 		pGrid			= &pMGCurStage->mGrid;
@@ -468,7 +468,7 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		// STAGE 1
 		mgStageNumber = 1;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(mgWorldNumber, mgLevelNumber, mgStageNumber + 1)));
 		pMGCurStage		= pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager	= &pMGCurStage->mCombatManager;
 		pGrid			= &pMGCurStage->mGrid;
@@ -483,7 +483,7 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		// STAGE 2
 		mgStageNumber = 2;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(mgWorldNumber, mgLevelNumber, mgStageNumber + 1)));
 		pMGCurStage		= pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager	= &pMGCurStage->mCombatManager;
 		pGrid			= &pMGCurStage->mGrid;
@@ -498,8 +498,8 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid->findTile(3, 6)->setType(mgImpassiblePreset);
 
 		// STAGE 3
-		mgStageNumber = 3;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		mgStageNumber = 3; // todo change back
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(curWorldNumber, curLevelNumber + 1)));
 		pMGCurStage		= pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager	= &pMGCurStage->mCombatManager;
 		pGrid			= &pMGCurStage->mGrid;
@@ -622,12 +622,12 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 	// MG LEVEL 1
 	if (build)
 	{
-		pMGCurWorld->mvpLevels.push_back(new MiniGameLevel(mgLevelNumber, LevelData(GO_TO_MAIN_WORLD, GO_TO_MAIN_WORLD)));
+		pMGCurWorld->mvpLevels.push_back(new MiniGameLevel(mgLevelNumber));
 		pMGCurLevel = pMGCurWorld->mvpLevels[mgLevelNumber];
 
 		// STAGE 0
 		mgStageNumber = 0;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(mgWorldNumber, mgLevelNumber, mgStageNumber + 1)));
 		pMGCurStage = pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager = &pMGCurStage->mCombatManager;
 		pGrid = &pMGCurStage->mGrid;
@@ -645,7 +645,7 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		// STAGE 1
 		mgStageNumber = 1;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(mgWorldNumber, mgLevelNumber, mgStageNumber + 1)));
 		pMGCurStage = pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager = &pMGCurStage->mCombatManager;
 		pGrid = &pMGCurStage->mGrid;
@@ -666,7 +666,7 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		// STAGE 2
 		mgStageNumber = 2;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(curWorldNumber, curLevelNumber)));
 		pMGCurStage = pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager = &pMGCurStage->mCombatManager;
 		pGrid = &pMGCurStage->mGrid;
@@ -797,12 +797,12 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 	// MG LEVEL 2
 	if (build)
 	{
-		pMGCurWorld->mvpLevels.push_back(new MiniGameLevel(mgLevelNumber, LevelData(GO_TO_MAIN_WORLD, GO_TO_MAIN_WORLD)));
+		pMGCurWorld->mvpLevels.push_back(new MiniGameLevel(mgLevelNumber));
 		pMGCurLevel = pMGCurWorld->mvpLevels[mgLevelNumber];
 
 		// STAGE 0
 		mgStageNumber = 0;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(mgWorldNumber, mgLevelNumber, mgStageNumber + 1)));
 		pMGCurStage = pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager = &pMGCurStage->mCombatManager;
 		pGrid = &pMGCurStage->mGrid;
@@ -815,7 +815,7 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		// STAGE 1
 		mgStageNumber = 1;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(curWorldNumber, curLevelNumber)));
 		pMGCurStage = pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager = &pMGCurStage->mCombatManager;
 		pGrid = &pMGCurStage->mGrid;
@@ -1044,12 +1044,12 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 	// MG LEVEL 3
 	if (build)
 	{
-		pMGCurWorld->mvpLevels.push_back(new MiniGameLevel(mgLevelNumber, LevelData(GO_TO_MAIN_WORLD, GO_TO_MAIN_WORLD)));
+		pMGCurWorld->mvpLevels.push_back(new MiniGameLevel(mgLevelNumber));
 		pMGCurLevel = pMGCurWorld->mvpLevels[mgLevelNumber];
 
 		// STAGE 0
 		mgStageNumber = 0;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(curWorldNumber, curLevelNumber)));
 		pMGCurStage = pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager = &pMGCurStage->mCombatManager;
 		pGrid = &pMGCurStage->mGrid;
@@ -1094,12 +1094,12 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 	if (build)
 	{
 		mgLevelNumber = 4;
-		pMGCurWorld->mvpLevels.push_back(new MiniGameLevel(mgLevelNumber, LevelData(GO_TO_MAIN_WORLD, GO_TO_MAIN_WORLD)));
+		pMGCurWorld->mvpLevels.push_back(new MiniGameLevel(mgLevelNumber));
 		pMGCurLevel = pMGCurWorld->mvpLevels[mgLevelNumber];
 
 		// STAGE 0
 		mgStageNumber = 0;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(mgWorldNumber, mgLevelNumber, mgStageNumber + 1)));
 		pMGCurStage = pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager = &pMGCurStage->mCombatManager;
 		pGrid = &pMGCurStage->mGrid;
@@ -1115,7 +1115,7 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		// STAGE 1
 		mgStageNumber = 1;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(mgWorldNumber, mgLevelNumber, mgStageNumber + 1)));
 		pMGCurStage = pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager = &pMGCurStage->mCombatManager;
 		pGrid = &pMGCurStage->mGrid;
@@ -1131,7 +1131,7 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		// STAGE 2
 		mgStageNumber = 2;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(curWorldNumber, curLevelNumber)));
 		pMGCurStage = pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager = &pMGCurStage->mCombatManager;
 		pGrid = &pMGCurStage->mGrid;
@@ -1331,12 +1331,12 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 	// MG LEVEL 5
 	if (build)
 	{
-		pMGCurWorld->mvpLevels.push_back(new MiniGameLevel(mgLevelNumber, LevelData(GO_TO_MAIN_WORLD, GO_TO_MAIN_WORLD)));
+		pMGCurWorld->mvpLevels.push_back(new MiniGameLevel(mgLevelNumber));
 		pMGCurLevel = pMGCurWorld->mvpLevels[mgLevelNumber];
 
 		// STAGE 0
 		mgStageNumber = 0;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(mgWorldNumber, mgLevelNumber, mgStageNumber + 1)));
 		pMGCurStage = pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager = &pMGCurStage->mCombatManager;
 		pGrid = &pMGCurStage->mGrid;
@@ -1353,7 +1353,7 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		// STAGE 1
 		mgStageNumber = 1;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(mgWorldNumber, mgLevelNumber, mgStageNumber + 1)));
 		pMGCurStage = pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager = &pMGCurStage->mCombatManager;
 		pGrid = &pMGCurStage->mGrid;
@@ -1375,7 +1375,7 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		// STAGE 2
 		mgStageNumber = 2;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(curWorldNumber, curLevelNumber)));
 		pMGCurStage = pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager = &pMGCurStage->mCombatManager;
 		pGrid = &pMGCurStage->mGrid;
@@ -1624,12 +1624,12 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 	// MG LEVEL 6
 	if (build)
 	{
-		pMGCurWorld->mvpLevels.push_back(new MiniGameLevel(mgLevelNumber, LevelData(GO_TO_MAIN_WORLD, GO_TO_MAIN_WORLD)));
+		pMGCurWorld->mvpLevels.push_back(new MiniGameLevel(mgLevelNumber));
 		pMGCurLevel = pMGCurWorld->mvpLevels[mgLevelNumber];
 
 		// STAGE 0
 		mgStageNumber = 0;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(mgWorldNumber, mgLevelNumber, mgStageNumber + 1)));
 		pMGCurStage = pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager = &pMGCurStage->mCombatManager;
 		pGrid = &pMGCurStage->mGrid;
@@ -1658,7 +1658,7 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		// STAGE 1
 		mgStageNumber = 1;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(mgWorldNumber, mgLevelNumber, mgStageNumber + 1)));
 		pMGCurStage = pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager = &pMGCurStage->mCombatManager;
 		pGrid = &pMGCurStage->mGrid;
@@ -1688,7 +1688,7 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		// STAGE 2
 		mgStageNumber = 2;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(curWorldNumber, curLevelNumber)));
 		pMGCurStage = pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager = &pMGCurStage->mCombatManager;
 		pGrid = &pMGCurStage->mGrid;
@@ -1978,12 +1978,12 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 	// MG LEVEL 7
 	if (build)
 	{
-		pMGCurWorld->mvpLevels.push_back(new MiniGameLevel(mgLevelNumber, LevelData(GO_TO_MAIN_WORLD, GO_TO_MAIN_WORLD)));
+		pMGCurWorld->mvpLevels.push_back(new MiniGameLevel(mgLevelNumber));
 		pMGCurLevel = pMGCurWorld->mvpLevels[mgLevelNumber];
 
 		// STAGE 0
 		mgStageNumber = 0;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(curWorldNumber, curLevelNumber)));
 		pMGCurStage = pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager = &pMGCurStage->mCombatManager;
 		pGrid = &pMGCurStage->mGrid;
@@ -2110,12 +2110,12 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 	// MG LEVEL 8
 	if (build)
 	{
-		pMGCurWorld->mvpLevels.push_back(new MiniGameLevel(mgLevelNumber, LevelData(GO_TO_MAIN_WORLD, GO_TO_MAIN_WORLD)));
+		pMGCurWorld->mvpLevels.push_back(new MiniGameLevel(mgLevelNumber));
 		pMGCurLevel = pMGCurWorld->mvpLevels[mgLevelNumber];
 
 		// STAGE 0
 		mgStageNumber = 0;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(mgWorldNumber, mgLevelNumber, mgStageNumber + 1)));
 		pMGCurStage = pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager = &pMGCurStage->mCombatManager;
 		pGrid = &pMGCurStage->mGrid;
@@ -2143,7 +2143,7 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		// STAGE 1
 		mgStageNumber = 1;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(mgWorldNumber, mgLevelNumber, mgStageNumber + 1)));
 		pMGCurStage = pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager = &pMGCurStage->mCombatManager;
 		pGrid = &pMGCurStage->mGrid;
@@ -2172,7 +2172,7 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		// STAGE 2
 		mgStageNumber = 2;
-		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber));
+		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(curWorldNumber, curLevelNumber)));
 		pMGCurStage = pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager = &pMGCurStage->mCombatManager;
 		pGrid = &pMGCurStage->mGrid;

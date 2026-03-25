@@ -101,9 +101,7 @@ int main(int argc, char* args[])
 {
 	gameInstance.mWorldData.mCurWorldNumber = START_WORLD;
 	gameInstance.mWorldData.mCurLevelNumber = START_LEVEL;
-	gameInstance.mMiniGameWorldData.mCheatWorldNumber = CHEAT_MINI_WORLD;
-	gameInstance.mMiniGameWorldData.mCheatLevelNumber = CHEAT_MINI_LEVEL;
-	gameInstance.mMiniGameWorldData.mCheatStageNumber = CHEAT_MINI_STAGE;
+	gameInstance.mMiniGameWorldData.mpCheatLevelData = new LevelData(CHEAT_MINI_WORLD, CHEAT_MINI_LEVEL, CHEAT_MINI_STAGE);
 
 	const std::string basePath = SDL_GetBasePath();
 	bool runGame = true;

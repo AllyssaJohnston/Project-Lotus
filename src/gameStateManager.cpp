@@ -33,59 +33,56 @@ void GameStateManager::tick() { mpCurState->tick(mData, mMiniGameStateManager); 
 
 void GameStateManager::updateCurState(EGameState nextStateEnum)
 {
-	const EGameState previousState = mData.mCurStateEnum;
 	mData.mCurStateEnum = nextStateEnum;
 	mpCurState = mvpStates[nextStateEnum];
+	const LevelData* pNextLevelData = mpCurState->mGameStateData.getNextLevelData();
 	switch (nextStateEnum) 
 	{
 	case EGameState_PLAY:
 		mpCurState->mMenuManager.setCurMenuPage(mpCurState->mMenuManager.mvpMenuPages[int(EMenuPageType_MAIN_GAME_MENU)]);
 		
-		if (previousState == EGameState_PLAY_MINI_GAME)
+		if (pNextLevelData != nullptr)
 		{
-			MiniGameWorldData& miniWorldData = ((GameStatePlayMiniGame*)mvpStates[EGameState_PLAY_MINI_GAME])->mMiniGameStateManager.mWorldData;
-			if (miniWorldData.mGoToNextLevel)
-			{
-				((GameStatePlay*)mpCurState)->mWorldData.setNextLevel(miniWorldData.mpNextLevelData->mWorldNumber, miniWorldData.mpNextLevelData->mLevelNumber);
-				miniWorldData.mGoToNextLevel = false;
-				miniWorldData.mpNextLevelData = nullptr;
-			}
+			((GameStatePlay*)mpCurState)->mWorldData.setNextLevel(pNextLevelData->mWorldNumber, pNextLevelData->mLevelNumber);
+			mpCurState->mGameStateData.resetNextLevelData();
 		}
+		pNextLevelData = nullptr;
 		if (mGameStateData.mCleanNextState)
 		{
 			((GameStatePlay*)mpCurState)->mWorldData.resetStats();
-			mGameStateData.mCleanNextState;
 		}
 		break;
 
 	case EGameState_PLAY_MINI_GAME:
-		if (previousState == EGameState_PLAY)
+		/*if (previousState == EGameState_PLAY)
 		{
-			WorldData& worldData = ((GameStatePlay*)mvpStates[EGameState_PLAY])->mWorldData;
 			if (mWorldData.mGoToNextLevel)
 			{
-				((GameStatePlayMiniGame*)mpCurState)->mMiniGameStateManager.mWorldData.setNextLevel(worldData.mpNextLevelData->mWorldNumber, worldData.mpNextLevelData->mLevelNumber, worldData.mpNextLevelData->mStageNumber);
+				((GameStatePlayMiniGame*)mpCurState)->mMiniGameStateManager.mWorldData.setNextLevel(mWorldData.mpNextLevelData->mWorldNumber, mWorldData.mpNextLevelData->mLevelNumber, mWorldData.mpNextLevelData->mStageNumber);
 				switchToMiniGame();
 				((GameStatePlayMiniGame*)mpCurState)->mMiniGameStateManager.start();	
 			}
 			mWorldData.mGoToNextLevel = false;
 			mWorldData.mpNextLevelData = nullptr;
-		}
-		else if (mGameStateData.mCleanNextState)
+		}*/
+		if (pNextLevelData != nullptr)
 		{
+			// start new mini game level
+			((GameStatePlayMiniGame*)mpCurState)->mMiniGameStateManager.mWorldData.setNextLevel(pNextLevelData->mWorldNumber, pNextLevelData->mLevelNumber, pNextLevelData->mStageNumber);
+			mpCurState->mGameStateData.resetNextLevelData();
 			switchToMiniGame();
-			((GameStatePlayMiniGame*)mpCurState)->mMiniGameStateManager.start();
-			mGameStateData.mCleanNextState = false;
 		}
 		else
 		{
-			switchToMiniGame();
+			// flip back to whatever level left off on
+			mpCurState->mMenuManager.setCurMenuPage(mpCurState->mMenuManager.mvpMenuPages[int(EMenuPageType_MINI_GAME_MENU)]);
 		}
 		break;
 
 	case EGameState_MENU:
 		mpCurState->mMenuManager.setCurMenuPage(mpCurState->mMenuManager.mvpMenuPages[int(EMenuPageType_MAIN_MENU)]);
 		break;
+
 	default:
 		break;
 	}
@@ -95,19 +92,49 @@ void GameStateManager::updateCurState(EGameState nextStateEnum)
 void GameStateManager::postTick()
 {
 	mpCurState->postTick(mData, mMiniGameStateManager);
+	
+	const LevelData* pNextLevelData = mGameStateData.getNextLevelData();
 	if (mGameStateData.mNextGameState != EGameState_INVALID)
 	{
+		
 		if (mGameStateData.mNextGameState != mData.mCurStateEnum) 
 		{
 			updateCurState(mGameStateData.mNextGameState);
 		}
 		mGameStateData.mNextGameState = EGameState_INVALID;
+		return;
 	}
-	if (mMiniGameStateManager.mData.mCurStateEnum == EMiniGameState_BUILD_NEXT_LEVEL)
+
+	if (pNextLevelData != nullptr)
 	{
-		mMiniGameStateManager.mWorldData.goToNextLevel();
-		switchToMiniGame();
-		mMiniGameStateManager.updateCurState(EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT);
+		if (mData.mCurStateEnum == EGameState_PLAY)
+		{
+			((GameStatePlay*)mpCurState)->mWorldData.setNextLevel(pNextLevelData->mWorldNumber, pNextLevelData->mLevelNumber);
+			mpCurState->mGameStateData.resetNextLevelData();
+			return;
+		}
+	}
+	if (mMiniGameStateManager.mData.mCurStateEnum == EMiniGameState_GO_TO_NEXT_LEVEL)
+	{
+		const LevelData& nextLevelData = *mMiniGameStateManager.mWorldData.getNextLevelData();
+		if (nextLevelData.mType == ELevelType_MINI_GAME)
+		{
+			if (SettingsManager::miniGameRushMode)
+			{
+				mMiniGameStateManager.mWorldData.goToNextLevel(); // next mini game level
+			}
+			else
+			{
+				// follow level order
+				mMiniGameStateManager.mWorldData.setNextLevel(nextLevelData.mWorldNumber, nextLevelData.mLevelNumber, nextLevelData.mStageNumber);
+			}
+			switchToMiniGame(); // to build next level's menus
+			mMiniGameStateManager.updateCurState(EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT);
+		}
+		else
+		{
+			mMiniGameStateManager.mpCurState->mData.mNextMiniGameState = EMiniGameState_EXIT;
+		}
 	}
 }
 

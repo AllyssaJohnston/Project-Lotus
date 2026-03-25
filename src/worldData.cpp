@@ -23,9 +23,7 @@ WorldData::~WorldData()
 	{
 		delete projectile;
 	}
-
-	delete mpNextLevelData; 
-	mpNextLevelData = nullptr;
+	mpCurNextLevelData = nullptr;
 }
 
 
@@ -1111,7 +1109,7 @@ void WorldData::collectedCollectible(Collectible& collectible)
 	case EEntityCharacterTypes_C_END_OF_LEVEL:
 		if (results.mCanGoToNextLevel)
 		{
-			mpNextLevelData = results.mpNextLevelData;
+			mpCurNextLevelData = results.mpNextLevelData;
 			mGoToNextLevel = true;
 		}
 		else
@@ -1120,7 +1118,7 @@ void WorldData::collectedCollectible(Collectible& collectible)
 		}
 		break;
 	case EEntityCharacterTypes_C_MINI_GAME_LEVEL:
-		mpNextLevelData = &((MiniGameLevelCollectible&)collectible).mNextLevelData;
+		mpCurNextLevelData = &((MiniGameLevelCollectible&)collectible).mNextLevelData;
 		mGoToNextLevel = true;
 		break;
 	default:
@@ -2183,7 +2181,7 @@ void WorldData::setNextLevel(const int nextWorldNumber, const int nextLevelNumbe
 	mCurWorldNumber = nextWorldNumber;
 	mCurLevelNumber = nextLevelNumber;
 	mPlayer.getMovementManager().setStartPosition(mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mPlayerStartingPosition);
-	mpNextLevelData = nullptr;
+	mpCurNextLevelData = nullptr;
 	mGoToNextLevel = false;
 	resetStats();
 }

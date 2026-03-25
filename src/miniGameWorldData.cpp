@@ -6,6 +6,7 @@ MiniGameWorldData::~MiniGameWorldData()
     {
         delete pWorld;
     }
+    mpCheatLevelData = nullptr;
     mvpMiniGameWorlds.clear();
 }
 
@@ -21,6 +22,7 @@ void MiniGameWorldData::setNextLevel(const int worldNumber, const int levelNumbe
 
 void MiniGameWorldData::goToNextLevel()
 {
+
     if (mCurStageNumber + 1 < (int)mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mvpStages.size())
     {
         // go to next stage
@@ -39,6 +41,8 @@ void MiniGameWorldData::goToNextLevel()
     }
     mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mvpStages[mCurStageNumber]->resetStats();
 }
+
+const LevelData* MiniGameWorldData::getNextLevelData() const { return &mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mvpStages[mCurStageNumber]->mNextLevelData; }
 
 bool MiniGameWorldData::onLastStage() const { return mCurStageNumber + 1 >= mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mvpStages.size(); }
 

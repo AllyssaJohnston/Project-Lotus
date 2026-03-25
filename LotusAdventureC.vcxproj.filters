@@ -479,5 +479,8 @@
     <ClCompile Include="src\keyboard.cpp">
       <Filter>Source Files\Structural</Filter>
     </ClCompile>
+    <ClCompile Include="src\gameStateHelpers.cpp">
+      <Filter>Source Files\Structural</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

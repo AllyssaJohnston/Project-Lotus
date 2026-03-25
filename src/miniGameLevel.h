@@ -10,8 +10,10 @@ struct MiniGameStage
     Grid mGrid;
     CombatManager mCombatManager;
 
+    // either mini game level or main game level
+    const LevelData mNextLevelData;
 
-    MiniGameStage(const int stageNumber);
+    MiniGameStage(const int stageNumber, const LevelData nextLevelData);
 
     void preTick();
 
@@ -24,10 +26,7 @@ struct MiniGameLevel
 
     std::vector<MiniGameStage*> mvpStages;
 
-    // either mini game level or main game level
-    LevelData mNextLevelData;
-
-    MiniGameLevel(const int levelNumber, const LevelData nextLevelData);
+    MiniGameLevel(const int levelNumber);
 
     ~MiniGameLevel();
 };

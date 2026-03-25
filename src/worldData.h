@@ -32,7 +32,7 @@ public:
     int                         mNumLotusCollectibles = 0;
     ScreenObject&               mScreen;
     bool                        mGoToNextLevel = false;
-    LevelData*                  mpNextLevelData = nullptr;
+    LevelData*                  mpCurNextLevelData = nullptr;
 
 private:
     SlashManager&       mSlashManager;

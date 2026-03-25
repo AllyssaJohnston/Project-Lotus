@@ -122,6 +122,7 @@
     <ClCompile Include="src\entityQuadTree.cpp" />
     <ClCompile Include="src\gameInstance.cpp" />
     <ClCompile Include="src\gameState.cpp" />
+    <ClCompile Include="src\gameStateHelpers.cpp" />
     <ClCompile Include="src\gameStateManager.cpp" />
     <ClCompile Include="src\grid.cpp" />
     <ClCompile Include="src\helpers.cpp" />
