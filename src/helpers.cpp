@@ -1,95 +1,5 @@
 #include "helpers.h"
 
-KeyData::KeyData(int key, int repeat) : mKey(key), mRepeat(repeat) { ; }
-
-void KeyboardData::getInput()
-{
-	for (int count = 0; count < mNumKeys; count++)
-	{
-		mLastFrameKeyState[count] = mKeyState[count];
-	}
-	mCurKeysString = "Keys: ";
-
-	int numEvents = SDL_PeepEvents(mEvents, numEventsToGrab, SDL_GETEVENT, SDL_EVENT_FIRST, SDL_EVENT_LAST);
-	SDL_assert(numEvents <= numEventsToGrab);
-
-	for (int count = 0; count < numEvents; count++)
-	{
-		EKeyboardInput curKey = EKeyboardInput_INVALID;
-		bool down = false;
-		std::map<const SDL_Keycode, const EKeyboardInput>::const_iterator it;
-		switch (mEvents[count].type)
-		{
-		case SDL_EVENT_KEY_DOWN:
-		case SDL_EVENT_KEY_UP:
-			down = mEvents[count].type == SDL_EVENT_KEY_DOWN;
-			it = SDLKToKeyboardMap.find(mEvents[count].key.keysym.sym);
-			if (it != SDLKToKeyboardMap.end())
-			{
-				curKey = it->second;
-			}
-
-			break;
-		case SDL_EVENT_MOUSE_BUTTON_DOWN:
-		case SDL_EVENT_MOUSE_BUTTON_UP:
-			down = mEvents[count].type == SDL_EVENT_MOUSE_BUTTON_DOWN;
-			switch (mEvents[count].button.button)
-			{
-			case SDL_BUTTON_LEFT:
-				curKey = EKeyboardInput_MOUSE_LEFT;
-				break;
-			case SDL_BUTTON_MIDDLE:
-				curKey = EKeyboardInput_MOUSE_MIDDLE;
-				break;
-			case SDL_BUTTON_RIGHT:
-				curKey = EKeyboardInput_MOUSE_RIGHT;
-				break;
-
-			default:
-				break;
-			}
-			break;
-
-		case SDL_EVENT_FINGER_DOWN:
-			down = true;
-			curKey = EKeyboardInput_MOUSE_LEFT;
-			break;
-		case SDL_EVENT_FINGER_UP:
-			down = false;
-			curKey = EKeyboardInput_MOUSE_LEFT;
-			break;
-		case SDL_EVENT_QUIT:
-			down = true;
-			curKey = EKeyboardInput_ESC;
-			break;
-		default:
-			break;
-		}
-
-		if (curKey != EKeyboardInput_INVALID)
-		{
-			mKeyState[(int)curKey] = down;
-		}
-	}
-
-	for (int count = 0; count < mNumKeys; count++)
-	{
-		if (mLastFrameKeyState[count] == mKeyState[count])
-		{
-			mKeyStateRepeat[count] += 1;
-		}
-		else
-		{
-			mKeyStateRepeat[count] = 0;
-		}
-
-		if (mKeyState[count])
-		{
-			mCurKeysString += keyboardToStringMap.at(EKeyboardInput(count)) + " ";
-		}
-	}
-}
-
 bool isWaitForInput(EMiniGameState state) {
 	return state == EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT || state == EMiniGameState_PLAYER_WAIT_FOR_ACTION_INPUT
 		|| state == EMiniGameState_PLAYER_WAIT_FOR_ATTACK_OPTION_INPUT || state == EMiniGameState_PLAYER_WAIT_FOR_ATTACK_DIRECTION_INPUT || state == EMiniGameState_PLAYER_WAIT_FOR_ATTACK_TILE_INPUT
@@ -146,17 +56,6 @@ std::vector<std::string> tokenizeByStringLength(const std::string input, int lin
 	return lines;
 }
 
-std::string createStringFromKeyboardList(const std::vector <EKeyboardInput>& vList)
-{
-	std::string message;
-	for (int count = 0; count < (int)vList.size() - 1; count++)
-	{
-		message += keyboardToStringMap.at(vList[count]) + " / ";
-	}
-	message += keyboardToStringMap.at(vList[(int)vList.size() - 1]);
-	return message;
-}
-
 float degreesToImageRotationDegrees(int startingImageRotation, int degrees)
 {
 	int updatedDegrees = startingImageRotation - degrees;
@@ -186,3 +85,17 @@ std::string floatDecimalToString(float num)
 	int numPercent = int(num * 100.0f);
 	return std::to_string(numPercent / 100) + "." + std::to_string(numPercent % 100);
 }
+
+std::chrono::nanoseconds getTimerDuration(std::chrono::time_point<std::chrono::steady_clock> startTime, std::chrono::time_point<std::chrono::steady_clock>& curTime)
+{
+	curTime = std::chrono::high_resolution_clock::now();
+	return std::chrono::duration_cast<std::chrono::nanoseconds>(curTime - startTime);
+}
+
+TimeInfo::TimeInfo(std::chrono::time_point<std::chrono::steady_clock> startTime) : mStartTime(startTime)
+{
+	mOutTime = std::chrono::high_resolution_clock::now();
+	mDuration = std::chrono::duration_cast<std::chrono::nanoseconds>(mOutTime - startTime);
+}
+
+bool timerDone(std::chrono::nanoseconds timePassed, float timerSeconds) { return (timePassed.count() / (1000 * 1000)) > timerSeconds * 1000; }

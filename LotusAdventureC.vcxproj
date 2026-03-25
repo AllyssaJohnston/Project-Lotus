@@ -48,6 +48,7 @@
     <ClInclude Include="src\gLevels.h" />
     <ClInclude Include="src\globals.h" />
     <ClInclude Include="src\ImageHelpers.h" />
+    <ClInclude Include="src\keyboard.h" />
     <ClInclude Include="src\levelEffects.h" />
     <ClInclude Include="src\lotusAdventureLevels.h" />
     <ClInclude Include="src\lotusAdventureLevelsDemo.h" />
@@ -127,6 +128,7 @@
     <ClCompile Include="src\hitbox.cpp" />
     <ClCompile Include="src\Image.cpp" />
     <ClCompile Include="src\ImageHelpers.cpp" />
+    <ClCompile Include="src\keyboard.cpp" />
     <ClCompile Include="src\levelEffects.cpp" />
     <ClCompile Include="src\lotusAdventureLevels.cpp" />
     <ClCompile Include="src\lotusAdventureLevelsDemo.cpp" />

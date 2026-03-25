@@ -217,8 +217,8 @@ void MenuPage::setToolTip(const int count, const Vect2& toolTipLoc)
 		return;
 	}
 
-	const auto deltaTime = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::high_resolution_clock::now() - mTooltipEnter);
-	if (deltaTime.count() / (1000 * 1000) > 500) // More than 1/2 second has passed
+	TimeInfo timeInfo = TimeInfo(mTooltipEnter);
+	if (timerDone(timeInfo.mDuration, .5f)) // More than 1/2 second has passed
 	{
 		// hovered enough, show the tooltip
 		mpTooltip = mpCurHoverTooltip;

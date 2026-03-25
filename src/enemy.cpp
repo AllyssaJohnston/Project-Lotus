@@ -7,10 +7,9 @@ Brain::Brain()
 
 void Brain::setTrapped()
 {
-	const auto deltaTime = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::high_resolution_clock::now() - mTimeOfLastDirSwitch);
-	mTimeOfLastDirSwitch = std::chrono::high_resolution_clock::now();
-
-	if (deltaTime.count() / (1000 * 1000) < 250)
+	TimeInfo timeInfo = TimeInfo(mTimeOfLastDirSwitch);
+	mTimeOfLastDirSwitch = timeInfo.mOutTime;
+	if (!timerDone(timeInfo.mDuration, .25f)) // less than 1/4 second has passed, stay trapped
 	{
 		mTrapped = true;
 	}
@@ -21,8 +20,8 @@ bool Brain::isMovementPaused() const { return mTrapped; }
 
 void Brain::tick()
 {
-	const auto deltaTime = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::high_resolution_clock::now() - mTimeOfLastDirSwitch);
-	if (deltaTime.count() / (1000 * 1000) > 500) // More than 1/2 second has passed, reset timer.
+	TimeInfo timeInfo = TimeInfo(mTimeOfLastDirSwitch);
+	if (timerDone(timeInfo.mDuration, .5f)) // More than 1/2 second has passed, reset timer.
 	{
 		mTrapped = false;
 	}

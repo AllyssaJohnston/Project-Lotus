@@ -4,6 +4,7 @@
 #include "collisionManager.h"
 #include "styleManager.h"
 #include "settingsManager.h"
+#include "keyboard.h"
 #include "slashManager.h"
 #include "menuDataController.h"
 #include "menuManager.h"

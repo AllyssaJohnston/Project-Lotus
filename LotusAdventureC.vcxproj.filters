@@ -261,6 +261,9 @@
     <ClInclude Include="src\gLevels.h">
       <Filter>Source Files</Filter>
     </ClInclude>
+    <ClInclude Include="src\keyboard.h">
+      <Filter>Source Files\Structural</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\movementManager.cpp">
@@ -472,6 +475,9 @@
     </ClCompile>
     <ClCompile Include="src\uiHelpers.cpp">
       <Filter>Source Files\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="src\keyboard.cpp">
+      <Filter>Source Files\Structural</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

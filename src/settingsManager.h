@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include "helpers.h"
+#include "keyboard.h"
 
 struct SettingsManager
 {

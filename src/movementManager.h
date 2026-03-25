@@ -12,6 +12,7 @@
 #include "movementFalling.h"
 #include "movementFly.h"
 #include "movementStationary.h"
+#include "keyboard.h"
 
 
 const int numMovementStates = 6;

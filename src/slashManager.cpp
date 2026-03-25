@@ -23,9 +23,9 @@ SlashManager::SlashManager()
 void SlashManager::startSlash(MovementManager& playerMovementManager)
 {
 	mCurSlash = true;
-	const auto deltaTime = std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::high_resolution_clock::now() - mTimeOfLastSlash);
-	mTimeOfLastSlash = std::chrono::high_resolution_clock::now();
-	if ((deltaTime.count() / pow(10, 9)) < 1.5)
+	TimeInfo timeInfo = TimeInfo(mTimeOfLastSlash);
+	mTimeOfLastSlash = timeInfo.mOutTime;
+	if (!timerDone(timeInfo.mDuration, 1.5f))
 	{
 		// less than 1.5 secs, flip slash path direction
 		mCurPathDirection =  returnOppositeDirection(mCurPathDirection);
