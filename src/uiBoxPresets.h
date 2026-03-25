@@ -1,6 +1,7 @@
 #pragma once
 #include "uiBoxHelpers.h"
 #include "combatHelpers.h"
+#include "worldHelpers.h"
 #include "helpers.h"
 
 // TEXT BOX
@@ -45,6 +46,8 @@ struct MiniGameBoxPreset : public TextBoxPreset { MiniGameBoxPreset(const std::s
 struct MiniGameDirectionBoxPreset : public TextBoxPreset { MiniGameDirectionBoxPreset(const std::string message, const std::vector <EMiniGameState> vMiniGameStateWhenToShowList, const EDirection direction); };
 
 struct GameStatBoxPreset : public TextBoxPreset { GameStatBoxPreset(const EUIBoxValueToDisplay gameStateValueToDisplay); };
+
+struct LevelBoxPreset : public TextBoxPreset { LevelBoxPreset(const LevelData& levelData); };
 
 
 // IMAGE BOXES

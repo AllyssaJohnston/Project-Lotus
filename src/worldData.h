@@ -21,12 +21,12 @@ class WorldData
 {
 public:
     Player						mPlayer;
-    std::vector <World*>        mpWorlds;
+    std::vector <World*>        mvpWorlds;
   
     int							mCurWorldNumber = -1;  //init in main
     int                         mCurLevelNumber = -1;  //init in main
     LevelChunk					mCurLevelChunk;
-    std::vector <Projectile*>   mpProjectiles;
+    std::vector <Projectile*>   mvpProjectiles;
     int                         mProjectileLimit      = 3;
     const int					mMaxProjectileLimit   = 7;
     int                         mNumLotusCollectibles = 0;
@@ -44,9 +44,9 @@ public:
 
     ~WorldData();
 
-    void getAllDynamicEntities(std::vector<Entity*>& pDynamicEntities, const Hitbox& hitbox);
+    void getAllDynamicEntities(std::vector<Entity*>& vpDynamicEntities, const Hitbox& hitbox);
 
-    void getAllStaticEntities(std::vector<Entity*>& pStaticEntities, const Hitbox& hitbox);
+    void getAllStaticEntities(std::vector<Entity*>& vpStaticEntities, const Hitbox& hitbox);
 
     void entityPreTickCalcMovement();
 
@@ -59,7 +59,7 @@ public:
 // old collision system
 #if COLLISION_SYSTEM == 0
 
-    void updateNonstaticMovement(std::vector<Entity*>& pNonstaticEntities);
+    void updateNonstaticMovement(std::vector<Entity*>& vpNonstaticEntities);
 
     void entityCollisions();
 
@@ -108,7 +108,7 @@ public:
     bool collectedCollectible(Collectible& curCollectible);
 #endif
 
-    void playerShootProjectile(EEntityMovementPath path);
+    void playerShootProjectile(const EEntityMovementPath path);
 
     void playerSwordSlash();
 
@@ -122,7 +122,7 @@ public:
 
     void updatePermanentCollectibles();
 
-    void killedCharacter(Entity& characterKilled, bool instantDeath = false);
+    void killedCharacter(Entity& characterKilled, const bool instantDeath = false);
 
     void saveInGameStats();
 
@@ -134,14 +134,15 @@ public:
 
     CanGoToNextLevelResults canGoToNextLevel();
 
-    void setNextLevel(int nextWorldNumber, int nextLevelNumber);
+    void setNextLevel(const int nextWorldNumber, const int nextLevelNumber);
 
     void renderTexture(SDL_Texture* pHitboxTexture, const Hitbox& hitbox, const Vect2& imageOffset);
-    void renderTexture(SDL_Texture* pHitboxTexture, const Hitbox& hitbox, EImageOffset offsetType, const Vect2& imageOffset, EDirection entityFacingDirection, bool rotating, float rotation);
+    void renderTexture(SDL_Texture* pHitboxTexture, const Hitbox& hitbox, const EImageOffset offsetType, const Vect2& imageOffset, const EDirection entityFacingDirection, 
+        const bool rotating, const float rotation);
 
     void renderEntityWithHitbox(Entity& curEntity);
-    void renderEntityWithHitbox(const ImageObject& curImageObject, SDL_Texture* pHitboxTexture, EImageOffset offsetType, EDirection entityFacingDirection, const Hitbox& entityHitbox, 
-            bool rotating, float rotation);
+    void renderEntityWithHitbox(const ImageObject& curImageObject, SDL_Texture* pHitboxTexture, const EImageOffset offsetType, const EDirection entityFacingDirection, const Hitbox& entityHitbox,
+        const bool rotating, const float rotation);
 
     void renderEntityViaChunk(Entity& curEntity);
     void renderEntityViaChunk(const ImageObject& curImageObject, const Hitbox& entityHitbox);
@@ -150,13 +151,12 @@ public:
     void renderEntityViaSplice(const AnimationManager& animationManager, const Hitbox& entityHitbox);
 
     void renderEntity(Entity& curEntity);
-    void renderEntity(const ImageObject& curImageObject, EImageOffset offsetType, EDirection entityFacingDirection, const Hitbox& entityHitbox);
-    void renderEntity(const ImageObject& curImageObject, EImageOffset offsetType, EDirection entityFacingDirection, const Hitbox& entityHitbox, bool rotating, float rotation);
+    void renderEntity(const ImageObject& curImageObject, const EImageOffset offsetType, const EDirection entityFacingDirection, const Hitbox& entityHitbox);
+    void renderEntity(const ImageObject& curImageObject, const EImageOffset offsetType, const EDirection entityFacingDirection, const Hitbox& entityHitbox, const bool rotating, float rotation);
 
     void renderBackgrounds();
 
     void renderBackgroundEffects();
 
-    void renderCircleGradient(const SDL_Color& color, const Vect2& center, int radius);
-
+    void renderCircleGradient(const SDL_Color& color, const Vect2& center, const int radius);
 };

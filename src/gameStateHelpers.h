@@ -16,4 +16,3 @@ struct GameStateData
     EGameState mNextGameState = EGameState_INVALID;
     bool mCleanNextState = false;
 };
-

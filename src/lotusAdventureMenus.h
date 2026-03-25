@@ -3,7 +3,7 @@
 #include "menuManager.h"
 #include "uiBoxPresets.h"
 
-void createMenus(MenuManager& menuManager, const ScreenObject& screen, MiniGameWorldData& worldData);
+void createMenus(MenuManager& menuManager, const ScreenObject& screen, WorldData& worldData, MiniGameWorldData& miniWorldData);
 
 void createMainMenu(MenuManager& menuManager, const ScreenObject& screen);
 
@@ -24,3 +24,5 @@ void createBlockDiagram(int num, int out, const ECombatActionGridPattern type, E
 void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, MiniGameWorldData& worldData);
 
 void setUpFontSizeChart(FontSizeChart& fontSizeChart, SDL_Renderer* pRenderer);
+
+void createLevelSelectionMenu(MenuManager& menuManager, const ScreenObject& screen, WorldData& worldData, MiniGameWorldData& miniGameWorldData);

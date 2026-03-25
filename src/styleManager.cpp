@@ -17,7 +17,11 @@ const SDL_Color StyleManager::darkSlate		= {35,  45,  46,  1};
 const SDL_Color StyleManager::teal			= {20,  60,  60,  1};
 const SDL_Color StyleManager::hintBlue      = {221, 255, 253, 1};
 const SDL_Color StyleManager::gold			= {181, 160, 0,   1};
+const SDL_Color StyleManager::green			= {0,	166, 44,  1};
+const SDL_Color StyleManager::blue			= {0,	34,  184, 1};
+const SDL_Color StyleManager::purple		= {112, 0,	 181, 1};
 const SDL_Color StyleManager::clear         = {0,   0,   0,   0};
+
 
 StyleManager::~StyleManager() { fontName = nullptr; }
 
@@ -28,4 +32,17 @@ SDL_Color blendColors(const SDL_Color* pColor1, const SDL_Color* pColor2, const 
 	newColor.g = Uint8(pColor1->g * (1 - blendPercent)) + Uint8(pColor2->g * blendPercent);
 	newColor.b = Uint8(pColor1->b * (1 - blendPercent)) + Uint8(pColor2->b * blendPercent);
 	return newColor;
+}
+
+
+SDL_Color worldTypeToColor(EWorldType worldType)
+{
+	switch (worldType)
+	{
+	case EWorldType_EARTH:		return StyleManager::green;
+	case EWorldType_FIRE:		return StyleManager::red;
+	case EWorldType_WATER:		return StyleManager::blue;
+	case EWorldType_AIR:		return StyleManager::purple;
+	default:					return StyleManager::black;
+	}
 }

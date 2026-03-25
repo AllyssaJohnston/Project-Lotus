@@ -69,6 +69,8 @@ public:
 
 	void setUp(SDL_Renderer* pRenderer);
 
+	std::vector<LevelData> getNextPossibleMiniGameLevels() const;
+
 private:
 	void setUpArtFileTexture(SDL_Renderer* pRenderer);
 };

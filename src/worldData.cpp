@@ -10,7 +10,7 @@ WorldData::WorldData(ScreenObject& screenObject, SlashManager& slashManager, Col
 
 WorldData::~WorldData()
 {
-	for (World* world : mpWorlds)
+	for (World* world : mvpWorlds)
 	{
 		for (Level* level : world->mvpLevels)
 		{
@@ -19,7 +19,7 @@ WorldData::~WorldData()
 		delete world;
 	}
 
-	for (Projectile* projectile : mpProjectiles)
+	for (Projectile* projectile : mvpProjectiles)
 	{
 		delete projectile;
 	}
@@ -31,13 +31,12 @@ WorldData::~WorldData()
 
 void WorldData::getAllDynamicEntities(std::vector<Entity*>& pDynamicEntities, const Hitbox& hitbox)
 {
-	Level* pLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
-	pLevel->mDynamicEntities.getEntitiesInHitbox(pDynamicEntities, hitbox);
+	mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mDynamicEntities.getEntitiesInHitbox(pDynamicEntities, hitbox);
 	if (mPlayer.getMovementManager().getHitbox().overlap(hitbox)) 
 	{
 		pDynamicEntities.push_back(&mPlayer);
 	}
-	for (Projectile* projectile : mpProjectiles)
+	for (Projectile* projectile : mvpProjectiles)
 	{
 		if (projectile->getMovementManager().getHitbox().overlap(hitbox)) 
 		{
@@ -48,13 +47,12 @@ void WorldData::getAllDynamicEntities(std::vector<Entity*>& pDynamicEntities, co
 
 void WorldData::getAllStaticEntities(std::vector<Entity*>& pStaticEntities, const Hitbox& hitbox) 
 {
-	Level* pLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
-	pLevel->mStaticEntities.getEntitiesInHitbox(pStaticEntities, hitbox);
+	mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mStaticEntities.getEntitiesInHitbox(pStaticEntities, hitbox);
 }
 
 void WorldData::entityPreTickCalcMovement()
 {
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 
 	// PLAYER
 	mPlayer.preTick();
@@ -87,7 +85,7 @@ void WorldData::entityPreTickCalcMovement()
 	}
 
 	// PROJECTILES
-	for (Projectile* pCurProjectile : mpProjectiles)
+	for (Projectile* pCurProjectile : mvpProjectiles)
 	{
 		pCurProjectile->preTick();
 		pCurProjectile->tick();
@@ -99,7 +97,7 @@ void WorldData::entityPreTickCalcMovement()
 		pCurCollectible->preTick();
 		pCurCollectible->tick();
 	}
-
+	pCurLevel = nullptr;
 	mSlashManager.tick(mPlayer.getMovementManager());
 }
 
@@ -114,14 +112,14 @@ void WorldData::createLevelChunk()
 
 void WorldData::updateCurLevelChunk()
 {
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 	MovementManager& movementManager = mPlayer.getMovementManager();
-	int playerX = movementManager.getHitbox().getTopLeft().getX();
-	int playerY = movementManager.getHitbox().getTopLeft().getY();
+	const int playerX = movementManager.getHitbox().getTopLeft().getX();
+	const int playerY = movementManager.getHitbox().getTopLeft().getY();
 	int levelChunkCenterX = mCurLevelChunk.getHitbox().getTopLeft().getX() + (mCurLevelChunk.getHitbox().getWidth()   / 2);
 	int levelChunkCenterY = mCurLevelChunk.getHitbox().getTopLeft().getY() + (mCurLevelChunk.getHitbox().getHeight()  / 2);
 
-	int distanceFromPlayer = getDistanceBetweenPoints(movementManager.getHitbox().getTopLeft(), mCurLevelChunk.getHitbox().getTopLeft());
+	const int distanceFromPlayer = getDistanceBetweenPoints(movementManager.getHitbox().getTopLeft(), mCurLevelChunk.getHitbox().getTopLeft());
 
 	// move towards player
 	levelChunkCenterX -= int((levelChunkCenterX - playerX) / 4);
@@ -150,23 +148,25 @@ void WorldData::updateCurLevelChunk()
 	}
 
 	mCurLevelChunk.updateCoords(Vect2(levelChunkX1, levelChunkY1));
+	pCurLevel = nullptr;
 }
 
 void WorldData::updateBackgroundEffects()
 {
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 	for (CircleEffect* pCurBackgroundEffect : pCurLevel->mvpBackgroundEffects)
 	{	
 		pCurBackgroundEffect->move();
 	}
+	pCurLevel = nullptr;
 }
 
 // old collision system
 #if COLLISION_SYSTEM == 0
 
-void WorldData::updateNonstaticMovement(std::vector<Entity*>& pNonstaticEntities)
+void WorldData::updateNonstaticMovement(std::vector<Entity*>& vpNonstaticEntities)
 {
-	for (Entity* pCurEntity : pNonstaticEntities)
+	for (Entity* pCurEntity : vpNonstaticEntities)
 	{
 		pCurEntity->getMovementManager().moveToWantToMoveTo();
 	}
@@ -174,14 +174,15 @@ void WorldData::updateNonstaticMovement(std::vector<Entity*>& pNonstaticEntities
 
 void WorldData::entityCollisions()
 {
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 
 	// move
 	// get all nonstatic in level
-	std::vector <Entity*> pNonstaticEntities;
-	getAllDynamicEntities(pNonstaticEntities, pCurLevel->getHitbox());
+	std::vector <Entity*> vpNonstaticEntities;
+	getAllDynamicEntities(vpNonstaticEntities, pCurLevel->getHitbox());
 
-	updateNonstaticMovement(pNonstaticEntities);
+	updateNonstaticMovement(vpNonstaticEntities);
+	vpNonstaticEntities.clear();
 
 	// collision
 	updatePlayerCollisions();
@@ -208,7 +209,7 @@ void WorldData::entityCollisions()
 	}
 
 	// PROJECTILES
-	for (Projectile* curProjectile : mpProjectiles)
+	for (Projectile* curProjectile : mvpProjectiles)
 	{
 		collideWithWorld(*curProjectile);
 		collideWithPlatforms(*curProjectile);
@@ -227,7 +228,7 @@ void WorldData::entityCollisions()
 		const int hitboxX2 = std::max(mPlayer.getMovementManager().getHitbox().getBottomRight().getX(), mSlashManager.mHitbox.getBottomRight().getX());
 		const int hitboxY1 = mSlashManager.mHitbox.getTopLeft().getY();
 		const int hitboxY2 = mSlashManager.mHitbox.getBottomRight().getY();
-		Hitbox approxSlashHitbox = Hitbox(hitboxX1, hitboxX2, hitboxY1, hitboxY2);
+		const Hitbox approxSlashHitbox = Hitbox(hitboxX1, hitboxX2, hitboxY1, hitboxY2);
 
 		for (Entity* pEntity : vpEntities)
 		{
@@ -248,7 +249,7 @@ void WorldData::entityCollisions()
 			}
 		}
 
-		for (EntityDistance& curEntityDistance : vStruckEntities)
+		for (const EntityDistance& curEntityDistance : vStruckEntities)
 		{
 			if (curEntityDistance.mDistance < closestBlockingDistance)
 			{
@@ -258,11 +259,12 @@ void WorldData::entityCollisions()
 			}
 		}
 	}
+	pCurLevel = nullptr;
 }
 
 void WorldData::updatePlayerCollisions()
 {
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 	MovementManager& movementManager = mPlayer.getMovementManager();
 
 	// WINDOW
@@ -415,22 +417,22 @@ void WorldData::updatePlayerCollisions()
 		}
 	}
 
+	vpPlatformEntities.clear();
+
 	if (collidedWithWallJumpable && !movementManager.isOnGround())
 	{
 		mPlayer.mCanWallJump = true;
 	}
 
 	// ENEMIES
-	std::vector <Entity*> pEnemyEntities;
-	pCurLevel->mDynamicEntities.getEntitiesInHitbox(pEnemyEntities, movementManager.getHitbox(), EEntityClassTypes_ENEMY);
-	for (Entity* pEntity : pEnemyEntities)
+	std::vector <Entity*> vpEnemyEntities;
+	pCurLevel->mDynamicEntities.getEntitiesInHitbox(vpEnemyEntities, movementManager.getHitbox(), EEntityClassTypes_ENEMY);
+	for (Entity* pEntity : vpEnemyEntities)
 	{
 		if (check)
 		{
 			Enemy* pCurEnemy = (Enemy*)pEntity;
-
-			bool overlap = movementManager.getHitbox().overlap(pCurEnemy->getMovementManager().getHitbox());
-			if (overlap)
+			if (movementManager.getHitbox().overlap(pCurEnemy->getMovementManager().getHitbox()))
 			{
 				bool fallenOnIt = false;
 				bool doSeparate = false;
@@ -460,8 +462,8 @@ void WorldData::updatePlayerCollisions()
 					{
 						pCurEnemy->setNextAnimationToPlay(EAnimationType_GRABBING);
 						movementManager.setCurFacingDirection(pCurEnemy->getMovementManager().getCurDirection());
-						int x = pCurEnemy->getMovementManager().getHitbox().getTopLeft().getX() + pCurEnemy->mAttachmentPoint.getX();
-						int y = pCurEnemy->getMovementManager().getHitbox().getTopLeft().getY() + pCurEnemy->mAttachmentPoint.getY() - movementManager.getHitbox().getHeight();
+						const int x = pCurEnemy->getMovementManager().getHitbox().getTopLeft().getX() + pCurEnemy->mAttachmentPoint.getX();
+						const int y = pCurEnemy->getMovementManager().getHitbox().getTopLeft().getY() + pCurEnemy->mAttachmentPoint.getY() - movementManager.getHitbox().getHeight();
 						movementManager.getHitbox().setTopLeft(Vect2(x, y));
 						mCollisionManager.addRidingContact(mPlayer, *pCurEnemy);
 						check = false;
@@ -501,6 +503,8 @@ void WorldData::updatePlayerCollisions()
 			}
 		}
 	}
+	vpEnemyEntities.clear();
+
 
 	// COLLECTIBLES
 	std::vector <Entity*> vpCollectibleEntities;
@@ -513,9 +517,10 @@ void WorldData::updatePlayerCollisions()
 			collectedCollectible(*pCurCollectible);
 		}
 	}
+	vpCollectibleEntities.clear();
 
 	// PROJECTILES
-	for (Projectile* pCurProjectile : mpProjectiles)
+	for (Projectile* pCurProjectile : mvpProjectiles)
 	{
 		if (pCurProjectile->getCharacterType() == EEntityCharacterTypes_PJ_ENEMY_PROJECTILE)
 		{
@@ -527,16 +532,16 @@ void WorldData::updatePlayerCollisions()
 			}
 		}
 	}
-
+	mvpProjectiles.clear();
 }
 
 void WorldData::collideWithWorld(Entity& curEntity)
 {
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 	MovementManager& movementManager = curEntity.getMovementManager();
 	Hitbox& curHitbox = curEntity.getMovementManager().getHitbox();
-	bool instantDeath = true;
-	bool isHorizontalPath = movementManager.getPath() == EEntityMovementPath_HORIZONTAL or movementManager.getPath() == EEntityMovementPath_HORIZONTAL_CAN_FALL;
+	const bool instantDeath = true;
+	const bool isHorizontalPath = movementManager.getPath() == EEntityMovementPath_HORIZONTAL or movementManager.getPath() == EEntityMovementPath_HORIZONTAL_CAN_FALL;
 	if (curHitbox.getTopLeft().getX() <= 0)
 	{
 		int updatedX = movementManager.getMovementVect2().getX();
@@ -602,12 +607,12 @@ void WorldData::collideWithWorld(Entity& curEntity)
 			}
 		}
 	}
-
+	pCurLevel = nullptr;
 }
 
 void WorldData::collideWithPlatforms(Entity& curEntity)
 {
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 	MovementManager& movementManager = curEntity.getMovementManager();
 	const bool instantDeath = true;
 
@@ -723,11 +728,13 @@ void WorldData::collideWithPlatforms(Entity& curEntity)
 			}
 		}
 	}
+	vpPlatformEntities.clear();
+	pCurLevel = nullptr;
 }
 
 void WorldData::collideWithNonStaticPlatforms(Entity& curEntity)
 {
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 	const bool instantDeath = true;
 	bool createdRidingContact = false;
 
@@ -858,11 +865,12 @@ void WorldData::collideWithNonStaticPlatforms(Entity& curEntity)
 			}
 		}
 	}
+	pCurLevel = nullptr;
 }
 
 void WorldData::collideWithEnemies(Entity& curEntity)
 {
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 	const bool instantDeath = true;
 
 	MovementManager& movementManager = curEntity.getMovementManager();
@@ -1007,11 +1015,12 @@ void WorldData::collideWithEnemies(Entity& curEntity)
 			}
 		}
 	}
+	pCurLevel = nullptr;
 }
 
 void WorldData::checkIfOnEdgeOfPlatform(Enemy& curEnemy)
 {
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 	MovementManager& movementManager = curEnemy.getMovementManager();
 	if (movementManager.getPath() == EEntityMovementPath_HORIZONTAL or movementManager.getPath() == EEntityMovementPath_VERTICAL)
 	{
@@ -1025,7 +1034,6 @@ void WorldData::checkIfOnEdgeOfPlatform(Enemy& curEnemy)
 	std::vector <Entity*> vpPlatformEntities;
 	pCurLevel->mStaticEntities.getEntitiesInHitbox(vpPlatformEntities, movementManager.getHitbox());
 	pCurLevel->mDynamicEntities.getEntitiesInHitbox(vpPlatformEntities, movementManager.getHitbox(), EEntityClassTypes_PLATFORM);
-
 	for (Entity* pEntity : vpPlatformEntities)
 	{
 		Platform& curPlatform = *(Platform*)pEntity;
@@ -1081,6 +1089,8 @@ void WorldData::checkIfOnEdgeOfPlatform(Enemy& curEnemy)
 			}
 		}
 	}
+	vpPlatformEntities.clear();
+	pCurLevel = nullptr;
 }
 
 void WorldData::collectedCollectible(Collectible& collectible)
@@ -1132,7 +1142,7 @@ void WorldData::entityCollisions()
 
 void WorldData::collideWithWorld(Entity& curEntity)
 {
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 	MovementManager& movementManager = curEntity.getMovementManager();
 	Hitbox& curHitbox = movementManager.getHitbox();
 	const bool instantDeath = true;
@@ -1210,7 +1220,7 @@ void WorldData::collideWithWorld(Entity& curEntity)
 */
 void WorldData::updateNonstaticCollisions()
 {
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 	
 	// get all nonstatic in level
 	std::vector <Entity*> vpNonstaticEntities;
@@ -1237,7 +1247,7 @@ void WorldData::updateNonstaticCollisions()
 
 void WorldData::runNonstaticCollisions(std::vector<Entity*>& vpNonstaticEntities, bool& interrupted) 
 {
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 
 	for (Entity* pCurEntity : vpNonstaticEntities)
 	{
@@ -1445,7 +1455,7 @@ void WorldData::collideWithPlayer(Collision& collision) { return; }
 void WorldData::collideWithPlatform(Collision& collision)
 {
 	const bool instantDeath = true;
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 
 	
 	MovementManager& entity1MovementManager = collision.mEntity1.getMovementManager();
@@ -1552,7 +1562,7 @@ void WorldData::collideWithPlatform(Collision& collision)
 // assumes mpEntity2 is a nonstatic platform
 void WorldData::collideWithNonStaticPlatform(Collision& collision)
 {
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 	const bool instantDeath = true;
 	bool createdRidingContact = false;
 	
@@ -1638,7 +1648,7 @@ void WorldData::collideWithNonStaticPlatform(Collision& collision)
 // asumes mpEntity2 is an enemy
 void WorldData::collideWithEnemy(Collision& collision)
 {
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 	const bool instantDeath = true;
 
 	MovementManager& entity1MovementManager = collision.mEntity1.getMovementManager();
@@ -1759,7 +1769,7 @@ void WorldData::collideWithProjectile(Collision& collision)
 
 void WorldData::slashCollisions() 
 {
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 
 	if (mSlashManager.mCurSlash)
 	{
@@ -1808,7 +1818,7 @@ void WorldData::slashCollisions()
 void WorldData::checkIfOnEdgeOfPlatform(Collision& curCollision)
 {
 	MovementManager& enemyMovementManager = curCollision.mEntity2.getMovementManager();
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 	if (enemyMovementManager.getPath() == EEntityMovementPath_HORIZONTAL or
 		enemyMovementManager.getPath() == EEntityMovementPath_VERTICAL or
 		enemyMovementManager.getMovementCode() == EEntityMovements_JUMP or
@@ -1904,11 +1914,11 @@ bool WorldData::collectedCollectible(Collectible& curCollectible)
 }
 #endif
 
-void WorldData::playerShootProjectile(EEntityMovementPath path)
+void WorldData::playerShootProjectile(const EEntityMovementPath path)
 {
-	if ((int)mpProjectiles.size() + 1 <= mProjectileLimit)
+	if ((int)mvpProjectiles.size() + 1 <= mProjectileLimit)
 	{
-		Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+		Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 		if (		   (pCurLevel->mThrowProjectileAllowed and path == EEntityMovementPath_HORIZONTAL)
 			or (pCurLevel->mThrowDownwardProjectileAllowed and path == EEntityMovementPath_VERTICAL))
 		{
@@ -1939,16 +1949,17 @@ void WorldData::playerShootProjectile(EEntityMovementPath path)
 
 			Projectile* pProjectile = new Projectile(Vect2(projectileX1, projectileY1), preset, projectileDirection, mPlayer.mName);
 			pProjectile->setUpAllTextures(mScreen.mpRenderer);
-			mpProjectiles.push_back(pProjectile);
+			mvpProjectiles.push_back(pProjectile);
 			pProjectile = nullptr;
 		}
+		pCurLevel = nullptr;
 	}
 
 }
 
 void WorldData::playerSwordSlash()
 {
-	if (mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mSlashAllowed)
+	if (mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mSlashAllowed)
 	{
 		mSlashManager.startSlash(mPlayer.getMovementManager());
 	}
@@ -1983,7 +1994,7 @@ void WorldData::enemyShootProjectile(Enemy& curEnemy)
 
 	Projectile* pProjectile = new Projectile(Vect2(projectileX1 + moveX, projectileY1 + moveY), Vect2(std::abs(moveX), std::abs(moveY)), preset, projectileDirectionX, projectileDirectionY, curEnemy.mName);
 	pProjectile->setUpAllTextures(mScreen.mpRenderer);
-	mpProjectiles.push_back(pProjectile);
+	mvpProjectiles.push_back(pProjectile);
 	const bool doSeparate = true;
 	pProjectile->getMovementManager().getHitbox().separate(curEnemy.getMovementManager().getHitbox(), doSeparate);
 	pProjectile->getMovementManager().getHitbox().updateTopLeft(Vect2(moveX, moveY));
@@ -1994,8 +2005,7 @@ void WorldData::enemyShootProjectile(Enemy& curEnemy)
 
 void WorldData::entityPostTick()
 {
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
-
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 	mPlayer.postTick();
 
 	// ALL Platforms
@@ -2012,7 +2022,7 @@ void WorldData::entityPostTick()
 	}
 
 	// PROJECTILES
-	for (Projectile* pCurProjectile : mpProjectiles)
+	for (Projectile* pCurProjectile : mvpProjectiles)
 	{
 		pCurProjectile->postTick();
 	}
@@ -2021,16 +2031,18 @@ void WorldData::entityPostTick()
 	{
 		resetToCheckpoint();
 	}
+
+	pCurLevel = nullptr;
 }
 
 void WorldData::clearDeadProjectiles()
 {
-	for (int count = (int)mpProjectiles.size() -1; count >= 0; count--)
+	for (int count = (int)mvpProjectiles.size() -1; count >= 0; count--)
 	{
-		if (!mpProjectiles[count]->getAmAlive())
+		if (!mvpProjectiles[count]->getAmAlive())
 		{
-			delete mpProjectiles[count];
-			mpProjectiles.erase(mpProjectiles.begin() + count);
+			delete mvpProjectiles[count];
+			mvpProjectiles.erase(mvpProjectiles.begin() + count);
 		}
 	}
 }
@@ -2038,7 +2050,7 @@ void WorldData::clearDeadProjectiles()
 int  WorldData::getNumPlayerProjectiles()
 {
 	int numPlayerProjectiles = 0;
-	for (Projectile* pProjectile : mpProjectiles)
+	for (Projectile* pProjectile : mvpProjectiles)
 	{
 		if (pProjectile->getCharacterType() == EEntityCharacterTypes_PJ_PLAYER_PROJECTILE)
 		{
@@ -2058,10 +2070,11 @@ void WorldData::updatePermanentCollectibles()
 			mNumLotusCollectibles += 1;
 			mPlayer.mpCurHeldCollectibles.erase(mPlayer.mpCurHeldCollectibles.begin() + count);
 		}
+		pCurCollectible = nullptr;
 	}
 }
 
-void WorldData::killedCharacter(Entity& characterKilled, bool instantDeath)
+void WorldData::killedCharacter(Entity& characterKilled, const bool instantDeath)
 {
 	if (instantDeath)
 	{
@@ -2088,7 +2101,7 @@ void WorldData::saveInGameStats()
 {
 	mPlayer.setCheckpointStats();
 
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 
 	for (Platform* pPlatform : pCurLevel->mvpPlatforms)
 	{
@@ -2106,12 +2119,13 @@ void WorldData::saveInGameStats()
 	{
 		pCollectible->setCheckpointStats();
 	}
+	pCurLevel = nullptr;
 }
 
 void WorldData::resetStats()
 {
 	mPlayer.resetStats();
-	mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->resetStats();
+	mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->resetStats();
 	resetBaseStats();
 	saveInGameStats();
 }
@@ -2119,17 +2133,17 @@ void WorldData::resetStats()
 void WorldData::resetToCheckpoint()
 {
 	mPlayer.resetToCheckpoint();
-	mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->resetToCheckpoint();
+	mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->resetToCheckpoint();
 	resetBaseStats();
 }
 
 void WorldData::resetBaseStats()
 {
-	if (mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mDoubleJumpAllowed)
+	if (mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mDoubleJumpAllowed)
 	{
 		mPlayer.getMovementManager().setMaxJumps(2);
 	}
-	for (Projectile* pProjectile : mpProjectiles)
+	for (Projectile* pProjectile : mvpProjectiles)
 	{
 		pProjectile->died();
 	}
@@ -2139,7 +2153,7 @@ void WorldData::resetBaseStats()
 CanGoToNextLevelResults WorldData::canGoToNextLevel()
 {
 	bool canGoToNextLevel = true;
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 	LevelData& nextLevelData = pCurLevel->mNextLevelData;
 	int nextWorldNumber = nextLevelData.mWorldNumber;
 	int nextLevelNumber = nextLevelData.mLevelNumber;
@@ -2149,25 +2163,26 @@ CanGoToNextLevelResults WorldData::canGoToNextLevel()
 	}
 	if (nextLevelData.mType == ELevelType_PLATFORMING)
 	{
-		if (nextWorldNumber >= mpWorlds.size() )
+		if (nextWorldNumber >= (int) mvpWorlds.size())
 		{
 			canGoToNextLevel = false;
 		}
-		else if (nextLevelNumber >= mpWorlds[nextWorldNumber]->mvpLevels.size())
+		else if (nextLevelNumber >= mvpWorlds[nextWorldNumber]->mvpLevels.size())
 		{
 			canGoToNextLevel = false;
 		}
 
 	}
+	pCurLevel = nullptr;
 	
 	return canGoToNextLevel ? CanGoToNextLevelResults(&nextLevelData) : CanGoToNextLevelResults();
 }
 
-void WorldData::setNextLevel(int nextWorldNumber, int nextLevelNumber)
+void WorldData::setNextLevel(const int nextWorldNumber, const int nextLevelNumber)
 {
 	mCurWorldNumber = nextWorldNumber;
 	mCurLevelNumber = nextLevelNumber;
-	mPlayer.getMovementManager().setStartPosition(mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mPlayerStartingPosition);
+	mPlayer.getMovementManager().setStartPosition(mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mPlayerStartingPosition);
 	mpNextLevelData = nullptr;
 	mGoToNextLevel = false;
 	resetStats();
@@ -2181,7 +2196,8 @@ void WorldData::renderTexture(SDL_Texture* pTexture, const Hitbox& hitbox, const
 	renderTexture(pTexture, hitbox, EImageOffset_PRINT_TOP_LEFT, imageOffset, EDirection_LEFT, rotating, rotation);
 }
 
-void WorldData::renderTexture(SDL_Texture* pTexture, const Hitbox& hitbox, EImageOffset offsetType, const Vect2& imageOffset, EDirection entityFacingDirection, bool rotating, float rotation)
+void WorldData::renderTexture(SDL_Texture* pTexture, const Hitbox& hitbox, const EImageOffset offsetType, const Vect2& imageOffset, const EDirection entityFacingDirection, 
+	const bool rotating, float rotation)
 {
 	float printX = float(hitbox.getTopLeft().getX() + imageOffset.getX() - mCurLevelChunk.mHitbox.getTopLeft().getX()) * mScreen.mGameScreenToGameLevelChunkRatio;
 	float printY = float(hitbox.getTopLeft().getY() + imageOffset.getY() - mCurLevelChunk.mHitbox.getTopLeft().getY()) * mScreen.mGameScreenToGameLevelChunkRatio;
@@ -2249,7 +2265,7 @@ void WorldData::renderEntityWithHitbox(Entity& curEntity)
 	renderEntity(curEntity);
 }
 
-void WorldData::renderEntityWithHitbox(const ImageObject& curImageObject, SDL_Texture* pHitboxTexture, EImageOffset offsetType, EDirection entityFacingDirection, const Hitbox& entityHitbox, bool rotating, float rotation)
+void WorldData::renderEntityWithHitbox(const ImageObject& curImageObject, SDL_Texture* pHitboxTexture, const EImageOffset offsetType, const EDirection entityFacingDirection, const Hitbox& entityHitbox, bool rotating, float rotation)
 {
 	const Vect2 hitboxOffset = Vect2(0, 0);
 	renderTexture(pHitboxTexture, entityHitbox, offsetType, hitboxOffset, entityFacingDirection, rotating, rotation);
@@ -2434,19 +2450,19 @@ void WorldData::renderEntity(Entity& curEntity)
 {
 	if (curEntity.mIsVisible)
 	{
-		ImageObject*	pCurImageObject = curEntity.mAnimationManager.getCurImage();
-		EDirection		imageDirection	 = curEntity.getMovementManager().getCurFacingDirection();
-		EImageOffset	imageOffsetType = EImageOffset_MIDDLE;
+		const ImageObject*	pCurImageObject = curEntity.mAnimationManager.getCurImage();
+		const EDirection	imageDirection	= curEntity.getMovementManager().getCurFacingDirection();
+		EImageOffset		imageOffsetType = EImageOffset_MIDDLE;
 		if (curEntity.getMovementManager().getPath() == EEntityMovementPath_HORIZONTAL_CAN_FALL)
 		{
 			imageOffsetType = EImageOffset_FULL_UPWARDS;
 		}
-		Hitbox& hitbox = curEntity.getMovementManager().getHitbox();
+		const Hitbox& hitbox = curEntity.getMovementManager().getHitbox();
 		renderEntity(*pCurImageObject, imageOffsetType, imageDirection, hitbox);
 	}
 }
 
-void WorldData::renderEntity(const ImageObject& curImageObject, EImageOffset offsetType, EDirection entityFacingDirection, const Hitbox& entityHitbox)
+void WorldData::renderEntity(const ImageObject& curImageObject, const EImageOffset offsetType, const EDirection entityFacingDirection, const Hitbox& entityHitbox)
 {
 	int imageOffsetX = -((curImageObject.mIdealImageWidth - entityHitbox.getWidth()) / 2) + curImageObject.mImageOffsetX;
 	int imageOffsetY = curImageObject.mImageOffsetY;
@@ -2463,22 +2479,22 @@ void WorldData::renderEntity(const ImageObject& curImageObject, EImageOffset off
 		break;
 	}
 	
-	bool rotating = false;
-	float rotation = 0.0;
+	const bool rotating = false;
+	const float rotation = 0.0;
 
-	Hitbox imageHitbox = Hitbox(entityHitbox.getTopLeft(), curImageObject.mIdealImageWidth, curImageObject.mIdealImageHeight);
+	const Hitbox imageHitbox = Hitbox(entityHitbox.getTopLeft(), curImageObject.mIdealImageWidth, curImageObject.mIdealImageHeight);
 	renderTexture(curImageObject.getTexture(), imageHitbox, offsetType, Vect2(imageOffsetX, imageOffsetY), entityFacingDirection, rotating, rotation);
 }
 
 void WorldData::renderEntity(const ImageObject& curImageObject, EImageOffset offsetType, EDirection entityFacingDirection, const Hitbox& entityHitbox, bool rotating, float rotation)
 {
-	Vect2 imageOffset = Vect2(0,0);
+	const Vect2 imageOffset = Vect2(0,0);
 	renderTexture(curImageObject.getTexture(), entityHitbox, offsetType, imageOffset, entityFacingDirection, rotating, rotation);
 }
 
 void WorldData::renderBackgrounds()
 {
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 	if (pCurLevel->mArtFileName != "")
 	{
 
@@ -2548,22 +2564,18 @@ void WorldData::renderBackgrounds()
 			cropH -= (curLevelChunkY2 - (levelH + yShift)) * actualToPrintRatio;
 		}
 
-		
-
 		// where on the screen it's being printed (in screen space)
-		SDL_FRect destination = {dX, dY, dW, dH};
+		const SDL_FRect destination = {dX, dY, dW, dH};
 		// what section of the texture is being printed (in texture space)
-		SDL_FRect curCropBox = {cropX, cropY, cropW, cropH};
-
+		const SDL_FRect curCropBox = {cropX, cropY, cropW, cropH};
 		SDL_RenderTextureRotated(mScreen.mpRenderer, pCurLevel->mArtFileImage.getTexture(), &curCropBox, &destination, 0, NULL, SDL_FLIP_NONE);
 	}
+	pCurLevel = nullptr;
 }
 
 void WorldData::renderBackgroundEffects()
 {
-	Level* pCurLevel = mpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
-	ScreenObject& screen = mScreen;
-	for (CircleEffect* pCircleEffect : pCurLevel->mvpBackgroundEffects)
+	for (const CircleEffect* pCircleEffect : mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mvpBackgroundEffects)
 	{
 		renderCircleGradient(pCircleEffect->mColor, pCircleEffect->mCurCenter, pCircleEffect->mRadius);
 	}

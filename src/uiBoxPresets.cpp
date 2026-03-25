@@ -152,6 +152,13 @@ GameStatBoxPreset::GameStatBoxPreset(const EUIBoxValueToDisplay gameStateValueTo
 	mData.mType					= EUIBoxType_GAME_STAT_BOX;
 }
 
+LevelBoxPreset::LevelBoxPreset(const LevelData& levelData) : TextBoxPreset()
+{
+	mData.mLevelData = levelData;
+	mData.mType		 = EUIBoxType_LEVEL_BOX;
+	mMessage		 = std::to_string(levelData.mLevelNumber);
+}
+
 
 // IMAGE BOXES
 DontAutoShowImageBoxPreset::DontAutoShowImageBoxPreset(const EUIBoxType id) : ImageBoxPreset() { mData.mType = id; }

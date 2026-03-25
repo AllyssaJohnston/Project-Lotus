@@ -2,6 +2,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_ttf.h>
 #include <string>
+#include "helpers.h"
 
 struct StyleManager
 {
@@ -22,7 +23,11 @@ struct StyleManager
 	const static SDL_Color teal;
 	const static SDL_Color hintBlue;
 	const static SDL_Color gold;
+	const static SDL_Color green;
+	const static SDL_Color blue;
+	const static SDL_Color purple;
 	const static SDL_Color clear;
+
 
 	// combat menus
 	const static int panelX1			= 700;
@@ -43,3 +48,5 @@ struct StyleManager
 };
 
 SDL_Color blendColors(const SDL_Color* pColor1, const SDL_Color* pColor2, const float blendPercent);
+
+SDL_Color worldTypeToColor(EWorldType worldType);

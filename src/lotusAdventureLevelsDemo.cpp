@@ -76,8 +76,8 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 	// WORLD 0 EARTH
 	curWorldNumber = 0;
-	worldData.mpWorlds.push_back(new World(curWorldNumber));
-	pCurWorld = worldData.mpWorlds[curWorldNumber];
+	worldData.mvpWorlds.push_back(new World(curWorldNumber));
+	pCurWorld = worldData.mvpWorlds[curWorldNumber];
 
 	// EARTH PLATFORMS
 	const static	PStandardPreset		preset			    = PStandardPreset(curWorldNumber);
@@ -150,8 +150,8 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 	{
 		curLevelNumber = 0;
 		playerStartingPosition = Vect2(100, 1100);
-		worldData.mpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
-		pCurLevel = worldData.mpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
+		worldData.mvpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
+		pCurLevel = worldData.mvpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
 		pCurLevel->mArtFileName = "EarthWorld/earthWorldLevel0Background.bmp";
 
 
@@ -321,8 +321,8 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 	{
 		curLevelNumber = 1;
 		playerStartingPosition = Vect2(2030, 725);
-		worldData.mpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
-		pCurLevel = worldData.mpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
+		worldData.mvpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
+		pCurLevel = worldData.mvpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
 		pCurLevel->mArtFileName = "EarthWorld/earthWorldLevel1Background.bmp";
 
 		//LEVEL BLOCK - 1 SECRET
@@ -430,8 +430,8 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 	{
 		curLevelNumber = 2;
 		playerStartingPosition = Vect2(75, 275);
-		worldData.mpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
-		pCurLevel = worldData.mpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
+		worldData.mvpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
+		pCurLevel = worldData.mvpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
 		pCurLevel->mArtFileName = "EarthWorld/earthWorldLevel2Background.bmp";
 
 		//LEVEL BLOCK 1
@@ -527,8 +527,8 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		curLevelNumber = 3;
 		playerStartingPosition = Vect2(75, 275);
-		worldData.mpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
-		pCurLevel = worldData.mpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
+		worldData.mvpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
+		pCurLevel = worldData.mvpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
 		pCurLevel->mArtFileName = "EarthWorld/earthWorldLevel3Background.bmp";
 
 
@@ -696,8 +696,8 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		curLevelNumber = 4;
 		playerStartingPosition = Vect2(100, 275);
-		worldData.mpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
-		pCurLevel = worldData.mpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
+		worldData.mvpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
+		pCurLevel = worldData.mvpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
 		pCurLevel->mArtFileName = "EarthWorld/earthWorldLevel4Background.bmp";
 
 		//LEVEL BLOCK - BOUNCY
@@ -839,8 +839,8 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 	{
 		curLevelNumber = 5;
 		playerStartingPosition = Vect2(100, 2600);
-		worldData.mpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
-		pCurLevel = worldData.mpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
+		worldData.mvpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
+		pCurLevel = worldData.mvpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
 		pCurLevel->mArtFileName = "EarthWorld/earthWorldLevel5Background.bmp";
 
 
@@ -924,8 +924,8 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		curLevelNumber = 6;
 		playerStartingPosition = Vect2(100, 100);
-		worldData.mpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
-		pCurLevel = worldData.mpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
+		worldData.mvpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
+		pCurLevel = worldData.mvpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
 		pCurLevel->mArtFileName = "EarthWorld/earthWorldLevel6Background.bmp";
 
 		//LEVEL BLOCK - 1
@@ -1160,8 +1160,8 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 	{
 		curLevelNumber = 7;
 		playerStartingPosition = Vect2(100, 275);
-		worldData.mpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
-		pCurLevel = worldData.mpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
+		worldData.mvpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
+		pCurLevel = worldData.mvpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
 		pCurLevel->mArtFileName = "EarthWorld/earthWorldLevel7Background.bmp";
 
 		//LEVEL BLOCK 1
@@ -1247,8 +1247,8 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		curLevelNumber = 8;
 		playerStartingPosition = Vect2(1100, 275);
-		worldData.mpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
-		pCurLevel = worldData.mpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
+		worldData.mvpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
+		pCurLevel = worldData.mvpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
 		pCurLevel->mArtFileName = "EarthWorld/earthWorldLevel8Background.bmp";
 
 		//LEVEL BLOCK 1
@@ -1422,8 +1422,8 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 	{
 		curLevelNumber = 9;
 		playerStartingPosition = Vect2(100, 1200);
-		worldData.mpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
-		pCurLevel = worldData.mpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
+		worldData.mvpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
+		pCurLevel = worldData.mvpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
 		pCurLevel->mArtFileName = "EarthWorld/earthWorldLevel9Background.bmp";
 
 
@@ -1559,8 +1559,8 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		curLevelNumber = 10;
 		playerStartingPosition = Vect2(50, 275);
-		worldData.mpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
-		pCurLevel = worldData.mpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
+		worldData.mvpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
+		pCurLevel = worldData.mvpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
 		pCurLevel->mArtFileName = "EarthWorld/earthWorldLevel10Background.bmp";
 
 
@@ -1720,8 +1720,8 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 	{
 		curLevelNumber = 11;
 		playerStartingPosition = Vect2(150, 275);
-		worldData.mpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
-		pCurLevel = worldData.mpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
+		worldData.mvpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
+		pCurLevel = worldData.mvpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
 		pCurLevel->mArtFileName = "EarthWorld/earthWorldLevel11Background.bmp";
 
 
@@ -1831,7 +1831,7 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pCurLevel->mvpAllCollectibles.push_back(new EndOfLevelCollectible(Vect2(1300 + levelBlockX, 400 + levelBlockY), endOfLevelPresetV));
 	}
 
-	// LEVEL 12
+	// LEVEL 12 (--> MG 7)
 	if (build)
 	{
 		mgLevelNumber = 7;
@@ -1839,8 +1839,8 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		curLevelNumber = 12;
 		playerStartingPosition = Vect2(150, 1800);
-		worldData.mpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
-		pCurLevel = worldData.mpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
+		worldData.mvpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
+		pCurLevel = worldData.mvpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
 		pCurLevel->mArtFileName = "EarthWorld/earthWorldLevel12Background.bmp";
 
 		//LEVEL BLOCK 1
@@ -2015,7 +2015,7 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid->findTile(11, 7)->setType(mgImpassiblePreset);
 	}
 
-	// LEVEL 13
+	// LEVEL 13 (--> MG 8)
 	if (build)
 	{
 		mgLevelNumber = 8;
@@ -2023,8 +2023,8 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		curLevelNumber = 13;
 		playerStartingPosition = Vect2(300, 1100);
-		worldData.mpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
-		pCurLevel = worldData.mpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
+		worldData.mvpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
+		pCurLevel = worldData.mvpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
 		pCurLevel->mArtFileName = "EarthWorld/earthWorldLevel13Background.bmp";
 
 		//LEVEL BLOCK 1
@@ -2200,8 +2200,8 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 	{
 		curLevelNumber = 14;
 		playerStartingPosition = Vect2(1400, 800);
-		worldData.mpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber + 1, 0)));
-		pCurLevel = worldData.mpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
+		worldData.mvpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber + 1, 0)));
+		pCurLevel = worldData.mvpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
 		pCurLevel->mArtFileName = "EarthWorld/earthWorldLevel14Background.bmp";
 
 

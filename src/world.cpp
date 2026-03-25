@@ -287,6 +287,21 @@ void Level::setUp(SDL_Renderer* pRenderer)
 	mHitbox = Hitbox(0, x2 + 50, 0, y2 + 50); // for collision
 }
 
+std::vector<LevelData> Level::getNextPossibleMiniGameLevels() const
+{
+	std::vector<LevelData> nextPossibleLevels;
+	for (Collectible* pCollectible : mvpAllCollectibles)
+	{
+		if (pCollectible->getCharacterType() == EEntityCharacterTypes_C_MINI_GAME_LEVEL)
+		{
+			MiniGameLevelCollectible* pMiniGameLevelCollectible = (MiniGameLevelCollectible*)pCollectible;
+			nextPossibleLevels.push_back(pMiniGameLevelCollectible->mNextLevelData);
+			pMiniGameLevelCollectible = nullptr;
+		}
+	}
+	return nextPossibleLevels;
+}
+
 void Level::setUpArtFileTexture(SDL_Renderer* pRenderer)
 {
 	if (mArtFileName != "")

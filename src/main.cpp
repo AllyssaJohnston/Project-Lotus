@@ -37,7 +37,7 @@ void setUpAllTextures()
 	player.setUpAllTextures(screen.mpRenderer);
 
 	// Levels
-	for (World* pWorld : gameInstance.mWorldData.mpWorlds)
+	for (World* pWorld : gameInstance.mWorldData.mvpWorlds)
 	{
 		for (Level* pLevel : pWorld->mvpLevels)
 		{
@@ -116,10 +116,10 @@ int main(int argc, char* args[])
 
 	createLevels(gameInstance.mWorldData, gameInstance.mMiniGameWorldData, gameInstance.mScreen); // PLATFORMING + MINI GAME
 	setUpFontSizeChart(gameInstance.mFontSizeChart, gameInstance.mScreen.mpRenderer);
-	createMenus(gameInstance.mMenuManager, gameInstance.mScreen, gameInstance.mMiniGameWorldData);
+	createMenus(gameInstance.mMenuManager, gameInstance.mScreen, gameInstance.mWorldData, gameInstance.mMiniGameWorldData);
 	setUpAllTextures();
 
-	player.getMovementManager().setStartPosition(gameInstance.mWorldData.mpWorlds[gameInstance.mWorldData.mCurWorldNumber]->mvpLevels[gameInstance.mWorldData.mCurLevelNumber]->mPlayerStartingPosition);
+	player.getMovementManager().setStartPosition(gameInstance.mWorldData.mvpWorlds[gameInstance.mWorldData.mCurWorldNumber]->mvpLevels[gameInstance.mWorldData.mCurLevelNumber]->mPlayerStartingPosition);
 	gameInstance.mWorldData.resetStats();
 	
 

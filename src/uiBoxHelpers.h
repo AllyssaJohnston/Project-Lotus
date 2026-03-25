@@ -7,6 +7,7 @@
 #include <SDL3/SDL_ttf.h>
 #include <string>
 #include <map>
+#include "worldHelpers.h"
 
 enum EUIClass
 {
@@ -31,6 +32,7 @@ enum EUIBoxType
 {
 	EUIBoxType_INVALID = -1,
 	EUIBoxType_STANDARD,
+	EUIBoxType_LEVEL_BOX,
 	EUIBoxType_GAME_STAT_BOX,
 	EUIBoxType_MINI_GAME_BOX,
 	EUIBoxType_MINI_GAME_DIRECTION_BOX,
@@ -109,6 +111,8 @@ enum ETextBoxFunction
 	ETextBoxFunction_PLAY_GAME_BOX,
 	ETextBoxFunction_PLAY_MINI_GAME_BOX,
 	ETextBoxFunction_GO_TO_MAIN_MENU_BOX,
+	ETextBoxFunction_GO_TO_LEVEL_SELECTION_BOX,
+	ETextBoxFunction_PLAY_LEVEL_BOX,
 
 	ETextBoxFunction_NO_FUNCTION,
 
@@ -158,10 +162,11 @@ struct UIBoxData
 	EDirection						mAttackDirection			= EDirection_INVALID;
 	EUIBoxType						mType						= EUIBoxType_INVALID;
 	std::vector <EMiniGameState>	mvMiniGameStateWhenToShowList;
+	LevelData						mLevelData					= LevelData(-1, -1, -1);
 
 	UIBoxData() { ; }
 	UIBoxData(EUIBoxValueToDisplay gameStatToDisplay, int combatCharacterIndex, bool showDuringAllCharacters, int attackNum, ECombatAttackCategoryType attackCategory, 
-			EUIBoxType mType, std::vector <EMiniGameState>& vMiniGameStateWhenToShowList);
+			EUIBoxType mType, std::vector <EMiniGameState>& vMiniGameStateWhenToShowList, LevelData levelData);
 };
 
 struct UIPositionInfo

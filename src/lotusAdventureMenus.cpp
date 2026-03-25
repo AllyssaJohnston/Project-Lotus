@@ -6,7 +6,7 @@ int characterOptionsDetailsBlockNum;
 int attackPanelBlockNum;
 int characterSelectionPanelBlockNum;
 
-void createMenus(MenuManager& menuManager, const ScreenObject& screen, MiniGameWorldData& worldData)
+void createMenus(MenuManager& menuManager, const ScreenObject& screen, WorldData& worldData, MiniGameWorldData& miniWorldData)
 {
 	// MAIN MENU PAGE
 	createMainMenu(menuManager, screen);
@@ -15,7 +15,10 @@ void createMenus(MenuManager& menuManager, const ScreenObject& screen, MiniGameW
 	createMainGameMenu(menuManager, screen);
 
 	// MINI GAME MENU PAGE
-	createMiniGameMenu(menuManager, screen, worldData);
+	createMiniGameMenu(menuManager, screen, miniWorldData);
+
+	// LEVEL SELCTION MENU PAGE
+	createLevelSelectionMenu(menuManager, screen, worldData, miniWorldData);
 
 	menuManager.mpCurMenuPage = menuManager.mvpMenuPages[EMenuPageType_MAIN_GAME_MENU];
 
@@ -44,12 +47,14 @@ void createMainMenu(MenuManager& menuManager, const ScreenObject& screen)
 	const TextBoxSizeInfo fontSize = TextBoxSizeInfo(60, 80); 
 	const TextBoxColorInfo color = TextBoxColorInfo(hintBlue, white, teal, teal, clear, clear);
 	UIBlock* pTitleText = new UIBlock(Hitbox(CoordsX1Y1WidthHeight(0, 0, levelChunkWidth, levelChunkHeight)), EUIPositionAlign_CENTER, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 1, fill, !fill, Edges(100, 0, 0, 0), 0, clear, "title text block");
-	pMainMenuPage->addBox(		new ImageBox(ImageBoxPreset(),																	UIPositionInfo(0,	EUIPositionAlign_CENTER, EUIPositionAlign_TOP, levelChunkWidth, titleImageWidth,	  Edges()),				"Menu/TitleScreen.bmp"), pTitleText);
-	pMainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("PLAY GAME"),			ETextBoxFunction_PLAY_GAME_BOX,			UIPositionInfo(		EUIPositionAlign_CENTER, EUIPositionAlign_TOP, levelChunkWidth, levelChunkHeight / 3, Edges()),				vFontFileName, fontSize, color), true, pTitleText);
+	pMainMenuPage->addBox(		new ImageBox(ImageBoxPreset(),																			UIPositionInfo(0,	EUIPositionAlign_CENTER, EUIPositionAlign_TOP, levelChunkWidth, titleImageWidth,	  Edges()),				"Menu/TitleScreen.bmp"), pTitleText);
+	pMainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("PLAY GAME"),			ETextBoxFunction_PLAY_GAME_BOX,					UIPositionInfo(		EUIPositionAlign_CENTER, EUIPositionAlign_TOP, levelChunkWidth, levelChunkHeight / 3, Edges()),				vFontFileName, fontSize, color), true, pTitleText);
 	if (DEBUG == 1)
 	{
-		pMainMenuPage->addBox(	new TextBox(StandardTextBoxPreset("PLAY MINI GAME"),	ETextBoxFunction_PLAY_MINI_GAME_BOX,	UIPositionInfo(		EUIPositionAlign_CENTER, EUIPositionAlign_TOP, levelChunkWidth, levelChunkHeight / 3, Edges(8, 0, 0, 0)),	vFontFileName, fontSize, color), true, pTitleText);
+		pMainMenuPage->addBox(	new TextBox(StandardTextBoxPreset("PLAY MINI GAME"),	ETextBoxFunction_PLAY_MINI_GAME_BOX,			UIPositionInfo(		EUIPositionAlign_CENTER, EUIPositionAlign_TOP, levelChunkWidth, levelChunkHeight / 3, Edges(8, 0, 0, 0)),	vFontFileName, fontSize, color), true, pTitleText);
 	}
+	pMainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("LEVEL SELECTION"),	ETextBoxFunction_GO_TO_LEVEL_SELECTION_BOX,		UIPositionInfo(		EUIPositionAlign_CENTER, EUIPositionAlign_TOP, levelChunkWidth, levelChunkHeight / 3, Edges(8, 0, 0, 0)),	vFontFileName, fontSize, color), true, pTitleText);
+	
 	pMainMenuPage->mvpElems.push_back(pTitleText);
 	pTitleText = nullptr;
 
@@ -814,6 +819,63 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 		}
 	}
 	pMiniGameMenuPage = nullptr;
+}
+
+void createLevelSelectionMenu(MenuManager& menuManager, const ScreenObject& screen, WorldData& worldData, MiniGameWorldData& miniGameWorldData)
+{
+	MenuPage* pLevelSelectionPage = new MenuPage();
+	menuManager.mvpMenuPages.push_back(pLevelSelectionPage);
+	const char*& font = StyleManager::fontName;
+	const bool fill = true;
+
+	const int blockWidth = 200;
+	const int blockHeight = 90;
+	const int fontSize = 40;
+	const int spacing = 50;
+	UIBlock* pMenuBlock = new UIBlock(Hitbox(spacing, screen.mGameLevelChunkWidth - spacing, spacing, screen.mGameLevelChunkHeight - spacing), EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 1, !fill, !fill, Edges(), 0, StyleManager::clear, "level selection block");
+	for (World* pWorld : worldData.mvpWorlds)
+	{
+		const SDL_Color worldColor = worldTypeToColor(EWorldType(pWorld->mWorldNumber));
+		const TextBoxColorInfo levelBoxColor			= TextBoxColorInfo(StyleManager::white, StyleManager::lightYellow,	worldColor,												blendColors(&worldColor, &StyleManager::white, .50f), StyleManager::white, StyleManager::lightYellow);
+		const TextBoxColorInfo miniGameLevelBoxColor	= TextBoxColorInfo(worldColor,			StyleManager::white,		blendColors(&worldColor, &StyleManager::white, .50f),	blendColors(&worldColor, &StyleManager::white, .75f), StyleManager::white, StyleManager::lightYellow);
+		UIBlock* pWorldBlock = new UIBlock(screen.mGameLevelChunkWidth, blockHeight * 3, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, true, 1, !fill, !fill, Edges(0, spacing / 2, 0, 0), 0, StyleManager::clear, "world " + std::to_string(pWorld->mWorldNumber) + " block");
+		static const UIBlock colTemplate = UIBlock(blockWidth, blockHeight * 3, EUIPositionAlign_CENTER, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 1, !fill, !fill, Edges(), 0, StyleManager::clear, "col block");
+		UIBlock* pCurCol	= new UIBlock(colTemplate);
+		UIBlock* pNextCol	= new UIBlock(colTemplate);
+
+		for (const Level* pLevel : pWorld->mvpLevels)
+		{
+			LevelData curLevelData = LevelData(pWorld->mWorldNumber, pLevel->mLevelNumber);
+			// insert cur level to beginning of column list
+			TextBox* pCurBox = new TextBox(LevelBoxPreset(curLevelData), ETextBoxFunction_PLAY_LEVEL_BOX, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, blockWidth, blockHeight, Edges(0, 5, 2, 2)), font, fontSize, levelBoxColor);
+			pCurCol->mvpSubElems.insert(pCurCol->mvpSubElems.begin(), pCurBox);
+			pLevelSelectionPage->mvpAllSelectableTextBoxes.push_back(pCurBox);
+			
+			// insert mini game levels to next column list
+			const std::vector<LevelData> vNextPossibleMiniGameLevels = pLevel->getNextPossibleMiniGameLevels();
+			for (const LevelData& levelData : vNextPossibleMiniGameLevels)
+			{
+				pLevelSelectionPage->addBox(new TextBox(LevelBoxPreset(levelData), ETextBoxFunction_PLAY_LEVEL_BOX, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, blockWidth - 30, blockHeight, Edges(0, 5, 2, 2)), font, fontSize, miniGameLevelBoxColor), true, pNextCol);
+			}
+
+			// swap cur col and next col
+			pWorldBlock->mvpSubElems.push_back(pCurCol);
+			pCurCol = pNextCol;
+			if (pLevel != pWorld->mvpLevels[(int)pWorld->mvpLevels.size() - 1])
+			{
+				pNextCol = new UIBlock(colTemplate);
+			}
+			else
+			{
+				pWorldBlock->mvpSubElems.push_back(pNextCol);
+			}
+		}
+		pMenuBlock->mvpSubElems.push_back(pWorldBlock);
+		pWorldBlock = nullptr;
+	}
+	pLevelSelectionPage->mvpElems.push_back(pMenuBlock);
+	pMenuBlock = nullptr;
+	pLevelSelectionPage = nullptr;
 }
 
 void setUpFontSizeChart(FontSizeChart& vFontSizeChart, SDL_Renderer* pRenderer)  { vFontSizeChart.createFontChart(StyleManager::fontName, pRenderer); }

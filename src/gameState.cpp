@@ -84,6 +84,8 @@ void GameState::useMouseCursor()
 	mMenuManager.mpCurMenuPage->setMouseTextbox(mMouseHitbox);
 }
 
+// TODO add next level data to game state data. Have game manager sort out what type of level it is and how to 
+// start it
 void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 {
 	TextBox* pCurSelectedTextBox = mMenuManager.mpCurMenuPage->getCurSelectedTextBox();
@@ -103,6 +105,15 @@ void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 	case ETextBoxFunction_GO_TO_MAIN_MENU_BOX:
 		mMenuManager.setCurMenuPage(mMenuManager.mvpMenuPages[int(EMenuPageType_MAIN_MENU)]);
 		mGameStateData.mNextGameState = EGameState_MENU;
+		break;
+	case ETextBoxFunction_GO_TO_LEVEL_SELECTION_BOX:
+		mMenuManager.setCurMenuPage(mMenuManager.mvpMenuPages[int(EMenuPageType_LEVEL_SELECTION_MENU)]);
+		mGameStateData.mNextGameState = EGameState_MENU;
+		break;
+	case ETextBoxFunction_PLAY_LEVEL_BOX:
+		mMenuManager.setCurMenuPage(mMenuManager.mvpMenuPages[int(EMenuPageType_MAIN_GAME_MENU)]);
+		mGameStateData.mNextGameState = EGameState_PLAY;
+		//TODO
 		break;
 	case ETextBoxFunction_PLAY_MINI_GAME_BOX:
 		mMenuManager.setCurMenuPage(mMenuManager.mvpMenuPages[int(EMenuPageType_MINI_GAME_MENU)]);
@@ -267,7 +278,7 @@ void GameStatePlay::useInput(GameStateManagerData& gameStateManagerData)
 				{
 					std::cout << "skip level: " << std::endl;
 					mWorldData.mGoToNextLevel = true;
-					mWorldData.mpNextLevelData = &mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber]->mNextLevelData;
+					mWorldData.mpNextLevelData = &mWorldData.mvpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber]->mNextLevelData;
 				}
 				break;
 			case EKeyboardInput_M:
@@ -321,7 +332,7 @@ void GameStatePlay::useInput(GameStateManagerData& gameStateManagerData)
 
 void GameStatePlay::render(EGameState curState)
 {
-	Level* pCurLevel = mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber];
+	Level* pCurLevel = mWorldData.mvpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber];
 	SDL_SetRenderDrawColor(mWorldData.mScreen.mpRenderer, 0, 0, 0, 1);
 	SDL_FRect screenRect{ 0.0, 0.0, (float)mWorldData.mScreen.mGameScreenWidth, (float)mWorldData.mScreen.mGameScreenHeight };
 	SDL_RenderFillRect(mWorldData.mScreen.mpRenderer, &screenRect);
@@ -404,7 +415,7 @@ void GameStatePlay::render(EGameState curState)
 	}
 
 	// projectiles
-	for (Projectile* pProjectile : mWorldData.mpProjectiles)
+	for (Projectile* pProjectile : mWorldData.mvpProjectiles)
 	{
 		mWorldData.renderEntity(*pProjectile);
 	}

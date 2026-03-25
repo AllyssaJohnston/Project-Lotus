@@ -3,8 +3,8 @@
 std::map<const char*, std::map<int, SDL_Point>> FontSizeChart::mFontChart;
 
 UIBoxData::UIBoxData(EUIBoxValueToDisplay gameStatToDisplay, int combatCharacterIndex, bool showDuringAllCharacters, int attackNum, ECombatAttackCategoryType attackCategory, 
-	EUIBoxType type, std::vector <EMiniGameState>& vMiniGameStateWhenToShowList) : mGameStatToDisplay(gameStatToDisplay), mCombatCharacterIndex(combatCharacterIndex),
-	mShowDuringAllCharacters(showDuringAllCharacters), mAttackNum(attackNum), mAttackCategory(attackCategory), mType(type), mvMiniGameStateWhenToShowList(vMiniGameStateWhenToShowList) { ; }
+	EUIBoxType type, std::vector <EMiniGameState>& vMiniGameStateWhenToShowList, LevelData levelData) : mGameStatToDisplay(gameStatToDisplay), mCombatCharacterIndex(combatCharacterIndex),
+	mShowDuringAllCharacters(showDuringAllCharacters), mAttackNum(attackNum), mAttackCategory(attackCategory), mType(type), mvMiniGameStateWhenToShowList(vMiniGameStateWhenToShowList), mLevelData(levelData) { ; }
 
 
 
