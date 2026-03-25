@@ -463,8 +463,8 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid			= &pMGCurStage->mGrid;
 		
 		pGrid->createGrid(8, 8);
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 1)], mgLotusPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 5)], mgRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 1), mgLotusPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 5), mgRatPreset));
 
 		// STAGE 1
 		mgStageNumber = 1;
@@ -474,12 +474,12 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid			= &pMGCurStage->mGrid;
 
 		pGrid->createGrid(8, 8);
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 1)], mgLotusPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 5)], mgRatPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(5, 1)], mgRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 1), mgLotusPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 5), mgRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(5, 1), mgRatPreset));
 
-		pGrid->mvpTiles[pGrid->getIndex(1, 3)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 4)]->setType(mgImpassiblePreset);
+		pGrid->findTile(1, 3)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 4)->setType(mgImpassiblePreset);
 
 		// STAGE 2
 		mgStageNumber = 2;
@@ -489,13 +489,13 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid			= &pMGCurStage->mGrid;
 
 		pGrid->createGrid(12, 12);
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 1)], mgLotusPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 6)], mgRatPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(4, 1)], mgFastRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 1), mgLotusPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 6), mgRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(4, 1), mgFastRatPreset));
 
-		pGrid->mvpTiles[pGrid->getIndex(1, 4)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 2)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 6)]->setType(mgImpassiblePreset);
+		pGrid->findTile(1, 4)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 2)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 6)->setType(mgImpassiblePreset);
 
 		// STAGE 3
 		mgStageNumber = 3;
@@ -505,18 +505,18 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid			= &pMGCurStage->mGrid;
 
 		pGrid->createGrid(10, 10);
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(2, 2)], mgLotusPreset));
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(0, 6)], mgFastRatPreset));
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(4, 5)], mgRatPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(2, 2), mgLotusPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(0, 6), mgFastRatPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(4, 5), mgRatPreset));
 
-		pCombatManager->addCharacter(15, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 1)], mgFastRatPreset));
+		pCombatManager->addCharacter(15, new CombatCharacter(*pGrid->findTile(1, 1), mgFastRatPreset));
 		
-		pCombatManager->addCharacter(27, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(6, 1)], mgRatPreset));
-		pCombatManager->addCharacter(27, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 5)], mgRatPreset));
+		pCombatManager->addCharacter(27, new CombatCharacter(*pGrid->findTile(6, 1), mgRatPreset));
+		pCombatManager->addCharacter(27, new CombatCharacter(*pGrid->findTile(1, 5), mgRatPreset));
 
-		pGrid->mvpTiles[pGrid->getIndex(1, 4)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 2)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 6)]->setType(mgImpassiblePreset);
+		pGrid->findTile(1, 4)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 2)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 6)->setType(mgImpassiblePreset);
 	}
 
 	// LEVEL 3 (--> MG 1)
@@ -633,15 +633,15 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid = &pMGCurStage->mGrid;
 
 		pGrid->createGrid(10, 10);
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(3, 3)], mgLotusPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 5)], mgRatPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(5, 2)], mgFrogPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(3, 3), mgLotusPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 5), mgRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(5, 2), mgFrogPreset));
 
-		pCombatManager->addCharacter(5, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(8, 7)], mgFastRatPreset));
+		pCombatManager->addCharacter(5, new CombatCharacter(*pGrid->findTile(8, 7), mgFastRatPreset));
 		
-		pCombatManager->addCharacter(10, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(5, 9)], mgFastRatPreset));
+		pCombatManager->addCharacter(10, new CombatCharacter(*pGrid->findTile(5, 9), mgFastRatPreset));
 		
-		pCombatManager->addCharacter(13, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(9, 9)], mgRatPreset));
+		pCombatManager->addCharacter(13, new CombatCharacter(*pGrid->findTile(9, 9), mgRatPreset));
 
 		// STAGE 1
 		mgStageNumber = 1;
@@ -651,18 +651,18 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid = &pMGCurStage->mGrid;
 
 		pGrid->createGrid(10, 10);
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(8, 3)], mgLotusPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(5, 1)], mgRatPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(3, 2)], mgFastRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(8, 3), mgLotusPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(5, 1), mgRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(3, 2), mgFastRatPreset));
 		
-		pCombatManager->addCharacter(3, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(3, 5)], mgFrogPreset));
+		pCombatManager->addCharacter(3, new CombatCharacter(*pGrid->findTile(3, 5), mgFrogPreset));
 
-		pCombatManager->addCharacter(7, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(5, 5)], mgRatPreset));
+		pCombatManager->addCharacter(7, new CombatCharacter(*pGrid->findTile(5, 5), mgRatPreset));
 		
-		pCombatManager->addCharacter(12, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(9, 9)], mgFastRatPreset));
+		pCombatManager->addCharacter(12, new CombatCharacter(*pGrid->findTile(9, 9), mgFastRatPreset));
 
-		pGrid->mvpTiles[pGrid->getIndex(1, 3)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 4)]->setType(mgImpassiblePreset);
+		pGrid->findTile(1, 3)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 4)->setType(mgImpassiblePreset);
 
 		// STAGE 2
 		mgStageNumber = 2;
@@ -672,20 +672,20 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid = &pMGCurStage->mGrid;
 
 		pGrid->createGrid(12, 12);
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(7, 1)], mgLotusPreset));
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 1)], mgFrogPreset));
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(3, 9)], mgFrogPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(7, 1), mgLotusPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(1, 1), mgFrogPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(3, 9), mgFrogPreset));
 		
-		pCombatManager->addCharacter(5,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(9, 5)], mgRatPreset));
+		pCombatManager->addCharacter(5,  new CombatCharacter(*pGrid->findTile(9, 5), mgRatPreset));
 
-		pCombatManager->addCharacter(14, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(2, 5)], mgRatPreset));
+		pCombatManager->addCharacter(14, new CombatCharacter(*pGrid->findTile(2, 5), mgRatPreset));
 
-		pCombatManager->addCharacter(20, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(4, 5)], mgRatPreset));
+		pCombatManager->addCharacter(20, new CombatCharacter(*pGrid->findTile(4, 5), mgRatPreset));
 
-		pGrid->mvpTiles[pGrid->getIndex(3, 1)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 2)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(7, 7)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(8, 7)]->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 1)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 2)->setType(mgImpassiblePreset);
+		pGrid->findTile(7, 7)->setType(mgImpassiblePreset);
+		pGrid->findTile(8, 7)->setType(mgImpassiblePreset);
 	}
 
 	// LEVEL 4 (--> OPT MG 2)
@@ -808,10 +808,10 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid = &pMGCurStage->mGrid;
 
 		pGrid->createGrid(10, 10);
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(3, 2)], mgLotusPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 1)], mgRatPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(0, 4)], mgFastRatPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(7, 0)], mgFastRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(3, 2), mgLotusPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 1), mgRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(0, 4), mgFastRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(7, 0), mgFastRatPreset));
 
 		// STAGE 1
 		mgStageNumber = 1;
@@ -821,17 +821,17 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid = &pMGCurStage->mGrid;
 
 		pGrid->createGrid(10, 10);
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 1)], mgLotusPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(4, 1)], mgFastRatPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(2, 3)], mgFastRatPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(0, 7)], mgFastRatPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(7, 5)], mgFrogPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 1), mgLotusPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(4, 1), mgFastRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(2, 3), mgFastRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(0, 7), mgFastRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(7, 5), mgFrogPreset));
 
-		pGrid->mvpTiles[pGrid->getIndex(4, 0)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 2)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(1, 3)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(0, 5)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(5, 6)]->setType(mgImpassiblePreset);
+		pGrid->findTile(4, 0)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 2)->setType(mgImpassiblePreset);
+		pGrid->findTile(1, 3)->setType(mgImpassiblePreset);
+		pGrid->findTile(0, 5)->setType(mgImpassiblePreset);
+		pGrid->findTile(5, 6)->setType(mgImpassiblePreset);
 	}
 
 	// LEVEL 5
@@ -1055,40 +1055,39 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid = &pMGCurStage->mGrid;
 
 		pGrid->createGrid(12, 12);
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(6, 1)],  mgLotusPreset));
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(9, 10)], mgEzraPreset));
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(4, 3)],  mgRatPreset));
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(2, 6)],  mgRatPreset));
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 10)], mgFrogPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(6, 1),  mgLotusPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(9, 10), mgEzraPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(4, 3),  mgRatPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(2, 6),  mgRatPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(1, 10), mgFrogPreset));
 
-		pCombatManager->addCharacter(7,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 1)],  mgFrogPreset));
-		pCombatManager->addCharacter(7,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(7, 5)],  mgFastRatPreset));
+		pCombatManager->addCharacter(7,  new CombatCharacter(*pGrid->findTile(1, 1),  mgFrogPreset));
+		pCombatManager->addCharacter(7,  new CombatCharacter(*pGrid->findTile(7, 5),  mgFastRatPreset));
 
-		pCombatManager->addCharacter(15, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(9, 1)],  mgFrogPreset));
-		pCombatManager->addCharacter(15, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(3, 7)],  mgRatPreset));
+		pCombatManager->addCharacter(15, new CombatCharacter(*pGrid->findTile(9, 1),  mgFrogPreset));
+		pCombatManager->addCharacter(15, new CombatCharacter(*pGrid->findTile(3, 7),  mgRatPreset));
 
-		pCombatManager->addCharacter(20, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(11, 11)], mgFastRatPreset));
-		pCombatManager->addCharacter(20, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(4,  11)], mgFastRatPreset));
+		pCombatManager->addCharacter(20, new CombatCharacter(*pGrid->findTile(11, 11), mgFastRatPreset));
+		pCombatManager->addCharacter(20, new CombatCharacter(*pGrid->findTile(4,  11), mgFastRatPreset));
 
 
-		pGrid->mvpTiles[pGrid->getIndex(1, 4)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(2, 4)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 4)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(0, 7)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(2, 7)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 10)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(4, 10)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(5, 10)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(6, 10)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(7, 17)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(6, 2)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(6, 3)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(8, 3)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(10, 3)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(10, 4)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(10, 5)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(10, 6)]->setType(mgImpassiblePreset);
-
+		pGrid->findTile(1, 4)->setType(mgImpassiblePreset);
+		pGrid->findTile(2, 4)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 4)->setType(mgImpassiblePreset);
+		pGrid->findTile(0, 7)->setType(mgImpassiblePreset);
+		pGrid->findTile(2, 7)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 10)->setType(mgImpassiblePreset);
+		pGrid->findTile(4, 10)->setType(mgImpassiblePreset);
+		pGrid->findTile(5, 10)->setType(mgImpassiblePreset);
+		pGrid->findTile(6, 10)->setType(mgImpassiblePreset);
+		pGrid->findTile(7, 7)->setType(mgImpassiblePreset);
+		pGrid->findTile(6, 2)->setType(mgImpassiblePreset);
+		pGrid->findTile(6, 3)->setType(mgImpassiblePreset);
+		pGrid->findTile(8, 3)->setType(mgImpassiblePreset);
+		pGrid->findTile(10, 3)->setType(mgImpassiblePreset);
+		pGrid->findTile(10, 4)->setType(mgImpassiblePreset);
+		pGrid->findTile(10, 5)->setType(mgImpassiblePreset);
+		pGrid->findTile(10, 6)->setType(mgImpassiblePreset);
 	}
 
 	// MG LEVEL 4
@@ -1106,13 +1105,13 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid = &pMGCurStage->mGrid;
 
 		pGrid->createGrid(8, 8);
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(3, 2)], mgLotusPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(3, 7)], mgEzraPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(7, 7)], mgBouncyRatPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(6, 1)], mgRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(3, 2), mgLotusPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(3, 7), mgEzraPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(7, 7), mgBouncyRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(6, 1), mgRatPreset));
 		
-		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 1)], mgBouncyRatPreset));
-		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(6, 7)], mgBouncyRatPreset));
+		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->findTile(1, 1), mgBouncyRatPreset));
+		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->findTile(6, 7), mgBouncyRatPreset));
 
 		// STAGE 1
 		mgStageNumber = 1;
@@ -1122,13 +1121,13 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid = &pMGCurStage->mGrid;
 
 		pGrid->createGrid(10, 10);
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(6, 7)], mgLotusPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 1)], mgEzraPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(2, 3)], mgBouncyFrogPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(6, 2)], mgBouncyRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(6, 7), mgLotusPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 1), mgEzraPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(2, 3), mgBouncyFrogPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(6, 2), mgBouncyRatPreset));
 
-		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(5, 1)], mgBouncyFrogPreset));
-		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(3, 8)], mgBouncyRatPreset));
+		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->findTile(5, 1), mgBouncyFrogPreset));
+		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->findTile(3, 8), mgBouncyRatPreset));
 
 		// STAGE 2
 		mgStageNumber = 2;
@@ -1138,21 +1137,21 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid = &pMGCurStage->mGrid;
 
 		pGrid->createGrid(10, 10);
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(6, 2)], mgLotusPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(4, 7)], mgEzraPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 0)], mgBouncyFrogPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(3, 9)], mgBouncyRatPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(5, 0)], mgBouncyFrogPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(6, 2), mgLotusPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(4, 7), mgEzraPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 0), mgBouncyFrogPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(3, 9), mgBouncyRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(5, 0), mgBouncyFrogPreset));
 
-		pGrid->mvpTiles[pGrid->getIndex(1, 5)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(2, 6)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 5)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(4, 6)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(5, 5)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(6, 6)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(7, 5)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(8, 6)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(9, 5)]->setType(mgImpassiblePreset);
+		pGrid->findTile(1, 5)->setType(mgImpassiblePreset);
+		pGrid->findTile(2, 6)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 5)->setType(mgImpassiblePreset);
+		pGrid->findTile(4, 6)->setType(mgImpassiblePreset);
+		pGrid->findTile(5, 5)->setType(mgImpassiblePreset);
+		pGrid->findTile(6, 6)->setType(mgImpassiblePreset);
+		pGrid->findTile(7, 5)->setType(mgImpassiblePreset);
+		pGrid->findTile(8, 6)->setType(mgImpassiblePreset);
+		pGrid->findTile(9, 5)->setType(mgImpassiblePreset);
 
 	}
 
@@ -1343,14 +1342,14 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid = &pMGCurStage->mGrid;
 
 		pGrid->createGrid(12, 12);
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(3, 2)],  mgLotusPreset));
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(3, 5)],  mgEzraPreset));
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 8)],  mgRatPreset));
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(5, 1)],  mgRatPreset));
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(6, 7)],  mgBouncyRatPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(3, 2),  mgLotusPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(3, 5),  mgEzraPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(1, 8),  mgRatPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(5, 1),  mgRatPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(6, 7),  mgBouncyRatPreset));
 
-		pGrid->mvpTiles[pGrid->getIndex(2, 2)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(2, 5)]->setType(mgImpassiblePreset);
+		pGrid->findTile(2, 2)->setType(mgImpassiblePreset);
+		pGrid->findTile(2, 5)->setType(mgImpassiblePreset);
 
 		// STAGE 1
 		mgStageNumber = 1;
@@ -1360,19 +1359,19 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid = &pMGCurStage->mGrid;
 
 		pGrid->createGrid(12, 12);
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(3, 4)], mgLotusPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(5, 4)], mgEzraPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(8, 6)], mgRatPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(2, 1)], mgFrogPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 7)], mgBouncyRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(3, 4), mgLotusPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(5, 4), mgEzraPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(8, 6), mgRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(2, 1), mgFrogPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 7), mgBouncyRatPreset));
 
-		pCombatManager->addCharacter(5, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(7, 1)], mgBouncyRatPreset));
+		pCombatManager->addCharacter(5, new CombatCharacter(*pGrid->findTile(7, 1), mgBouncyRatPreset));
 
-		pGrid->mvpTiles[pGrid->getIndex(4, 2)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(4, 3)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(4, 4)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(4, 5)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(4, 6)]->setType(mgImpassiblePreset);
+		pGrid->findTile(4, 2)->setType(mgImpassiblePreset);
+		pGrid->findTile(4, 3)->setType(mgImpassiblePreset);
+		pGrid->findTile(4, 4)->setType(mgImpassiblePreset);
+		pGrid->findTile(4, 5)->setType(mgImpassiblePreset);
+		pGrid->findTile(4, 6)->setType(mgImpassiblePreset);
 
 		// STAGE 2
 		mgStageNumber = 2;
@@ -1382,40 +1381,40 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid = &pMGCurStage->mGrid;
 
 		pGrid->createGrid(16, 16);
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(7,  6)],  mgLotusPreset));
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(4,  11)], mgEzraPreset));
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(5,  2)],  mgRatPreset));
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(10, 2)],  mgBouncyRatPreset));
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(3,  11)], mgBouncyFrogPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(7,  6),  mgLotusPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(4,  11), mgEzraPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(5,  2),  mgRatPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(10, 2),  mgBouncyRatPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(3,  11), mgBouncyFrogPreset));
 
-		pCombatManager->addCharacter(3,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(6,  9)],  mgRatPreset));
+		pCombatManager->addCharacter(3,  new CombatCharacter(*pGrid->findTile(6,  9),  mgRatPreset));
 		
-		pCombatManager->addCharacter(6,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(6,  13)], mgBouncyFrogPreset));
-		pCombatManager->addCharacter(6,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(6,  9)],  mgRatPreset));
+		pCombatManager->addCharacter(6,  new CombatCharacter(*pGrid->findTile(6,  13), mgBouncyFrogPreset));
+		pCombatManager->addCharacter(6,  new CombatCharacter(*pGrid->findTile(6,  9),  mgRatPreset));
 
-		pCombatManager->addCharacter(9,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(7,  0)],  mgRatPreset));
+		pCombatManager->addCharacter(9,  new CombatCharacter(*pGrid->findTile(7,  0),  mgRatPreset));
 
-		pCombatManager->addCharacter(15, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(12, 1)],  mgBouncyFrogPreset));
+		pCombatManager->addCharacter(15, new CombatCharacter(*pGrid->findTile(12, 1),  mgBouncyFrogPreset));
 
-		pCombatManager->addCharacter(20, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(11, 14)], mgFastRatPreset));
+		pCombatManager->addCharacter(20, new CombatCharacter(*pGrid->findTile(11, 14), mgFastRatPreset));
 
-		pCombatManager->addCharacter(26, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(14, 13)], mgRatPreset));
+		pCombatManager->addCharacter(26, new CombatCharacter(*pGrid->findTile(14, 13), mgRatPreset));
 
-		pCombatManager->addCharacter(30, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(10, 8)],  mgRatPreset));
+		pCombatManager->addCharacter(30, new CombatCharacter(*pGrid->findTile(10, 8),  mgRatPreset));
 
-		pGrid->mvpTiles[pGrid->getIndex(0,  5)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(2,  1)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3,  10)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(5,  12)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(8,  5)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(8,  6)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(9,  1)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(11, 8)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(13, 14)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(13, 5)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(13, 12)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(14, 2)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(14, 9)]->setType(mgImpassiblePreset);
+		pGrid->findTile(0,  5)->setType(mgImpassiblePreset);
+		pGrid->findTile(2,  1)->setType(mgImpassiblePreset);
+		pGrid->findTile(3,  10)->setType(mgImpassiblePreset);
+		pGrid->findTile(5,  12)->setType(mgImpassiblePreset);
+		pGrid->findTile(8,  5)->setType(mgImpassiblePreset);
+		pGrid->findTile(8,  6)->setType(mgImpassiblePreset);
+		pGrid->findTile(9,  1)->setType(mgImpassiblePreset);
+		pGrid->findTile(11, 8)->setType(mgImpassiblePreset);
+		pGrid->findTile(13, 14)->setType(mgImpassiblePreset);
+		pGrid->findTile(13, 5)->setType(mgImpassiblePreset);
+		pGrid->findTile(13, 12)->setType(mgImpassiblePreset);
+		pGrid->findTile(14, 2)->setType(mgImpassiblePreset);
+		pGrid->findTile(14, 9)->setType(mgImpassiblePreset);
 	}
 
 	// LEVEL 9
@@ -1636,26 +1635,26 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid = &pMGCurStage->mGrid;
 
 		pGrid->createGrid(12, 12);
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 8)],  mgLotusPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(3, 11)], mgEzraPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 2)],  mgRatPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(5, 9)],  mgBouncyFrogPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(4, 0)],  mgFastRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 8),  mgLotusPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(3, 11), mgEzraPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 2),  mgRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(5, 9),  mgBouncyFrogPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(4, 0),  mgFastRatPreset));
 
-		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(5, 1)],  mgFrogPreset));
+		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->findTile(5, 1),  mgFrogPreset));
 
-		pCombatManager->addCharacter(8, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(3, 6)],  mgBouncyFrogPreset));
-		pCombatManager->addCharacter(8, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(6, 11)], mgFrogPreset));
+		pCombatManager->addCharacter(8, new CombatCharacter(*pGrid->findTile(3, 6),  mgBouncyFrogPreset));
+		pCombatManager->addCharacter(8, new CombatCharacter(*pGrid->findTile(6, 11), mgFrogPreset));
 		
-		pCombatManager->addCharacter(14, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(10, 6)], mgRatPreset));
+		pCombatManager->addCharacter(14, new CombatCharacter(*pGrid->findTile(10, 6), mgRatPreset));
 
-		pCombatManager->addCharacter(18, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(11, 10)], mgFastRatPreset));
+		pCombatManager->addCharacter(18, new CombatCharacter(*pGrid->findTile(11, 10), mgFastRatPreset));
 
-		pGrid->mvpTiles[pGrid->getIndex(1, 9)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(2, 8)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(4, 9)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(4, 10)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(4, 11)]->setType(mgImpassiblePreset);
+		pGrid->findTile(1, 9)->setType(mgImpassiblePreset);
+		pGrid->findTile(2, 8)->setType(mgImpassiblePreset);
+		pGrid->findTile(4, 9)->setType(mgImpassiblePreset);
+		pGrid->findTile(4, 10)->setType(mgImpassiblePreset);
+		pGrid->findTile(4, 11)->setType(mgImpassiblePreset);
 
 		// STAGE 1
 		mgStageNumber = 1;
@@ -1665,27 +1664,27 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid = &pMGCurStage->mGrid;
 
 		pGrid->createGrid(10, 10);
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(2,  1)],  mgLotusPreset));
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(8,  9)],  mgEzraPreset));
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(4,  0)],  mgBouncyRatPreset));
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(0,  8)],  mgBouncyFrogPreset));
-		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(2,  9)],  mgBouncyFrogPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(2,  1),  mgLotusPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(8,  9),  mgEzraPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(4,  0),  mgBouncyRatPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(0,  8),  mgBouncyFrogPreset));
+		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(2,  9),  mgBouncyFrogPreset));
 
-		pCombatManager->addCharacter(4,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1,  1)],  mgRatPreset));
+		pCombatManager->addCharacter(4,  new CombatCharacter(*pGrid->findTile(1,  1),  mgRatPreset));
 
-		pCombatManager->addCharacter(8,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(2,  3)],  mgBouncyRatPreset));
-		pCombatManager->addCharacter(8,  new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(8,  2)],  mgRatPreset));
+		pCombatManager->addCharacter(8,  new CombatCharacter(*pGrid->findTile(2,  3),  mgBouncyRatPreset));
+		pCombatManager->addCharacter(8,  new CombatCharacter(*pGrid->findTile(8,  2),  mgRatPreset));
 
-		pGrid->mvpTiles[pGrid->getIndex(0, 2)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(1, 2)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(2, 2)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 3)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(4, 4)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(5, 4)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(6, 4)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(7, 4)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(8, 4)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(9, 4)]->setType(mgImpassiblePreset);
+		pGrid->findTile(0, 2)->setType(mgImpassiblePreset);
+		pGrid->findTile(1, 2)->setType(mgImpassiblePreset);
+		pGrid->findTile(2, 2)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 3)->setType(mgImpassiblePreset);
+		pGrid->findTile(4, 4)->setType(mgImpassiblePreset);
+		pGrid->findTile(5, 4)->setType(mgImpassiblePreset);
+		pGrid->findTile(6, 4)->setType(mgImpassiblePreset);
+		pGrid->findTile(7, 4)->setType(mgImpassiblePreset);
+		pGrid->findTile(8, 4)->setType(mgImpassiblePreset);
+		pGrid->findTile(9, 4)->setType(mgImpassiblePreset);
 
 		// STAGE 2
 		mgStageNumber = 2;
@@ -1695,25 +1694,25 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid = &pMGCurStage->mGrid;
 
 		pGrid->createGrid(10, 16);
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(3, 8)],  mgLotusPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(2, 10)], mgEzraPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 2)],  mgFastRatPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(5, 1)],  mgFastRatPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(4, 3)],  mgFrogPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(3, 8),  mgLotusPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(2, 10), mgEzraPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 2),  mgFastRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(5, 1),  mgFastRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(4, 3),  mgFrogPreset));
 
-		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(8, 4)],  mgFastRatPreset));
+		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->findTile(8, 4),  mgFastRatPreset));
 
-		pCombatManager->addCharacter(8, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(8, 14)], mgFrogPreset));
+		pCombatManager->addCharacter(8, new CombatCharacter(*pGrid->findTile(8, 14), mgFrogPreset));
 
-		pGrid->mvpTiles[pGrid->getIndex(1, 4)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 2)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(4, 2)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 4)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(5, 6)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(5, 8)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(7, 14)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(7, 8)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(8, 10)]->setType(mgImpassiblePreset);
+		pGrid->findTile(1, 4)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 2)->setType(mgImpassiblePreset);
+		pGrid->findTile(4, 2)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 4)->setType(mgImpassiblePreset);
+		pGrid->findTile(5, 6)->setType(mgImpassiblePreset);
+		pGrid->findTile(5, 8)->setType(mgImpassiblePreset);
+		pGrid->findTile(7, 14)->setType(mgImpassiblePreset);
+		pGrid->findTile(7, 8)->setType(mgImpassiblePreset);
+		pGrid->findTile(8, 10)->setType(mgImpassiblePreset);
 	}
 
 	// LEVEL 11
@@ -1990,30 +1989,30 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid = &pMGCurStage->mGrid;
 
 		pGrid->createGrid(16, 16);
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(3, 2)], mgLotusPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(3, 5)], mgEzraPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 8)], mgBouncyFrogPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(5, 1)], mgBouncyFrogPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(6, 7)], mgBouncyFrogPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(3, 2), mgLotusPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(3, 5), mgEzraPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 8), mgBouncyFrogPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(5, 1), mgBouncyFrogPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(6, 7), mgBouncyFrogPreset));
 
-		pGrid->mvpTiles[pGrid->getIndex(2,  2)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(2,  5)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(4,  4)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(5,  6)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(7,  1)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(5,  3)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(4,  7)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3,  8)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(1,  11)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3,  14)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(5,  10)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(7,  11)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3,  14)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(11, 11)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(10, 9)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(15, 13)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(10, 2)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(11, 7)]->setType(mgImpassiblePreset);
+		pGrid->findTile(2,  2)->setType(mgImpassiblePreset);
+		pGrid->findTile(2,  5)->setType(mgImpassiblePreset);
+		pGrid->findTile(4,  4)->setType(mgImpassiblePreset);
+		pGrid->findTile(5,  6)->setType(mgImpassiblePreset);
+		pGrid->findTile(7,  1)->setType(mgImpassiblePreset);
+		pGrid->findTile(5,  3)->setType(mgImpassiblePreset);
+		pGrid->findTile(4,  7)->setType(mgImpassiblePreset);
+		pGrid->findTile(3,  8)->setType(mgImpassiblePreset);
+		pGrid->findTile(1,  11)->setType(mgImpassiblePreset);
+		pGrid->findTile(3,  14)->setType(mgImpassiblePreset);
+		pGrid->findTile(5,  10)->setType(mgImpassiblePreset);
+		pGrid->findTile(7,  11)->setType(mgImpassiblePreset);
+		pGrid->findTile(3,  14)->setType(mgImpassiblePreset);
+		pGrid->findTile(11, 11)->setType(mgImpassiblePreset);
+		pGrid->findTile(10, 9)->setType(mgImpassiblePreset);
+		pGrid->findTile(15, 13)->setType(mgImpassiblePreset);
+		pGrid->findTile(10, 2)->setType(mgImpassiblePreset);
+		pGrid->findTile(11, 7)->setType(mgImpassiblePreset);
 	}
 
 	// LEVEL 13
@@ -2122,25 +2121,25 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid = &pMGCurStage->mGrid;
 
 		pGrid->createGrid(10, 10);
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(2, 3)], mgLotusPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(6, 5)], mgEzraPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(4, 1)], mgHidingRatPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(5, 9)], mgHidingRatPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 9)], mgHidingRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(2, 3), mgLotusPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(6, 5), mgEzraPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(4, 1), mgHidingRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(5, 9), mgHidingRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 9), mgHidingRatPreset));
 
-		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 2)], mgHidingRatPreset));
-		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(4, 9)], mgHidingRatPreset));
+		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->findTile(1, 2), mgHidingRatPreset));
+		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->findTile(4, 9), mgHidingRatPreset));
 
-		pGrid->mvpTiles[pGrid->getIndex(0, 9)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(1, 8)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(2, 7)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 6)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(4, 5)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(5, 4)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(6, 3)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(7, 2)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(8, 1)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(9, 0)]->setType(mgImpassiblePreset);
+		pGrid->findTile(0, 9)->setType(mgImpassiblePreset);
+		pGrid->findTile(1, 8)->setType(mgImpassiblePreset);
+		pGrid->findTile(2, 7)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 6)->setType(mgImpassiblePreset);
+		pGrid->findTile(4, 5)->setType(mgImpassiblePreset);
+		pGrid->findTile(5, 4)->setType(mgImpassiblePreset);
+		pGrid->findTile(6, 3)->setType(mgImpassiblePreset);
+		pGrid->findTile(7, 2)->setType(mgImpassiblePreset);
+		pGrid->findTile(8, 1)->setType(mgImpassiblePreset);
+		pGrid->findTile(9, 0)->setType(mgImpassiblePreset);
 
 		// STAGE 1
 		mgStageNumber = 1;
@@ -2150,26 +2149,26 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid = &pMGCurStage->mGrid;
 
 		pGrid->createGrid(10, 10);
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(2, 5)], mgLotusPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(4, 5)], mgEzraPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(2, 1)], mgHidingRatPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(8, 8)], mgHidingRatPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 7)], mgBouncyFrogPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(2, 5), mgLotusPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(4, 5), mgEzraPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(2, 1), mgHidingRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(8, 8), mgHidingRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 7), mgBouncyFrogPreset));
 
-		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1, 9)], mgBouncyFrogPreset));
+		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->findTile(1, 9), mgBouncyFrogPreset));
 
-		pCombatManager->addCharacter(8, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(5, 0)], mgRatPreset));
+		pCombatManager->addCharacter(8, new CombatCharacter(*pGrid->findTile(5, 0), mgRatPreset));
 
-		pGrid->mvpTiles[pGrid->getIndex(3, 9)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 8)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 7)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 6)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 5)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 4)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 3)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 2)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 1)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(3, 0)]->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 9)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 8)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 7)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 6)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 5)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 4)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 3)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 2)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 1)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 0)->setType(mgImpassiblePreset);
 
 		// STAGE 2
 		mgStageNumber = 2;
@@ -2179,21 +2178,21 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid = &pMGCurStage->mGrid;
 
 		pGrid->createGrid(12, 12);
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(3,  4)], mgLotusPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(7,  7)], mgEzraPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1,  2)], mgHidingRatPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(1,  7)], mgFrogPreset));
-		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(11, 2)], mgFrogPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(3,  4), mgLotusPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(7,  7), mgEzraPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1,  2), mgHidingRatPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1,  7), mgFrogPreset));
+		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(11, 2), mgFrogPreset));
 
-		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(7, 5)], mgHidingRatPreset));
+		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->findTile(7, 5), mgHidingRatPreset));
 
-		pCombatManager->addCharacter(8, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(7, 7)], mgRatPreset));
-		pCombatManager->addCharacter(8, new CombatCharacter(*pGrid->mvpTiles[pGrid->getIndex(11, 2)], mgFrogPreset));
+		pCombatManager->addCharacter(8, new CombatCharacter(*pGrid->findTile(7, 7), mgRatPreset));
+		pCombatManager->addCharacter(8, new CombatCharacter(*pGrid->findTile(11, 2), mgFrogPreset));
 
-		pGrid->mvpTiles[pGrid->getIndex(7, 10)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(8, 10)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(9, 11)]->setType(mgImpassiblePreset);
-		pGrid->mvpTiles[pGrid->getIndex(11, 7)]->setType(mgImpassiblePreset);
+		pGrid->findTile(7, 10)->setType(mgImpassiblePreset);
+		pGrid->findTile(8, 10)->setType(mgImpassiblePreset);
+		pGrid->findTile(9, 11)->setType(mgImpassiblePreset);
+		pGrid->findTile(11, 7)->setType(mgImpassiblePreset);
 	}
 
 	// LEVEL 14

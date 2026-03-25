@@ -20,9 +20,10 @@ struct MiniGameState
 
     virtual void tick() { ; }
 
-    void highlightTile(const Vect2& pos);
-
     void useInput(const EMiniGameState curStateEnum, const ScreenObject& screenObject);
+
+private:
+    void highlightTile(const Vect2& pos);
 
     virtual void selectTile(const Vect2& pos) { ; }
 };
@@ -31,10 +32,12 @@ struct MiniGamePlayerWaitForMoveInput : public MiniGameState
 {
     MiniGamePlayerWaitForMoveInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
 
-    void selectTile(const Vect2& pos) override;
-    void moveToTile(Tile& givenTile);
-
     void postTick(Tile& tileToMoveTo);
+
+private:
+    void selectTile(const Vect2& pos) override;
+
+    void moveToTile(Tile& givenTile);
 };
 
 
@@ -43,6 +46,7 @@ struct MiniGamePlayerMoveCharacter : public MiniGameState
     MiniGamePlayerMoveCharacter(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
 
     void tick() override;
+
     void postTick();
 };
 
@@ -71,9 +75,10 @@ struct MiniGamePlayerWaitForAttackTileInput : public MiniGameState
 {
     MiniGamePlayerWaitForAttackTileInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
 
-    void selectTile(const Vect2& pos) override;
-
     void postTick();
+
+private:
+    void selectTile(const Vect2& pos) override;
 };
 
 struct MiniGamePlayerWaitForAttackCharacterInput : public MiniGameState
@@ -89,9 +94,10 @@ struct MiniGamePlayerCompleteActionAttack : public MiniGameState
     
     void tick() override;
 
-    void attackTiles();
-
     void postTick();
+
+private:
+    void attackTiles();
 };
 
 struct MiniGamePlayerCompleteActionDefend : public MiniGameState
@@ -118,9 +124,10 @@ struct MiniGameEnemyMoveCharacter : public MiniGameState
 
     void tick() override;
 
-    void decideTileToMoveTo();
-
     void postTick();
+
+private:
+    void decideTileToMoveTo();
 };
 
 struct MiniGameEnemyTakeAction : public MiniGameState
@@ -129,13 +136,14 @@ struct MiniGameEnemyTakeAction : public MiniGameState
 
     void tick() override;
 
+    void postTick();
+
+private:
     bool shouldAttack();
     bool shouldDefend();
     bool shouldHeal();
 
     void performAttack();
-
-    void postTick();
 };
 
 struct MiniGameCharacterStunned : public MiniGameState
@@ -143,6 +151,7 @@ struct MiniGameCharacterStunned : public MiniGameState
     MiniGameCharacterStunned(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
 
     void tick() override;
+
     void postTick();
 };
 
@@ -151,6 +160,7 @@ struct MiniGameBuffer : public MiniGameState
     MiniGameBuffer(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
 
     void tick() override;
+
     void postTick();
 };
 

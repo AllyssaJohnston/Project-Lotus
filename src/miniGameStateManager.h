@@ -14,7 +14,7 @@
 class MiniGameStateManager
 {
 public:
-    std::vector <MiniGameState*> mpStates;
+    std::vector <MiniGameState*> mvpStates;
     MiniGameState* mpCurState = nullptr;
     MiniGameStateManagerData mData = MiniGameStateManagerData();
     MiniGameWorldData& mWorldData;
@@ -36,12 +36,12 @@ public:
 
     void printCharacters(const ScreenObject& screenObject);
 
+    void updateCurState(EMiniGameState state);
+
+private:
     void updateTileColors();
 
     void colorTile(Tile& tile, const ECombatActionType tileType);
 
-    void updateCurState(EMiniGameState state);
-
     void createDebugLog();
 };
-

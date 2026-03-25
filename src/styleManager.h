@@ -25,6 +25,8 @@ struct StyleManager
 	const static SDL_Color clear;
 
 	// combat menus
+	const static int panelX1			= 700;
+	const static int panelY1			= 375;
 	const static int panelWidth			= 700;
 	const static int panelHeight		= 450;
 	const static int panelHeadingHeight	= 100;

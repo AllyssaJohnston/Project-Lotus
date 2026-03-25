@@ -470,7 +470,7 @@ void GameStatePlayMiniGame::useMouseCursor()
 	// TODO clean up
 	CombatManager& combatManager = mMiniGameStateManager.mWorldData.getStage()->mCombatManager;
 	int outIndex = -1;
-	CombatCharacter* pCombatCharacter = combatManager.returnMouseCharacter(mMouseHitbox, mScreen.mGameScreenToGameLevelChunkRatio, outIndex);
+	CombatCharacter* pCombatCharacter = combatManager.returnMouseCharacter(mMouseHitbox, outIndex);
 	Vect2 tooltipVect2 = Vect2();
 	if (pCombatCharacter != nullptr)
 	{

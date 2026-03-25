@@ -10,13 +10,17 @@ void Grid::preTick()
     resetAllTilesModes(ECombatTileMode_NOT_SELECTED);
 }
 
+std::vector <Tile*> Grid::getAllTiles() const { return mvpTiles; }
+
 int Grid::getIndex(const int x, const int y) const { return (x * mNumCols) + y; }
 
-Tile* Grid::findTile(const TileCoords& tileCoords) const
+Tile* Grid::findTile(const TileCoords& tileCoords) const { return findTile(tileCoords.mRow, tileCoords.mCol); }
+
+Tile* Grid::findTile(const int row, const int col) const
 {
-    if (isLegalCoords(tileCoords.mRow, tileCoords.mCol))
+    if (isLegalCoords(row, col))
     {
-        return mvpTiles[getIndex(tileCoords.mRow, tileCoords.mCol)];
+        return mvpTiles[getIndex(row, col)];
     }
     return nullptr;
 }
@@ -41,32 +45,24 @@ void Grid::createGrid(const int numRows, const int numCols)
     mIsSetup = true;
 }
 
-void Grid::setMouseTile(const int mouseX, const int mouseY)
+Tile* Grid::useMouseInput(const int mouseX, const int mouseY)
 {
-    int endX = mStartX + ((mTileWidth + mSpacing) * mNumCols);
-    int endY = mStartY + ((mTileHeight + mSpacing) * mNumRows);
-    if ((mouseX < mStartX) or (mouseX >= endX) || (mouseY < mStartY) or (mouseY >= endY))
+    if (mpMouseTile)
     {
-        // out of range
-        mpMouseTile = nullptr;
-        return;
+        mpMouseTile->setMode(ECombatTileMode_NOT_SELECTED);
     }
-
     int row = (mouseY - mStartY) / (mTileHeight + mSpacing);
     int col = (mouseX - mStartX) / (mTileWidth + mSpacing);
-
-    mpMouseTile = mvpTiles[getIndex(row, col)];
-}
-
-void Grid::setMouseTileMode(const ECombatTileMode mode)
-{
-    if (mpMouseTile != nullptr)
+    if (isLegalCoords(row, col))
     {
-        mpMouseTile->setMode(mode);
+        mpMouseTile = mvpTiles[getIndex(row, col)];
     }
+    else
+    {
+        mpMouseTile = nullptr;
+    }
+    return mpMouseTile;
 }
-
-Tile* Grid::getMouseTile() const { return mpMouseTile; }
 
 void Grid::resetTileColors()
 {

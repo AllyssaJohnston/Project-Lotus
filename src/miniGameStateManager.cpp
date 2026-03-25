@@ -2,7 +2,7 @@
 
 MiniGameStateManager::MiniGameStateManager(KeyboardData& keyboardData, MiniGameWorldData& miniGameWorldData) : mWorldData(miniGameWorldData)
 {
-	mpStates = { new MiniGamePlayerWaitForMoveInput(keyboardData, mData.mStateData, mWorldData),
+	mvpStates = { new MiniGamePlayerWaitForMoveInput(keyboardData, mData.mStateData, mWorldData),
 				new MiniGamePlayerMoveCharacter(keyboardData, mData.mStateData, mWorldData),
 				new MiniGamePlayerWaitForActionInput(keyboardData, mData.mStateData, mWorldData),
 				new MiniGamePlayerWaitForAttackOptionInput(keyboardData, mData.mStateData, mWorldData),
@@ -21,16 +21,16 @@ MiniGameStateManager::MiniGameStateManager(KeyboardData& keyboardData, MiniGameW
 	};
 	mData.mCurStateEnum = EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT;
 
-	mpCurState = mpStates[mData.mCurStateEnum];
+	mpCurState = mvpStates[mData.mCurStateEnum];
 }
 
 MiniGameStateManager::~MiniGameStateManager()
 {
-	for (int i = (int)mpStates.size() - 1; i > -1; i--)
+	for (int i = (int)mvpStates.size() - 1; i > -1; i--)
 	{
-		mpStates[i]->~MiniGameState();
+		mvpStates[i]->~MiniGameState();
 	}
-	mpStates.clear();
+	mvpStates.clear();
 	mpCurState = nullptr;
 }
 
@@ -45,7 +45,7 @@ void MiniGameStateManager::start()
 	pCharacter->preTick();
 	mData.mLastFrameStateEnum = EMiniGameState_INVALID;
 	mData.mCurStateEnum = EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT;
-	mpCurState = mpStates[mData.mCurStateEnum];
+	mpCurState = mvpStates[mData.mCurStateEnum];
 	while (!mData.msPreviousStateDatas.empty())
 	{
 		mData.msPreviousStateDatas.top().second.~MiniGameStateData();
@@ -98,7 +98,7 @@ void MiniGameStateManager::postTick()
 		}
 
 		mData.mCurStateEnum = mData.mStateData.mNextMiniGameState;
-		mpCurState = mpStates[mData.mStateData.mNextMiniGameState];
+		mpCurState = mvpStates[mData.mStateData.mNextMiniGameState];
 	}
 }
 
@@ -175,7 +175,7 @@ void MiniGameStateManager::updateTileColors()
 	bool colorWholeGrid = false;
 
 	// figure out if SELECTED OR HIGHLIGHTED
-	for (Tile* pCurTile : grid.mvpTiles)
+	for (Tile* pCurTile : grid.getAllTiles())
 	{
 		const SDL_Color curColor = pCurTile->mCurColor;
 		float alpha = 0.0f;
@@ -230,7 +230,7 @@ void MiniGameStateManager::updateTileColors()
 
 	if (colorWholeGrid)
 	{
-		for (Tile* pTile : grid.mvpTiles)
+		for (Tile* pTile : grid.getAllTiles())
 		{
 			colorTile(*pTile, tileType);
 		}
@@ -259,7 +259,7 @@ void MiniGameStateManager::colorTile(Tile& tile, const ECombatActionType tileTyp
 		switch (tileType)
 		{
 		case ECombatActionType_MOVE:
-			if (combatManager.characterOnTile(tile))
+			if (combatManager.isCharacterOnTile(tile))
 			{
 				return;
 			}
@@ -281,7 +281,7 @@ void MiniGameStateManager::colorTile(Tile& tile, const ECombatActionType tileTyp
 void MiniGameStateManager::updateCurState(EMiniGameState state)
 {
 	mData.mCurStateEnum = state;
-	mpCurState = mpStates[state];
+	mpCurState = mvpStates[state];
 	mpCurState->mData.mNextMiniGameState = EMiniGameState_INVALID;
 }
 

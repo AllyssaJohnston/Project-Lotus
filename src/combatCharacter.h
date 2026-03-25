@@ -18,25 +18,24 @@ public:
     std::string mIconFileName;
 
     ImageObject mModel = ImageObject();
-  
 
 private:
     bool mStarted = false;
     bool mAmAlive = true;
 
     int mStandardAttackDamage = -1;
-    std::vector<std::pair<float, int>> mvAttackDamageModifiers;  // multiplier amount, num turns
+    std::vector<std::pair<float, int>> mvAttackDamageModifiers;     // multiplier amount, num turns
 
     int mHealAmount = -1;
     int mCurHealth = -1;
-    std::vector<std::pair<int, int>> mvHealthModifiers;         // flat amount, num turns
+    std::vector<std::pair<int, int>> mvHealthModifiers;             // flat amount, num turns
     
     int mStandardHealthCapacity = -1;
-    std::vector<std::pair<float, int>> mvHealthCapacityModifiers; // multiplier amount, num turns
+    std::vector<std::pair<float, int>> mvHealthCapacityModifiers;   // multiplier amount, num turns
 
     int mCurDefense = 0;
     int mStandardDefenseCapacity = -1;
-    std::vector<std::pair<float, int>> mvDefenseCapacityModifiers; // multiplier amount, num turns
+    std::vector<std::pair<float, int>> mvDefenseCapacityModifiers;  // multiplier amount, num turns
 
     int mTurnsToPass = 0;
 public:
@@ -125,7 +124,6 @@ private:
     void updateAmAlive();
 
     void updateModifiers(std::vector<std::pair<float, int>>& vModifierlist);
-
     void updateModifiers(std::vector<std::pair<int, int>>& vModifierlist);
 };
 

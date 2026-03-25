@@ -66,7 +66,7 @@ public:
 
 	std::vector<UIElement*> getAllElems();
 
-	void getAllElems(std::vector<UIElement*>& list);
+	void getAllElems(std::vector<UIElement*>& vpList);
 
 private:
 	void constructBlock(const Hitbox hitbox, const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const Edges margins);

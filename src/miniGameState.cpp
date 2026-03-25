@@ -37,17 +37,12 @@ void MiniGameState::useInput(const EMiniGameState curStateEnum, const ScreenObje
 void MiniGameState::highlightTile(const Vect2& pos)
 {
 	Grid& grid = mWorldData.getStage()->mGrid;
-	grid.setMouseTileMode(ECombatTileMode_NOT_SELECTED);
-	grid.setMouseTile(pos.getX(), pos.getY());
-	Tile* pMouseTile = grid.getMouseTile();
-	if (pMouseTile != nullptr)
+	Tile* pMouseTile = grid.useMouseInput(pos.getX(), pos.getY());
+	if (pMouseTile)
 	{
-		if (pMouseTile->getMode() != ECombatTileMode_SELECTED)
-		{
-			pMouseTile->setMode(ECombatTileMode_HIGHLIGHTED);
-		}
-		pMouseTile = nullptr;
+		pMouseTile->setMode(ECombatTileMode_HIGHLIGHTED);
 	}
+	pMouseTile = nullptr;
 }
 
 
@@ -56,20 +51,19 @@ MiniGamePlayerWaitForMoveInput::MiniGamePlayerWaitForMoveInput(KeyboardData& key
 void MiniGamePlayerWaitForMoveInput::selectTile(const Vect2& pos)
 {
 	Grid& grid = mWorldData.getStage()->mGrid;
-	grid.setMouseTile(pos.getX(), pos.getY());
-	Tile* pMouseTile = grid.getMouseTile();
+	Tile* pMouseTile = grid.useMouseInput(pos.getX(), pos.getY());
 	if (pMouseTile != nullptr && isPlayableTile(*pMouseTile))
 	{
 		pMouseTile->setMode(ECombatTileMode_SELECTED);
-		moveToTile(*pMouseTile);
-		pMouseTile = nullptr;
+		moveToTile(*pMouseTile);	
 	}
+	pMouseTile = nullptr;
 }
 
 void MiniGamePlayerWaitForMoveInput::moveToTile(Tile& givenTile)
 {
 	mData.getCharacter()->mCombatMovementManager.setMoveTiles();
-	if (mData.getCharacter()->mCombatMovementManager.isTileInMoveRange(givenTile) && !mWorldData.getStage()->mCombatManager.characterOnTile(givenTile) && isPlayableTile(givenTile))
+	if (mData.getCharacter()->mCombatMovementManager.isTileInMoveRange(givenTile) && !mWorldData.getStage()->mCombatManager.isCharacterOnTile(givenTile) && isPlayableTile(givenTile))
 	{
 		postTick(givenTile);
 	}
@@ -156,15 +150,14 @@ MiniGamePlayerWaitForAttackTileInput::MiniGamePlayerWaitForAttackTileInput(Keybo
 void MiniGamePlayerWaitForAttackTileInput::selectTile(const Vect2& pos)
 {
 	Grid& grid = mWorldData.getStage()->mGrid;
-	grid.setMouseTile(pos.getX(), pos.getY());
-	Tile* pMouseTile = grid.getMouseTile();
+	Tile* pMouseTile = grid.useMouseInput(pos.getX(), pos.getY());
 	if (pMouseTile != nullptr && tileInAttackRange(*mData.mpCurAttack, mData.mCurAttackDirection, grid, pMouseTile, mData.getCharacter()->mCombatMovementManager.getCurTile()))
 	{
 		pMouseTile->setMode(ECombatTileMode_SELECTED);
 		mData.mvpTilesToAttack = { pMouseTile };
-		postTick();
-		pMouseTile = nullptr;
+		postTick();	
 	}
+	pMouseTile = nullptr;
 }
 
 void MiniGamePlayerWaitForAttackTileInput::postTick() { mData.mNextMiniGameState = EMiniGameState_PLAYER_COMPLETE_ACTION_ATTACK; }
@@ -209,7 +202,7 @@ void MiniGamePlayerCompleteActionAttack::attackTiles()
 		std::vector <Tile* > vpTilesToAttack;
 		if (mData.mpCurAttack->mType == ECombatActionGridPattern_WHOLE_GRID)
 		{
-			vpTilesToAttack = grid.mvpTiles;
+			vpTilesToAttack = grid.getAllTiles();
 		}
 		else if (mData.mvpTilesToAttack.size() > 0)
 		{
@@ -307,7 +300,7 @@ void MiniGameEnemyMoveCharacter::decideTileToMoveTo()
 	for (TileCoords& curTileCoords : curEnemy.mCombatMovementManager.getMoveTileCoords())
 	{
 		Tile* pCurTile = grid.findTile(curTileCoords);
-		if (pCurTile != nullptr && isPlayableTile(*pCurTile) && !combatManager.characterOnTile(*pCurTile))
+		if (pCurTile != nullptr && isPlayableTile(*pCurTile) && !combatManager.isCharacterOnTile(*pCurTile))
 		{
 			vpAllPossibleMoveTiles.push_back(pCurTile);
 		}

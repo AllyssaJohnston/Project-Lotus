@@ -57,7 +57,7 @@ void CombatManager::createCurAliveCharacterList()
         {
             if (pCharacter->isAlive())
             {
-                if (characterOnTile(*pCharacter->mCombatMovementManager.getCurTile()) || done)
+                if (isCharacterOnTile(*pCharacter->mCombatMovementManager.getCurTile()) || done)
                 {
                     mpCharctersSpawningNextRound.push_back(pCharacter);
                     done = true;
@@ -342,7 +342,7 @@ std::vector<CombatCharacter> CombatManager::createCombatCharacterSnapShots()
 }
 
 
-bool CombatManager::characterOnTile(const Tile& tile) const
+bool CombatManager::isCharacterOnTile(const Tile& tile) const
 {
     for (CombatCharacter* pCurCharacterToTest : mpCurAliveCombatCharacters)
     {
@@ -355,7 +355,7 @@ bool CombatManager::characterOnTile(const Tile& tile) const
     return false;
 }
 
-CombatCharacter* CombatManager::returnMouseCharacter(const Hitbox& mouseHitbox, const float screenRatio, int& outIndex)
+CombatCharacter* CombatManager::returnMouseCharacter(const Hitbox& mouseHitbox, int& outIndex)
 {
     for (int i = 0; i < (int) mpAllCombatCharacters.size(); i++)
     {

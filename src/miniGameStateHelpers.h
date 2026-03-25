@@ -17,27 +17,27 @@ public:
     Tile* mpTileToMoveTo    = nullptr;
     Tile* mpTileLastMovedTo = nullptr;
 
-    bool                                mGoingToAttack      = false;
-    std::vector <Tile*>                 mvpTilesToAttack;
-    Attack*                             mpCurAttack         = nullptr;
-    ECombatAttackCategoryType           mAttackCategory     = ECombatAttackCategoryType_INVALID;
-    EDirection                          mCurAttackDirection = EDirection_INVALID;
+    bool                        mGoingToAttack      = false;
+    std::vector <Tile*>         mvpTilesToAttack;
+    Attack*                     mpCurAttack         = nullptr;
+    ECombatAttackCategoryType   mAttackCategory     = ECombatAttackCategoryType_INVALID;
+    EDirection                  mCurAttackDirection = EDirection_INVALID;
 
     ECombatCharacterType mTargetCharacterType = ECombatCharacterType_INVALID;
     CombatCharacter* mpTargetCharacter = nullptr;
 
-    bool                mAttacked   = false;
-    bool                mDefended   = false;
-    bool                mHealed     = false;
-    std::string         mDebugLine  = " ";
+    bool         mAttacked   = false;
+    bool         mDefended   = false;
+    bool         mHealed     = false;
+    std::string  mDebugLine  = " ";
 
-    EMiniGameState      mNextMiniGameState      = EMiniGameState_INVALID;
-    EMiniGameState      mPostBufferGameState    = EMiniGameState_INVALID;
+    EMiniGameState mNextMiniGameState      = EMiniGameState_INVALID;
+    EMiniGameState mPostBufferGameState    = EMiniGameState_INVALID;
 
-    int                 mTicks = 0;
-    int                 mTicksBeforeAction = 50;
-    bool                mTickYet = false;
-    bool                mNeedToReset = false;
+    int  mTicks = 0;
+    int  mTicksBeforeAction = 50;
+    bool mTickYet       = false;
+    bool mNeedToReset   = false;
 
     ~MiniGameStateData();
 
@@ -63,7 +63,6 @@ struct MiniGameStateManagerData
 
 
 std::vector <Tile*> returnTilesFromAttackWithPlayersOnThem(const MiniGameWorldData& worldData, const Tile* const pReferenceTile, const Attack& curAttack, const EDirection direction);
-
 std::vector <Tile*> returnTilesFromAttacksWithPlayersOnThem(const MiniGameWorldData& worldData, const Tile* const pReferenceTile, const std::vector<Attack>& vAttacks, const EDirection direction);
 
 Tile* returnTileFromAttackWithLowestHealthPlayer(const MiniGameWorldData& worldData, const Tile* const pReferenceTile, const Attack& curAttack, const EDirection direction);

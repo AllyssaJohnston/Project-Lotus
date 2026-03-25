@@ -37,23 +37,17 @@ public:
     void createCurAliveCharacterList();
 
     std::vector <CombatCharacter*> getAllCharacters() const;
-
     CombatCharacter* getFromAllCharacters(int index) const;
-
     std::vector <CombatCharacter*> getCurAliveCharacters() const;
 
     std::vector <CombatCharacter*> getAllPlayers() const;
-
     std::vector <CombatCharacter*> getCurAlivePlayers() const;
 
     std::vector <CombatCharacter*> getAllEnemies() const;
-
     std::vector <CombatCharacter*> getCurAliveEnemies() const;
-
     std::vector <CombatCharacter*> getGhostEnemies() const;
 
     CombatCharacter* returnNextAliveCharacter(CombatCharacter& curCharacter);
-
     CombatCharacter* returnNextAliveCharacter(CombatCharacter& curCharacter, int& outIndex);
 
     int getCharacterIndex(const CombatCharacter& givenCharacter) const;
@@ -61,18 +55,16 @@ public:
     void tickAll();
 
     void attack(CombatCharacter& attackingCharacter, const Tile& givenTile, Attack& attack);
-
     void attack(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, Attack& attack);
-
-    void attackMultipleTiles(CombatCharacter& attackingCharacter, const std::vector <Tile*>& pTilesToAttack, Attack& attack);
+    void attackMultipleTiles(CombatCharacter& attackingCharacter, const std::vector <Tile*>& vpTilesToAttack, Attack& attack);
 
 
     std::vector<CombatCharacter> createCombatCharacterSnapShots();
     
     
-    bool characterOnTile(const Tile& tile) const;
+    bool isCharacterOnTile(const Tile& tile) const;
 
-    CombatCharacter* returnMouseCharacter(const Hitbox& mouseHitbox, const float screenRatio, int& outIndex);
+    CombatCharacter* returnMouseCharacter(const Hitbox& mouseHitbox, int& outIndex);
 
     int getRoundNum();
 
