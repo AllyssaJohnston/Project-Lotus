@@ -7,6 +7,7 @@
 #include "tileCoords.h"
 #include "combatCharacter.h"
 #include "miniGameWorldData.h"
+#include "settingsManager.h"
 
 class MiniGameStateData
 {
@@ -80,3 +81,6 @@ std::string getCharacterChangesString(const CombatManager& combatManager, const 
 void setUpForBufferState(const MiniGameWorldData& worldData, MiniGameStateData& data);
 
 EMiniGameState getPostBufferState(const CombatCharacter& character);
+
+
+bool buildNextLevel(const MiniGameWorldData& worldData, const LevelData& nextLevelData);

@@ -20,3 +20,4 @@ float SettingsManager::textScale = 1.0f;
 // DEBUGGING Tools
 bool SettingsManager::singleSteppingMode    = false;
 bool SettingsManager::frameStepInputRequest = false;
+bool SettingsManager::miniGameRushMode      = false;

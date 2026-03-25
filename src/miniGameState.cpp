@@ -1,4 +1,5 @@
 #include "miniGameState.h"
+#include "settingsManager.h"
 
 MiniGameState::MiniGameState(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData) : mKeyboardData(keyboardData), mData(data), mWorldData(worldData) {}
 
@@ -6,16 +7,9 @@ void MiniGameState::useInput(const EMiniGameState curStateEnum, const ScreenObje
 {
 	if (mKeyboardData.mKeyState[int(EKeyboardInput_P)])
 	{
-		if (!mWorldData.onLastStage() or mWorldData.onLastStage() and (mWorldData.getLevel()->mNextLevelData.mType == ELevelType_MINI_GAME))
-		{
-			mData.mNextMiniGameState = EMiniGameState_BUILD_NEXT_LEVEL;
-			return;
-		}
-		else
-		{
-			mData.mNextMiniGameState = EMiniGameState_EXIT;
-			return;
-		}
+		std::cout << "skip level: " << std::endl;
+		mData.mNextMiniGameState = buildNextLevel(mWorldData, mWorldData.getLevel()->mNextLevelData) ? EMiniGameState_BUILD_NEXT_LEVEL : EMiniGameState_EXIT;
+		return;
 	}
 
 	if (curStateEnum == EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT or curStateEnum == EMiniGameState_PLAYER_WAIT_FOR_ATTACK_TILE_INPUT)
@@ -583,14 +577,7 @@ void MiniGameBuffer::postTick()
 		}
 		else
 		{
-			if (!mWorldData.onLastStage() or mWorldData.onLastStage() and (level.mNextLevelData.mType == ELevelType_MINI_GAME))
-			{
-				mData.mNextMiniGameState = EMiniGameState_BUILD_NEXT_LEVEL;
-			}
-			else
-			{
-				mData.mNextMiniGameState = EMiniGameState_EXIT;
-			}
+			mData.mNextMiniGameState = buildNextLevel(mWorldData, mWorldData.getLevel()->mNextLevelData) ? EMiniGameState_BUILD_NEXT_LEVEL : EMiniGameState_EXIT;
 		}
 		stage.mCombatManager.resetStats();
 	}

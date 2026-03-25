@@ -8,7 +8,7 @@ void GameState::preTick() { mMenuManager.preTick(); }
 
 void GameState::getInput() { mKeyboardData.getInput(); }
 
-// for menu and mini game
+// for menu and mini game (mini game also processes extra input)
 void GameState::useInput(GameStateManagerData& gameStateManagerData)
 {
 	for (int countEvent = 0; countEvent < mKeyboardData.mNumKeys; countEvent++)
@@ -55,7 +55,14 @@ void GameState::useInput(GameStateManagerData& gameStateManagerData)
 					mTicksSinceInput = 0;
 				}
 				break;
-
+			case EKeyboardInput_M:	
+				if (!mKeyboardData.mLastFrameKeyState[countEvent])
+				{
+					SettingsManager::miniGameRushMode = !SettingsManager::miniGameRushMode;
+					std::string str = (SettingsManager::miniGameRushMode ? "true" : "false");
+					std::cout << "rush mode: " + str << std::endl;
+				}
+				break;
 			case EKeyboardInput_ESC: gameStateManagerData.mRunGame = false; break;
 			default: break;
 			}
@@ -247,7 +254,7 @@ void GameStatePlay::useInput(GameStateManagerData& gameStateManagerData)
 		if (mKeyboardData.mKeyState[countEvent])
 		{
 			const EKeyboardInput& curKey = static_cast<EKeyboardInput>(countEvent);
-
+			const bool repeat = mKeyboardData.mLastFrameKeyState[countEvent];
 			bool found = true;
 			switch (curKey)
 			{
@@ -256,10 +263,19 @@ void GameStatePlay::useInput(GameStateManagerData& gameStateManagerData)
 			case EKeyboardInput_3: SettingsManager::textScale = 2.0f;				break;
 			case EKeyboardInput_4: SettingsManager::textScale = 1.0f;				break;
 			case EKeyboardInput_P:
-				if (!mKeyboardData.mLastFrameKeyState[countEvent])
+				if (!repeat)
 				{
+					std::cout << "skip level: " << std::endl;
 					mWorldData.mGoToNextLevel = true;
 					mWorldData.mpNextLevelData = &mWorldData.mpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber]->mNextLevelData;
+				}
+				break;
+			case EKeyboardInput_M:
+				if (!repeat)
+				{
+					SettingsManager::miniGameRushMode = !SettingsManager::miniGameRushMode;
+					std::string str = (SettingsManager::miniGameRushMode ? "true" : "false");
+					std::cout << "rush mode: " + str << std::endl;
 				}
 				break;
 			case EKeyboardInput_ESC: gameStateManagerData.mRunGame = false;			break;
@@ -280,15 +296,15 @@ void GameStatePlay::useInput(GameStateManagerData& gameStateManagerData)
 			{
 				mWorldData.resetToCheckpoint();
 			}
-			else if (curKey == SettingsManager::shootProjectileHorizontal	and !mKeyboardData.mLastFrameKeyState[countEvent])
+			else if (curKey == SettingsManager::shootProjectileHorizontal	and !repeat)
 			{
 				mWorldData.playerShootProjectile(EEntityMovementPath_HORIZONTAL);
 			}
-			else if (curKey == SettingsManager::shootProjectileVertical		and !mKeyboardData.mLastFrameKeyState[countEvent])
+			else if (curKey == SettingsManager::shootProjectileVertical		and !repeat)
 			{
 				mWorldData.playerShootProjectile(EEntityMovementPath_VERTICAL);
 			}
-			else if (curKey == SettingsManager::slash						and !mKeyboardData.mLastFrameKeyState[countEvent])
+			else if (curKey == SettingsManager::slash						and !repeat)
 			{
 				mWorldData.playerSwordSlash();
 			}

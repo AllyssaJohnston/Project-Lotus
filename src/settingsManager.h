@@ -25,4 +25,5 @@ struct SettingsManager
 	// DEBUGGING Tools
 	static bool singleSteppingMode;
 	static bool frameStepInputRequest;
+	static bool miniGameRushMode; // go between mini game levels
 };

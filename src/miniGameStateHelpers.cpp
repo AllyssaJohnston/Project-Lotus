@@ -382,3 +382,9 @@ EMiniGameState getPostBufferState(const CombatCharacter& character)
 		return EMiniGameState_INVALID;
 	}
 }
+
+
+bool buildNextLevel(const MiniGameWorldData& worldData, const LevelData& nextLevelData)
+{
+	return (!worldData.onLastStage() or worldData.onLastStage() and (nextLevelData.mType == ELevelType_MINI_GAME) or SettingsManager::miniGameRushMode);
+}
