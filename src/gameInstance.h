@@ -19,27 +19,28 @@ struct GameInstance
 {
 
 	ScreenObject					mScreen;
+	LevelManager					mLevelManager;
 
 	// MAIN GAME
 	CollisionManager				mCollisionManager   = CollisionManager();
 	SlashManager					mSlashManager		= SlashManager();
-	WorldData						mWorldData			= WorldData(mScreen, mSlashManager, mCollisionManager);
+	WorldData						mWorldData			= WorldData(mScreen, mSlashManager, mCollisionManager, mLevelManager);
 	
 
 	// INPUT
-	KeyboardData					mKeyboardData	= KeyboardData();
+	KeyboardData					mKeyboardData		= KeyboardData();
 
 	// MINI GAME
-	MiniGameWorldData				mMiniGameWorldData;
-	MiniGameStateManager			mMiniGameStateManager = MiniGameStateManager(mKeyboardData, mMiniGameWorldData);
+	MiniGameWorldData				mMiniGameWorldData		= MiniGameWorldData(mLevelManager);
+	MiniGameStateManager			mMiniGameStateManager	= MiniGameStateManager(mKeyboardData, mMiniGameWorldData, mLevelManager);
 
 	// MANAGERS
 	FontSizeChart					mFontSizeChart;
 
-	MenuManager						mMenuManager = MenuManager(mScreen, mFontSizeChart);
+	MenuManager						mMenuManager		= MenuManager(mScreen, mFontSizeChart);
 	MenuDataController				mMenuDataController = MenuDataController(mMenuManager, mWorldData, mMiniGameStateManager.mData, mMiniGameWorldData, mScreen, mKeyboardData);
 
-	GameStateManager				mGameStateManager = GameStateManager(mKeyboardData, mWorldData, mMenuManager, mMenuDataController, 
+	GameStateManager				mGameStateManager	= GameStateManager(mLevelManager, mKeyboardData, mWorldData, mMenuManager, mMenuDataController, 
 																		 mCollisionManager, mSlashManager, mMiniGameStateManager);
 	
 	GameInstance();

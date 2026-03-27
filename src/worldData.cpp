@@ -5,8 +5,8 @@
 #define radToDeg(angleRadians) ((float)(angleRadians) * 180.0f / M_PI)
 
 
-WorldData::WorldData(ScreenObject& screenObject, SlashManager& slashManager, CollisionManager& collisionManager) 
-		: mScreen(screenObject), mSlashManager(slashManager), mCollisionManager(collisionManager){;}
+WorldData::WorldData(ScreenObject& screenObject, SlashManager& slashManager, CollisionManager& collisionManager, LevelManager& levelManager)
+		: mScreen(screenObject), mSlashManager(slashManager), mCollisionManager(collisionManager), mLevelManager(levelManager) {;}
 
 WorldData::~WorldData()
 {
@@ -23,7 +23,7 @@ WorldData::~WorldData()
 	{
 		delete projectile;
 	}
-	mpCurNextLevelData = nullptr;
+
 }
 
 
@@ -530,7 +530,6 @@ void WorldData::updatePlayerCollisions()
 			}
 		}
 	}
-	mvpProjectiles.clear();
 }
 
 void WorldData::collideWithWorld(Entity& curEntity)
@@ -1109,8 +1108,7 @@ void WorldData::collectedCollectible(Collectible& collectible)
 	case EEntityCharacterTypes_C_END_OF_LEVEL:
 		if (results.mCanGoToNextLevel)
 		{
-			mpCurNextLevelData = results.mpNextLevelData;
-			mGoToNextLevel = true;
+			mLevelManager.mpNextLevelData = results.mpNextLevelData;
 		}
 		else
 		{
@@ -1118,8 +1116,7 @@ void WorldData::collectedCollectible(Collectible& collectible)
 		}
 		break;
 	case EEntityCharacterTypes_C_MINI_GAME_LEVEL:
-		mpCurNextLevelData = &((MiniGameLevelCollectible&)collectible).mNextLevelData;
-		mGoToNextLevel = true;
+		mLevelManager.mpNextLevelData = &((MiniGameLevelCollectible&)collectible).mNextLevelData;
 		break;
 	default:
 		SDL_assert(false);
@@ -2176,13 +2173,12 @@ CanGoToNextLevelResults WorldData::canGoToNextLevel()
 	return canGoToNextLevel ? CanGoToNextLevelResults(&nextLevelData) : CanGoToNextLevelResults();
 }
 
-void WorldData::setNextLevel(const int nextWorldNumber, const int nextLevelNumber)
+void WorldData::setNextLevel()
 {
-	mCurWorldNumber = nextWorldNumber;
-	mCurLevelNumber = nextLevelNumber;
+	mCurWorldNumber = mLevelManager.mpNextLevelData->mWorldNumber;
+	mCurLevelNumber = mLevelManager.mpNextLevelData->mLevelNumber;
 	mPlayer.getMovementManager().setStartPosition(mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mPlayerStartingPosition);
-	mpCurNextLevelData = nullptr;
-	mGoToNextLevel = false;
+	mLevelManager.mpNextLevelData = nullptr;
 	resetStats();
 }
 

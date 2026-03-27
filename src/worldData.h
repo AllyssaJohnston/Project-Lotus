@@ -15,6 +15,7 @@
 #include "movementManager.h"
 #include "movementHelpers.h"
 #include "slashManager.h"
+#include "levelmanager.h"
 
 
 class WorldData
@@ -31,16 +32,15 @@ public:
     const int					mMaxProjectileLimit   = 7;
     int                         mNumLotusCollectibles = 0;
     ScreenObject&               mScreen;
-    bool                        mGoToNextLevel = false;
-    LevelData*                  mpCurNextLevelData = nullptr;
 
 private:
     SlashManager&       mSlashManager;
     CollisionManager&   mCollisionManager;
+    LevelManager&       mLevelManager;
 
 public:
 
-    WorldData(ScreenObject& screen, SlashManager& slashManager, CollisionManager& collisionManager);
+    WorldData(ScreenObject& screen, SlashManager& slashManager, CollisionManager& collisionManager, LevelManager& levelManager);
 
     ~WorldData();
 
@@ -134,7 +134,7 @@ public:
 
     CanGoToNextLevelResults canGoToNextLevel();
 
-    void setNextLevel(const int nextWorldNumber, const int nextLevelNumber);
+    void setNextLevel();
 
     void renderTexture(SDL_Texture* pHitboxTexture, const Hitbox& hitbox, const Vect2& imageOffset);
     void renderTexture(SDL_Texture* pHitboxTexture, const Hitbox& hitbox, const EImageOffset offsetType, const Vect2& imageOffset, const EDirection entityFacingDirection, 

@@ -30,7 +30,7 @@ private:
 
 public:
 
-    GameStateManager(KeyboardData& keyboardData, WorldData& worldData, MenuManager& menuManager, MenuDataController& menuController,
+    GameStateManager(LevelManager& levelManager, KeyboardData& keyboardData, WorldData& worldData, MenuManager& menuManager, MenuDataController& menuController,
                     CollisionManager& collisionManager, SlashManager& slashManager,  MiniGameStateManager& miniGameStateManager);
 
     ~GameStateManager();
@@ -40,6 +40,10 @@ public:
 	void tick();
 
 	void updateCurState(EGameState newStateEnum);
+
+    void resumeCurLevel();
+
+    void updateCurLevel();
 
     void postTick();
 

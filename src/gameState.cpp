@@ -110,11 +110,11 @@ void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 		break;
 	case ETextBoxFunction_PLAY_LEVEL_BOX:
 		mMenuManager.setCurMenuPage(mMenuManager.mvpMenuPages[int(EMenuPageType_MAIN_GAME_MENU)]);
-		mGameStateData.setNextLevelData(&pCurSelectedTextBox->mData.mLevelData);
+		mGameStateData.mLevelManager.mpNextLevelData = &pCurSelectedTextBox->mData.mLevelData;
 		break;
 	case ETextBoxFunction_PLAY_MINI_GAME_BOX:
 		mMenuManager.setCurMenuPage(mMenuManager.mvpMenuPages[int(EMenuPageType_MINI_GAME_MENU)]);
-		mGameStateData.setNextLevelData(miniStateManager.mWorldData.mpCheatLevelData);
+		mGameStateData.mLevelManager.mpNextLevelData = miniStateManager.mWorldData.mpCheatLevelData;
 		break;
 	case ETextBoxFunction_ATTACK_CUR_COMBAT_CHARACTER_BOX:
 		if (miniStateManager.mData.mCurStateEnum == EMiniGameState_PLAYER_WAIT_FOR_ACTION_INPUT)
@@ -223,12 +223,6 @@ void GameStatePlay::tick(GameStateManagerData& gameStateManagerData, MiniGameSta
 		// COLLISIONS
 		mWorldData.entityCollisions();
 		SettingsManager::frameStepInputRequest = false;
-
-		// GO TO NEXT LEVEL
-		if (mWorldData.mGoToNextLevel)
-		{
-			mGameStateData.setNextLevelData(mWorldData.mpCurNextLevelData);
-		}
 	}
 
 	// RENDERING
@@ -262,7 +256,7 @@ void GameStatePlay::useInput(GameStateManagerData& gameStateManagerData)
 				if (!repeat)
 				{
 					std::cout << "skip level: " << std::endl;
-					mGameStateData.setNextLevelData(&mWorldData.mvpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber]->mNextLevelData);
+					mGameStateData.mLevelManager.mpNextLevelData = &mWorldData.mvpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber]->mNextLevelData;
 				}
 				break;
 			case EKeyboardInput_M:
@@ -469,7 +463,6 @@ void GameStatePlayMiniGame::tick(GameStateManagerData& gameStateManagerData, Min
 	if (mMiniGameStateManager.mData.mCurStateEnum == EMiniGameState_EXIT)
 	{
 		mGameStateData.mNextGameState = EGameState_PLAY; // go back to main game next
-		mGameStateData.setNextLevelData(mMiniGameStateManager.mWorldData.getNextLevelData());
 	}
 
 	render(gameStateManagerData.mCurStateEnum);

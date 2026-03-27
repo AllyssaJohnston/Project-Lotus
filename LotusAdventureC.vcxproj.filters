@@ -264,6 +264,9 @@
     <ClInclude Include="src\keyboard.h">
       <Filter>Source Files\Structural</Filter>
     </ClInclude>
+    <ClInclude Include="src\levelManager.h">
+      <Filter>Source Files\Structural</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\movementManager.cpp">
@@ -480,6 +483,9 @@
       <Filter>Source Files\Structural</Filter>
     </ClCompile>
     <ClCompile Include="src\gameStateHelpers.cpp">
+      <Filter>Source Files\Structural</Filter>
+    </ClCompile>
+    <ClCompile Include="src\levelManager.cpp">
       <Filter>Source Files\Structural</Filter>
     </ClCompile>
   </ItemGroup>

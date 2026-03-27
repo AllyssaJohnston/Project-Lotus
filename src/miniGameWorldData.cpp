@@ -1,5 +1,7 @@
 #include "miniGameWorldData.h"
 
+MiniGameWorldData::MiniGameWorldData(LevelManager& levelManager) : mLevelManager(levelManager) { ; }
+
 MiniGameWorldData::~MiniGameWorldData()
 {
     for (MiniGameWorld* pWorld : mvpMiniGameWorlds)
@@ -12,37 +14,50 @@ MiniGameWorldData::~MiniGameWorldData()
 
 void MiniGameWorldData::resetStage() { mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mvpStages[mCurStageNumber]->resetStats(); }
 
-void MiniGameWorldData::setNextLevel(const int worldNumber, const int levelNumber, const int stageNumber)
+void MiniGameWorldData::setNextLevel()
 {
-    mCurWorldNumber = worldNumber;
-    mCurLevelNumber = levelNumber;
-    mCurStageNumber = stageNumber;
+    mCurWorldNumber = mLevelManager.mpNextLevelData->mWorldNumber;
+    mCurLevelNumber = mLevelManager.mpNextLevelData->mLevelNumber;
+    mCurStageNumber = mLevelManager.mpNextLevelData->mStageNumber;
+    mLevelManager.mpNextLevelData = nullptr;
     resetStage();
 }
 
-void MiniGameWorldData::goToNextLevel()
+const LevelData* MiniGameWorldData::getNextMiniGameRushLevelData() const
 {
-
+    int worldNum = mCurWorldNumber;
+    int levelNum = mCurLevelNumber;
+    int stageNum = mCurStageNumber;
     if (mCurStageNumber + 1 < (int)mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mvpStages.size())
     {
         // go to next stage
-        mCurStageNumber++;
+        stageNum++;
     }
     else if (mCurLevelNumber + 1 < (int)mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels.size())
     {
-        mCurStageNumber = 0;
-        mCurLevelNumber++;
+        stageNum = 0;
+        levelNum++;
     }
     else if (mCurWorldNumber + 1 < (int)mvpMiniGameWorlds.size())
     {
-        mCurStageNumber = 0;
-        mCurLevelNumber = 0;
-        mCurWorldNumber++;
+        stageNum = 0;
+        levelNum = 0;
+        worldNum++;
     }
-    mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mvpStages[mCurStageNumber]->resetStats();
+    return &mvpMiniGameWorlds[worldNum]->mvpLevels[levelNum]->mvpStages[stageNum]->mLevelData;
 }
 
-const LevelData* MiniGameWorldData::getNextLevelData() const { return &mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mvpStages[mCurStageNumber]->mNextLevelData; }
+const LevelData* MiniGameWorldData::getNextLevelData() const
+{
+    if (SettingsManager::miniGameRushMode)
+    {
+        return getNextMiniGameRushLevelData(); // next mini game level
+    }
+    else
+    {
+        return &mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mvpStages[mCurStageNumber]->mNextLevelData;  // follow level order
+    }
+}
 
 bool MiniGameWorldData::onLastStage() const { return mCurStageNumber + 1 >= mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mvpStages.size(); }
 

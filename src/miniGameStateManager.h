@@ -20,7 +20,7 @@ public:
     MiniGameWorldData& mWorldData;
     bool setUp = false;
 
-    MiniGameStateManager(KeyboardData& keyboardData, MiniGameWorldData& miniGameWorldData);
+    MiniGameStateManager(KeyboardData& keyboardData, MiniGameWorldData& miniGameWorldData, LevelManager& levelManager);
 
     ~MiniGameStateManager();
 

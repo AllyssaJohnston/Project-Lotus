@@ -50,6 +50,7 @@
     <ClInclude Include="src\ImageHelpers.h" />
     <ClInclude Include="src\keyboard.h" />
     <ClInclude Include="src\levelEffects.h" />
+    <ClInclude Include="src\levelManager.h" />
     <ClInclude Include="src\lotusAdventureLevels.h" />
     <ClInclude Include="src\lotusAdventureLevelsDemo.h" />
     <ClInclude Include="src\lotusAdventureMenus.h" />
@@ -131,6 +132,7 @@
     <ClCompile Include="src\ImageHelpers.cpp" />
     <ClCompile Include="src\keyboard.cpp" />
     <ClCompile Include="src\levelEffects.cpp" />
+    <ClCompile Include="src\levelManager.cpp" />
     <ClCompile Include="src\lotusAdventureLevels.cpp" />
     <ClCompile Include="src\lotusAdventureLevelsDemo.cpp" />
     <ClCompile Include="src\lotusAdventureMenus.cpp" />

@@ -7,6 +7,7 @@ Projectile::Projectile(const Vect2 positionInput, const ProjectilePreset& preset
 
     mAnimationManager.setupAnimationManager(preset.mvAnimationPresets, EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO);
     mMovementManager.setupMovementManager(positionInput, preset, curDirection);
+    mMovementManager.setMovementStateToCharacterMode();
     mMovementManager.setCurFacingDirection(curDirection);
     if (DEBUG)
     {
@@ -21,6 +22,7 @@ Projectile::Projectile(const Vect2 positionInput, const Vect2 movementVect, cons
 
     mAnimationManager.setupAnimationManager(preset.mvAnimationPresets, EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO);
     mMovementManager.setupMovementManager(positionInput, movementVect, preset, curDirectionX, curDirectionY);
+    mMovementManager.setMovementStateToCharacterMode();
     mMovementManager.setCurFacingDirection(curDirectionX);
     if (DEBUG)
     {

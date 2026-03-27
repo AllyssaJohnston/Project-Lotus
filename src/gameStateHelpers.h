@@ -3,7 +3,7 @@
 #include <vector>
 #include "helpers.h"
 #include "worldHelpers.h"
-
+#include "levelManager.h"
 
 struct GameStateManagerData
 {
@@ -12,18 +12,10 @@ struct GameStateManagerData
     bool                        mRunGame = true;
 };
 
-class GameStateData
+struct GameStateData
 {
-public:
     EGameState mNextGameState = EGameState_INVALID;
-    bool mCleanNextState = false;
-private:
-    const LevelData* mpNextLevelData = nullptr;
+    LevelManager& mLevelManager;
 
-public:
-    void setNextLevelData(const LevelData* pNextLevelData);
-
-    void resetNextLevelData();
-
-    const LevelData* getNextLevelData();
+    GameStateData(LevelManager& levelManager);
 };

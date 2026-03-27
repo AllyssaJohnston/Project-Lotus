@@ -15,8 +15,11 @@ struct MiniGameState
     MiniGameStateData&  mData; 
     MiniGameWorldData&  mWorldData;
     KeyboardData&       mKeyboardData;
+protected:
+    LevelManager& mLevelManager;
+public:
 
-    MiniGameState(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
+    MiniGameState(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager);
     ~MiniGameState() { ; }
 
     virtual void tick() { ; }
@@ -31,7 +34,7 @@ private:
 
 struct MiniGamePlayerWaitForMoveInput : public MiniGameState
 {
-    MiniGamePlayerWaitForMoveInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
+    MiniGamePlayerWaitForMoveInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager);
 
     void postTick(Tile& tileToMoveTo);
 
@@ -44,7 +47,7 @@ private:
 
 struct MiniGamePlayerMoveCharacter : public MiniGameState
 {
-    MiniGamePlayerMoveCharacter(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
+    MiniGamePlayerMoveCharacter(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager);
 
     void tick() override;
 
@@ -53,28 +56,28 @@ struct MiniGamePlayerMoveCharacter : public MiniGameState
 
 struct MiniGamePlayerWaitForActionInput : public MiniGameState
 {
-    MiniGamePlayerWaitForActionInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
+    MiniGamePlayerWaitForActionInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager);
 
     void postTick(const EMiniGameState nextStateEnum);
 };
 
 struct MiniGamePlayerWaitForAttackOptionInput : public MiniGameState
 {
-    MiniGamePlayerWaitForAttackOptionInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
+    MiniGamePlayerWaitForAttackOptionInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager);
 
     void postTick(Attack& attack);
 };
 
 struct MiniGamePlayerWaitForAttackDirectionInput : public MiniGameState
 {
-    MiniGamePlayerWaitForAttackDirectionInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
+    MiniGamePlayerWaitForAttackDirectionInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager);
 
     void postTick(const EDirection curAttackDirection);
 };
 
 struct MiniGamePlayerWaitForAttackTileInput : public MiniGameState
 {
-    MiniGamePlayerWaitForAttackTileInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
+    MiniGamePlayerWaitForAttackTileInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager);
 
     void postTick();
 
@@ -84,14 +87,14 @@ private:
 
 struct MiniGamePlayerWaitForAttackCharacterInput : public MiniGameState
 {
-    MiniGamePlayerWaitForAttackCharacterInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
+    MiniGamePlayerWaitForAttackCharacterInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager);
 
     void postTick(CombatCharacter* pTarget);
 };
 
 struct MiniGamePlayerCompleteActionAttack : public MiniGameState
 {
-    MiniGamePlayerCompleteActionAttack(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
+    MiniGamePlayerCompleteActionAttack(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager);
     
     void tick() override;
 
@@ -103,7 +106,7 @@ private:
 
 struct MiniGamePlayerCompleteActionDefend : public MiniGameState
 {
-    MiniGamePlayerCompleteActionDefend(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
+    MiniGamePlayerCompleteActionDefend(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager);
 
     void tick() override;
 
@@ -112,7 +115,7 @@ struct MiniGamePlayerCompleteActionDefend : public MiniGameState
 
 struct MiniGamePlayerCompleteActionHeal : public MiniGameState
 {
-    MiniGamePlayerCompleteActionHeal(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
+    MiniGamePlayerCompleteActionHeal(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager);
 
     void tick() override;
 
@@ -121,7 +124,7 @@ struct MiniGamePlayerCompleteActionHeal : public MiniGameState
 
 struct MiniGameEnemyMoveCharacter : public MiniGameState
 {
-    MiniGameEnemyMoveCharacter(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
+    MiniGameEnemyMoveCharacter(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager);
 
     void tick() override;
 
@@ -133,7 +136,7 @@ private:
 
 struct MiniGameEnemyTakeAction : public MiniGameState
 {
-    MiniGameEnemyTakeAction(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
+    MiniGameEnemyTakeAction(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager);
 
     void tick() override;
 
@@ -149,7 +152,7 @@ private:
 
 struct MiniGameCharacterStunned : public MiniGameState
 {
-    MiniGameCharacterStunned(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
+    MiniGameCharacterStunned(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager);
 
     void tick() override;
 
@@ -158,13 +161,11 @@ struct MiniGameCharacterStunned : public MiniGameState
 
 struct MiniGameBuffer : public MiniGameState
 {
-    MiniGameBuffer(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData);
+    MiniGameBuffer(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager);
 
     void tick() override;
 
     void postTick();
 };
 
-struct MiniGameBuildNextLevel : public MiniGameState { MiniGameBuildNextLevel(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData); };
-
-struct MiniGameExit : public MiniGameState { MiniGameExit(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData); };
+struct MiniGameExit : public MiniGameState { MiniGameExit(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager); };

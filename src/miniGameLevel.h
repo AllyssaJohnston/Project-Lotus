@@ -10,10 +10,11 @@ struct MiniGameStage
     Grid mGrid;
     CombatManager mCombatManager;
 
+    LevelData mLevelData;
     // either mini game level or main game level
     const LevelData mNextLevelData;
 
-    MiniGameStage(const int stageNumber, const LevelData nextLevelData);
+    MiniGameStage(const int stageNumber, const LevelData levelData, const LevelData nextLevelData);
 
     void preTick();
 

@@ -1,23 +1,22 @@
 #include "miniGameStateManager.h"
 
-MiniGameStateManager::MiniGameStateManager(KeyboardData& keyboardData, MiniGameWorldData& miniGameWorldData) : mWorldData(miniGameWorldData)
+MiniGameStateManager::MiniGameStateManager(KeyboardData& keyboardData, MiniGameWorldData& miniGameWorldData, LevelManager& levelManager) : mWorldData(miniGameWorldData)
 {
-	mvpStates = { new MiniGamePlayerWaitForMoveInput(keyboardData, mData.mStateData, mWorldData),
-				new MiniGamePlayerMoveCharacter(keyboardData, mData.mStateData, mWorldData),
-				new MiniGamePlayerWaitForActionInput(keyboardData, mData.mStateData, mWorldData),
-				new MiniGamePlayerWaitForAttackOptionInput(keyboardData, mData.mStateData, mWorldData),
-				new MiniGamePlayerWaitForAttackDirectionInput(keyboardData, mData.mStateData, mWorldData),
-				new MiniGamePlayerWaitForAttackTileInput(keyboardData, mData.mStateData, mWorldData),
-				new MiniGamePlayerWaitForAttackCharacterInput(keyboardData, mData.mStateData, mWorldData),
-				new MiniGamePlayerCompleteActionAttack(keyboardData, mData.mStateData, mWorldData),
-				new MiniGamePlayerCompleteActionDefend(keyboardData, mData.mStateData, mWorldData),
-				new MiniGamePlayerCompleteActionHeal(keyboardData, mData.mStateData, mWorldData),
-				new MiniGameEnemyMoveCharacter(keyboardData, mData.mStateData, mWorldData),
-				new MiniGameEnemyTakeAction(keyboardData, mData.mStateData, mWorldData),
-				new MiniGameCharacterStunned(keyboardData, mData.mStateData, mWorldData),
-				new MiniGameBuffer(keyboardData, mData.mStateData, mWorldData),
-				new MiniGameExit(keyboardData, mData.mStateData, mWorldData),
-				new MiniGameBuildNextLevel(keyboardData, mData.mStateData, mWorldData)
+	mvpStates = { new MiniGamePlayerWaitForMoveInput(keyboardData, mData.mStateData, mWorldData, levelManager),
+				new MiniGamePlayerMoveCharacter(keyboardData, mData.mStateData, mWorldData, levelManager),
+				new MiniGamePlayerWaitForActionInput(keyboardData, mData.mStateData, mWorldData, levelManager),
+				new MiniGamePlayerWaitForAttackOptionInput(keyboardData, mData.mStateData, mWorldData, levelManager),
+				new MiniGamePlayerWaitForAttackDirectionInput(keyboardData, mData.mStateData, mWorldData, levelManager),
+				new MiniGamePlayerWaitForAttackTileInput(keyboardData, mData.mStateData, mWorldData, levelManager),
+				new MiniGamePlayerWaitForAttackCharacterInput(keyboardData, mData.mStateData, mWorldData, levelManager),
+				new MiniGamePlayerCompleteActionAttack(keyboardData, mData.mStateData, mWorldData, levelManager),
+				new MiniGamePlayerCompleteActionDefend(keyboardData, mData.mStateData, mWorldData, levelManager),
+				new MiniGamePlayerCompleteActionHeal(keyboardData, mData.mStateData, mWorldData, levelManager),
+				new MiniGameEnemyMoveCharacter(keyboardData, mData.mStateData, mWorldData, levelManager),
+				new MiniGameEnemyTakeAction(keyboardData, mData.mStateData, mWorldData, levelManager),
+				new MiniGameCharacterStunned(keyboardData, mData.mStateData, mWorldData, levelManager),
+				new MiniGameBuffer(keyboardData, mData.mStateData, mWorldData, levelManager),
+				new MiniGameExit(keyboardData, mData.mStateData, mWorldData, levelManager)
 	};
 	mData.mCurStateEnum = EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT;
 
@@ -92,7 +91,7 @@ void MiniGameStateManager::postTick()
 			start();
 			return;
 		}
-		if (mData.mCurStateEnum != mData.mStateData.mNextMiniGameState && mData.mStateData.mNextMiniGameState != EMiniGameState_EXIT && mData.mStateData.mNextMiniGameState != EMiniGameState_GO_TO_NEXT_LEVEL)
+		if (mData.mCurStateEnum != mData.mStateData.mNextMiniGameState && mData.mStateData.mNextMiniGameState != EMiniGameState_EXIT)
 		{
 			createDebugLog();
 		}

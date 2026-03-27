@@ -3,6 +3,8 @@
 #include "globals.h"
 #include "miniGameLevel.h"
 #include "worldHelpers.h"
+#include "levelManager.h"
+#include "settingsManager.h"
 
 struct MiniGameWorldData
 {
@@ -11,17 +13,16 @@ struct MiniGameWorldData
     int								mCurLevelNumber = 0;
     int                             mCurStageNumber = 0;
 
-    bool                            mGoToNextLevel      = false;
     LevelData*                      mpCheatLevelData    = nullptr;
-    LevelData*                      mpNextLevelData     = nullptr;
+    LevelManager&                   mLevelManager;
+
+    MiniGameWorldData(LevelManager& levelManager);
 
     ~MiniGameWorldData();
 
     void resetStage();
 
-    void setNextLevel(const int worldNumber, const int levelNumber, const int stageNumber);
-
-    void goToNextLevel();
+    void setNextLevel();
 
     const LevelData* getNextLevelData() const;
 
@@ -29,4 +30,7 @@ struct MiniGameWorldData
 
     MiniGameLevel* getLevel() const;
     MiniGameStage* getStage() const;
+
+private:
+    const LevelData* getNextMiniGameRushLevelData() const;
 };
