@@ -20,6 +20,8 @@ void createMenus(MenuManager& menuManager, const ScreenObject& screen, WorldData
 	// LEVEL SELCTION MENU PAGE
 	createLevelSelectionMenu(menuManager, screen, worldData, miniWorldData);
 
+	createKeyboardMappingsMenu(menuManager, screen);
+
 	menuManager.mpCurMenuPage = menuManager.mvpMenuPages[EMenuPageType_MAIN_GAME_MENU];
 
 	menuManager.setAllTextBoxTextures();
@@ -29,10 +31,10 @@ void createMenus(MenuManager& menuManager, const ScreenObject& screen, WorldData
 void createMainMenu(MenuManager& menuManager, const ScreenObject& screen)
 {
 	const char*& vFontFileName	= StyleManager::fontName;
-	const SDL_Color& white		= StyleManager::white;
-	const SDL_Color& teal		= StyleManager::teal;
-	const SDL_Color& hintBlue	= StyleManager::hintBlue;
 	const SDL_Color& clear		= StyleManager::clear;
+	const SDL_Color& hintBlue	= StyleManager::hintBlue;
+	const TextBoxColorInfo optionBox = TextBoxColorInfo(StyleManager::white, StyleManager::sunYellow, StyleManager::pink, StyleManager::pink, StyleManager::white, StyleManager::sunYellow);
+
 
 	const int levelChunkWidth	= screen.mGameLevelChunkWidth;
 	const int levelChunkHeight	= screen.mGameLevelChunkHeight;
@@ -45,23 +47,28 @@ void createMainMenu(MenuManager& menuManager, const ScreenObject& screen)
 
 	const int titleImageWidth = 200;
 	const TextBoxSizeInfo fontSize = TextBoxSizeInfo(60, 80); 
-	const TextBoxColorInfo color = TextBoxColorInfo(hintBlue, white, teal, teal, clear, clear);
+	const UIPositionInfo posInfo = UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, levelChunkWidth, levelChunkHeight / 4, Edges(0, 8, 0, 0));
 	UIBlock* pTitleText = new UIBlock(Hitbox(CoordsX1Y1WidthHeight(0, 0, levelChunkWidth, levelChunkHeight)), EUIPositionAlign_CENTER, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 1, fill, !fill, Edges(100, 0, 0, 0), 0, clear, "title text block");
-	pMainMenuPage->addBox(		new ImageBox(ImageBoxPreset(),																			UIPositionInfo(0,	EUIPositionAlign_CENTER, EUIPositionAlign_TOP, levelChunkWidth, titleImageWidth,	  Edges()),				"Menu/TitleScreen.bmp"), pTitleText);
-	pMainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("PLAY GAME"),			ETextBoxFunction_PLAY_GAME_BOX,					UIPositionInfo(		EUIPositionAlign_CENTER, EUIPositionAlign_TOP, levelChunkWidth, levelChunkHeight / 3, Edges()),				vFontFileName, fontSize, color), true, pTitleText);
+	pMainMenuPage->addBox(		new ImageBox(ImageBoxPreset(),																				UIPositionInfo(0, EUIPositionAlign_CENTER, EUIPositionAlign_TOP, levelChunkWidth, titleImageWidth, Edges(0, 8, 0, 0)),	"Menu/TitleScreen.bmp"),					pTitleText);
+	pMainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("PLAY GAME"),			ETextBoxFunction_PLAY_GAME_BOX,						posInfo,																												vFontFileName, fontSize, optionBox), true,	pTitleText);
 	if (DEBUG == 1)
 	{
-		pMainMenuPage->addBox(	new TextBox(StandardTextBoxPreset("PLAY MINI GAME"),	ETextBoxFunction_PLAY_MINI_GAME_BOX,			UIPositionInfo(		EUIPositionAlign_CENTER, EUIPositionAlign_TOP, levelChunkWidth, levelChunkHeight / 3, Edges(8, 0, 0, 0)),	vFontFileName, fontSize, color), true, pTitleText);
+		pMainMenuPage->addBox(	new TextBox(StandardTextBoxPreset("PLAY MINI GAME"),	ETextBoxFunction_PLAY_MINI_GAME_BOX,				posInfo,																												vFontFileName, fontSize, optionBox), true,	pTitleText);
 	}
-	pMainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("LEVEL SELECTION"),	ETextBoxFunction_GO_TO_LEVEL_SELECTION_BOX,		UIPositionInfo(		EUIPositionAlign_CENTER, EUIPositionAlign_TOP, levelChunkWidth, levelChunkHeight / 3, Edges(8, 0, 0, 0)),	vFontFileName, fontSize, color), true, pTitleText);
-	
+	pMainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("LEVEL SELECTION"),	ETextBoxFunction_GO_TO_LEVEL_SELECTION_BOX,			posInfo, 																												vFontFileName, fontSize, optionBox), true,	pTitleText);
+	if (DEMO == 0)
+	{
+		pMainMenuPage->addBox(new TextBox(StandardTextBoxPreset("KEYBOARD MAPPINGS"),	ETextBoxFunction_GO_TO_KEYBOARD_MAPPING_MENU_BOX,	posInfo, 																												vFontFileName, fontSize, optionBox), true,	pTitleText);
+
+	}
+
 	pMainMenuPage->mvpElems.push_back(pTitleText);
 	pTitleText = nullptr;
 
 	//debug HUD
 	if (DEBUG == 1)
 	{
-		pMainMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CUR_KEYBOARD), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, Hitbox(CoordsX1Y1WidthHeight(levelChunkWidth - levelChunkWidth / 4, 0, levelChunkWidth / 4, levelChunkHeight / 2)), Edges(3, 0, 0, 0)), vFontFileName, TextBoxSizeInfo(12), TextBoxColorInfo(hintBlue)), false);
+		pMainMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CUR_KEYBOARD), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, Hitbox(CoordsX1Y1WidthHeight(3 * levelChunkWidth / 4, 0, levelChunkWidth / 4, levelChunkHeight / 2)), Edges(3, 0, 0, 0)), vFontFileName, TextBoxSizeInfo(12), TextBoxColorInfo(hintBlue)), false);
 	}
 
 	menuManager.mvpMenuPages.push_back(pMainMenuPage);
@@ -101,14 +108,17 @@ void createMainGameMenu(MenuManager& menuManager, const ScreenObject& screen)
 	const UIPositionInfo collectedIconPosition = UIPositionInfo(0, EUIPositionAlign_CENTER, EUIPositionAlign_CENTER, iconSize, iconSize, Edges());
 	const UIPositionInfo collectedTextPosition = UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_CENTER, maxTextWidth, maxTextHeight, Edges());
 	UIBlock* pULine2			= new UIBlock(																												EUIPositionAlign_LEFT,	 EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, true, 6,	Edges(6, 0, 1, 0), 3, clear, "main game stats");
-	pMainGameMenuPage->addBox(new ImageBox(ImageBoxPreset(),																			collectedIconPosition, "UIElements/keyUI.bmp"),																	pULine2);
-	pMainGameMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CUR_KEYS),				ETextBoxFunction_NO_FUNCTION,	collectedTextPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false,	pULine2);
-	pMainGameMenuPage->addBox(new ImageBox(ImageBoxPreset(),																			collectedIconPosition, "UIElements/targetUI.bmp"),																pULine2);
-	pMainGameMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CUR_TARGETS),			ETextBoxFunction_NO_FUNCTION,	collectedTextPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false,	pULine2);
-	pMainGameMenuPage->addBox(new ImageBox(ImageBoxPreset(),																			collectedIconPosition, "UIElements/collectibleUI.bmp"),															pULine2);
-	pMainGameMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CUR_COLLECTIBLES),		ETextBoxFunction_NO_FUNCTION,	collectedTextPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false,	pULine2);
-	pMainGameMenuPage->addBox(new ImageBox(ImageBoxPreset(),																			collectedIconPosition, "UIElements/enemiesUI.bmp"),																pULine2);
-	pMainGameMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CUR_ENEMIES_LEFT),		ETextBoxFunction_NO_FUNCTION,	collectedTextPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false,	pULine2);
+	pMainGameMenuPage->addBox(new ImageBox(ImageBoxPreset(),																				collectedIconPosition, "UIElements/keyUI.bmp"),															pULine2);
+	pMainGameMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CUR_KEYS),					ETextBoxFunction_NO_FUNCTION,	collectedTextPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false,	pULine2);
+	pMainGameMenuPage->addBox(new ImageBox(ImageBoxPreset(),																				collectedIconPosition, "UIElements/targetUI.bmp"),														pULine2);
+	pMainGameMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CUR_TARGETS),				ETextBoxFunction_NO_FUNCTION,	collectedTextPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false,	pULine2);
+	pMainGameMenuPage->addBox(new ImageBox(ImageBoxPreset(),																				collectedIconPosition, "UIElements/collectibleUI.bmp"),													pULine2);
+	pMainGameMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CUR_COLLECTIBLES),			ETextBoxFunction_NO_FUNCTION,	collectedTextPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false,	pULine2);
+	pMainGameMenuPage->addBox(new ImageBox(ImageBoxPreset(),																				collectedIconPosition, "UIElements/enemiesUI.bmp"),														pULine2);
+	pMainGameMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CUR_ENEMIES_LEFT),			ETextBoxFunction_NO_FUNCTION,	collectedTextPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false,	pULine2);
+	pMainGameMenuPage->addBox(new ImageBox(DontAutoShowImageBoxPreset(EUIBoxType_MUST_KILL_ALL_UI),											collectedIconPosition, "UIElements/enemiesUIFire.bmp"),													pULine2);
+	pMainGameMenuPage->addBox(new ShapeBox(ShapeBoxPreset(EShapeBoxClass_RECT),																collectedIconPosition,											 clear),								pULine2);
+
 	pUpperHUDBlock->mvpSubElems.push_back(pULine1);
 	pUpperHUDBlock->mvpSubElems.push_back(pULine2);
 	pMainGameMenuPage->mvpElems.push_back(pUpperHUDBlock);
@@ -173,6 +183,9 @@ void createMainGameMenu(MenuManager& menuManager, const ScreenObject& screen)
 	// reset checkpoint icon
 	pMainGameMenuPage->addBox(new ImageBox(ImageBoxPreset(), UIPositionInfo(0, EUIPositionAlign_CENTER, EUIPositionAlign_BOTTOM, iconSize, iconSize, Edges()), "UIElements/resetCheckpointUI.bmp"), pLowerRightHUDBlock);
 
+	// main menu text
+	pMainGameMenuPage->addBox(new TextBox(StandardTextBoxPreset("menu"), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_BOTTOM, 100, iconSize, Edges()), vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pLowerRightHUDBlock);
+
 	
 	// movement arrow keys text
 	const UIPositionInfo movementKeyPosition = UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, maxTextWidth, maxTextHeight, Edges());
@@ -183,10 +196,14 @@ void createMainGameMenu(MenuManager& menuManager, const ScreenObject& screen)
 	pLowerRightHUDBlock->mvpSubElems.push_back(pMovementArrowTextGrid);
 	pMovementArrowTextGrid = nullptr;
 
-	// reset text
+	// reset text keys
 	const UIPositionInfo resetTextPosition = UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, 100, 60, Edges(3, 0, 0, 0));
 	pMainGameMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_LEVEL_RESET_KEY),		ETextBoxFunction_NO_FUNCTION, resetTextPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pLowerRightHUDBlock);
 	pMainGameMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CHECKPOINT_RESET_KEY),	ETextBoxFunction_NO_FUNCTION, resetTextPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pLowerRightHUDBlock);
+
+	// main menu key
+	pMainGameMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_MAIN_MENU_KEY),		ETextBoxFunction_NO_FUNCTION, resetTextPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pLowerRightHUDBlock);
+
 
 	pMainGameMenuPage->mvpElems.push_back(pLowerRightHUDBlock);
 	pLowerRightHUDBlock = nullptr;
@@ -212,8 +229,8 @@ void createMiniGameMenu(MenuManager& menuManager, const ScreenObject& screen,  M
 	const SDL_Color& clear					= StyleManager::clear;
 	const SDL_Color& highlightPanelColor	= StyleManager::sunYellow;
 	const SDL_Color& standardPanelColor		= StyleManager::lightPink;
-	const int levelChunkWidth				= screen.mGameLevelChunkWidth;
-	const int levelChunkHeight				= screen.mGameLevelChunkHeight;
+	const int& levelChunkWidth				= screen.mGameLevelChunkWidth;
+	const int& levelChunkHeight				= screen.mGameLevelChunkHeight;
 
 	const int& x1			= StyleManager::panelX1;
 	const int& y1			= StyleManager::panelY1;
@@ -825,8 +842,18 @@ void createLevelSelectionMenu(MenuManager& menuManager, const ScreenObject& scre
 {
 	MenuPage* pLevelSelectionPage = new MenuPage();
 	menuManager.mvpMenuPages.push_back(pLevelSelectionPage);
-	const char*& font = StyleManager::fontName;
+	const char*& vFontFileName = StyleManager::fontName;
 	const bool fill = true;
+	const SDL_Color& hintBlue = StyleManager::hintBlue;
+	const SDL_Color& clear = StyleManager::clear;
+
+	const int& levelChunkWidth = screen.mGameLevelChunkWidth;
+	const int& levelChunkHeight = screen.mGameLevelChunkHeight;
+	//debug HUD
+	if (DEBUG == 1)
+	{
+		pLevelSelectionPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CUR_KEYBOARD), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, Hitbox(CoordsX1Y1WidthHeight(3 * levelChunkWidth / 4, 0, levelChunkWidth / 4, levelChunkHeight / 2)), Edges(3, 0, 0, 0)), vFontFileName, TextBoxSizeInfo(12), TextBoxColorInfo(hintBlue)), false);
+	}
 
 	const int blockWidth = 200;
 	const int blockHeight = 90;
@@ -836,8 +863,8 @@ void createLevelSelectionMenu(MenuManager& menuManager, const ScreenObject& scre
 	for (World* pWorld : worldData.mvpWorlds)
 	{
 		const SDL_Color worldColor = worldTypeToColor(EWorldType(pWorld->mWorldNumber));
-		const TextBoxColorInfo levelBoxColor			= TextBoxColorInfo(StyleManager::white, StyleManager::lightYellow,	worldColor,												blendColors(&worldColor, &StyleManager::white, .50f), StyleManager::white, StyleManager::lightYellow);
-		const TextBoxColorInfo miniGameLevelBoxColor	= TextBoxColorInfo(worldColor,			StyleManager::white,		blendColors(&worldColor, &StyleManager::white, .50f),	blendColors(&worldColor, &StyleManager::white, .75f), StyleManager::white, StyleManager::lightYellow);
+		const TextBoxColorInfo levelBoxColor			= TextBoxColorInfo(StyleManager::white, StyleManager::hintBlue,	worldColor,												blendColors(&worldColor, &StyleManager::white, .50f), StyleManager::white, StyleManager::hintBlue);
+		const TextBoxColorInfo miniGameLevelBoxColor	= TextBoxColorInfo(worldColor,			StyleManager::white,	blendColors(&worldColor, &StyleManager::white, .50f),	blendColors(&worldColor, &StyleManager::white, .75f), StyleManager::white, StyleManager::hintBlue);
 		UIBlock* pWorldBlock = new UIBlock(screen.mGameLevelChunkWidth, blockHeight * 3, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, true, 1, !fill, !fill, Edges(0, spacing / 2, 0, 0), 0, StyleManager::clear, "world " + std::to_string(pWorld->mWorldNumber) + " block");
 		static const UIBlock colTemplate = UIBlock(blockWidth, blockHeight * 3, EUIPositionAlign_CENTER, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 1, !fill, !fill, Edges(), 0, StyleManager::clear, "col block");
 		UIBlock* pCurCol	= new UIBlock(colTemplate);
@@ -847,7 +874,7 @@ void createLevelSelectionMenu(MenuManager& menuManager, const ScreenObject& scre
 		{
 			LevelData curLevelData = LevelData(pWorld->mWorldNumber, pLevel->mLevelNumber);
 			// insert cur level to beginning of column list
-			TextBox* pCurBox = new TextBox(LevelBoxPreset(curLevelData), ETextBoxFunction_PLAY_LEVEL_BOX, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, blockWidth, blockHeight, Edges(0, 5, 2, 2)), font, fontSize, levelBoxColor);
+			TextBox* pCurBox = new TextBox(LevelBoxPreset(curLevelData), ETextBoxFunction_PLAY_LEVEL_BOX, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, blockWidth, blockHeight, Edges(0, 5, 2, 2)), vFontFileName, fontSize, levelBoxColor);
 			pCurCol->mvpSubElems.insert(pCurCol->mvpSubElems.begin(), pCurBox);
 			pLevelSelectionPage->mvpAllSelectableTextBoxes.push_back(pCurBox);
 			
@@ -855,7 +882,7 @@ void createLevelSelectionMenu(MenuManager& menuManager, const ScreenObject& scre
 			const std::vector<LevelData> vNextPossibleMiniGameLevels = pLevel->getNextPossibleMiniGameLevels();
 			for (const LevelData& levelData : vNextPossibleMiniGameLevels)
 			{
-				pLevelSelectionPage->addBox(new TextBox(LevelBoxPreset(levelData), ETextBoxFunction_PLAY_LEVEL_BOX, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, blockWidth - 30, blockHeight, Edges(0, 5, 2, 2)), font, fontSize, miniGameLevelBoxColor), true, pNextCol);
+				pLevelSelectionPage->addBox(new TextBox(LevelBoxPreset(levelData), ETextBoxFunction_PLAY_LEVEL_BOX, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, blockWidth - 30, blockHeight, Edges(0, 5, 2, 2)), vFontFileName, fontSize, miniGameLevelBoxColor), true, pNextCol);
 			}
 
 			// swap cur col and next col
@@ -876,6 +903,56 @@ void createLevelSelectionMenu(MenuManager& menuManager, const ScreenObject& scre
 	pLevelSelectionPage->mvpElems.push_back(pMenuBlock);
 	pMenuBlock = nullptr;
 	pLevelSelectionPage = nullptr;
+}
+
+void createKeyboardMappingsMenu(MenuManager& menuManager, const ScreenObject& screen)
+{
+	const SDL_Color& hintBlue = StyleManager::hintBlue;
+	const SDL_Color& clear = StyleManager::clear;
+	const char*& vFontFileName = StyleManager::fontName;
+
+	const int levelChunkWidth = screen.mGameLevelChunkWidth;
+	const int levelChunkHeight = screen.mGameLevelChunkHeight;
+
+	const bool fill = true;
+
+	//MAIN GAME MENU PAGE
+	MenuPage* pKeyboardMappingMenuPage = new MenuPage();
+
+	if (DEBUG == 1)
+	{
+		pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CUR_KEYBOARD), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, Hitbox(CoordsX1Y1WidthHeight(3 * levelChunkWidth / 4, 0, levelChunkWidth / 4, levelChunkHeight / 2)), Edges(3, 0, 0, 0)), vFontFileName, TextBoxSizeInfo(12), TextBoxColorInfo(hintBlue)), false);
+	}
+
+	const int textSize = 16;
+	const UIPositionInfo textPosition = UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, levelChunkWidth - 100, 60, Edges(3, 0, 0, 0));
+
+	UIBlock* pBlock = new UIBlock(Hitbox(CoordsX1Y1WidthHeight(20, 20, levelChunkWidth - 40, levelChunkHeight - 40)), EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 2, !fill, !fill, Edges(), 0, clear, "keyboard mapping block");
+	pKeyboardMappingMenuPage->addBox(new TextBox(StandardTextBoxPreset("Go To main menu"),								ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_MAIN_MENU_KEY),					ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->addBox(new TextBox(StandardTextBoxPreset("Reset level"),									ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_LEVEL_RESET_KEY),				ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->addBox(new TextBox(StandardTextBoxPreset("Reset to checkpoint"),							ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CHECKPOINT_RESET_KEY),			ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->addBox(new TextBox(StandardTextBoxPreset("Shoot sword horizontal"),						ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_PROJECTILE_HORIZONTAL_KEY),		ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->addBox(new TextBox(StandardTextBoxPreset("Shoot sword vertical"),							ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_PROJECTILE_VERTICAL_KEY),		ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->addBox(new TextBox(StandardTextBoxPreset("Slash"),										ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_SLASH_KEY),						ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->addBox(new TextBox(StandardTextBoxPreset("Skip level"),									ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_SKIP_LEVEL_KEY),				ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->addBox(new TextBox(StandardTextBoxPreset("Toggle combat rush mode"),						ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_TOGGLE_COMBAT_RUSH_MODE_KEY),	ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->addBox(new TextBox(StandardTextBoxPreset("Set text scale factor to 1x"),					ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_SET_TEXT_FACTOR_NORMAL_KEY),	ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->addBox(new TextBox(StandardTextBoxPreset("Set text scale factor to 2x"),					ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_SET_TEXT_FACTOR_2X_KEY),		ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->mvpElems.push_back(pBlock);
+	pBlock = nullptr;
+
+	menuManager.mvpMenuPages.push_back(pKeyboardMappingMenuPage);
+	pKeyboardMappingMenuPage = nullptr;
 }
 
 void setUpFontSizeChart(FontSizeChart& vFontSizeChart, SDL_Renderer* pRenderer)  { vFontSizeChart.createFontChart(StyleManager::fontName, pRenderer); }

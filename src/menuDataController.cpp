@@ -111,6 +111,9 @@ void MenuDataController::updateUIElements()
 		case EUIBoxType_TAKE_DAMAGE_SCREEN:
 			curImageBox.mShow = mWorldData.mPlayer.takingDamage();
 			break;
+		case EUIBoxType_MUST_KILL_ALL_UI:
+			curImageBox.mShow = curLevel.mMustKillAllEnemies;
+			break;
 		case EUIBoxType_PROJECTILE_UI:
 			if (curProjectileBoxIndex == -1)
 			{
@@ -253,16 +256,17 @@ std::string MenuDataController::updateGameStatBoxCurTextBoxMessage(const TextBox
 {
 	switch (textBox.mData.mGameStatToDisplay)
 	{
-	case EUIBoxValueToDisplay_CUR_LEVEL_NUMBER:		return "CUR LEVEL: " + std::to_string(mWorldData.mCurWorldNumber) + " - " + std::to_string(mWorldData.mCurLevelNumber);
-	case EUIBoxValueToDisplay_CUR_ENEMIES_LEFT:		return std::to_string(mWorldData.mvpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber]->mvpActiveEnemies.size());
-	case EUIBoxValueToDisplay_CUR_KEYS:				return std::to_string(mWorldData.mPlayer.mKeys);
-	case EUIBoxValueToDisplay_CUR_TARGETS:			return std::to_string(mWorldData.mPlayer.mTargets);
-	case EUIBoxValueToDisplay_CUR_COLLECTIBLES:		return std::to_string(mWorldData.mNumLotusCollectibles);
-	case EUIBoxValueToDisplay_MOVEMENT_LEFT_KEY:	return createStringFromKeyboardList(SettingsManager::vLeftKeys);
-	case EUIBoxValueToDisplay_MOVEMENT_RIGHT_KEY:	return createStringFromKeyboardList(SettingsManager::vRightKeys);
-	case EUIBoxValueToDisplay_MOVEMENT_UP_KEY:		return createStringFromKeyboardList(SettingsManager::vUpKeys);
-	case EUIBoxValueToDisplay_LEVEL_RESET_KEY:		return keyboardToStringMap.at(SettingsManager::resetLevel);
-	case EUIBoxValueToDisplay_CHECKPOINT_RESET_KEY: return keyboardToStringMap.at(SettingsManager::resetCheckpoint);
+	case EUIBoxValueToDisplay_CUR_LEVEL_NUMBER:			return "CUR LEVEL: " + std::to_string(mWorldData.mCurWorldNumber) + " - " + std::to_string(mWorldData.mCurLevelNumber);
+	case EUIBoxValueToDisplay_CUR_ENEMIES_LEFT:			return std::to_string(mWorldData.mvpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber]->mvpActiveEnemies.size());
+	case EUIBoxValueToDisplay_CUR_KEYS:					return std::to_string(mWorldData.mPlayer.mKeys);
+	case EUIBoxValueToDisplay_CUR_TARGETS:				return std::to_string(mWorldData.mPlayer.mTargets);
+	case EUIBoxValueToDisplay_CUR_COLLECTIBLES:			return std::to_string(mWorldData.mNumLotusCollectibles);
+	case EUIBoxValueToDisplay_MOVEMENT_LEFT_KEY:		return createStringFromKeyboardList(SettingsManager::vLeftKeys);
+	case EUIBoxValueToDisplay_MOVEMENT_RIGHT_KEY:		return createStringFromKeyboardList(SettingsManager::vRightKeys);
+	case EUIBoxValueToDisplay_MOVEMENT_UP_KEY:			return createStringFromKeyboardList(SettingsManager::vUpKeys);
+	case EUIBoxValueToDisplay_LEVEL_RESET_KEY:			return keyboardToStringMap.at(SettingsManager::resetLevel);
+	case EUIBoxValueToDisplay_CHECKPOINT_RESET_KEY:		return keyboardToStringMap.at(SettingsManager::resetCheckpoint);
+	case EUIBoxValueToDisplay_MAIN_MENU_KEY:			return keyboardToStringMap.at(SettingsManager::mainMenu);
 	case EUIBoxValueToDisplay_PROJECTILE_HORIZONTAL_KEY:
 		if (mWorldData.mvpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber]->mThrowProjectileAllowed)
 		{
@@ -281,7 +285,12 @@ std::string MenuDataController::updateGameStatBoxCurTextBoxMessage(const TextBox
 			return keyboardToStringMap.at(SettingsManager::slash);
 		}
 		return " ";
-	case EUIBoxValueToDisplay_CUR_KEYBOARD: return mKeyboardData.mCurKeysString;
+	case EUIBoxValueToDisplay_CUR_KEYBOARD:					return mKeyboardData.mCurKeysString;
+	case EUIBoxValueToDisplay_SKIP_LEVEL_KEY:				return keyboardToStringMap.at(SettingsManager::skipLevel);
+	case EUIBoxValueToDisplay_TOGGLE_COMBAT_RUSH_MODE_KEY:	return keyboardToStringMap.at(SettingsManager::toggleRushMode);
+	case EUIBoxValueToDisplay_SET_TEXT_FACTOR_NORMAL_KEY:	return keyboardToStringMap.at(SettingsManager::switchToNormalTextScale);
+	case EUIBoxValueToDisplay_SET_TEXT_FACTOR_2X_KEY:		return keyboardToStringMap.at(SettingsManager::switchTo2XTextScale);
+	case EUIBoxValueToDisplay_CUR_TEXT_SIZE_FACTOR:			return std::to_string(SettingsManager::textScale);
 	default:
 		SDL_assert(false);
 		break;

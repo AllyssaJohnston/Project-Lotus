@@ -10,6 +10,7 @@ struct SettingsManager
 	static std::vector <EKeyboardInput> vUpKeys;
 	static std::vector <EKeyboardInput> vRightKeys;
 
+	static const EKeyboardInput mainMenu = EKeyboardInput_ESC;
 	static EKeyboardInput resetLevel;
 	static EKeyboardInput resetCheckpoint;
 
@@ -17,6 +18,12 @@ struct SettingsManager
 	static EKeyboardInput shootProjectileVertical;
 
 	static EKeyboardInput slash;
+
+	// cheat keyboard mappings
+	static const EKeyboardInput switchTo2XTextScale		= EKeyboardInput_3;
+	static const EKeyboardInput switchToNormalTextScale = EKeyboardInput_4;
+	static const EKeyboardInput skipLevel				= EKeyboardInput_P;
+	static const EKeyboardInput toggleRushMode			= EKeyboardInput_M;
 
 	// text scale
 	static float lastTextScale;

@@ -60,7 +60,7 @@ void KeyboardData::getInput()
 			break;
 		case SDL_EVENT_QUIT:
 			down = true;
-			curKey = EKeyboardInput_ESC;
+			curKey = EKeyboardInput_DELETE;
 			break;
 		default:
 			break;

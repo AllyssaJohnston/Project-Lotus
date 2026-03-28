@@ -13,7 +13,6 @@ const SDL_Color StyleManager::black			= {0,   0,   0,   1};
 const SDL_Color StyleManager::gray			= {30,  40,  40,  1};
 const SDL_Color StyleManager::slate			= {61,  84,  87,  1};
 const SDL_Color StyleManager::darkSlate		= {35,  45,  46,  1};
-const SDL_Color StyleManager::teal			= {20,  60,  60,  1};
 const SDL_Color StyleManager::hintBlue      = {221, 255, 253, 1};
 const SDL_Color StyleManager::gold			= {181, 160, 0,   1};
 const SDL_Color StyleManager::green			= {0,	166, 44,  1};

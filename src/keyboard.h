@@ -15,7 +15,7 @@ enum EKeyboardInput
 	EKeyboardInput_N, EKeyboardInput_M,
 	EKeyboardInput_1, EKeyboardInput_2, EKeyboardInput_3, EKeyboardInput_4, EKeyboardInput_5, EKeyboardInput_6,
 	EKeyboardInput_7, EKeyboardInput_8, EKeyboardInput_9, EKeyboardInput_0,
-	EKeyboardInput_SHIFT, EKeyboardInput_CTRL, EKeyboardInput_CAPS, EKeyboardInput_ENTER, EKeyboardInput_ESC,
+	EKeyboardInput_SHIFT, EKeyboardInput_CTRL, EKeyboardInput_CAPS, EKeyboardInput_ENTER, EKeyboardInput_ESC, EKeyboardInput_DELETE,
 	EKeyboardInput_SPACE_BAR,
 	EKeyboardInput_MOUSE_LEFT, EKeyboardInput_MOUSE_MIDDLE, EKeyboardInput_MOUSE_RIGHT,
 	EKeyboardInput_NONE,
@@ -50,7 +50,7 @@ static const std::map<const SDL_Keycode, const EKeyboardInput> SDLKToKeyboardMap
 	{SDLK_7,			EKeyboardInput_7},		{SDLK_8,			EKeyboardInput_8},		{SDLK_9,			EKeyboardInput_9},
 	{SDLK_0,			EKeyboardInput_0},		{SDLK_LSHIFT,		EKeyboardInput_SHIFT},	{SDLK_CAPSLOCK,		EKeyboardInput_CAPS},
 	{SDLK_LCTRL,		EKeyboardInput_CTRL},	{SDLK_RETURN,		EKeyboardInput_ENTER},	{SDLK_ESCAPE,		EKeyboardInput_ESC},
-	{SDLK_SPACE,		EKeyboardInput_SPACE_BAR}
+	{SDLK_DELETE, EKeyboardInput_DELETE}, { SDLK_SPACE,		EKeyboardInput_SPACE_BAR }
 };
 
 static const std::map<const EKeyboardInput, const std::string> keyboardToStringMap =
@@ -70,8 +70,8 @@ static const std::map<const EKeyboardInput, const std::string> keyboardToStringM
 	{EKeyboardInput_7,				"7"},			{EKeyboardInput_8,				"8"},			{EKeyboardInput_9,				"9"},
 	{EKeyboardInput_0,				"0"},			{EKeyboardInput_SHIFT,			"shift"},		{EKeyboardInput_CAPS,			"caps"},
 	{EKeyboardInput_CTRL,			"ctrl"},		{EKeyboardInput_ENTER,			"enter"},		{EKeyboardInput_ESC,			"esc"},
-	{EKeyboardInput_SPACE_BAR,		"space"},		{EKeyboardInput_MOUSE_LEFT,		"mouse-left"},	{EKeyboardInput_MOUSE_MIDDLE,	"mouse-middle"},
-	{EKeyboardInput_MOUSE_RIGHT,	"mouse-right"}
+	{EKeyboardInput_SPACE_BAR,		"space"},		{EKeyboardInput_DELETE,			"delete"},		{EKeyboardInput_MOUSE_LEFT,		"mouse-left"},	
+	{EKeyboardInput_MOUSE_MIDDLE,	"mouse-middle"}, {EKeyboardInput_MOUSE_RIGHT,	"mouse-right"}
 };
 
 

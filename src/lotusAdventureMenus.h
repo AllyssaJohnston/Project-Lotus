@@ -26,3 +26,5 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 void setUpFontSizeChart(FontSizeChart& fontSizeChart, SDL_Renderer* pRenderer);
 
 void createLevelSelectionMenu(MenuManager& menuManager, const ScreenObject& screen, WorldData& worldData, MiniGameWorldData& miniGameWorldData);
+
+void createKeyboardMappingsMenu(MenuManager& menuManager, const ScreenObject& screen);

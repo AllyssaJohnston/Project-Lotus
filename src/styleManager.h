@@ -10,23 +10,21 @@ struct StyleManager
 	const static SDL_Color lightPink;
 	const static SDL_Color pink;
 	const static SDL_Color lightYellow;
+	const static SDL_Color sunYellow;
 	const static SDL_Color white;
 	const static SDL_Color oliveGreen;
-	const static SDL_Color sunYellow;
 	const static SDL_Color red;
 	const static SDL_Color navy;
 	const static SDL_Color black;
 	const static SDL_Color gray;
 	const static SDL_Color slate;
 	const static SDL_Color darkSlate;
-	const static SDL_Color teal;
 	const static SDL_Color hintBlue;
 	const static SDL_Color gold;
 	const static SDL_Color green;
 	const static SDL_Color blue;
 	const static SDL_Color purple;
 	const static SDL_Color clear;
-
 
 	// combat menus
 	const static int panelX1			= 700;

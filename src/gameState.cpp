@@ -15,13 +15,16 @@ void GameState::useInput(GameStateManagerData& gameStateManagerData)
 	{
 		if (mKeyboardData.mKeyState[countEvent])
 		{
+			bool found = true;
 			const EKeyboardInput& curKey = static_cast<EKeyboardInput>(countEvent);
 			switch (curKey)
 			{
-			case EKeyboardInput_1: mGameStateData.mNextGameState = EGameState_PLAY; break;
-			case EKeyboardInput_2: mGameStateData.mNextGameState = EGameState_MENU; break;
-			case EKeyboardInput_3: SettingsManager::textScale = 2.0f;				break;
-			case EKeyboardInput_4: SettingsManager::textScale = 1.0f;				break;
+			case SettingsManager::mainMenu:					
+				mGameStateData.mNextGameState = EGameState_MENU;	
+				mMenuManager.setCurMenuPage(mMenuManager.mvpMenuPages[int(EMenuPageType_MAIN_MENU)]);
+				break;
+			case SettingsManager::switchTo2XTextScale:		SettingsManager::textScale = 2.0f;					break;
+			case SettingsManager::switchToNormalTextScale:	SettingsManager::textScale = 1.0f;					break;
 			case EKeyboardInput_UP:
 			case EKeyboardInput_W:
 				if (mTicksSinceInput > mTicksBeforeUseInput)
@@ -55,7 +58,8 @@ void GameState::useInput(GameStateManagerData& gameStateManagerData)
 					mTicksSinceInput = 0;
 				}
 				break;
-			case EKeyboardInput_M:	
+
+			case SettingsManager::toggleRushMode:	
 				if (!mKeyboardData.mLastFrameKeyState[countEvent])
 				{
 					SettingsManager::miniGameRushMode = !SettingsManager::miniGameRushMode;
@@ -63,8 +67,10 @@ void GameState::useInput(GameStateManagerData& gameStateManagerData)
 					std::cout << "rush mode: " + str << std::endl;
 				}
 				break;
-			case EKeyboardInput_ESC: gameStateManagerData.mRunGame = false; break;
-			default: break;
+			case EKeyboardInput_DELETE: gameStateManagerData.mRunGame = false; break;
+			default: 
+				found = false;
+				break;
 			}
 		}
 	}
@@ -96,6 +102,7 @@ void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 
 	switch (pCurSelectedTextBox->mFunction)
 	{
+	case ETextBoxFunction_NO_FUNCTION: break;
 	case ETextBoxFunction_PLAY_GAME_BOX:
 		mMenuManager.setCurMenuPage(mMenuManager.mvpMenuPages[int(EMenuPageType_MAIN_GAME_MENU)]);
 		mGameStateData.mNextGameState = EGameState_PLAY;
@@ -106,6 +113,10 @@ void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 		break;
 	case ETextBoxFunction_GO_TO_LEVEL_SELECTION_BOX:
 		mMenuManager.setCurMenuPage(mMenuManager.mvpMenuPages[int(EMenuPageType_LEVEL_SELECTION_MENU)]);
+		mGameStateData.mNextGameState = EGameState_MENU;
+		break;
+	case ETextBoxFunction_GO_TO_KEYBOARD_MAPPING_MENU_BOX:
+		mMenuManager.setCurMenuPage(mMenuManager.mvpMenuPages[int(EMenuPageType_KEYBOARD_MAPPING_MENU)]);
 		mGameStateData.mNextGameState = EGameState_MENU;
 		break;
 	case ETextBoxFunction_PLAY_LEVEL_BOX:
@@ -191,6 +202,8 @@ void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 	case ETextBoxFunction_MINI_GAME_UNDO_BOX:
 		miniStateManager.undo();
 		break;
+	default:
+		SDL_assert(false);
 	}
 
 	pCurState = nullptr;
@@ -248,18 +261,17 @@ void GameStatePlay::useInput(GameStateManagerData& gameStateManagerData)
 			bool found = true;
 			switch (curKey)
 			{
-			case EKeyboardInput_1: mGameStateData.mNextGameState = EGameState_PLAY; break;
-			case EKeyboardInput_2: mGameStateData.mNextGameState = EGameState_MENU; break;
-			case EKeyboardInput_3: SettingsManager::textScale = 2.0f;				break;
-			case EKeyboardInput_4: SettingsManager::textScale = 1.0f;				break;
-			case EKeyboardInput_P:
+			case SettingsManager::mainMenu:					mGameStateData.mNextGameState = EGameState_MENU;	break;
+			case SettingsManager::switchTo2XTextScale:		SettingsManager::textScale = 2.0f;					break;
+			case SettingsManager::switchToNormalTextScale:	SettingsManager::textScale = 1.0f;					break;
+			case SettingsManager::skipLevel:
 				if (!repeat)
 				{
-					std::cout << "skip level: " << std::endl;
+					std::cout << "skip level" << std::endl;
 					mGameStateData.mLevelManager.mpNextLevelData = &mWorldData.mvpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber]->mNextLevelData;
 				}
 				break;
-			case EKeyboardInput_M:
+			case SettingsManager::toggleRushMode:
 				if (!repeat)
 				{
 					SettingsManager::miniGameRushMode = !SettingsManager::miniGameRushMode;
@@ -267,7 +279,7 @@ void GameStatePlay::useInput(GameStateManagerData& gameStateManagerData)
 					std::cout << "rush mode: " + str << std::endl;
 				}
 				break;
-			case EKeyboardInput_ESC: gameStateManagerData.mRunGame = false;			break;
+			case EKeyboardInput_DELETE: gameStateManagerData.mRunGame = false;			break;
 			default:
 				found = false;
 				break;
@@ -304,7 +316,6 @@ void GameStatePlay::useInput(GameStateManagerData& gameStateManagerData)
 			}
 		}
 	}
-
 	mWorldData.mPlayer.useInput(vEventVect);
 }
 
