@@ -33,7 +33,6 @@ void GameStateManager::tick() { mpCurState->tick(mData, mMiniGameStateManager); 
 
 void GameStateManager::updateCurState(EGameState nextStateEnum)
 {
-	EGameState prevState = mData.mCurStateEnum;
 	mData.mCurStateEnum = nextStateEnum;
 	mpCurState = mvpStates[nextStateEnum];
 	switch (nextStateEnum) 
@@ -43,19 +42,7 @@ void GameStateManager::updateCurState(EGameState nextStateEnum)
 		break;
 
 	case EGameState_PLAY_MINI_GAME:
-		/*if (previousState == EGameState_PLAY)
-		{
-			if (mWorldData.mGoToNextLevel)
-			{
-				((GameStatePlayMiniGame*)mpCurState)->mMiniGameStateManager.mWorldData.setNextLevel(mWorldData.mpNextLevelData->mWorldNumber, mWorldData.mpNextLevelData->mLevelNumber, mWorldData.mpNextLevelData->mStageNumber);
-				switchToMiniGame();
-				((GameStatePlayMiniGame*)mpCurState)->mMiniGameStateManager.start();	
-			}
-			mWorldData.mGoToNextLevel = false;
-			mWorldData.mpNextLevelData = nullptr;
-		}*/
 		switchToMiniGame();
-		mpCurState->mMenuManager.setCurMenuPage(mpCurState->mMenuManager.mvpMenuPages[int(EMenuPageType_MINI_GAME_MENU)]);
 		break;
 
 	case EGameState_MENU:
@@ -90,8 +77,22 @@ void GameStateManager::postTick()
 	mpCurState->postTick(mData, mMiniGameStateManager);
 	if (mGameStateData.mLevelManager.mpNextLevelData != nullptr)
 	{
+		bool reset = mGameStateData.mLevelManager.mpNextLevelData->mRestart;
 		updateCurLevel();
 		updateCurState(mGameStateData.mNextGameState);
+		if (reset)
+		{
+			switch (mData.mCurStateEnum)
+			{
+			case EGameState_PLAY:
+				((GameStatePlay*)mpCurState)->mWorldData.resetStats();
+				break;
+			case EGameState_PLAY_MINI_GAME:
+				((GameStatePlayMiniGame*)mpCurState)->setUp();
+				((GameStatePlayMiniGame*)mpCurState)->mMiniGameStateManager.start();
+				break;
+			}
+		}
 		mGameStateData.mNextGameState = EGameState_INVALID;
 		return;
 	}
@@ -113,6 +114,4 @@ void GameStateManager::switchToMiniGame()
 	createMiniGameCharacterSelectionMenu(mpCurState->mMenuManager, mpCurState->mScreen, mMiniGameStateManager.mWorldData);
 	createCharacterHover(mpCurState->mMenuManager, mpCurState->mScreen, mMiniGameStateManager.mWorldData);
 	mpCurState->mMenuManager.mpCurMenuPage->mSetUp = false;
-	((GameStatePlayMiniGame*)mpCurState)->setUp();
-	((GameStatePlayMiniGame*)mpCurState)->mMiniGameStateManager.start();
 }

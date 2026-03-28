@@ -26,14 +26,17 @@ struct LevelData
     int mWorldNumber = -1;
     int mLevelNumber = -1;
     int mStageNumber = -1;
+    bool mRestart = true;
 
-    LevelData(ELevelType type, int worldNumber, int levelNumber, int stageNumber);
+    LevelData(ELevelType type, int worldNumber, int levelNumber, int stageNumber, bool restart);
 
     // platforming
     LevelData(int worldNumber, int levelNumber);
+    LevelData(int worldNumber, int levelNumber, bool restart);
 
     // mini game
     LevelData(int worldNumber, int levelNumber, int stageNumber);
+    LevelData(int worldNumber, int levelNumber, int stageNumber, bool restart);
 };
 
 struct CanGoToNextLevelResults

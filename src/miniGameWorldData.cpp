@@ -19,8 +19,11 @@ void MiniGameWorldData::setNextLevel()
     mCurWorldNumber = mLevelManager.mpNextLevelData->mWorldNumber;
     mCurLevelNumber = mLevelManager.mpNextLevelData->mLevelNumber;
     mCurStageNumber = mLevelManager.mpNextLevelData->mStageNumber;
+    if (mLevelManager.mpNextLevelData->mRestart)
+    {
+        resetStage();
+    }
     mLevelManager.mpNextLevelData = nullptr;
-    resetStage();
 }
 
 const LevelData* MiniGameWorldData::getNextMiniGameRushLevelData() const

@@ -207,8 +207,8 @@ struct TextBoxColorInfo
 
 	const SDL_Color mStandardTextBoxColor;
 	const SDL_Color mHighlightedTextBoxColor;
-	const SDL_Color mDisabledTextBoxColor				= StyleManager::black;
-	const SDL_Color mHighlightedDisabledTextBoxColor	= StyleManager::darkSlate;
+	const SDL_Color mDisabledTextBoxColor				= StyleManager::darkSlate;
+	const SDL_Color mHighlightedDisabledTextBoxColor	= StyleManager::slate;
 
 	const SDL_Color mOutlineColor						= StyleManager::black;
 	const SDL_Color mHighlightedOutlineColor			= StyleManager::black;

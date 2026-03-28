@@ -2119,6 +2119,7 @@ void WorldData::saveInGameStats()
 
 void WorldData::resetStats()
 {
+	mPlayer.getMovementManager().setStartPosition(mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mPlayerStartingPosition);
 	mPlayer.resetStats();
 	mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->resetStats();
 	resetBaseStats();
@@ -2177,9 +2178,11 @@ void WorldData::setNextLevel()
 {
 	mCurWorldNumber = mLevelManager.mpNextLevelData->mWorldNumber;
 	mCurLevelNumber = mLevelManager.mpNextLevelData->mLevelNumber;
-	mPlayer.getMovementManager().setStartPosition(mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mPlayerStartingPosition);
+	if (mLevelManager.mpNextLevelData->mRestart)
+	{
+		resetStats();
+	}
 	mLevelManager.mpNextLevelData = nullptr;
-	resetStats();
 }
 
 
