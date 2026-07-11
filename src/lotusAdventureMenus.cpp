@@ -364,6 +364,7 @@ void createMiniGameMenu(MenuManager& menuManager, const ScreenObject& screen,  M
 	pCharacterOptionsDetailsBlock = nullptr;
 }
 
+// character icon banner
 void createMiniGameCharacterStatsMenu(MenuManager& menuManager, const ScreenObject& screen, MiniGameWorldData& worldData)
 {
 	MenuPage* pMiniGameMenuPage = menuManager.mvpMenuPages[EMenuPageType_MINI_GAME_MENU];
@@ -408,24 +409,38 @@ void createMiniGameCharacterStatsMenu(MenuManager& menuManager, const ScreenObje
 			int maxWidth = levelChunkWidth / std::min(numCharacters, 5) - 24;
 			CombatCharacter* pCurChar = combatManager.getFromAllCharacters(count);
 
-			pMiniGameMenuPage->addBox(new ImageBox(MiniGameCharacterImageBoxPreset(count, true), UIPositionInfo(0, EUIPositionAlign_CENTER, EUIPositionAlign_CENTER, iconWidth, iconHeight, Edges()), pCurChar->mIconFileName), pCharacterStatsLine);
+			UIBlock* pCurCharacterPortraitBlock = new UIBlock(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, true, 2, Edges(), 0, clear, "character portrait block");
+			pMiniGameMenuPage->addBox(new ImageBox(MiniGameCharacterImageBoxPreset(count, true),				  UIPositionInfo(0, EUIPositionAlign_CENTER, EUIPositionAlign_CENTER, iconWidth, iconHeight, Edges()), pCurChar->mIconFileName), pCurCharacterPortraitBlock);
+			const int stunIconWidth = 20;
+			const int stunIconHeight = 35;
+			UIBlock* pCurCharacterStunsBlock = new UIBlock(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, true, 1, Edges(), 0, clear, "character stun block");
+			pMiniGameMenuPage->addBox(new ImageBox(MiniGameCharacterImageBoxPreset(count, true, EUIBoxType_STUN), UIPositionInfo(0, EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, stunIconWidth, stunIconHeight, Edges(0, 0, 0, 2)), "UIElements/swordUI.bmp"), pCurCharacterStunsBlock);
+			pMiniGameMenuPage->addBox(new ImageBox(MiniGameCharacterImageBoxPreset(count, true, EUIBoxType_STUN), UIPositionInfo(0, EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, stunIconWidth, stunIconHeight, Edges(0, 0, 0, 2)), "UIElements/swordUI.bmp"), pCurCharacterStunsBlock);
+			pMiniGameMenuPage->addBox(new ImageBox(MiniGameCharacterImageBoxPreset(count, true, EUIBoxType_STUN), UIPositionInfo(0, EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, stunIconWidth, stunIconHeight, Edges(0, 0, 0, 2)), "UIElements/swordUI.bmp"), pCurCharacterStunsBlock);
+			pCurCharacterPortraitBlock->mvpSubElems.push_back(pCurCharacterStunsBlock);
+			pCharacterStatsLine->mvpSubElems.push_back(pCurCharacterPortraitBlock);
 
 			UIBlock* pCurCharacterInfoBlock	= new UIBlock(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, true,  2, Edges(0, 0, 0, 20),	0, clear, "character stat info block");
 			pMiniGameMenuPage->addBox(new TextBox(MiniGameCharacterBoxPreset(count, true, EUIBoxValueToDisplay_CHARACTER_NAME),	ETextBoxFunction_NO_FUNCTION,	UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, maxWidth, maxHeight, Edges(padding,	8, 0, 0)), vFont, TextBoxSizeInfo(headingSize), colors), false, pCurCharacterInfoBlock);
 
 			const int maxHealthWidth = 130;
 			maxWidth += (-iconWidth - maxHealthWidth);
-			const UIPositionInfo statTextPosition	= UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, maxWidth, maxHeight / 8, Edges(0, 3, 0, 0));
-			const UIPositionInfo statValuePosition	= UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, maxHealthWidth, maxHeight / 8, Edges(0, 3, 0, 0));
+			const UIPositionInfo statTextPosition		= UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, maxWidth,			maxHeight / 8, Edges(0, 3, 0, 0));
+			const UIPositionInfo statValuePosition		= UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, maxHealthWidth,	maxHeight / 8, Edges(0, 3, 0, 0));
 			UIBlock* pCurTextBarBlock = new UIBlock(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 2, Edges(0, padding, 0, 0), 0, clear, "character stat text/bar block");
-			pMiniGameMenuPage->addBox(new TextBox(MiniGameCharacterBoxPreset(count, true, "HP: "),													ETextBoxFunction_NO_FUNCTION,	statTextPosition,	vFont, TextBoxSizeInfo(detailSize), colors), false,							pCurTextBarBlock);
-			pMiniGameMenuPage->addBox(new HealthBox(HealthBoxPreset(		count,		 EUIBoxValueToDisplay_CHARACTER_HEALTH),													statValuePosition,	vFont, detailSize, healthColor, healthBackgroundColor, healthTextColor),	pCurTextBarBlock);
-			pMiniGameMenuPage->addBox(new TextBox(MiniGameCharacterBoxPreset(count, true, "DEF: "),													ETextBoxFunction_NO_FUNCTION,	statTextPosition,	vFont, TextBoxSizeInfo(detailSize), colors), false,							pCurTextBarBlock);
-			pMiniGameMenuPage->addBox(new HealthBox(HealthBoxPreset(		count,		 EUIBoxValueToDisplay_CHARACTER_DEFENSE),													statValuePosition,	vFont, detailSize, healthColor, healthBackgroundColor, healthTextColor),	pCurTextBarBlock);
-			pMiniGameMenuPage->addBox(new TextBox(MiniGameCharacterBoxPreset(count, true, "POISON: "),												ETextBoxFunction_NO_FUNCTION,	statTextPosition,	vFont, TextBoxSizeInfo(detailSize), colors), false,							pCurTextBarBlock);
-			pMiniGameMenuPage->addBox(new TextBox(MiniGameCharacterBoxPreset(count, true, EUIBoxValueToDisplay_CHARACTER_HEALTH_MODIFIER_AMOUNT),	ETextBoxFunction_NO_FUNCTION,	statValuePosition,	vFont, TextBoxSizeInfo(detailSize),	colors), false,							pCurTextBarBlock);
-			pMiniGameMenuPage->addBox(new TextBox(MiniGameCharacterBoxPreset(count, true, "STUNS: "),												ETextBoxFunction_NO_FUNCTION,	statTextPosition,	vFont, TextBoxSizeInfo(detailSize), colors), false,							pCurTextBarBlock);
-			pMiniGameMenuPage->addBox(new TextBox(MiniGameCharacterBoxPreset(count, true, EUIBoxValueToDisplay_CHARACTER_STUN),						ETextBoxFunction_NO_FUNCTION,	statValuePosition,	vFont, TextBoxSizeInfo(detailSize),	colors), false,							pCurTextBarBlock);
+			pMiniGameMenuPage->addBox(new TextBox(MiniGameCharacterBoxPreset(count, true, "HP: "),													ETextBoxFunction_NO_FUNCTION,	statTextPosition,		vFont, TextBoxSizeInfo(detailSize), colors), false,							pCurTextBarBlock);
+			pMiniGameMenuPage->addBox(new HealthBox(HealthBoxPreset(		count,		  EUIBoxValueToDisplay_CHARACTER_HEALTH),													statValuePosition,		vFont, detailSize, healthColor, healthBackgroundColor, healthTextColor),	pCurTextBarBlock);
+			
+			if (pCurChar->mType == ECombatCharacterType_ENEMY) 
+			{
+				pMiniGameMenuPage->addBox(new TextBox(MiniGameCharacterBoxPreset(count, true, "RAGE: "),	 ETextBoxFunction_NO_FUNCTION,			statTextPosition,		vFont, TextBoxSizeInfo(detailSize), colors), false,							pCurTextBarBlock);
+				pMiniGameMenuPage->addBox(new HealthBox(HealthBoxPreset(		count,						 EUIBoxValueToDisplay_CHARACTER_RAGE),  statValuePosition,		vFont, detailSize, healthColor, healthBackgroundColor, healthTextColor),	pCurTextBarBlock);
+			}
+			
+
+			pMiniGameMenuPage->addBox(new TextBox(MiniGameCharacterBoxPreset(count, true, "DEF: "),													ETextBoxFunction_NO_FUNCTION,	statTextPosition,		vFont, TextBoxSizeInfo(detailSize), colors), false,							pCurTextBarBlock);
+			pMiniGameMenuPage->addBox(new HealthBox(HealthBoxPreset(		count,		  EUIBoxValueToDisplay_CHARACTER_DEFENSE),													statValuePosition,		vFont, detailSize, healthColor, healthBackgroundColor, healthTextColor),	pCurTextBarBlock);
+		
 			pCurCharacterInfoBlock->mvpSubElems.push_back(pCurTextBarBlock);
 
 			pCharacterStatsLine->mvpSubElems.push_back(pCurCharacterInfoBlock);
@@ -456,6 +471,7 @@ void createMiniGameCharacterStatsMenu(MenuManager& menuManager, const ScreenObje
 	pMiniGameMenuPage = nullptr;
 }
 
+// for attacking characters
 void createMiniGameCharacterSelectionMenu(MenuManager& menuManager, const ScreenObject& screen, MiniGameWorldData& worldData)
 {
 	MenuPage* pMiniGameMenuPage = menuManager.mvpMenuPages[EMenuPageType_MINI_GAME_MENU];
@@ -512,6 +528,7 @@ void createMiniGameCharacterSelectionMenu(MenuManager& menuManager, const Screen
 	pMiniGameMenuPage = nullptr;
 }
 
+// for choosing attack option
 void createMiniGameCharacterAttackPanel(MenuManager& menuManager, const ScreenObject& screen, MiniGameWorldData& worldData) 
 {
 	MenuPage* pMiniGameMenuPage = menuManager.mvpMenuPages[EMenuPageType_MINI_GAME_MENU];
@@ -605,9 +622,9 @@ void createMiniGameCharacterAttackPanel(MenuManager& menuManager, const ScreenOb
 	pMiniGameMenuPage = nullptr;
 }
 
+// for attack/ move diagrams
 void createBlockDiagram(const Attack& attack, const int characterIndex, const int attackNum, MenuPage* pPage, UIBlock* pBlock, const std::vector<EMiniGameState>& vWhenToShow, MenuManager& menuManager, const bool playerBlock)
 		{ createBlockDiagram(attack.mNum, attack.mOut, attack.mType, attack.mCategory, characterIndex, attackNum, pPage, pBlock, vWhenToShow, menuManager, playerBlock); }
-
 void createBlockDiagram(int num, int out, const ECombatActionGridPattern type, ECombatAttackCategoryType category, const int characterIndex, const int attackNum, MenuPage* pPage, UIBlock* pBlock, const std::vector<EMiniGameState>& vWhenToShow, MenuManager& menuManager, const bool playerBlock)
 {
 	const SDL_Color& clear = StyleManager::clear;
@@ -716,6 +733,7 @@ void createBlockDiagram(int num, int out, const ECombatActionGridPattern type, E
 	pDiagramBlock = nullptr;
 }
 
+// tooltip bar
 void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, MiniGameWorldData& worldData)
 {
 	MenuPage* pMiniGameMenuPage = menuManager.mvpMenuPages[EMenuPageType_MINI_GAME_MENU];

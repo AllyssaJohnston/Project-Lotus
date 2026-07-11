@@ -189,6 +189,15 @@ void CombatCharacter::fullHeal() { mCurHealth = getCurHealthCapacity(); }
 int CombatCharacter::getHealAmount() const { return mHealAmount; }
 
 
+int CombatCharacter::getCurRage() const { return mCurRage; }
+
+int CombatCharacter::getCurRageCapacity() const { return mRageCapacity; }
+
+bool CombatCharacter::getIsEnraged() const { return mEnraged; }
+
+float CombatCharacter::getRageRatio() const { return (float)mCurRage / (float)getCurRageCapacity(); }
+
+
 int CombatCharacter::getCurDefense() const { return mCurDefense; }
 
 int CombatCharacter::getCurDefenseCapacity() const

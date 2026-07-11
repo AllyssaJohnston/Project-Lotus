@@ -329,16 +329,16 @@ std::string MenuDataController::updateCharacterStatBoxCurTextBoxMessage(const Te
 
 	switch (textBox.mData.mGameStatToDisplay)
 	{
-	case EUIBoxValueToDisplay_CHARACTER_NAME:					return pCharacter->mName;
-	case EUIBoxValueToDisplay_CHARACTER_HEALTH:					return std::to_string(pCharacter->getCurHealth());
-	case EUIBoxValueToDisplay_CHARACTER_HEALTH_MODIFIER_AMOUNT:	return std::to_string(pCharacter->getCurHealthModifier());
-	case EUIBoxValueToDisplay_CHARACTER_HEAL_CAPACITY:			return std::to_string(pCharacter->getHealAmount());
-	case EUIBoxValueToDisplay_CHARACTER_DEFENSE:				return std::to_string(pCharacter->getCurDefense());
-	case EUIBoxValueToDisplay_CHARACTER_DEFENSE_CAPACITY:		return std::to_string(pCharacter->getCurDefenseCapacity());
-	case EUIBoxValueToDisplay_CHARACTER_ATTACK:					return std::to_string(pCharacter->getCurDamage());
-	case EUIBoxValueToDisplay_CHARACTER_STUN:					return std::to_string(pCharacter->getStuns());
-	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_NAME:		return pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum].mName;
-	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_TYPE:		return getAttackType(pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum]);
+	case EUIBoxValueToDisplay_CHARACTER_NAME:						return pCharacter->mName;
+	case EUIBoxValueToDisplay_CHARACTER_HEALTH:						return std::to_string(pCharacter->getCurHealth());
+	case EUIBoxValueToDisplay_CHARACTER_HEALTH_MODIFIER_AMOUNT:		return std::to_string(pCharacter->getCurHealthModifier());
+	case EUIBoxValueToDisplay_CHARACTER_HEAL_CAPACITY:				return std::to_string(pCharacter->getHealAmount());
+	case EUIBoxValueToDisplay_CHARACTER_DEFENSE:					return std::to_string(pCharacter->getCurDefense());
+	case EUIBoxValueToDisplay_CHARACTER_DEFENSE_CAPACITY:			return std::to_string(pCharacter->getCurDefenseCapacity());
+	case EUIBoxValueToDisplay_CHARACTER_ATTACK:						return std::to_string(pCharacter->getCurDamage());
+	case EUIBoxValueToDisplay_CHARACTER_STUN:						return std::to_string(pCharacter->getStuns());
+	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_NAME:			return pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum].mName;
+	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_TYPE:			return getAttackType(pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum]);
 	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_CUR_COOLDOWN:
 		if (pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum].mCurCooldown > 0)
 		{
@@ -365,12 +365,26 @@ std::string MenuDataController::updateCharacterStatBoxCurTextBoxMessage(const Te
 std::string MenuDataController::updateHealthStatBoxCurTextBoxMessage(const HealthBox& healthBox)
 {
 	CombatManager& combatManager = mMiniGameWorldData.getStage()->mCombatManager;
+	CombatCharacter& combatCharacter = *combatManager.getFromAllCharacters(healthBox.mData.mCombatCharacterIndex);
 	switch (healthBox.mData.mGameStatToDisplay)
 	{
 	case EUIBoxValueToDisplay_CHARACTER_HEALTH:
-		return std::to_string(combatManager.getFromAllCharacters(healthBox.mData.mCombatCharacterIndex)->getCurHealth());
+		if (combatCharacter.getCurHealthModifier() == 0)
+		{
+			return std::to_string(combatCharacter.getCurHealth());
+		}
+		else if (combatCharacter.getCurHealthModifier() > 0)
+		{
+			return std::to_string(combatCharacter.getCurHealth()) + ", +" + std::to_string(combatCharacter.getCurHealthModifier());
+		}
+		else
+		{
+			return std::to_string(combatCharacter.getCurHealth()) + ", " + std::to_string(combatCharacter.getCurHealthModifier());
+		}
+	case EUIBoxValueToDisplay_CHARACTER_RAGE:
+		return combatCharacter.getIsEnraged() ? "ENRAGED!" : std::to_string(combatCharacter.getCurRage());
 	case EUIBoxValueToDisplay_CHARACTER_DEFENSE:
-		return std::to_string(combatManager.getFromAllCharacters(healthBox.mData.mCombatCharacterIndex)->getCurDefense());
+		return std::to_string(combatCharacter.getCurDefense());
 	default:
 		SDL_assert(false);
 		break;
@@ -393,6 +407,7 @@ float MenuDataController::updateHealthStatBoxCurTextBoxRatio(const HealthBox& he
 	switch (healthBox.mData.mGameStatToDisplay)
 	{
 	case EUIBoxValueToDisplay_CHARACTER_HEALTH:  return combatManager.getFromAllCharacters(healthBox.mData.mCombatCharacterIndex)->getHealthRatio();
+	case EUIBoxValueToDisplay_CHARACTER_RAGE:	 return combatManager.getFromAllCharacters(healthBox.mData.mCombatCharacterIndex)->getRageRatio();
 	case EUIBoxValueToDisplay_CHARACTER_DEFENSE: return combatManager.getFromAllCharacters(healthBox.mData.mCombatCharacterIndex)->getDefenseRatio();
 	default:
 		SDL_assert(false);

@@ -171,6 +171,14 @@ MiniGameCharacterImageBoxPreset::MiniGameCharacterImageBoxPreset(const int chara
 	mData.mvMiniGameStateWhenToShowList	= vAllMiniStates;
 }
 
+MiniGameCharacterImageBoxPreset::MiniGameCharacterImageBoxPreset(const int characterIndex, const bool showDuringAllCharacters, const EUIBoxType id) : ImageBoxPreset()
+{
+	mData.mType = id;
+	mData.mCombatCharacterIndex = characterIndex;
+	mData.mShowDuringAllCharacters = showDuringAllCharacters;
+	mData.mvMiniGameStateWhenToShowList = vAllMiniStates;
+}
+
 MiniGameCharacterImageBoxPreset::MiniGameCharacterImageBoxPreset(const int characterIndex, const bool showDuringAllCharacters, const std::vector <EMiniGameState> vMiniGameStateWhenToShowList) : ImageBoxPreset()
 {
 	mData.mType							= EUIBoxType_MINI_GAME_CHARACTER_BOX;

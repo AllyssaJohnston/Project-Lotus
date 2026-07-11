@@ -61,6 +61,7 @@ struct IdImageBoxPreset : public ImageBoxPreset { IdImageBoxPreset(const EUIBoxT
 struct MiniGameCharacterImageBoxPreset : public ImageBoxPreset 
 {
 	MiniGameCharacterImageBoxPreset(const int characterIndex,											const bool showDuringAllCharacters);
+	MiniGameCharacterImageBoxPreset(const int characterIndex,											const bool showDuringAllCharacters, EUIBoxType id);
 	MiniGameCharacterImageBoxPreset(const int characterIndex,											const bool showDuringAllCharacters, const std::vector <EMiniGameState> vMiniGameStateWhenToShowList);
 	MiniGameCharacterImageBoxPreset(const int characterIndex, const ECombatCharacterType characterType, const bool showDuringAllCharacters, const std::vector <EMiniGameState> vMiniGameStateWhenToShowList);
 };
