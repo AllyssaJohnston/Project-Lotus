@@ -119,6 +119,9 @@ void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 		mMenuManager.setCurMenuPage(mMenuManager.mvpMenuPages[int(EMenuPageType_KEYBOARD_MAPPING_MENU)]);
 		mGameStateData.mNextGameState = EGameState_MENU;
 		break;
+	case ETextBoxFunction_QUIT_GAME_BOX:
+		mGameStateData.mExit = true;
+		break;
 	case ETextBoxFunction_PLAY_LEVEL_BOX:
 		mMenuManager.setCurMenuPage(mMenuManager.mvpMenuPages[int(EMenuPageType_MAIN_GAME_MENU)]);
 		mGameStateData.mLevelManager.mpNextLevelData = &pCurSelectedTextBox->mData.mLevelData;

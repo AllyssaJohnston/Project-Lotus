@@ -74,6 +74,10 @@ void GameStateManager::updateCurLevel()
 
 void GameStateManager::postTick()
 {
+	if (mGameStateData.mExit)
+	{
+		mData.mRunGame = false;
+	}
 	mpCurState->postTick(mData, mMiniGameStateManager);
 	if (mGameStateData.mLevelManager.mpNextLevelData != nullptr)
 	{

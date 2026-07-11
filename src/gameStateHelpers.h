@@ -16,6 +16,7 @@ struct GameStateData
 {
     EGameState mNextGameState = EGameState_INVALID;
     LevelManager& mLevelManager;
+    bool mExit = false;
 
     GameStateData(LevelManager& levelManager);
 };

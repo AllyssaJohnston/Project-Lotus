@@ -121,6 +121,7 @@ enum ETextBoxFunction
 	ETextBoxFunction_GO_TO_LEVEL_SELECTION_BOX,
 	ETextBoxFunction_PLAY_LEVEL_BOX,
 	ETextBoxFunction_GO_TO_KEYBOARD_MAPPING_MENU_BOX,
+	ETextBoxFunction_QUIT_GAME_BOX,
 
 	ETextBoxFunction_NO_FUNCTION,
 

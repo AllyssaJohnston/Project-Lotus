@@ -56,11 +56,9 @@ void createMainMenu(MenuManager& menuManager, const ScreenObject& screen)
 		pMainMenuPage->addBox(	new TextBox(StandardTextBoxPreset("PLAY MINI GAME"),	ETextBoxFunction_PLAY_MINI_GAME_BOX,				posInfo,																												vFontFileName, fontSize, optionBox), true,	pTitleText);
 	}
 	pMainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("LEVEL SELECTION"),	ETextBoxFunction_GO_TO_LEVEL_SELECTION_BOX,			posInfo, 																												vFontFileName, fontSize, optionBox), true,	pTitleText);
-	if (DEMO == 0)
-	{
-		pMainMenuPage->addBox(new TextBox(StandardTextBoxPreset("KEYBOARD MAPPINGS"),	ETextBoxFunction_GO_TO_KEYBOARD_MAPPING_MENU_BOX,	posInfo, 																												vFontFileName, fontSize, optionBox), true,	pTitleText);
+	pMainMenuPage->addBox(new TextBox(StandardTextBoxPreset("KEYBOARD MAPPINGS"),		ETextBoxFunction_GO_TO_KEYBOARD_MAPPING_MENU_BOX,	posInfo, 																												vFontFileName, fontSize, optionBox), true,	pTitleText);
+	pMainMenuPage->addBox(new TextBox(StandardTextBoxPreset("QUIT"),					ETextBoxFunction_QUIT_GAME_BOX,						posInfo,																												vFontFileName, fontSize, optionBox), true,	pTitleText);
 
-	}
 
 	pMainMenuPage->mvpElems.push_back(pTitleText);
 	pTitleText = nullptr;
