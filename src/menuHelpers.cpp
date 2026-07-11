@@ -50,7 +50,7 @@ void printImageBox(const ImageBox& imageBox, const ScreenObject& screen)
 	SDL_FRect rect = hitboxToScreenRect(*imageBox.mpCurHitbox, screen);
 	const int rotation = imageBox.mRotation;
 
-	SDL_RenderTextureRotated(screen.mpRenderer, imageBox.mImageObject.getTexture(), NULL, &rect, rotation, NULL, SDL_FLIP_NONE);
+	SDL_RenderTextureRotated(screen.mpRenderer, imageBox.mpCurImageObject->getTexture(), NULL, &rect, rotation, NULL, SDL_FLIP_NONE);
 }
 
 void printShapeBox(const ShapeBox& shapeBox, const ScreenObject& screen)

@@ -140,15 +140,23 @@ class ImageBox : public UIBox
 {
 public:
 	int mRotation = 0;
-	ImageObject mImageObject;
+	ImageObject* mpCurImageObject;
+	std::vector<ImageObject> mvImageObjects;
 
 	ImageBox(const ImageBoxPreset preset, const UIPositionInfo positionInfo, const std::string fileName);
 
-	~ImageBox() { ; }
+	ImageBox(const ImageBoxPreset preset, const UIPositionInfo positionInfo, const std::vector<std::string> vfileNames);
+
+	~ImageBox();
 
 	void updatePosFromBlockSpace(const Hitbox& blockSpace) override;
 
 	void setUpTexture(SDL_Renderer* pRenderer) override;
+
+	void updateCurImage(const int index);
+
+private:
+	void setUpImageObjects(const UIPositionInfo& positionInfo, const std::vector<std::string>& vfileNames);
 };
 
 class ShapeBox : public UIBox

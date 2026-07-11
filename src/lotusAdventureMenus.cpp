@@ -92,7 +92,7 @@ void createMainGameMenu(MenuManager& menuManager, const ScreenObject& screen)
 	MenuPage* pMainGameMenuPage = new MenuPage();
 
 	//Take Damage Screen
-	pMainGameMenuPage->addBox(new ImageBox(DontAutoShowImageBoxPreset(EUIBoxType_TAKE_DAMAGE_SCREEN), UIPositionInfo(0, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, Hitbox(CoordsX1Y1WidthHeight(0, 0, levelChunkWidth, levelChunkHeight)), Edges()), "UIElements/takeDamageScreen.bmp"));
+	pMainGameMenuPage->addBox(new ImageBox(IdImageBoxPreset(EUIBoxType_TAKE_DAMAGE_SCREEN), UIPositionInfo(0, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, Hitbox(CoordsX1Y1WidthHeight(0, 0, levelChunkWidth, levelChunkHeight)), Edges()), "UIElements/takeDamageScreen.bmp"));
 
 	//UPPER HUD
 	const int levelTextSize = 16;
@@ -106,16 +106,15 @@ void createMainGameMenu(MenuManager& menuManager, const ScreenObject& screen)
 	const UIPositionInfo collectedIconPosition = UIPositionInfo(0, EUIPositionAlign_CENTER, EUIPositionAlign_CENTER, iconSize, iconSize, Edges());
 	const UIPositionInfo collectedTextPosition = UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_CENTER, maxTextWidth, maxTextHeight, Edges());
 	UIBlock* pULine2			= new UIBlock(																												EUIPositionAlign_LEFT,	 EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, true, 6,	Edges(6, 0, 1, 0), 3, clear, "main game stats");
-	pMainGameMenuPage->addBox(new ImageBox(ImageBoxPreset(),																				collectedIconPosition, "UIElements/keyUI.bmp"),															pULine2);
-	pMainGameMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CUR_KEYS),					ETextBoxFunction_NO_FUNCTION,	collectedTextPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false,	pULine2);
-	pMainGameMenuPage->addBox(new ImageBox(ImageBoxPreset(),																				collectedIconPosition, "UIElements/targetUI.bmp"),														pULine2);
-	pMainGameMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CUR_TARGETS),				ETextBoxFunction_NO_FUNCTION,	collectedTextPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false,	pULine2);
-	pMainGameMenuPage->addBox(new ImageBox(ImageBoxPreset(),																				collectedIconPosition, "UIElements/collectibleUI.bmp"),													pULine2);
-	pMainGameMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CUR_COLLECTIBLES),			ETextBoxFunction_NO_FUNCTION,	collectedTextPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false,	pULine2);
-	pMainGameMenuPage->addBox(new ImageBox(ImageBoxPreset(),																				collectedIconPosition, "UIElements/enemiesUI.bmp"),														pULine2);
-	pMainGameMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CUR_ENEMIES_LEFT),			ETextBoxFunction_NO_FUNCTION,	collectedTextPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false,	pULine2);
-	pMainGameMenuPage->addBox(new ImageBox(DontAutoShowImageBoxPreset(EUIBoxType_MUST_KILL_ALL_UI),											collectedIconPosition, "UIElements/enemiesUIFire.bmp"),													pULine2);
-	pMainGameMenuPage->addBox(new ShapeBox(ShapeBoxPreset(EShapeBoxClass_RECT),																collectedIconPosition,											 clear),								pULine2);
+	pMainGameMenuPage->addBox(new ImageBox(ImageBoxPreset(),																				collectedIconPosition, "UIElements/keyUI.bmp"),																	pULine2);
+	pMainGameMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CUR_KEYS),					ETextBoxFunction_NO_FUNCTION,	collectedTextPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false,			pULine2);
+	pMainGameMenuPage->addBox(new ImageBox(ImageBoxPreset(),																				collectedIconPosition, "UIElements/targetUI.bmp"),																pULine2);
+	pMainGameMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CUR_TARGETS),				ETextBoxFunction_NO_FUNCTION,	collectedTextPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false,			pULine2);
+	pMainGameMenuPage->addBox(new ImageBox(ImageBoxPreset(),																				collectedIconPosition, "UIElements/collectibleUI.bmp"),															pULine2);
+	pMainGameMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CUR_COLLECTIBLES),			ETextBoxFunction_NO_FUNCTION,	collectedTextPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false,			pULine2);
+	pMainGameMenuPage->addBox(new ImageBox(IdImageBoxPreset(EUIBoxType_CUR_ENEMIES_LEFT_UI),												collectedIconPosition, std::vector<std::string>{"UIElements/enemiesUI.bmp", "UIElements/enemiesUIFire.bmp"}),	pULine2);
+	pMainGameMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CUR_ENEMIES_LEFT),			ETextBoxFunction_NO_FUNCTION,	collectedTextPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false,			pULine2);
+	pMainGameMenuPage->addBox(new ShapeBox(ShapeBoxPreset(EShapeBoxClass_RECT),																collectedIconPosition,											 clear),										pULine2);
 
 	pUpperHUDBlock->mvpSubElems.push_back(pULine1);
 	pUpperHUDBlock->mvpSubElems.push_back(pULine2);
@@ -135,11 +134,11 @@ void createMainGameMenu(MenuManager& menuManager, const ScreenObject& screen)
 	UIBlock* pLowerLeftHUDBlock = new UIBlock(Hitbox(CoordsX1Y1WidthHeight(0, levelChunkHeight, maxBlockWidth, maxBlockHeight)), EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_UP, false, 2, !fill, !fill, Edges(0, 10, 4, 0), 10, clear, "lower left block");
 	// slash
 	pMainGameMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_SLASH_KEY), ETextBoxFunction_NO_FUNCTION,	UIPositionInfo(		EUIPositionAlign_CENTER,	EUIPositionAlign_CENTER,	maxTextWidth, maxTextHeight,	Edges()), vFontFileName, TextBoxSizeInfo(keyTextSize), TextBoxColorInfo(hintBlue)), false,	pLowerLeftHUDBlock);
-	pMainGameMenuPage->addBox(new ImageBox(DontAutoShowImageBoxPreset(EUIBoxType_SLASH_UI),									UIPositionInfo(0,	EUIPositionAlign_LEFT,		EUIPositionAlign_CENTER,	40,			  25,				Edges(0, 0, 10, 0)),										"UIElements/slashUI.bmp"),		pLowerLeftHUDBlock);
+	pMainGameMenuPage->addBox(new ImageBox(IdImageBoxPreset(EUIBoxType_SLASH_UI),											UIPositionInfo(0,	EUIPositionAlign_LEFT,		EUIPositionAlign_CENTER,	40,			  25,				Edges(0, 0, 10, 0)),										"UIElements/slashUI.bmp"),		pLowerLeftHUDBlock);
 
 	// double jump
 	pMainGameMenuPage->addBox(new ShapeBox(ShapeBoxPreset(EShapeBoxClass_RECT),												UIPositionInfo(		EUIPositionAlign_LEFT,		EUIPositionAlign_TOP,		10,			  10,				Edges()), clear),																			pLowerLeftHUDBlock);
-	pMainGameMenuPage->addBox(new ImageBox(DontAutoShowImageBoxPreset(EUIBoxType_DOUBLE_JUMP_UI),							UIPositionInfo(0,	EUIPositionAlign_LEFT,		EUIPositionAlign_CENTER,	40,			  30,				Edges(5, 0, 10,  0)),										"UIElements/doubleJumpUI.bmp"),	pLowerLeftHUDBlock);
+	pMainGameMenuPage->addBox(new ImageBox(IdImageBoxPreset(EUIBoxType_DOUBLE_JUMP_UI),										UIPositionInfo(0,	EUIPositionAlign_LEFT,		EUIPositionAlign_CENTER,	40,			  30,				Edges(5, 0, 10,  0)),										"UIElements/doubleJumpUI.bmp"),	pLowerLeftHUDBlock);
 	
 	// projectiles
 	UIBlock* pProjectileKeys = new UIBlock(EUIPositionAlign_CENTER, EUIPositionAlign_CENTER, EDirection_RIGHT, EDirection_DOWN, true, 2, Edges(),            10, clear, "projectile keys block");
@@ -151,13 +150,13 @@ void createMainGameMenu(MenuManager& menuManager, const ScreenObject& screen)
 
 	const UIPositionInfo projectIconPosition = UIPositionInfo(30, EUIPositionAlign_CENTER, EUIPositionAlign_CENTER, 80, 90, Edges());
 	UIBlock* pProjectileIcons = new UIBlock(EUIPositionAlign_LEFT,  EUIPositionAlign_CENTER, EDirection_RIGHT, EDirection_DOWN, true, 1, Edges(0, 0, 20, 0), 22, clear, "projectile icons block");
-	pMainGameMenuPage->addBox(new ImageBox(DontAutoShowImageBoxPreset(EUIBoxType_PROJECTILE_UI), projectIconPosition, "UIElements/swordUI.bmp"), pProjectileIcons);
-	pMainGameMenuPage->addBox(new ImageBox(DontAutoShowImageBoxPreset(EUIBoxType_PROJECTILE_UI), projectIconPosition, "UIElements/swordUI.bmp"), pProjectileIcons);
-	pMainGameMenuPage->addBox(new ImageBox(DontAutoShowImageBoxPreset(EUIBoxType_PROJECTILE_UI), projectIconPosition, "UIElements/swordUI.bmp"), pProjectileIcons);
-	pMainGameMenuPage->addBox(new ImageBox(DontAutoShowImageBoxPreset(EUIBoxType_PROJECTILE_UI), projectIconPosition, "UIElements/swordUI.bmp"), pProjectileIcons);
-	pMainGameMenuPage->addBox(new ImageBox(DontAutoShowImageBoxPreset(EUIBoxType_PROJECTILE_UI), projectIconPosition, "UIElements/swordUI.bmp"), pProjectileIcons);
-	pMainGameMenuPage->addBox(new ImageBox(DontAutoShowImageBoxPreset(EUIBoxType_PROJECTILE_UI), projectIconPosition, "UIElements/swordUI.bmp"), pProjectileIcons);
-	pMainGameMenuPage->addBox(new ImageBox(DontAutoShowImageBoxPreset(EUIBoxType_PROJECTILE_UI), projectIconPosition, "UIElements/swordUI.bmp"), pProjectileIcons);
+	pMainGameMenuPage->addBox(new ImageBox(IdImageBoxPreset(EUIBoxType_PROJECTILE_UI), projectIconPosition, "UIElements/swordUI.bmp"), pProjectileIcons);
+	pMainGameMenuPage->addBox(new ImageBox(IdImageBoxPreset(EUIBoxType_PROJECTILE_UI), projectIconPosition, "UIElements/swordUI.bmp"), pProjectileIcons);
+	pMainGameMenuPage->addBox(new ImageBox(IdImageBoxPreset(EUIBoxType_PROJECTILE_UI), projectIconPosition, "UIElements/swordUI.bmp"), pProjectileIcons);
+	pMainGameMenuPage->addBox(new ImageBox(IdImageBoxPreset(EUIBoxType_PROJECTILE_UI), projectIconPosition, "UIElements/swordUI.bmp"), pProjectileIcons);
+	pMainGameMenuPage->addBox(new ImageBox(IdImageBoxPreset(EUIBoxType_PROJECTILE_UI), projectIconPosition, "UIElements/swordUI.bmp"), pProjectileIcons);
+	pMainGameMenuPage->addBox(new ImageBox(IdImageBoxPreset(EUIBoxType_PROJECTILE_UI), projectIconPosition, "UIElements/swordUI.bmp"), pProjectileIcons);
+	pMainGameMenuPage->addBox(new ImageBox(IdImageBoxPreset(EUIBoxType_PROJECTILE_UI), projectIconPosition, "UIElements/swordUI.bmp"), pProjectileIcons);
 	pLowerLeftHUDBlock->mvpSubElems.push_back(pProjectileIcons);
 	pProjectileIcons = nullptr;
 

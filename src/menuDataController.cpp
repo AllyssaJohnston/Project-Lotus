@@ -111,8 +111,8 @@ void MenuDataController::updateUIElements()
 		case EUIBoxType_TAKE_DAMAGE_SCREEN:
 			curImageBox.mShow = mWorldData.mPlayer.takingDamage();
 			break;
-		case EUIBoxType_MUST_KILL_ALL_UI:
-			curImageBox.mShow = curLevel.mMustKillAllEnemies;
+		case EUIBoxType_CUR_ENEMIES_LEFT_UI:
+			curImageBox.updateCurImage(curLevel.mMustKillAllEnemies ? 1 : 0);
 			break;
 		case EUIBoxType_PROJECTILE_UI:
 			if (curProjectileBoxIndex == -1)

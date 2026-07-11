@@ -56,7 +56,7 @@ struct ImageBoxPreset
 	UIBoxData mData;
 };
 
-struct DontAutoShowImageBoxPreset : public ImageBoxPreset { DontAutoShowImageBoxPreset(const EUIBoxType id); };
+struct IdImageBoxPreset : public ImageBoxPreset { IdImageBoxPreset(const EUIBoxType id); };
 
 struct MiniGameCharacterImageBoxPreset : public ImageBoxPreset 
 {

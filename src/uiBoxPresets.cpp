@@ -161,7 +161,7 @@ LevelBoxPreset::LevelBoxPreset(const LevelData& levelData) : TextBoxPreset()
 
 
 // IMAGE BOXES
-DontAutoShowImageBoxPreset::DontAutoShowImageBoxPreset(const EUIBoxType id) : ImageBoxPreset() { mData.mType = id; }
+IdImageBoxPreset::IdImageBoxPreset(const EUIBoxType id) : ImageBoxPreset() { mData.mType = id; }
 
 MiniGameCharacterImageBoxPreset::MiniGameCharacterImageBoxPreset(const int characterIndex, const bool showDuringAllCharacters) : ImageBoxPreset()
 {
