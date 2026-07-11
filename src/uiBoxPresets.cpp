@@ -163,6 +163,12 @@ LevelBoxPreset::LevelBoxPreset(const LevelData& levelData) : TextBoxPreset()
 // IMAGE BOXES
 IdImageBoxPreset::IdImageBoxPreset(const EUIBoxType id) : ImageBoxPreset() { mData.mType = id; }
 
+IdImageBoxPreset::IdImageBoxPreset(const EUIBoxType id, const int setNumber) : ImageBoxPreset()
+{
+	mData.mType = id;
+	mData.mSetNumber = setNumber;
+}
+
 MiniGameCharacterImageBoxPreset::MiniGameCharacterImageBoxPreset(const int characterIndex, const bool showDuringAllCharacters) : ImageBoxPreset()
 {
 	mData.mType							= EUIBoxType_MINI_GAME_CHARACTER_BOX;
@@ -171,9 +177,10 @@ MiniGameCharacterImageBoxPreset::MiniGameCharacterImageBoxPreset(const int chara
 	mData.mvMiniGameStateWhenToShowList	= vAllMiniStates;
 }
 
-MiniGameCharacterImageBoxPreset::MiniGameCharacterImageBoxPreset(const int characterIndex, const bool showDuringAllCharacters, const EUIBoxType id) : ImageBoxPreset()
+MiniGameCharacterImageBoxPreset::MiniGameCharacterImageBoxPreset(const int characterIndex, const bool showDuringAllCharacters, const EUIBoxType id, const int setNumber) : ImageBoxPreset()
 {
 	mData.mType = id;
+	mData.mSetNumber = setNumber;
 	mData.mCombatCharacterIndex = characterIndex;
 	mData.mShowDuringAllCharacters = showDuringAllCharacters;
 	mData.mvMiniGameStateWhenToShowList = vAllMiniStates;

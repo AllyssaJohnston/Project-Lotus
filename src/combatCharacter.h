@@ -33,7 +33,8 @@ private:
     int mStandardHealthCapacity = -1;
     std::vector<std::pair<float, int>> mvHealthCapacityModifiers;   // multiplier amount, num turns
 
-    int mCurRage = 5;
+    int mStartingRage = 5;
+    int mCurRage = mStartingRage;
     int mRageCapacity = 10;
     bool mEnraged = false;
 
@@ -43,6 +44,8 @@ private:
 
     int mTurnsToPass = 0;
     int mMaxTurnsToPass = 3;
+
+    bool mWasAttackedInTurn = false;
 public:
 
     CombatCharacter(Tile& curTile, const CombatCharacterPreset& preset);
@@ -54,6 +57,8 @@ public:
     void preTick();
 
     void postTick();
+
+    void postTickRound();
 
     void resetStats();
 
@@ -102,6 +107,8 @@ public:
 
     int getHealAmount() const; // flat rate character heals at
 
+    
+    void rage(const int amount);
 
     int getCurRage() const;
 

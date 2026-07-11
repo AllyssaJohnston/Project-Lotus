@@ -174,6 +174,7 @@ struct UIBoxData
 	ECombatAttackCategoryType		mAttackCategory				= ECombatAttackCategoryType_INVALID;
 	EDirection						mAttackDirection			= EDirection_INVALID;
 	EUIBoxType						mType						= EUIBoxType_INVALID;
+	int								mSetNumber					= 0;
 	std::vector <EMiniGameState>	mvMiniGameStateWhenToShowList;
 	LevelData						mLevelData					= LevelData(-1, -1, -1);
 

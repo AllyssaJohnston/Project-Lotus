@@ -56,12 +56,16 @@ struct ImageBoxPreset
 	UIBoxData mData;
 };
 
-struct IdImageBoxPreset : public ImageBoxPreset { IdImageBoxPreset(const EUIBoxType id); };
+struct IdImageBoxPreset : public ImageBoxPreset 
+{ 
+	IdImageBoxPreset(const EUIBoxType id); 
+	IdImageBoxPreset(const EUIBoxType id, const int setNumber);
+};
 
 struct MiniGameCharacterImageBoxPreset : public ImageBoxPreset 
 {
 	MiniGameCharacterImageBoxPreset(const int characterIndex,											const bool showDuringAllCharacters);
-	MiniGameCharacterImageBoxPreset(const int characterIndex,											const bool showDuringAllCharacters, EUIBoxType id);
+	MiniGameCharacterImageBoxPreset(const int characterIndex,											const bool showDuringAllCharacters, const EUIBoxType id, const int setNumber);
 	MiniGameCharacterImageBoxPreset(const int characterIndex,											const bool showDuringAllCharacters, const std::vector <EMiniGameState> vMiniGameStateWhenToShowList);
 	MiniGameCharacterImageBoxPreset(const int characterIndex, const ECombatCharacterType characterType, const bool showDuringAllCharacters, const std::vector <EMiniGameState> vMiniGameStateWhenToShowList);
 };

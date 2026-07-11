@@ -183,7 +183,7 @@ bool MenuDataController::shouldShowUIBox(const UIBoxData& data)
 		}
 		if (data.mCombatCharacterIndex != -1 && !combatManager.getFromAllCharacters(data.mCombatCharacterIndex)->isAlive() || data.mCombatCharacterIndex != -1 && !combatManager.getFromAllCharacters(data.mCombatCharacterIndex)->isStarted())
 		{
-			return false; // supposed to shwo for a specific character who is not in play
+			return false; // supposed to show for a specific character who is not in play
 		}
 		if (data.mCombatCharacterType != ECombatCharacterType_CHARACTER && !(mMiniGameStateManagerData.mStateData.mTargetCharacterType == ECombatCharacterType_INVALID || data.mCombatCharacterType == mMiniGameStateManagerData.mStateData.mTargetCharacterType))
 		{
@@ -215,6 +215,7 @@ bool MenuDataController::shouldShowUIBox(const UIBoxData& data)
 	case EUIBoxType_MINI_GAME_BOX:
 	case EUIBoxType_MINI_GAME_DIRECTION_BOX:
 		return std::find(vMiniGameStateWhenToShowList.begin(), vMiniGameStateWhenToShowList.end(), mMiniGameStateManagerData.mCurStateEnum) != vMiniGameStateWhenToShowList.end();
+	case EUIBoxType_STUN: return (pCombatCharacter->getStuns() > data.mSetNumber);
 	default:
 		break;
 	}

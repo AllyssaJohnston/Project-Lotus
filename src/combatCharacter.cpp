@@ -36,6 +36,7 @@ void CombatCharacter::postTick()
         mCombatMovementManager.setMoveTiles();
         mCombatMovementManager.postTick();
         mTurnsToPass = std::max(0, mTurnsToPass - 1);
+        
 
         // take damage from health modifiers
         takeDamage(getCurHealthModifier());
@@ -49,10 +50,22 @@ void CombatCharacter::postTick()
     }
 }
 
+void CombatCharacter::postTickRound()
+{
+    if (mAmAlive)
+    {
+        rage(mWasAttackedInTurn ? 1 : 0);
+        mWasAttackedInTurn = false;
+    }
+}
+
 void CombatCharacter::resetStats()
 {
+    mWasAttackedInTurn = false;
     mStarted        = false;
     mAmAlive        = true;
+    mCurRage        = mStartingRage;
+    mEnraged        = false;;
     mCurHealth      = mStandardHealthCapacity;
     mCurDefense     = 0;
     mTurnsToPass    = 0;
@@ -115,8 +128,13 @@ void CombatCharacter::takeDamage(const int damageToTake)
     mCurDefense -= defenseChange;
 
     mCurHealth -= damageToTake - defenseChange;
-    
+
     updateAmAlive();
+
+    if (damageToTake > 0)
+    {
+        mWasAttackedInTurn = true;
+    }
 }
 
 std::vector<std::pair<float, int>> CombatCharacter::getDamageModifiers() const { return mvAttackDamageModifiers; }
@@ -189,6 +207,20 @@ void CombatCharacter::fullHeal() { mCurHealth = getCurHealthCapacity(); }
 int CombatCharacter::getHealAmount() const { return mHealAmount; }
 
 
+void CombatCharacter::rage(const int amount)
+{
+    if (mEnraged)
+    {
+        mCurRage = mRageCapacity;
+    }
+    else
+    {
+        mCurRage += amount;
+        mCurRage = std::max(0, std::min(mCurRage, mRageCapacity));
+    }
+    mEnraged = mEnraged || (mCurRage == mRageCapacity);
+}
+
 int CombatCharacter::getCurRage() const { return mCurRage; }
 
 int CombatCharacter::getCurRageCapacity() const { return mRageCapacity; }
@@ -238,7 +270,11 @@ std::vector<std::pair<float, int>> CombatCharacter::getDefenseCapacityModifiers(
 
 int CombatCharacter::getStuns() const { return mTurnsToPass; }
 
-void CombatCharacter::stun(const int numTurnsStunned) { mTurnsToPass += numTurnsStunned; }
+void CombatCharacter::stun(const int numTurnsStunned) 
+{ 
+    mTurnsToPass += numTurnsStunned; 
+    mTurnsToPass = std::min(mTurnsToPass, mMaxTurnsToPass);
+}
 
 void CombatCharacter::revertToState(CombatCharacter& prevState)
 {
@@ -256,11 +292,16 @@ void CombatCharacter::revertToState(CombatCharacter& prevState)
     mStandardHealthCapacity     = prevState.mStandardHealthCapacity;
     mvHealthCapacityModifiers   = prevState.mvHealthCapacityModifiers;
 
+    mCurRage                    = prevState.mCurRage;
+    mEnraged                    = prevState.mEnraged;
+
     mCurDefense                 = prevState.mCurDefense;
     mStandardDefenseCapacity    = prevState.mStandardDefenseCapacity;
     mvDefenseCapacityModifiers  = prevState.mvDefenseCapacityModifiers;
 
     mTurnsToPass                = prevState.mTurnsToPass;
+
+    mWasAttackedInTurn          = prevState.mWasAttackedInTurn;
 
     mCombatMovementManager.setCurTile(prevState.mCombatMovementManager.getCurTile());
     mCombatMovementManager.setMoveTiles();

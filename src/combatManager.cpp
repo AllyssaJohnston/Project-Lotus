@@ -14,6 +14,10 @@ CombatManager::~CombatManager()
 
 void CombatManager::endRound()
 {
+    for (CombatCharacter* pCombatCharacter : mpCurAliveCombatCharacters)
+    {
+        pCombatCharacter->postTickRound();
+    }
     mRounds++;
     if (mpCharactersToSpawnInRound[mRounds].size() > 0 || mpCharactersToSpawnInRound[mRounds + 1].size() > 0)
     {
