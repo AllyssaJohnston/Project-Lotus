@@ -30,6 +30,8 @@ void Attack::use()
     mCurConsecUses++;
 }
 
+
+
 void Attack::postTick()  
 {
     if (mUsed)
@@ -41,4 +43,10 @@ void Attack::postTick()
         mCurConsecUses = 0;
         mCurCooldown = std::max(0, mCurCooldown - 1); // dec cooldown
     }
+}
+
+void Attack::revertToState(const Attack& prev)
+{
+    mCurCooldown = prev.mCurCooldown;
+    mCurConsecUses = prev.getConsecUses();
 }

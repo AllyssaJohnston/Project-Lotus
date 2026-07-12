@@ -307,7 +307,7 @@ void CombatCharacter::revertToState(CombatCharacter& prevState)
     mCombatMovementManager.setMoveTiles();
     for (int attackCount = 0; attackCount < mCombatMovementManager.getAttacks().size(); attackCount++)
     {
-        mCombatMovementManager.getAttacks()[attackCount].mCurCooldown = prevState.mCombatMovementManager.getAttacks()[attackCount].mCurCooldown;
+        mCombatMovementManager.getAttacks()[attackCount].revertToState(prevState.mCombatMovementManager.getAttacks()[attackCount]);
     }
 }
 

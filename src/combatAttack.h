@@ -61,4 +61,6 @@ public:
     void use();
 
     void postTick();
+
+    void revertToState(const Attack& prev);
 };

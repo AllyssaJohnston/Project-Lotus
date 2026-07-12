@@ -318,11 +318,7 @@ std::string MenuDataController::updateMiniGameStatBoxCurTextBoxMessage(const Tex
 std::string MenuDataController::updateCharacterStatBoxCurTextBoxMessage(const TextBox& textBox)
 {
 	CombatManager& combatManager = mMiniGameWorldData.getStage()->mCombatManager;
-	CombatCharacter* pCharacter = mMiniGameStateManagerData.mStateData.getCharacter(); // default to the cur character
-	if (textBox.mData.mCombatCharacterIndex != -1) // requested a specific character
-	{
-		pCharacter = combatManager.getFromAllCharacters(textBox.mData.mCombatCharacterIndex);
-	}
+	CombatCharacter* pCharacter = textBox.mData.mCombatCharacterIndex == -1 ? mMiniGameStateManagerData.mStateData.getCharacter() /*default*/ : combatManager.getFromAllCharacters(textBox.mData.mCombatCharacterIndex); // requested a specific character
 	if (pCharacter == nullptr)
 	{
 		return "null character";
@@ -349,13 +345,13 @@ std::string MenuDataController::updateCharacterStatBoxCurTextBoxMessage(const Te
 		{
 			return getAttackCooldownAmount(pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum]) + " TURN COOLDOWN";
 		}
-	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_COOLDOWN_AMOUNT:	return getAttackCooldownAmount(pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum]) + " TURN COOLDOWN";
-	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_DAMAGE:			return getAttackDamage(pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum], pCharacter->getBaseDamage());
+	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_COOLDOWN_AMOUNT:				return getAttackCooldownAmount(pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum]) + " TURN COOLDOWN";
+	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_DAMAGE:						return getAttackDamage(pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum], pCharacter->getBaseDamage());
 	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_SPECIAL_EFFECTS_AND_NOTES:	return getSpecialEffectAndNotes(pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum]);
 
 	case EUIBoxValueToDisplay_CHARACTER_CUR_ATTACK_NAME:	return (mMiniGameStateManagerData.mStateData.mpCurAttack == nullptr) ? "null" : mMiniGameStateManagerData.mStateData.mpCurAttack->mName;
 	case EUIBoxValueToDisplay_CHARACTER_MOVE_TYPE:			return returnDescriptionOfGridPattern(pCharacter->mCombatMovementManager.getMoveType(), pCharacter->mCombatMovementManager.getMoveNum(), pCharacter->mCombatMovementManager.getMoveOut());
-	case EUIBoxValueToDisplay_INVALID:	return textBox.mMessage;
+	case EUIBoxValueToDisplay_INVALID:						return textBox.mMessage;
 	default:
 		SDL_assert(false);
 	}
