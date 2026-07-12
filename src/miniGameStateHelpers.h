@@ -62,11 +62,17 @@ struct MiniGameStateManagerData
     int mTicksSinceUndo = 0;
 };
 
+std::vector <Tile*> getPlayableTiles(const CombatCharacter& curCharacter, const Grid& grid, const CombatManager& combatManager);
 
-std::vector <Tile*> returnTilesFromAttackWithPlayersOnThem(const MiniGameWorldData& worldData, const Tile* const pReferenceTile, const Attack& curAttack, const EDirection direction);
-std::vector <Tile*> returnTilesFromAttacksWithPlayersOnThem(const MiniGameWorldData& worldData, const Tile* const pReferenceTile, const std::vector<Attack>& vAttacks, const EDirection direction);
+Tile* getMostAggressiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const CombatManager& combatManager, const Grid& grid, CombatCharacter& curEnemy, const bool melee);
 
-Tile* returnTileFromAttackWithLowestHealthPlayer(const MiniGameWorldData& worldData, const Tile* const pReferenceTile, const Attack& curAttack, const EDirection direction);
+Tile* getMostDefensiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const CombatManager& combatManager, const Grid& grid, const CombatCharacter& curEnemy, const bool melee);
+
+
+std::vector <Tile*> returnTilesFromAttackWithPlayersOnThem(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const Attack& curAttack, const EDirection direction);
+std::vector <Tile*> returnTilesFromAttacksWithPlayersOnThem(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const std::vector<Attack>& vAttacks, const EDirection direction);
+
+Tile* returnTileFromAttackWithLowestHealthPlayer(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const Attack& curAttack, const EDirection direction);
 
 
 bool tileInAttackRange(const Attack& attack, const EDirection attackDirection, const Grid& grid, const Tile* const pGivenTile, const Tile* const pTileToAttackFrom);
@@ -78,7 +84,7 @@ std::vector <Tile*> returnTilesWithoutCharacters(const CombatManager& pCombatMan
 std::string getCharacterChangesString(const CombatManager& combatManager, const std::vector<CombatCharacter>& vpreTickCharacters);
 
 
-void setUpForBufferState(const MiniGameWorldData& worldData, MiniGameStateData& data);
+void setUpForBufferState(CombatManager& combatManager, MiniGameStateData& data);
 
 EMiniGameState getPostBufferState(const CombatCharacter& character);
 

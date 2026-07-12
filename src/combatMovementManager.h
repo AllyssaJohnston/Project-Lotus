@@ -1,5 +1,6 @@
 #pragma once
 #include <vector>
+#include <queue>
 #include "combatAttack.h"
 #include "combatHelpers.h"
 #include "combatCharacterPresets.h"
@@ -11,6 +12,8 @@ class CombatMovementManager
 {
 private:
     std::vector<Attack>         mvAttacks; // attack, attack cooldown pair
+    std::vector<EAttackBehavior> mvOrgAttackBehaviors;
+    std::queue<EAttackBehavior> mvAttackBehaviors;
     ECombatActionGridPattern    mType = ECombatActionGridPattern_INVALID;
     int                         mNum;
     int                         mOut;
@@ -40,6 +43,8 @@ public:
 
     std::vector<Attack>& getAttacks();
 
+    Attack getAttackCopy(int index) const;
+
     Tile* getCurTile() const;
 
     ECombatActionGridPattern getMoveType() const;
@@ -47,4 +52,12 @@ public:
     int getMoveNum() const;
 
     int getMoveOut() const;
+
+    EAttackBehavior getCurAttackBehavior() const;
+
+    EAttackBehavior cycleAttackBehavior();
+
+    int getNumAttackBehaviors() const;
+
+    void revertToState(const CombatMovementManager& prev);
 };

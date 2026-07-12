@@ -98,6 +98,19 @@ enum ECombatAttackTargetAlive
     ECombatAttackTargetAlive_MAX
 };
 
+enum EAttackBehavior
+{
+    EAttackBehavior_INVALID = -1,
+    EAttackBehavior_AGGRESSIVE_MELEE,
+    EAttackBehavior_AGGRESSIVE_RANGED,
+    EAttackBehavior_DEFENSIVE_MELEE,
+    EAttackBehavior_DEFENSIVE_RANGED,
+    EAttackBehavior_DODGE,
+    EAttackBehavior_PACT_TACTICS,
+    EAttackBehavior_SUPPORTIVE,
+    EAttackBehavior_MAX
+};
+
 struct GameOverStats
 {
     bool mGameOver = false;

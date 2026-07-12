@@ -303,12 +303,7 @@ void CombatCharacter::revertToState(CombatCharacter& prevState)
 
     mWasAttackedInTurn          = prevState.mWasAttackedInTurn;
 
-    mCombatMovementManager.setCurTile(prevState.mCombatMovementManager.getCurTile());
-    mCombatMovementManager.setMoveTiles();
-    for (int attackCount = 0; attackCount < mCombatMovementManager.getAttacks().size(); attackCount++)
-    {
-        mCombatMovementManager.getAttacks()[attackCount].revertToState(prevState.mCombatMovementManager.getAttacks()[attackCount]);
-    }
+    mCombatMovementManager.revertToState(prevState.mCombatMovementManager);
 }
 
 

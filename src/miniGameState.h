@@ -132,6 +132,20 @@ struct MiniGameEnemyMoveCharacter : public MiniGameState
 
 private:
     void decideTileToMoveTo();
+
+    bool attemptAggressiveMeleeMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    bool attemptAggressiveRangedMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    bool attemptDefensiveMeleeMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    bool attemptDefensiveRangedMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    bool attemptScurry(std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    bool attemptPactPactics(std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    bool attemptSupportive(std::vector <Tile*>& vpAllPossibleMoveTiles);
 };
 
 struct MiniGameEnemyTakeAction : public MiniGameState
@@ -143,11 +157,29 @@ struct MiniGameEnemyTakeAction : public MiniGameState
     void postTick();
 
 private:
+    void planAction();
+
     bool shouldAttack();
+
     bool shouldDefend();
+
     bool shouldHeal();
 
     void performAttack();
+
+    bool performAggressiveMeleeMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    bool performAggressiveRangedMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    bool performDefensiveMeleeMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    bool performDefensiveRangedMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    bool performScurry(std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    bool performPactPactics(std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    bool performSupportive(std::vector <Tile*>& vpAllPossibleMoveTiles);
 };
 
 struct MiniGameCharacterStunned : public MiniGameState

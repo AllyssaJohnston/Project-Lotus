@@ -94,7 +94,7 @@ void MiniGamePlayerWaitForActionInput::postTick(const EMiniGameState nextStateEn
 {
 	if (nextStateEnum == EMiniGameState_BUFFER)
 	{
-		setUpForBufferState(mWorldData, mData);
+		setUpForBufferState(mWorldData.getStage()->mCombatManager, mData);
 	}
 	mData.mNextMiniGameState = nextStateEnum;
 }
@@ -222,7 +222,7 @@ void MiniGamePlayerCompleteActionAttack::attackTiles()
 
 void MiniGamePlayerCompleteActionAttack::postTick()
 {
-	setUpForBufferState(mWorldData, mData);
+	setUpForBufferState(mWorldData.getStage()->mCombatManager, mData);
 	mData.mAttacked = true;
 }
 
@@ -237,7 +237,7 @@ void MiniGamePlayerCompleteActionDefend::tick()
 
 void MiniGamePlayerCompleteActionDefend::postTick()
 {
-	setUpForBufferState(mWorldData, mData);
+	setUpForBufferState(mWorldData.getStage()->mCombatManager, mData);
 	mData.mDefended = true;
 }
 
@@ -253,7 +253,7 @@ void MiniGamePlayerCompleteActionHeal::tick()
 
 void MiniGamePlayerCompleteActionHeal::postTick()
 {
-	setUpForBufferState(mWorldData, mData);
+	setUpForBufferState(mWorldData.getStage()->mCombatManager, mData);
 	mData.mHealed = true;
 }
 
@@ -287,71 +287,119 @@ void MiniGameEnemyMoveCharacter::decideTileToMoveTo()
 	const Grid&				grid			= pCurStage->mGrid;
 	const CombatManager&	combatManager	= pCurStage->mCombatManager;
 	CombatCharacter&		curEnemy		= *mData.getCharacter();
-	Tile&					curEnemyTile	= *curEnemy.mCombatMovementManager.getCurTile();
 	mData.mTicks = 0;
 
 	// get all tiles that enemy can actually move to
-	std::vector <Tile*> vpAllPossibleMoveTiles;
-	for (TileCoords& curTileCoords : curEnemy.mCombatMovementManager.getMoveTileCoords())
-	{
-		Tile* pCurTile = grid.findTile(curTileCoords);
-		if (pCurTile != nullptr && isPlayableTile(*pCurTile) && !combatManager.isCharacterOnTile(*pCurTile))
-		{
-			vpAllPossibleMoveTiles.push_back(pCurTile);
-		}
-	}
+	std::vector <Tile*> vpAllPossibleMoveTiles = getPlayableTiles(curEnemy, grid, combatManager);
 
-	// now try to find the best tile they can attack from
-	int maxNumberOfCharactersCanAttack = 0;
-	float minDistanceFromPlayer = FLT_MAX;
-	Tile* pBestTileToMoveTo = nullptr;
-	for (Tile* pMoveTile : vpAllPossibleMoveTiles)
-	{
-		std::vector<Tile*> vpPlayerTiles = returnTilesFromAttacksWithPlayersOnThem(mWorldData, pMoveTile, curEnemy.mCombatMovementManager.getAttacks(), EDirection_ALL);
-		int curNumCharactersCanAttack = (int)vpPlayerTiles.size();
-		for (Tile* pPlayerTile : vpPlayerTiles)
-		{
-			const float curDistance = getDistanceBetweenTiles(*pMoveTile, *pPlayerTile);
-			if (curNumCharactersCanAttack > maxNumberOfCharactersCanAttack)
-			{
-				// can attack more things
-				pBestTileToMoveTo = pMoveTile;
-				maxNumberOfCharactersCanAttack = curNumCharactersCanAttack;
-				minDistanceFromPlayer = curDistance;
-			}
-			else if (curDistance < minDistanceFromPlayer)
-			{
-				// shorter distance to move
-				pBestTileToMoveTo = pMoveTile;
-				minDistanceFromPlayer = curDistance;
-			}
-		}
-		
-	}
-	if (pBestTileToMoveTo != nullptr)
-	{
-		mData.mpTileToMoveTo = pBestTileToMoveTo;
-		return;
-	}
+	//// now try to find the best tile they can attack from
+	//int maxNumberOfCharactersCanAttack = 0;
+	//float minDistanceFromPlayer = FLT_MAX;
+	//Tile* pBestTileToMoveTo = nullptr;
+	//for (Tile* pMoveTile : vpAllPossibleMoveTiles)
+	//{
+	//	std::vector<Tile*> vpPlayerTiles = returnTilesFromAttacksWithPlayersOnThem(mWorldData, pMoveTile, curEnemy.mCombatMovementManager.getAttacks(), EDirection_ALL);
+	//	int curNumCharactersCanAttack = (int)vpPlayerTiles.size();
+	//	for (Tile* pPlayerTile : vpPlayerTiles)
+	//	{
+	//		const float curDistance = getDistanceBetweenTiles(*pMoveTile, *pPlayerTile);
+	//		if (curNumCharactersCanAttack > maxNumberOfCharactersCanAttack)
+	//		{
+	//			// can attack more things
+	//			pBestTileToMoveTo = pMoveTile;
+	//			maxNumberOfCharactersCanAttack = curNumCharactersCanAttack;
+	//			minDistanceFromPlayer = curDistance;
+	//		}
+	//		else if (curDistance < minDistanceFromPlayer)
+	//		{
+	//			// shorter distance to move
+	//			pBestTileToMoveTo = pMoveTile;
+	//			minDistanceFromPlayer = curDistance;
+	//		}
+	//	}
+	//	
+	//}
+	//if (pBestTileToMoveTo != nullptr)
+	//{
+	//	mData.mpTileToMoveTo = pBestTileToMoveTo;
+	//	return;
+	//}
 
-	// No tiles enemy can attack from
-	// move closer to a player
-	minDistanceFromPlayer = FLT_MAX;
-	Tile* pCurTileToMoveTo = &curEnemyTile;
-	for (CombatCharacter* pCurCharacter : combatManager.getCurAlivePlayers())
+	//// No tiles enemy can attack from
+	//// move closer to a player
+	//minDistanceFromPlayer = FLT_MAX;
+	//Tile* pCurTileToMoveTo = &curEnemyTile;
+	//for (CombatCharacter* pCurCharacter : combatManager.getCurAlivePlayers())
+	//{
+	//	for (Tile* pCurTile : vpAllPossibleMoveTiles)
+	//	{
+	//		const float distance = getDistanceBetweenTiles(*pCurTile, *pCurCharacter->mCombatMovementManager.getCurTile());
+	//		if (distance < minDistanceFromPlayer)
+	//		{
+	//			minDistanceFromPlayer = distance;
+	//			pCurTileToMoveTo = pCurTile;
+	//		}
+	//	}
+	//}
+	//mData.mpTileToMoveTo = pCurTileToMoveTo;
+
+	CombatCharacter& combatCharacter = *mData.getCharacter();
+	bool moved = false;
+	for (int i = 0; i < combatCharacter.mCombatMovementManager.getNumAttackBehaviors(); i++)
 	{
-		for (Tile* pCurTile : vpAllPossibleMoveTiles)
+		switch (combatCharacter.mCombatMovementManager.getCurAttackBehavior())
 		{
-			const float distance = getDistanceBetweenTiles(*pCurTile, *pCurCharacter->mCombatMovementManager.getCurTile());
-			if (distance < minDistanceFromPlayer)
-			{
-				minDistanceFromPlayer = distance;
-				pCurTileToMoveTo = pCurTile;
-			}
+		case EAttackBehavior_AGGRESSIVE_MELEE:		moved = attemptAggressiveMeleeMove(vpAllPossibleMoveTiles);		break;
+		case EAttackBehavior_AGGRESSIVE_RANGED:		moved = attemptAggressiveRangedMove(vpAllPossibleMoveTiles);	break;
+		case EAttackBehavior_DEFENSIVE_MELEE:		moved = attemptDefensiveMeleeMove(vpAllPossibleMoveTiles);		break;
+		case EAttackBehavior_DEFENSIVE_RANGED:		moved = attemptDefensiveRangedMove(vpAllPossibleMoveTiles);		break;
+		default:	SDL_assert(false);
+		}
+		combatCharacter.mCombatMovementManager.cycleAttackBehavior();
+		if (moved)
+		{
+			break;
 		}
 	}
-	mData.mpTileToMoveTo = pCurTileToMoveTo;
 }
+
+bool MiniGameEnemyMoveCharacter::attemptAggressiveMeleeMove(std::vector <Tile*>& vpAllPossibleMoveTiles)
+{
+	const Grid& grid = mWorldData.getStage()->mGrid;
+	const CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
+	mData.mpTileToMoveTo = getMostAggressiveTile(vpAllPossibleMoveTiles, combatManager, grid, *mData.getCharacter(), true);
+	return mData.mpTileToMoveTo != nullptr;
+}
+
+bool MiniGameEnemyMoveCharacter::attemptAggressiveRangedMove(std::vector <Tile*>& vpAllPossibleMoveTiles)
+{
+	const Grid& grid = mWorldData.getStage()->mGrid;
+	const CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
+	mData.mpTileToMoveTo = getMostAggressiveTile(vpAllPossibleMoveTiles, combatManager, grid, *mData.getCharacter(), false);
+	return mData.mpTileToMoveTo != nullptr;
+}
+
+bool MiniGameEnemyMoveCharacter::attemptDefensiveMeleeMove(std::vector <Tile*>& vpAllPossibleMoveTiles)
+{
+	const Grid& grid = mWorldData.getStage()->mGrid;
+	const CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
+	mData.mpTileToMoveTo = getMostDefensiveTile(vpAllPossibleMoveTiles, combatManager, grid, *mData.getCharacter(), true);
+	return mData.mpTileToMoveTo != nullptr;
+}
+
+bool MiniGameEnemyMoveCharacter::attemptDefensiveRangedMove(std::vector <Tile*>& vpAllPossibleMoveTiles) 
+{
+	const Grid& grid = mWorldData.getStage()->mGrid;
+	const CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
+	mData.mpTileToMoveTo = getMostDefensiveTile(vpAllPossibleMoveTiles, combatManager, grid, *mData.getCharacter(), false);
+	return mData.mpTileToMoveTo != nullptr;
+}
+
+bool MiniGameEnemyMoveCharacter::attemptScurry(std::vector <Tile*>& vpAllPossibleMoveTiles) { return false; }
+
+bool MiniGameEnemyMoveCharacter::attemptPactPactics(std::vector <Tile*>& vpAllPossibleMoveTiles) { return false; }
+
+bool MiniGameEnemyMoveCharacter::attemptSupportive(std::vector <Tile*>& vpAllPossibleMoveTiles) { return false; }
 
 void MiniGameEnemyMoveCharacter::postTick()
 {
@@ -398,8 +446,9 @@ void MiniGameEnemyTakeAction::tick()
 
 bool MiniGameEnemyTakeAction::shouldAttack()
 {
-	const Grid& grid		= mWorldData.getStage()->mGrid;
-	Attack* pBestAttack		= nullptr;
+	const CombatManager& combatManager	= mWorldData.getStage()->mCombatManager;
+	const Grid& grid					= mWorldData.getStage()->mGrid;
+	Attack* pBestAttack					= nullptr;
 	std::vector<Tile*> vpBestTilesToAttack;
 	float maxDamageOutput	= -1.0f;
 	EDirection attackDir	= EDirection_NONE;
@@ -420,12 +469,12 @@ bool MiniGameEnemyTakeAction::shouldAttack()
 		{
 		case ECombatNumTilesToAttack_ALL:
 			curBestDirection = EDirection_ALL;
-			vpTilesToAttackWithCharacters = returnTilesFromAttackWithPlayersOnThem(mWorldData, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
+			vpTilesToAttackWithCharacters = returnTilesFromAttackWithPlayersOnThem(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
 			break;
 		case ECombatNumTilesToAttack_DIRECTION:
 			for (int i = 0; i < 4; i++)
 			{
-				const std::vector <Tile*> vpCurDirectionalTilesToAttackWithCharacters = returnTilesFromAttackWithPlayersOnThem(mWorldData, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, (EDirection)i);
+				const std::vector <Tile*> vpCurDirectionalTilesToAttackWithCharacters = returnTilesFromAttackWithPlayersOnThem(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, (EDirection)i);
 				if (vpCurDirectionalTilesToAttackWithCharacters.size() > vpTilesToAttackWithCharacters.size())
 				{
 					vpTilesToAttackWithCharacters = vpCurDirectionalTilesToAttackWithCharacters;
@@ -435,7 +484,7 @@ bool MiniGameEnemyTakeAction::shouldAttack()
 			break;
 		case ECombatNumTilesToAttack_ONE:
 			curBestDirection = EDirection_ALL;
-			pTile = returnTileFromAttackWithLowestHealthPlayer(mWorldData, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
+			pTile = returnTileFromAttackWithLowestHealthPlayer(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
 			if (pTile != nullptr)
 			{
 				vpTilesToAttackWithCharacters = { pTile };
@@ -510,7 +559,7 @@ void MiniGameEnemyTakeAction::performAttack() { mWorldData.getStage()->mCombatMa
 void MiniGameEnemyTakeAction::postTick()
 {
 	mData.mpTileLastMovedTo = nullptr;
-	setUpForBufferState(mWorldData, mData);
+	setUpForBufferState(mWorldData.getStage()->mCombatManager, mData);
 }
 
 
@@ -529,7 +578,7 @@ void MiniGameCharacterStunned::tick()
 	}
 }
 
-void MiniGameCharacterStunned::postTick() { setUpForBufferState(mWorldData, mData); }
+void MiniGameCharacterStunned::postTick() { setUpForBufferState(mWorldData.getStage()->mCombatManager, mData); }
 
 
 
