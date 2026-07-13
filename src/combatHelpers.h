@@ -52,6 +52,16 @@ enum ECombatActionType
     ECombatActionType_MAX
 };
 
+enum EMiniGameStateAction
+{
+    EMiniGameStateAction_INVALID = -1,
+    EMiniGameStateAction_ATTACK,
+    EMiniGameStateAction_DEFEND,
+    EMiniGameStateAction_HEAL,
+    EMiniGameStateAction_PASS,
+    EMiniGameStateAction_MAX
+};
+
 // under the hood, attack and support, are implemented as attacks,
 // however I separate these in the menu into categories that will make more sense
 // to the player

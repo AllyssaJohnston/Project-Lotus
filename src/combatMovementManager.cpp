@@ -74,16 +74,17 @@ int CombatMovementManager::getMoveNum() const { return mNum; }
 
 int CombatMovementManager::getMoveOut() const { return mOut; }
 
-EAttackBehavior CombatMovementManager::getCurAttackBehavior() const { return mvAttackBehaviors.front(); }
+EAttackBehavior CombatMovementManager::getCurAttackBehavior() const { return mvAttackBehaviors.empty() ? EAttackBehavior_INVALID : mvAttackBehaviors.front(); }
 
 EAttackBehavior CombatMovementManager::cycleAttackBehavior() 
 {
     EAttackBehavior& curBehavior = mvAttackBehaviors.front();
     mvAttackBehaviors.pop();
+    mvAttackBehaviors.push(curBehavior);
     return curBehavior;
 }
 
-int CombatMovementManager::getNumAttackBehaviors() const { return mvAttackBehaviors.size(); }
+int CombatMovementManager::getNumAttackBehaviors() const { return (int)mvAttackBehaviors.size(); }
 
 void CombatMovementManager::revertToState(const CombatMovementManager& prev)
 {

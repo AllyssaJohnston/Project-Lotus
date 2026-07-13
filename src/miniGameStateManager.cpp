@@ -296,6 +296,11 @@ void MiniGameStateManager::createDebugLog()
 	const MiniGameStateData& preTickStateData = mData.msPreviousStateDatas.top().second;
 	// current state data is post tick
 	std::string line;
+	std::string intro = preTickStateData.getCharacter()->mName;
+	if (DEBUG && preTickStateData.getCharacter()->mType == ECombatCharacterType_ENEMY)
+	{
+		intro += ", acting " + getActionBehaviorString(preTickStateData.getCharacter()->mCombatMovementManager.getCurAttackBehavior()) + ",";
+	}
 
 	switch (mData.mCurStateEnum)
 	{
@@ -305,24 +310,34 @@ void MiniGameStateManager::createDebugLog()
 
 	case EMiniGameState_PLAYER_COMPLETE_ACTION_ATTACK:
 	case EMiniGameState_ENEMY_TAKE_ACTION:
-		if (mData.mStateData.mAttacked)
+		switch (mData.mStateData.mActionPlan)
 		{
-			line = preTickStateData.getCharacter()->mName + " choose to " + mData.mStateData.mpCurAttack->mName
-				+ (mData.mStateData.mpCurAttack->mNumTilesToAttack == ECombatNumTilesToAttack_DIRECTION ? (" " + directionToString(mData.mStateData.mCurAttackDirection)) : "") 
-				+ (mData.mStateData.mpCurAttack->mCurCooldown != 0 ? (". " + mData.mStateData.mpCurAttack->mName + " is now on " + std::to_string(mData.mStateData.mpCurAttack->mCurCooldown) + " turn cooldown") : "");
+		case EMiniGameStateAction_ATTACK:
+			line = intro + " choose to " + mData.mStateData.mpCurAttack->mName
+					+ (mData.mStateData.mpCurAttack->mNumTilesToAttack == ECombatNumTilesToAttack_DIRECTION ? (" " + directionToString(mData.mStateData.mCurAttackDirection)) : "") 
+					+ (mData.mStateData.mpCurAttack->mCurCooldown != 0 ? (". " + mData.mStateData.mpCurAttack->mName + " is now on " + std::to_string(mData.mStateData.mpCurAttack->mCurCooldown) + " turn cooldown") : "");
 			if (DEBUG && mData.mStateData.mpCurAttack->getConsecUses() > 1)
 			{
 				line += " consec " + std::to_string(mData.mStateData.mpCurAttack->getConsecUses()) + " times";
 			}
-		}
-		else if (mData.mStateData.mDefended || mData.mStateData.mHealed)
-		{
-			// skip. Will be covered in character stat change section of the log
-		}
-		else
-		{
-			// passed
-			line = preTickStateData.getCharacter()->mName + " choose to pass.";
+			break;
+		case EMiniGameStateAction_DEFEND:
+			if (DEBUG)
+			{
+				line = intro + " choose to defend.";
+			}
+			break;
+		case EMiniGameStateAction_HEAL:
+			if (DEBUG)
+			{
+				line = intro + " choose to heal.";
+			}
+			break;
+		case EMiniGameStateAction_PASS:
+			line = intro + " choose to pass.";
+			break;
+		default:
+			break;
 		}
 		break;
 
@@ -341,7 +356,7 @@ void MiniGameStateManager::createDebugLog()
 		{
 			line = preTickStateData.getCharacter()->mName + " is stunned";
 		}
-
+		break;
 	}
 
 	const std::string characterChanges = getCharacterChangesString(mWorldData.getStage()->mCombatManager, mData.msvPreTickCharacters.top());

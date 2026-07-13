@@ -133,19 +133,19 @@ struct MiniGameEnemyMoveCharacter : public MiniGameState
 private:
     void decideTileToMoveTo();
 
-    bool attemptAggressiveMeleeMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
+    void aggressiveMeleeMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
 
-    bool attemptAggressiveRangedMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
+    void aggressiveRangedMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
 
-    bool attemptDefensiveMeleeMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
+    void defensiveMeleeMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
 
-    bool attemptDefensiveRangedMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
+    void defensiveRangedMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
 
-    bool attemptScurry(std::vector <Tile*>& vpAllPossibleMoveTiles);
+    void dodgeMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
 
-    bool attemptPactPactics(std::vector <Tile*>& vpAllPossibleMoveTiles);
+    void pactPacticsMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
 
-    bool attemptSupportive(std::vector <Tile*>& vpAllPossibleMoveTiles);
+    void supportiveMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
 };
 
 struct MiniGameEnemyTakeAction : public MiniGameState
@@ -159,27 +159,21 @@ struct MiniGameEnemyTakeAction : public MiniGameState
 private:
     void planAction();
 
+    void planAggressiveAction();
+
+    void planDefensiveAction();
+
+    void planSupportiveAction();
+
     bool shouldAttack();
 
     bool shouldDefend();
 
     bool shouldHeal();
 
+    void performAction();
+
     void performAttack();
-
-    bool performAggressiveMeleeMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
-
-    bool performAggressiveRangedMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
-
-    bool performDefensiveMeleeMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
-
-    bool performDefensiveRangedMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
-
-    bool performScurry(std::vector <Tile*>& vpAllPossibleMoveTiles);
-
-    bool performPactPactics(std::vector <Tile*>& vpAllPossibleMoveTiles);
-
-    bool performSupportive(std::vector <Tile*>& vpAllPossibleMoveTiles);
 };
 
 struct MiniGameCharacterStunned : public MiniGameState

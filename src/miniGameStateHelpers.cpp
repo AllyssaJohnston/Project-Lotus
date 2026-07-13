@@ -26,19 +26,18 @@ void MiniGameStateData::setCharacter(CombatCharacter* pCharacter, const int inde
 
 void MiniGameStateData::reset()
 {
-	mpCharacter = nullptr;
-	mCharacterIndex = -1;
-	mpTileToMoveTo = nullptr;
+	mpCharacter				= nullptr;
+	mCharacterIndex			= -1;
+	mpTileToMoveTo			= nullptr;
 	mvpTilesToAttack.clear();
-	mpCurAttack = nullptr;
-	mCurAttackDirection = EDirection_INVALID;
-	mGoingToAttack = false;
-	mNextMiniGameState = EMiniGameState_INVALID;
-	mPostBufferGameState = EMiniGameState_INVALID;
+	mpCurAttack				= nullptr;
+	mCurAttackDirection		= EDirection_INVALID;
+	mActionPlan				= EMiniGameStateAction_INVALID;
+	mNextMiniGameState		= EMiniGameState_INVALID;
+	mPostBufferGameState	= EMiniGameState_INVALID;
 
-	mTicks = 0;
-
-	mTickYet = false;
+	mTicks					= 0;
+	mTickYet				= false;
 }
 
 
@@ -434,7 +433,22 @@ std::string getCharacterChangesString(const CombatManager& combatManager, const 
 	return line;
 }
 
-
+std::string getActionBehaviorString(const EAttackBehavior attackBehavior)
+{
+	switch (attackBehavior)
+	{
+	case EAttackBehavior_AGGRESSIVE_MELEE:	return "aggressive melee";
+	case EAttackBehavior_AGGRESSIVE_RANGED: return "aggressive ranged";
+	case EAttackBehavior_DEFENSIVE_MELEE:	return "defensive melee";
+	case EAttackBehavior_DEFENSIVE_RANGED:	return "defensive ranged";
+	case EAttackBehavior_DODGE:				return "dodge";
+	case EAttackBehavior_PACT_TACTICS:		return "pact tactics";
+	case EAttackBehavior_SUPPORTIVE:		return "supportive";
+	case EAttackBehavior_INVALID:
+	default:
+		return "unknown";
+	}
+}
 
 void setUpForBufferState(CombatManager& combatManager, MiniGameStateData& data)
 {
@@ -449,9 +463,8 @@ void setUpForBufferState(CombatManager& combatManager, MiniGameStateData& data)
 		combatManager.endRound();
 	}
 
-	data.mPostBufferGameState = getPostBufferState(*pNextCharacter);
-	data.mNextMiniGameState = EMiniGameState_BUFFER;
-	data.mGoingToAttack = false;
+	data.mPostBufferGameState	= getPostBufferState(*pNextCharacter);
+	data.mNextMiniGameState		= EMiniGameState_BUFFER;
 	data.mvpTilesToAttack.clear();
 	data.mTicks = 0;
 }

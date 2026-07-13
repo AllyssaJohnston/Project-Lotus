@@ -18,7 +18,7 @@ public:
     Tile* mpTileToMoveTo    = nullptr;
     Tile* mpTileLastMovedTo = nullptr;
 
-    bool                        mGoingToAttack      = false;
+    EMiniGameStateAction        mActionPlan         = EMiniGameStateAction_INVALID;
     std::vector <Tile*>         mvpTilesToAttack;
     Attack*                     mpCurAttack         = nullptr;
     ECombatAttackCategoryType   mAttackCategory     = ECombatAttackCategoryType_INVALID;
@@ -27,9 +27,6 @@ public:
     ECombatCharacterType mTargetCharacterType = ECombatCharacterType_INVALID;
     CombatCharacter* mpTargetCharacter = nullptr;
 
-    bool         mAttacked   = false;
-    bool         mDefended   = false;
-    bool         mHealed     = false;
     std::string  mDebugLine  = " ";
 
     EMiniGameState mNextMiniGameState      = EMiniGameState_INVALID;
@@ -82,6 +79,8 @@ std::vector <Tile*> returnTilesWithoutCharacters(const CombatManager& pCombatMan
 
 
 std::string getCharacterChangesString(const CombatManager& combatManager, const std::vector<CombatCharacter>& vpreTickCharacters);
+
+std::string getActionBehaviorString(const EAttackBehavior attackBehavior);
 
 
 void setUpForBufferState(CombatManager& combatManager, MiniGameStateData& data);
