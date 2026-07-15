@@ -414,9 +414,9 @@ void createMiniGameCharacterStatsMenu(MenuManager& menuManager, const ScreenObje
 			const int stunIconWidth = 20;
 			const int stunIconHeight = 35;
 			UIBlock* pCurCharacterStunsBlock = new UIBlock(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, true, 1, Edges(), 0, clear, "character stun block");
-			pMiniGameMenuPage->addBox(new ImageBox(MiniGameCharacterImageBoxPreset(count, true, EUIBoxType_STUN, 0), UIPositionInfo(0, EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, stunIconWidth, stunIconHeight, Edges(0, 0, 0, 2)), "UIElements/swordUI.bmp"), pCurCharacterStunsBlock);
-			pMiniGameMenuPage->addBox(new ImageBox(MiniGameCharacterImageBoxPreset(count, true, EUIBoxType_STUN, 1), UIPositionInfo(0, EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, stunIconWidth, stunIconHeight, Edges(0, 0, 0, 2)), "UIElements/swordUI.bmp"), pCurCharacterStunsBlock);
-			pMiniGameMenuPage->addBox(new ImageBox(MiniGameCharacterImageBoxPreset(count, true, EUIBoxType_STUN, 2), UIPositionInfo(0, EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, stunIconWidth, stunIconHeight, Edges(0, 0, 0, 2)), "UIElements/swordUI.bmp"), pCurCharacterStunsBlock);
+			pMiniGameMenuPage->addBox(new ImageBox(MiniGameCharacterImageBoxPreset(count, true, EUIBoxType_STUN, 0), UIPositionInfo(0, EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, stunIconWidth, stunIconHeight, Edges(0, 0, 0, 2)), "UIElements/LightningBoltPink.bmp"), pCurCharacterStunsBlock);
+			pMiniGameMenuPage->addBox(new ImageBox(MiniGameCharacterImageBoxPreset(count, true, EUIBoxType_STUN, 1), UIPositionInfo(0, EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, stunIconWidth, stunIconHeight, Edges(0, 0, 0, 2)), "UIElements/LightningBoltPink.bmp"), pCurCharacterStunsBlock);
+			pMiniGameMenuPage->addBox(new ImageBox(MiniGameCharacterImageBoxPreset(count, true, EUIBoxType_STUN, 2), UIPositionInfo(0, EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, stunIconWidth, stunIconHeight, Edges(0, 0, 0, 2)), "UIElements/LightningBoltPink.bmp"), pCurCharacterStunsBlock);
 			pCurCharacterPortraitBlock->mvpSubElems.push_back(pCurCharacterStunsBlock);
 			pCharacterStatsLine->mvpSubElems.push_back(pCurCharacterPortraitBlock);
 

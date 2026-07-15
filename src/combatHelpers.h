@@ -115,7 +115,6 @@ enum EAttackBehavior
     EAttackBehavior_AGGRESSIVE_RANGED,
     EAttackBehavior_DEFENSIVE_MELEE,
     EAttackBehavior_DEFENSIVE_RANGED,
-    EAttackBehavior_DODGE,
     EAttackBehavior_PACT_TACTICS,
     EAttackBehavior_SUPPORTIVE,
     EAttackBehavior_MAX
@@ -133,3 +132,5 @@ bool characterTypeFit(const ECombatCharacterType targetType, const ECombatAttack
 std::string returnDescriptionOfGridPattern(const ECombatActionGridPattern moveAttackType, const int num, const int out);
 
 std::string returnDescriptionCharacterAttack(const ECombatNumTilesToAttack numTiles, const ECombatCharacterType targetType);
+
+std::string getActionBehaviorString(const EAttackBehavior attackBehavior);

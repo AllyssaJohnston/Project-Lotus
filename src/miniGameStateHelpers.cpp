@@ -61,48 +61,11 @@ Tile* getMostAggressiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, c
 	// then priortize distance
 	int maxNumberOfCharactersCanAttack = 0;
 	float minDistanceFromPlayer = melee ? FLT_MAX : 0;
-	Tile* pBestTileToMoveTo = nullptr;
-	for (Tile* pMoveTile : vpAllPossibleMoveTiles)
-	{
-		std::vector<Tile*> vpPlayerTiles = returnTilesFromAttacksWithPlayersOnThem(combatManager, grid, pMoveTile, curEnemy.mCombatMovementManager.getAttacks(), EDirection_ALL);
-		int curNumCharactersCanAttack = (int)vpPlayerTiles.size();
-		for (Tile* pPlayerTile : vpPlayerTiles)
-		{
-			const float curDistance = getDistanceBetweenTiles(*pMoveTile, *pPlayerTile);
-			if (curNumCharactersCanAttack > maxNumberOfCharactersCanAttack)
-			{
-				// can attack more things
-				pBestTileToMoveTo = pMoveTile;
-				maxNumberOfCharactersCanAttack = curNumCharactersCanAttack;
-				minDistanceFromPlayer = curDistance;
-			}
-			else if ((melee && curDistance < minDistanceFromPlayer) || (!melee && curDistance > minDistanceFromPlayer))
-			{
-				// better distance to move
-				pBestTileToMoveTo = pMoveTile;
-				minDistanceFromPlayer = curDistance;
-			}
-		}
-	}
+	Tile* pBestTileToMoveTo = getMostDamageTile(vpAllPossibleMoveTiles, combatManager, grid, curEnemy, melee);
+
 	if (pBestTileToMoveTo == nullptr)
 	{
-		// No tiles enemy can attack from
-		// move closer to a player
-		float minDistanceFromPlayer = melee ? FLT_MAX : 0;
-		Tile* pCurTileToMoveTo = curEnemy.mCombatMovementManager.getCurTile();
-		for (CombatCharacter* pCurCharacter : combatManager.getCurAlivePlayers())
-		{
-			for (Tile* pCurTile : vpAllPossibleMoveTiles)
-			{
-				const float distance = getDistanceBetweenTiles(*pCurTile, *pCurCharacter->mCombatMovementManager.getCurTile());
-				if ((melee && distance < minDistanceFromPlayer) || (!melee && distance > minDistanceFromPlayer))
-				{
-					minDistanceFromPlayer = distance;
-					pCurTileToMoveTo = pCurTile;
-				}
-			}
-		}
-		pBestTileToMoveTo = pCurTileToMoveTo;
+		pBestTileToMoveTo = melee ? moveCloserToPlayer(vpAllPossibleMoveTiles, combatManager, curEnemy) : moveAwayToPlayer(vpAllPossibleMoveTiles, combatManager, curEnemy);
 	}
 	
 	return pBestTileToMoveTo;
@@ -144,6 +107,231 @@ Tile* getMostDefensiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, co
 	}
 	return pBestTileToMoveTo;
 }
+
+Tile* getPactTacticsTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const CombatManager& combatManager, const Grid& grid, const CombatCharacter& curEnemy)
+{
+	const float idealRangeFromPlayer = 2.0f;
+	const float idealRangeFromPack = 4.0f;
+
+	// attempt to encircle the players
+	// best best player to encircle
+	float minDistanceFromPlayer = FLT_MAX;
+	Tile* pCurTileToMoveTo = curEnemy.mCombatMovementManager.getCurTile();
+	CombatCharacter* pPlayerTarget = nullptr;
+	for (CombatCharacter* pPlayer : combatManager.getCurAlivePlayers())
+	{
+		const float distance = getDistanceBetweenTiles(*curEnemy.mCombatMovementManager.getCurTile(), *pPlayer->mCombatMovementManager.getCurTile());
+		if (withinRange(distance, idealRangeFromPlayer, .5f))
+		{
+			pPlayerTarget = pPlayer;
+			break;
+		}
+		else if (distance < minDistanceFromPlayer)
+		{
+			pPlayerTarget = pPlayer;
+			minDistanceFromPlayer = distance;
+		}
+		else if (pPlayerTarget == nullptr)
+		{
+			pPlayerTarget = pPlayer;
+		}
+	}
+
+	// get tiles circling the player
+	minDistanceFromPlayer = FLT_MAX;
+	std::vector<Tile*> vpCircleTiles;
+	for (Tile* pCurTile : vpAllPossibleMoveTiles)
+	{
+		const float distance = getDistanceBetweenTiles(*pCurTile, *pPlayerTarget->mCombatMovementManager.getCurTile());
+		if (withinRange(distance, idealRangeFromPlayer, .5f))
+		{
+			vpCircleTiles.push_back(pCurTile);
+		}
+		else if (distance <= minDistanceFromPlayer)
+		{
+			minDistanceFromPlayer = distance;
+			pCurTileToMoveTo = pCurTile;
+		}
+	}
+
+	// if no tiles circle the player, just move closer to a player
+	if ((int)vpCircleTiles.size() == 0 || pPlayerTarget == nullptr)
+	{
+		return pCurTileToMoveTo;
+	}
+
+	// find enemies encirling the target player
+	float maxDistanceFromEnemy = 0;
+	CombatCharacter* pFurthestEnemy = nullptr;
+	std::vector<CombatCharacter*> vpPackEnemies;
+	for (CombatCharacter* pEnemy : combatManager.getCurAliveEnemies())
+	{
+		if (pEnemy == &curEnemy)
+		{
+			continue;
+		}
+		const float distanceFromPlayer = getDistanceBetweenTiles(*pEnemy->mCombatMovementManager.getCurTile(), *pPlayerTarget->mCombatMovementManager.getCurTile());
+		if (withinRange(distanceFromPlayer, idealRangeFromPack, .5f))
+		{
+			vpPackEnemies.push_back(pEnemy);
+		}
+		else if (distanceFromPlayer > maxDistanceFromEnemy)
+		{
+			maxDistanceFromEnemy = distanceFromPlayer;
+			pFurthestEnemy = pEnemy;
+		}
+		else if (pFurthestEnemy == nullptr)
+		{
+			pFurthestEnemy = pEnemy;
+		}
+	}
+
+	// if no enemies are encircling the target player, just move closer to the player
+	if ((int)vpPackEnemies.size() == 0)
+	{
+		return pCurTileToMoveTo;
+	}
+	if (pFurthestEnemy == nullptr)
+	{
+		// failed to find any suitable tile
+		return curEnemy.mCombatMovementManager.getCurTile();
+	}
+
+	// try to find a tile in range of all pack enemies,
+	// else move closer to a pack enemy
+	float minDistanceFromFurthestEnemy = FLT_MAX;
+	for (Tile* pTile : vpCircleTiles)
+	{
+		bool validTile = true;
+		for (CombatCharacter* pEnemy : vpPackEnemies)
+		{
+			const float distanceFromEnemy = getDistanceBetweenTiles(*pTile, *pEnemy->mCombatMovementManager.getCurTile());
+			if (!withinRange(distanceFromEnemy, idealRangeFromPack, .5f))
+			{
+				validTile = false;
+			}
+		}
+		if (validTile)
+		{
+			return pCurTileToMoveTo;
+		}
+		const float distanceFromFurthestEnemy = getDistanceBetweenTiles(*pTile, *pFurthestEnemy->mCombatMovementManager.getCurTile());
+		if (distanceFromFurthestEnemy < minDistanceFromFurthestEnemy)
+		{
+			minDistanceFromFurthestEnemy = distanceFromFurthestEnemy;
+			pCurTileToMoveTo = pTile;
+		}
+	}
+
+	return pCurTileToMoveTo;
+}
+
+Tile* getMostSupportiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const CombatManager& combatManager, const Grid& grid, CombatCharacter& curEnemy)
+{
+	// find a tile to use a supportive action from
+	// move close away from players
+	int maxNumberOfCharactersCanAttack = 0;
+	float minDistanceFromPlayer = FLT_MAX;
+	Tile* pBestTileToMoveTo = nullptr;
+	for (Tile* pMoveTile : vpAllPossibleMoveTiles)
+	{
+		std::vector<Tile*> vpAttackTargetTiles = returnTilesFromSupportiveAttack(combatManager, grid, pMoveTile, curEnemy.mCombatMovementManager.getAttacks(), EDirection_ALL);
+		int curNumCharactersCanAttack = (int)vpAttackTargetTiles.size();
+		for (Tile* pPlayerTile : vpAttackTargetTiles)
+		{
+			const float curDistance = getDistanceBetweenTiles(*pMoveTile, *pPlayerTile);
+			if (curNumCharactersCanAttack > maxNumberOfCharactersCanAttack)
+			{
+				// can attack more things
+				pBestTileToMoveTo = pMoveTile;
+				maxNumberOfCharactersCanAttack = curNumCharactersCanAttack;
+				minDistanceFromPlayer = curDistance;
+			}
+			else if ((curDistance > minDistanceFromPlayer))
+			{
+				// melee and closer to a player or not melee and move away from a player
+				pBestTileToMoveTo = pMoveTile;
+				minDistanceFromPlayer = curDistance;
+			}
+		}
+	}
+	return pBestTileToMoveTo;
+}
+
+
+
+Tile* getMostDamageTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const CombatManager& combatManager, const Grid& grid, CombatCharacter& curEnemy, const bool melee)
+{
+	int maxNumberOfCharactersCanAttack = 0;
+	float minDistanceFromPlayer = melee ? FLT_MAX : 0;
+	Tile* pBestTileToMoveTo = nullptr;
+	for (Tile* pMoveTile : vpAllPossibleMoveTiles)
+	{
+		std::vector<Tile*> vpPlayerTiles = returnTilesFromAttacksWithPlayersOnThem(combatManager, grid, pMoveTile, curEnemy.mCombatMovementManager.getAttacks(), EDirection_ALL);
+		int curNumCharactersCanAttack = (int)vpPlayerTiles.size();
+		for (Tile* pPlayerTile : vpPlayerTiles)
+		{
+			const float curDistance = getDistanceBetweenTiles(*pMoveTile, *pPlayerTile);
+			if (curNumCharactersCanAttack > maxNumberOfCharactersCanAttack)
+			{
+				// can attack more things
+				pBestTileToMoveTo = pMoveTile;
+				maxNumberOfCharactersCanAttack = curNumCharactersCanAttack;
+				minDistanceFromPlayer = curDistance;
+			}
+			else if ((melee && curDistance < minDistanceFromPlayer) || (!melee && curDistance > minDistanceFromPlayer))
+			{
+				// melee and closer to a player or not melee and move away from a player
+				pBestTileToMoveTo = pMoveTile;
+				minDistanceFromPlayer = curDistance;
+			}
+		}
+	}
+	return pBestTileToMoveTo;
+}
+
+Tile* moveCloserToPlayer(const std::vector <Tile*>& vpAllPossibleMoveTiles, const CombatManager& combatManager, const CombatCharacter& curEnemy)
+{
+	// No tiles enemy can attack from
+	// move closer to a player
+	float minDistanceFromPlayer = FLT_MAX;
+	Tile* pCurTileToMoveTo = curEnemy.mCombatMovementManager.getCurTile();
+	for (CombatCharacter* pCurCharacter : combatManager.getCurAlivePlayers())
+	{
+		for (Tile* pCurTile : vpAllPossibleMoveTiles)
+		{
+			const float distance = getDistanceBetweenTiles(*pCurTile, *pCurCharacter->mCombatMovementManager.getCurTile());
+			if (distance < minDistanceFromPlayer)
+			{
+				minDistanceFromPlayer = distance;
+				pCurTileToMoveTo = pCurTile;
+			}
+		}
+	}
+	return pCurTileToMoveTo;
+}
+
+Tile* moveAwayToPlayer(const std::vector <Tile*>& vpAllPossibleMoveTiles, const CombatManager& combatManager, const CombatCharacter& curEnemy)
+{
+	// No tiles enemy can attack from
+	// move away to a player
+	float minDistanceFromPlayer = 0;
+	Tile* pCurTileToMoveTo = curEnemy.mCombatMovementManager.getCurTile();
+	for (CombatCharacter* pCurCharacter : combatManager.getCurAlivePlayers())
+	{
+		for (Tile* pCurTile : vpAllPossibleMoveTiles)
+		{
+			const float distance = getDistanceBetweenTiles(*pCurTile, *pCurCharacter->mCombatMovementManager.getCurTile());
+			if (distance > minDistanceFromPlayer)
+			{
+				minDistanceFromPlayer = distance;
+				pCurTileToMoveTo = pCurTile;
+			}
+		}
+	}
+	return pCurTileToMoveTo;
+}
+
 
 
 std::vector <Tile*> returnTilesFromAttackWithPlayersOnThem(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const Attack& curAttack, EDirection direction)
@@ -189,7 +377,6 @@ std::vector <Tile*> returnTilesFromAttackWithPlayersOnThem(const CombatManager& 
 std::vector <Tile*> returnTilesFromAttacksWithPlayersOnThem(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const std::vector<Attack>& attacks, const EDirection direction)
 {
 	std::vector <Tile*> pTilesWithPlayers;
-
 	for (const Attack& curAttack : attacks)
 	{
 		if (!curAttack.canUse())
@@ -206,6 +393,69 @@ std::vector <Tile*> returnTilesFromAttacksWithPlayersOnThem(const CombatManager&
 	}
 	return pTilesWithPlayers;
 }
+
+std::vector<Tile*> returnTilesFromSupportiveAttack(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const Attack& curAttack, const EDirection direction)
+{
+	std::vector <Tile*> vpTilesWithPlayers;
+	if (!curAttack.canUse())
+	{
+		return vpTilesWithPlayers;
+	}
+
+	if (curAttack.mType == ECombatActionGridPattern_WHOLE_GRID)
+	{
+		// just return the tiles with the correct character type
+		for (const CombatCharacter* pCurCharacterToTest : combatManager.getCurAliveCharacters())
+		{
+			if (pCurCharacterToTest->mType == curAttack.mAttackTargetType)
+			{
+				vpTilesWithPlayers.push_back(pCurCharacterToTest->mCombatMovementManager.getCurTile());
+			}
+		}
+	}
+	else
+	{
+		for (const TileCoords& curTileCoord : returnTileCoords(*pReferenceTile, curAttack.mType, curAttack.mNum, curAttack.mOut, direction))
+		{
+			Tile* pCurAttackTile = grid.findTile(curTileCoord);
+			if (pCurAttackTile == nullptr)
+			{
+				continue;
+			}
+			for (CombatCharacter* pCurCharacterToTest : combatManager.getCurAliveCharacters())
+			{
+				if (pCurCharacterToTest->mType == curAttack.mAttackTargetType && pCurCharacterToTest->mCombatMovementManager.getCurTile() == pCurAttackTile)
+				{
+					vpTilesWithPlayers.push_back(pCurAttackTile);
+				}
+			}
+			pCurAttackTile = nullptr;
+		}
+	}
+	return vpTilesWithPlayers;
+}
+
+std::vector<Tile*> returnTilesFromSupportiveAttack(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const std::vector<Attack>& attacks, const EDirection direction)
+{
+	std::vector <Tile*> pAttackTiles;
+	for (const Attack& curAttack : attacks)
+	{
+		if (!curAttack.canUse())
+		{
+			continue;
+		}
+		for (Tile* pCurTile : returnTilesFromSupportiveAttack(combatManager, grid, pReferenceTile, curAttack, direction))
+		{
+			if (std::find(pAttackTiles.begin(), pAttackTiles.end(), pCurTile) == pAttackTiles.end())
+			{
+				pAttackTiles.push_back(pCurTile);
+			}
+		}
+	}
+	return pAttackTiles;
+}
+
+
 
 Tile* returnTileFromAttackWithLowestHealthPlayer(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const Attack& curAttack, const EDirection direction)
 {
@@ -433,22 +683,6 @@ std::string getCharacterChangesString(const CombatManager& combatManager, const 
 	return line;
 }
 
-std::string getActionBehaviorString(const EAttackBehavior attackBehavior)
-{
-	switch (attackBehavior)
-	{
-	case EAttackBehavior_AGGRESSIVE_MELEE:	return "aggressive melee";
-	case EAttackBehavior_AGGRESSIVE_RANGED: return "aggressive ranged";
-	case EAttackBehavior_DEFENSIVE_MELEE:	return "defensive melee";
-	case EAttackBehavior_DEFENSIVE_RANGED:	return "defensive ranged";
-	case EAttackBehavior_DODGE:				return "dodge";
-	case EAttackBehavior_PACT_TACTICS:		return "pact tactics";
-	case EAttackBehavior_SUPPORTIVE:		return "supportive";
-	case EAttackBehavior_INVALID:
-	default:
-		return "unknown";
-	}
-}
 
 void setUpForBufferState(CombatManager& combatManager, MiniGameStateData& data)
 {

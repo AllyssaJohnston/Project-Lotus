@@ -61,3 +61,19 @@ std::string returnDescriptionCharacterAttack(const ECombatNumTilesToAttack numTi
 	}
 	return "";
 }
+
+std::string getActionBehaviorString(const EAttackBehavior attackBehavior)
+{
+	switch (attackBehavior)
+	{
+	case EAttackBehavior_AGGRESSIVE_MELEE:	return "aggressive melee";
+	case EAttackBehavior_AGGRESSIVE_RANGED: return "aggressive ranged";
+	case EAttackBehavior_DEFENSIVE_MELEE:	return "defensive melee";
+	case EAttackBehavior_DEFENSIVE_RANGED:	return "defensive ranged";
+	case EAttackBehavior_PACT_TACTICS:		return "pact tactics";
+	case EAttackBehavior_SUPPORTIVE:		return "supportive";
+	case EAttackBehavior_INVALID:
+	default:
+		return "unknown";
+	}
+}

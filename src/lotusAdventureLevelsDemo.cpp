@@ -488,7 +488,7 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pCombatManager	= &pMGCurStage->mCombatManager;
 		pGrid			= &pMGCurStage->mGrid;
 
-		pGrid->createGrid(12, 12);
+		pGrid->createGrid(10, 10);
 		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 1), mgLotusPreset));
 		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 6), mgRatPreset));
 		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(4, 1), mgFastRatPreset));
@@ -498,7 +498,7 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pGrid->findTile(3, 6)->setType(mgImpassiblePreset);
 
 		// STAGE 3
-		mgStageNumber = 3; // todo change back
+		mgStageNumber = 3;
 		pMGCurLevel->mvpStages.push_back(new MiniGameStage(mgStageNumber, LevelData(mgWorldNumber, mgLevelNumber, mgStageNumber), LevelData(curWorldNumber, curLevelNumber, false)));
 		pMGCurStage		= pMGCurLevel->mvpStages[mgStageNumber];
 		pCombatManager	= &pMGCurStage->mCombatManager;
@@ -509,10 +509,10 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(0, 6), mgFastRatPreset));
 		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(4, 5), mgRatPreset));
 
-		pCombatManager->addCharacter(15, new CombatCharacter(*pGrid->findTile(1, 1), mgFastRatPreset));
+		pCombatManager->addCharacter(10, new CombatCharacter(*pGrid->findTile(1, 1), mgFastRatPreset));
 		
-		pCombatManager->addCharacter(27, new CombatCharacter(*pGrid->findTile(6, 1), mgRatPreset));
-		pCombatManager->addCharacter(27, new CombatCharacter(*pGrid->findTile(1, 5), mgRatPreset));
+		pCombatManager->addCharacter(17, new CombatCharacter(*pGrid->findTile(6, 1), mgRatPreset));
+		pCombatManager->addCharacter(17, new CombatCharacter(*pGrid->findTile(1, 5), mgRatPreset));
 
 		pGrid->findTile(1, 4)->setType(mgImpassiblePreset);
 		pGrid->findTile(3, 2)->setType(mgImpassiblePreset);

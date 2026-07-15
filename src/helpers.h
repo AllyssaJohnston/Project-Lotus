@@ -225,6 +225,7 @@ void addToListIfUnique(std::vector<T*>& list, T* elementToAdd)
 
 std::string floatDecimalToString(float num);
 
+bool withinRange(float a, float b, float range);
 
 struct TimeInfo 
 {

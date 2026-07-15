@@ -115,7 +115,7 @@ RatCombatPreset::RatCombatPreset() : CombatCharacterPreset()
     attack3.mvGenericSpecialEffects.push_back(SpecialEffectAttackMultiplier(1.25, 3, ECombatCharacterType_ENEMY));
     mvAttacks.push_back(attack3);
 
-    mvAttackBehaviors = { EAttackBehavior_AGGRESSIVE_MELEE };
+    mvAttackBehaviors = { EAttackBehavior_AGGRESSIVE_MELEE, EAttackBehavior_AGGRESSIVE_MELEE, EAttackBehavior_SUPPORTIVE };
 
     setMove(ECombatActionGridPattern_CROSS, 2, 0);
 
@@ -144,7 +144,7 @@ BouncyRatCombatPreset::BouncyRatCombatPreset() : CombatCharacterPreset()
     attack2.mNumTilesToAttack = ECombatNumTilesToAttack_DIRECTION;
     mvAttacks.push_back(attack2);
 
-    mvAttackBehaviors = { EAttackBehavior_AGGRESSIVE_MELEE };
+    mvAttackBehaviors = { EAttackBehavior_PACT_TACTICS };
 
     setMove(ECombatActionGridPattern_CROSS, 3, 0);
 
@@ -175,7 +175,7 @@ FrogCombatPreset::FrogCombatPreset() : CombatCharacterPreset()
     attack2.mNumTilesToAttack = ECombatNumTilesToAttack_ALL;
     mvAttacks.push_back(attack2);
 
-    mvAttackBehaviors = { EAttackBehavior_AGGRESSIVE_MELEE };
+    mvAttackBehaviors = { EAttackBehavior_AGGRESSIVE_RANGED };
 
     setMove(ECombatActionGridPattern_CROSS, 3, 1);
 
@@ -209,7 +209,7 @@ BouncyFrogCombatPreset::BouncyFrogCombatPreset() : CombatCharacterPreset()
     attack2.mvCharacterTileSpecialEffects.push_back(SpecialEffect(SpecialEffectStun(1)));
     mvAttacks.push_back(attack2);
 
-    mvAttackBehaviors = { EAttackBehavior_AGGRESSIVE_MELEE };
+    mvAttackBehaviors = { EAttackBehavior_DEFENSIVE_MELEE };
 
     setMove(ECombatActionGridPattern_CROSS, 2, 1);
 
@@ -240,7 +240,7 @@ HidingRatCombatPreset::HidingRatCombatPreset() : CombatCharacterPreset()
     attack2.mvCharacterTileSpecialEffects.push_back(SpecialEffect(SpecialEffectPoison(2, 2)));
     mvAttacks.push_back(attack2);
 
-    mvAttackBehaviors = { EAttackBehavior_AGGRESSIVE_MELEE };
+    mvAttackBehaviors = { EAttackBehavior_AGGRESSIVE_MELEE, EAttackBehavior_PACT_TACTICS };
 
     setMove(ECombatActionGridPattern_SQUARE, 1, 0);
 
@@ -278,7 +278,8 @@ FastRatCombatPreset::FastRatCombatPreset() : CombatCharacterPreset()
     attack3.mvCharacterTileSpecialEffects.push_back(SpecialEffectRevive(ECombatCharacterType_ENEMY));
     mvAttacks.push_back(attack3);
 
-    mvAttackBehaviors = { EAttackBehavior_AGGRESSIVE_MELEE };
+    mvAttackBehaviors = { EAttackBehavior_SUPPORTIVE };
+    //mvAttackBehaviors = { EAttackBehavior_DEFENSIVE_RANGED, EAttackBehavior_SUPPORTIVE };
 
     setMove(ECombatActionGridPattern_SQUARE, 2, 0);
 

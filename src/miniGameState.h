@@ -141,8 +141,6 @@ private:
 
     void defensiveRangedMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
 
-    void dodgeMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
-
     void pactPacticsMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
 
     void supportiveMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
@@ -166,6 +164,8 @@ private:
     void planSupportiveAction();
 
     bool shouldAttack();
+
+    bool shouldSupport();
 
     bool shouldDefend();
 

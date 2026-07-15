@@ -215,7 +215,12 @@ bool MenuDataController::shouldShowUIBox(const UIBoxData& data)
 	case EUIBoxType_MINI_GAME_BOX:
 	case EUIBoxType_MINI_GAME_DIRECTION_BOX:
 		return std::find(vMiniGameStateWhenToShowList.begin(), vMiniGameStateWhenToShowList.end(), mMiniGameStateManagerData.mCurStateEnum) != vMiniGameStateWhenToShowList.end();
-	case EUIBoxType_STUN: return (pCombatCharacter->getStuns() > data.mSetNumber);
+	case EUIBoxType_STUN: 
+		if (data.mCombatCharacterIndex != -1 && !combatManager.getFromAllCharacters(data.mCombatCharacterIndex)->isAlive() || data.mCombatCharacterIndex != -1 && !combatManager.getFromAllCharacters(data.mCombatCharacterIndex)->isStarted())
+		{
+			return false; // supposed to show for a specific character who is not in play
+		}
+		return (combatManager.getFromAllCharacters(data.mCombatCharacterIndex)->getStuns() > data.mSetNumber);
 	default:
 		break;
 	}

@@ -292,14 +292,21 @@ void MiniGameEnemyMoveCharacter::decideTileToMoveTo()
 	// get all tiles that enemy can actually move to
 	std::vector <Tile*> vpAllPossibleMoveTiles = getPlayableTiles(curEnemy, grid, combatManager);
 
-	// attempt the current enemy behavior. If that doesn't work, try the next enemy behavior
 	switch (curEnemy.mCombatMovementManager.getCurAttackBehavior())
 	{
 	case EAttackBehavior_AGGRESSIVE_MELEE:	aggressiveMeleeMove(vpAllPossibleMoveTiles);	break;
 	case EAttackBehavior_AGGRESSIVE_RANGED:	aggressiveRangedMove(vpAllPossibleMoveTiles);	break;
 	case EAttackBehavior_DEFENSIVE_MELEE:	defensiveMeleeMove(vpAllPossibleMoveTiles);		break;
 	case EAttackBehavior_DEFENSIVE_RANGED:	defensiveRangedMove(vpAllPossibleMoveTiles);	break;
-	default:	SDL_assert(false);
+	case EAttackBehavior_SUPPORTIVE:		supportiveMove(vpAllPossibleMoveTiles);	break;
+	default:	
+		SDL_assert(false);
+		break;
+	}
+
+	if (mData.mpTileToMoveTo == nullptr)
+	{
+		SDL_assert(false);
 	}
 }
 
@@ -331,11 +338,19 @@ void MiniGameEnemyMoveCharacter::defensiveRangedMove(std::vector <Tile*>& vpAllP
 	mData.mpTileToMoveTo = getMostDefensiveTile(vpAllPossibleMoveTiles, combatManager, grid, *mData.getCharacter(), false);
 }
 
-void MiniGameEnemyMoveCharacter::dodgeMove(std::vector <Tile*>& vpAllPossibleMoveTiles) { ; }
+void MiniGameEnemyMoveCharacter::pactPacticsMove(std::vector <Tile*>& vpAllPossibleMoveTiles) 
+{ 
+	const Grid& grid = mWorldData.getStage()->mGrid;
+	const CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
+	mData.mpTileToMoveTo = getPactTacticsTile(vpAllPossibleMoveTiles, combatManager, grid, *mData.getCharacter());
+}
 
-void MiniGameEnemyMoveCharacter::pactPacticsMove(std::vector <Tile*>& vpAllPossibleMoveTiles) { ; }
-
-void MiniGameEnemyMoveCharacter::supportiveMove(std::vector <Tile*>& vpAllPossibleMoveTiles) { ; }
+void MiniGameEnemyMoveCharacter::supportiveMove(std::vector <Tile*>& vpAllPossibleMoveTiles) 
+{
+	const Grid& grid = mWorldData.getStage()->mGrid;
+	const CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
+	mData.mpTileToMoveTo = getMostSupportiveTile(vpAllPossibleMoveTiles, combatManager, grid, *mData.getCharacter());
+}
 
 void MiniGameEnemyMoveCharacter::postTick()
 {
@@ -375,17 +390,18 @@ void MiniGameEnemyTakeAction::planAction()
 		break;
 	case EAttackBehavior_DEFENSIVE_MELEE:
 	case EAttackBehavior_DEFENSIVE_RANGED:
-	case EAttackBehavior_DODGE:
 		planDefensiveAction();
 		break;
 	case EAttackBehavior_PACT_TACTICS:
 	case EAttackBehavior_SUPPORTIVE:
 		planSupportiveAction();
 		break;
+	default:
+		SDL_assert(false);
+		break;
 	}
 }
 
-// TODO separate attack from support
 bool MiniGameEnemyTakeAction::shouldAttack()
 {
 	const CombatManager& combatManager	= mWorldData.getStage()->mCombatManager;
@@ -462,6 +478,82 @@ bool MiniGameEnemyTakeAction::shouldAttack()
 	return true;
 }
 
+bool MiniGameEnemyTakeAction::shouldSupport()
+{
+	const CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
+	const Grid& grid = mWorldData.getStage()->mGrid;
+	Attack* pBestAttack = nullptr;
+	std::vector<Tile*> vpBestTilesToAttack;
+	EDirection attackDir = EDirection_NONE;
+	float maxDamageOutput = 0.0f;
+	// figure out if enemy can attack any characters
+	// choose the attack with the highest damage output
+	for (Attack& attack : mData.getCharacter()->mCombatMovementManager.getAttacks())
+	{
+		if (!attack.canUse())
+		{
+			continue;
+		}
+		Tile* pTile = nullptr;
+		std::vector <Tile*> vpTilesToAttackWithCharacters;
+		EDirection curBestDirection = EDirection_INVALID;
+
+		switch (attack.mNumTilesToAttack)
+		{
+		case ECombatNumTilesToAttack_ALL:
+			curBestDirection = EDirection_ALL;
+			vpTilesToAttackWithCharacters = returnTilesFromSupportiveAttack(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
+			break;
+		case ECombatNumTilesToAttack_DIRECTION:
+			for (int i = 0; i < 4; i++)
+			{
+				const std::vector <Tile*> vpCurDirectionalTilesToAttackWithCharacters = returnTilesFromSupportiveAttack(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, (EDirection)i);
+				if (vpCurDirectionalTilesToAttackWithCharacters.size() > vpTilesToAttackWithCharacters.size())
+				{
+					vpTilesToAttackWithCharacters = vpCurDirectionalTilesToAttackWithCharacters;
+					curBestDirection = (EDirection)i;
+				}
+			}
+			break;
+		case ECombatNumTilesToAttack_ONE:
+			curBestDirection = EDirection_ALL;
+			pTile = returnTileFromAttackWithLowestHealthPlayer(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
+			if (pTile != nullptr)
+			{
+				vpTilesToAttackWithCharacters = { pTile };
+			}
+			pTile = nullptr;
+			break;
+		default:
+			SDL_assert(false);
+		}
+
+		const float damageOutput = (int)vpTilesToAttackWithCharacters.size() * getDamageOutput(attack, mData.getCharacter()->getCurDamage());
+		if (damageOutput > maxDamageOutput && ((int)vpTilesToAttackWithCharacters.size() != 0) && !(attack.mCategory == ECombatAttackCategoryType_ATTACK && ((int)damageOutput) == 0))
+		{
+			maxDamageOutput = damageOutput;
+			vpBestTilesToAttack = vpTilesToAttackWithCharacters;
+			pBestAttack = &attack;
+			attackDir = curBestDirection;
+		}
+		vpTilesToAttackWithCharacters.clear();
+	}
+
+
+	if (vpBestTilesToAttack.size() == 0)
+	{
+		return false;
+	}
+
+	mData.mpCurAttack = pBestAttack;
+	mData.mvpTilesToAttack = vpBestTilesToAttack;
+	mData.mCurAttackDirection = attackDir;
+	pBestAttack = nullptr;
+	vpBestTilesToAttack.clear();
+	return true;
+}
+
+
 bool MiniGameEnemyTakeAction::shouldDefend()
 {
 	MiniGameStage* pStage = mWorldData.getStage();
@@ -495,6 +587,7 @@ bool MiniGameEnemyTakeAction::shouldDefend()
 
 // can only heal if heal amount is greater than zero
 bool MiniGameEnemyTakeAction::shouldHeal() { return mData.getCharacter()->getHealAmount() > 0 && mData.getCharacter()->returnIsLowHealth(); }
+
 
 void MiniGameEnemyTakeAction::planAggressiveAction()
 {
@@ -538,11 +631,27 @@ void MiniGameEnemyTakeAction::planDefensiveAction()
 
 void MiniGameEnemyTakeAction::planSupportiveAction()
 {
-	// should supportive
-	// should heal
-	// should defend
-	// should attack
-	// pass
+	if (shouldSupport())
+	{
+		// TODO, make support separate
+		mData.mActionPlan = EMiniGameStateAction_ATTACK;
+	}
+	else if (shouldHeal())
+	{
+		mData.mActionPlan = EMiniGameStateAction_HEAL;
+	}
+	else if (shouldDefend())
+	{
+		mData.mActionPlan = EMiniGameStateAction_DEFEND;
+	}
+	else if (shouldAttack())
+	{
+		mData.mActionPlan = EMiniGameStateAction_ATTACK;
+	}
+	else
+	{
+		mData.mActionPlan = EMiniGameStateAction_PASS;
+	}
 }
 
 void MiniGameEnemyTakeAction::performAction()

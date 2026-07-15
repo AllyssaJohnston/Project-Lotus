@@ -86,6 +86,8 @@ std::string floatDecimalToString(float num)
 	return std::to_string(numPercent / 100) + "." + std::to_string(numPercent % 100);
 }
 
+bool withinRange(float a, float b, float range) { return abs(a - b) <= range; }
+
 std::chrono::nanoseconds getTimerDuration(std::chrono::time_point<std::chrono::steady_clock> startTime, std::chrono::time_point<std::chrono::steady_clock>& curTime)
 {
 	curTime = std::chrono::high_resolution_clock::now();
