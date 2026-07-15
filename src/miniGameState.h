@@ -133,17 +133,17 @@ struct MiniGameEnemyMoveCharacter : public MiniGameState
 private:
     void decideTileToMoveTo();
 
-    void aggressiveMeleeMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
+    void aggressiveMeleeMove(const std::vector <Tile*>& vpAllPossibleMoveTiles);
 
-    void aggressiveRangedMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
+    void aggressiveRangedMove(const std::vector <Tile*>& vpAllPossibleMoveTiles);
 
-    void defensiveMeleeMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
+    void defensiveMeleeMove(const std::vector <Tile*>& vpAllPossibleMoveTiles);
 
-    void defensiveRangedMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
+    void defensiveRangedMove(const std::vector <Tile*>& vpAllPossibleMoveTiles);
 
-    void pactPacticsMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
+    void pactPacticsMove(const std::vector <Tile*>& vpAllPossibleMoveTiles);
 
-    void supportiveMove(std::vector <Tile*>& vpAllPossibleMoveTiles);
+    void supportiveMove(const std::vector <Tile*>& vpAllPossibleMoveTiles);
 };
 
 struct MiniGameEnemyTakeAction : public MiniGameState

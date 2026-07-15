@@ -265,7 +265,7 @@ FastRatCombatPreset::FastRatCombatPreset() : CombatCharacterPreset()
     mvAttacks.push_back(attack1);
 
     // Heal
-    Attack attack2 = Attack(ECombatActionGridPattern_WHOLE_GRID, ECombatCharacterType_ENEMY, ECombatAttackCategoryType_SUPPORT, 0.0f, 0.0f, 5, "Heal");
+    Attack attack2 = Attack(ECombatActionGridPattern_WHOLE_GRID, ECombatCharacterType_ENEMY, ECombatAttackCategoryType_SUPPORT, 0.0f, 0.0f, 5, "Heal friends");
     attack2.mNumTilesToAttack = ECombatNumTilesToAttack_ONE;
     attack2.mvCharacterTileSpecialEffects.push_back(SpecialEffect(SpecialEffectHeal(15, ECombatCharacterType_ENEMY)));
     mvAttacks.push_back(attack2);
