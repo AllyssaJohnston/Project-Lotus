@@ -624,7 +624,7 @@ void createMiniGameCharacterAttackPanel(MenuManager& menuManager, const ScreenOb
 
 // for attack/ move diagrams
 void createBlockDiagram(const Action& attack, const int characterIndex, const int attackNum, MenuPage* pPage, UIBlock* pBlock, const std::vector<EMiniGameState>& vWhenToShow, MenuManager& menuManager, const bool playerBlock)
-		{ createBlockDiagram(attack.mNum, attack.mOut, attack.mType, attack.mCategory, characterIndex, attackNum, pPage, pBlock, vWhenToShow, menuManager, playerBlock); }
+		{ createBlockDiagram(attack.mNum, attack.mOut, attack.mPatternType, attack.mCategory, characterIndex, attackNum, pPage, pBlock, vWhenToShow, menuManager, playerBlock); }
 void createBlockDiagram(int num, int out, const ECombatActionGridPattern type, ECombatActionCategoryType category, const int characterIndex, const int attackNum, MenuPage* pPage, UIBlock* pBlock, const std::vector<EMiniGameState>& vWhenToShow, MenuManager& menuManager, const bool playerBlock)
 {
 	const SDL_Color& clear = StyleManager::clear;

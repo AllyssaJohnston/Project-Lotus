@@ -341,7 +341,7 @@ std::vector <Tile*> returnTilesFromActionWithCharactersOnThem(const CombatManage
 		return vpTilesWithCharacters;
 	}
 
-	if (curAction.mType == ECombatActionGridPattern_WHOLE_GRID)
+	if (curAction.mPatternType == ECombatActionGridPattern_WHOLE_GRID)
 	{
 		// just return the tiles with correct character type
 		for (const CombatCharacter* pCurCharacterToTest : combatManager.getCurAliveCharacters())
@@ -354,7 +354,7 @@ std::vector <Tile*> returnTilesFromActionWithCharactersOnThem(const CombatManage
 	}
 	else
 	{
-		for (const TileCoords& curTileCoord : returnTileCoords(*pReferenceTile, curAction.mType, curAction.mNum, curAction.mOut, direction))
+		for (const TileCoords& curTileCoord : returnTileCoords(*pReferenceTile, curAction.mPatternType, curAction.mNum, curAction.mOut, direction))
 		{
 			Tile* pCurActionTile = grid.findTile(curTileCoord);
 			if (pCurActionTile == nullptr)
@@ -423,7 +423,7 @@ Tile* returnTileFromAttackWithLowestHealthPlayer(const CombatManager& combatMana
 	// get lowest health player in range of action tiles
 	std::vector<CombatCharacter*> vpPlayersByHealth = combatManager.getCurAlivePlayers();
 	std::sort(vpPlayersByHealth.begin(), vpPlayersByHealth.end(), SortCharacterByHealth());
-	if (curAction.mType == ECombatActionGridPattern_WHOLE_GRID)
+	if (curAction.mPatternType == ECombatActionGridPattern_WHOLE_GRID)
 	{
 		return (vpPlayersByHealth.size() > 0) ? vpPlayersByHealth[0]->mCombatMovementManager.getCurTile() : nullptr;
 	}
@@ -443,11 +443,11 @@ Tile* returnTileFromAttackWithLowestHealthPlayer(const CombatManager& combatMana
 
 bool tileInAttackRange(const Action& attack, const EDirection attackDirection, const Grid& grid, const Tile* const pGivenTile, const Tile* const pTileToAttackFrom)
 {
-	if (attack.mType == ECombatActionGridPattern_WHOLE_GRID)
+	if (attack.mPatternType == ECombatActionGridPattern_WHOLE_GRID)
 	{
 		return true;
 	}
-	for (const TileCoords& coords : returnTileCoords(*pTileToAttackFrom, attack.mType, attack.mNum, attack.mOut, (attack.mNumTilesAffected == ECombatNumTilesRange_DIRECTION ? attackDirection : EDirection_ALL)))
+	for (const TileCoords& coords : returnTileCoords(*pTileToAttackFrom, attack.mPatternType, attack.mNum, attack.mOut, (attack.mNumTilesAffected == ECombatNumTilesRange_DIRECTION ? attackDirection : EDirection_ALL)))
 	{
 		Tile* pTile = grid.findTile(coords);
 		if (pTile != nullptr && pTile == pGivenTile)

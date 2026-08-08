@@ -209,17 +209,17 @@ void MiniGameStateManager::updateTileColors()
 		tileType = EMiniGameStateAction_ATTACK;
 		if (mData.mStateData.mpCurAttack != nullptr)
 		{
-			if (mData.mStateData.mpCurAttack->mType == ECombatActionGridPattern_WHOLE_GRID)
+			if (mData.mStateData.mpCurAttack->mPatternType == ECombatActionGridPattern_WHOLE_GRID)
 			{
 				colorWholeGrid = true;
 			}
 			else if (mData.mStateData.mpCurAttack->mNumTilesAffected == ECombatNumTilesRange_DIRECTION and mData.mStateData.mCurAttackDirection != EDirection_NONE and mData.mStateData.mCurAttackDirection != EDirection_INVALID)
 			{
-				vTileCoordsList = returnTileCoords(*pCurCombatCharacter->mCombatMovementManager.getCurTile(), mData.mStateData.mpCurAttack->mType, mData.mStateData.mpCurAttack->mNum, mData.mStateData.mpCurAttack->mOut, mData.mStateData.mCurAttackDirection);
+				vTileCoordsList = returnTileCoords(*pCurCombatCharacter->mCombatMovementManager.getCurTile(), mData.mStateData.mpCurAttack->mPatternType, mData.mStateData.mpCurAttack->mNum, mData.mStateData.mpCurAttack->mOut, mData.mStateData.mCurAttackDirection);
 			}
 			else
 			{
-				vTileCoordsList = returnTileCoords(*pCurCombatCharacter->mCombatMovementManager.getCurTile(), mData.mStateData.mpCurAttack->mType, mData.mStateData.mpCurAttack->mNum, mData.mStateData.mpCurAttack->mOut, EDirection_ALL);
+				vTileCoordsList = returnTileCoords(*pCurCombatCharacter->mCombatMovementManager.getCurTile(), mData.mStateData.mpCurAttack->mPatternType, mData.mStateData.mpCurAttack->mNum, mData.mStateData.mpCurAttack->mOut, EDirection_ALL);
 			}
 		}
 		break;

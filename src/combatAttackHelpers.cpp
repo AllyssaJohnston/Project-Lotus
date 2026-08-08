@@ -2,7 +2,7 @@
 
 float getDamageOutput(const Action& attack, const int characterDamage) { return attack.mDamagePercent * (float)characterDamage * (1.0f - (attack.mConsecPenaltyPercent * (float)attack.getConsecUses())); }
 
-std::string getActionType(const Action& attack) { return returnDescriptionOfGridPattern(attack.mType, attack.mNum, attack.mOut); }
+std::string getActionType(const Action& attack) { return returnDescriptionOfGridPattern(attack.mPatternType, attack.mNum, attack.mOut); }
 
 std::string getActionDamage(const Action& attack, const int characterDamage) { return std::to_string((int)getDamageOutput(attack, characterDamage)) + " DAMAGE"; }
 

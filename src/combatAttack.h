@@ -21,7 +21,7 @@ struct SpecialEffect
 class Action
 {
 public:
-    ECombatActionGridPattern                mType                           = ECombatActionGridPattern_INVALID;
+    ECombatActionGridPattern                mPatternType                    = ECombatActionGridPattern_INVALID;
     int                                     mNum                            = -1;
     int                                     mOut                            = -1;
     ECombatActionCategoryType               mCategory                       = ECombatActionCategoryType_INVALID;

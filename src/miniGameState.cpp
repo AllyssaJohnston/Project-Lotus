@@ -116,7 +116,7 @@ void MiniGamePlayerWaitForAttackOptionInput::postTick(Action& attack)
 		mData.mNextMiniGameState = EMiniGameState_PLAYER_WAIT_FOR_ATTACK_DIRECTION_INPUT;
 		break;
 	case ECombatNumTilesRange_ONE:
-		if (attack.mType == ECombatActionGridPattern_WHOLE_GRID)
+		if (attack.mPatternType == ECombatActionGridPattern_WHOLE_GRID)
 		{
 			mData.mNextMiniGameState = EMiniGameState_PLAYER_WAIT_FOR_ATTACK_CHARACTER_INPUT;
 			mData.mTargetCharacterType = mData.mpCurAttack->mActionTargetType;
@@ -195,7 +195,7 @@ void MiniGamePlayerCompleteActionAttack::attackTiles()
 	{
 		const Grid& grid = mWorldData.getStage()->mGrid;
 		std::vector <Tile* > vpTilesToAttack;
-		if (mData.mpCurAttack->mType == ECombatActionGridPattern_WHOLE_GRID)
+		if (mData.mpCurAttack->mPatternType == ECombatActionGridPattern_WHOLE_GRID)
 		{
 			vpTilesToAttack = grid.getAllTiles();
 		}
@@ -205,7 +205,7 @@ void MiniGamePlayerCompleteActionAttack::attackTiles()
 		}
 		else
 		{
-			const std::vector <TileCoords> vTileCoords = returnTileCoords(*mData.getCharacter()->mCombatMovementManager.getCurTile(), mData.mpCurAttack->mType, mData.mpCurAttack->mNum, mData.mpCurAttack->mOut, mData.mCurAttackDirection);
+			const std::vector <TileCoords> vTileCoords = returnTileCoords(*mData.getCharacter()->mCombatMovementManager.getCurTile(), mData.mpCurAttack->mPatternType, mData.mpCurAttack->mNum, mData.mpCurAttack->mOut, mData.mCurAttackDirection);
 			for (const TileCoords& curCoords : vTileCoords)
 			{
 				Tile* pTile = grid.findTile(curCoords);
