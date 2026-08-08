@@ -2,6 +2,7 @@
 #include <SDL3/SDL.h>
 #include <vector>
 #include <stack>
+#include <algorithm>
 
 #include "tile.h"
 #include "tileCoords.h"

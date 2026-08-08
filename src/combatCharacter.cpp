@@ -334,5 +334,8 @@ void CombatCharacter::updateModifiers(std::vector<std::pair<int, int>>& modifier
 }
 
 
-
+// lower rows first
 bool SortCharacterByTileRow::operator()(const CombatCharacter* const pChar1, const CombatCharacter* const pChar2) const { return pChar2->mCombatMovementManager.getCurTile()->mRow > pChar1->mCombatMovementManager.getCurTile()->mRow; }
+
+// increasing order
+bool SortCharacterByHealth::operator()(const CombatCharacter* const pChar1, const CombatCharacter* const pChar2) const { return pChar1->getCurHealth() < pChar2->getCurHealth(); }

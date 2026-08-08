@@ -1,7 +1,7 @@
 #pragma once
 #include <vector>
 #include <stack>
-#include "algorithm"
+#include <algorithm>
 #include "miniGameState.h"
 #include "combatManager.h"
 #include "helpers.h"

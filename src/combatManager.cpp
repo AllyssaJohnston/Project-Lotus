@@ -156,7 +156,7 @@ CombatCharacter* CombatManager::returnNextAliveCharacter(CombatCharacter& curCha
 // find the next alive character, preticking and posticking characters as neccessary
 CombatCharacter* CombatManager::returnNextAliveCharacter(CombatCharacter& curCharacter, int& outAllIndex)
 {
-    if (getCurAliveCharacters().size() == 0)
+    if ((int)getCurAliveCharacters().size() == 0)
     {
         return nullptr;
     }

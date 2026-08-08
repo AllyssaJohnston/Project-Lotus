@@ -149,3 +149,5 @@ private:
 };
 
 struct SortCharacterByTileRow { bool operator()(const CombatCharacter* const pChar1, const CombatCharacter* const pChar2) const; };
+
+struct SortCharacterByHealth { bool operator()(const CombatCharacter* const pChar1, const CombatCharacter* const pChar2) const; };
