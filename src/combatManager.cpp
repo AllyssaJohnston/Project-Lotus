@@ -210,7 +210,7 @@ void CombatManager::tickAll()
     createCurAliveCharacterList();
 }
 
-void CombatManager::attackMultipleTiles(CombatCharacter& attackingCharacter, const std::vector <Tile*>& pTilesToAttack, Attack& characterAttack)
+void CombatManager::attackMultipleTiles(CombatCharacter& attackingCharacter, const std::vector <Tile*>& pTilesToAttack, Action& characterAttack)
 {
     for (Tile* pTile : pTilesToAttack)
     {
@@ -227,7 +227,7 @@ void CombatManager::attackMultipleTiles(CombatCharacter& attackingCharacter, con
     characterAttack.use();
 }
 
-void CombatManager::attack(CombatCharacter& attackingCharacter, const Tile& givenTile, Attack& characterAttack)
+void CombatManager::attack(CombatCharacter& attackingCharacter, const Tile& givenTile, Action& characterAttack)
 {
     for (CombatCharacter* pCurCharacter : mpCurAliveCombatCharacters)
     {
@@ -241,7 +241,7 @@ void CombatManager::attack(CombatCharacter& attackingCharacter, const Tile& give
     characterAttack.use();
 }
 
-void CombatManager::attack(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, Attack& characterAttack)
+void CombatManager::attack(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, Action& characterAttack)
 {
     attackInternal(attackingCharacter, attackedCharacter, characterAttack);
     characterTileSpecialEffect(attackingCharacter, attackedCharacter, characterAttack);
@@ -249,9 +249,9 @@ void CombatManager::attack(CombatCharacter& attackingCharacter, CombatCharacter&
     characterAttack.use();
 }
 
-void CombatManager::attackInternal(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Attack& attack)
+void CombatManager::attackInternal(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Action& attack)
 {
-    if (!characterTypeFit(attack.mAttackTargetType, attack.mAttackTargetAlive, attackedCharacter.mType, attackedCharacter.isAlive()))
+    if (!characterTypeFit(attack.mActionTargetType, attack.mActionTargetAlive, attackedCharacter.mType, attackedCharacter.isAlive()))
     {
         return;
     }
@@ -267,11 +267,11 @@ void CombatManager::attackInternal(CombatCharacter& attackingCharacter, CombatCh
     attackedCharacter.takeDamage(damageToTake);
 }
 
-void CombatManager::characterTileSpecialEffect(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Attack& attack)
+void CombatManager::characterTileSpecialEffect(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Action& attack)
 {
     for (const SpecialEffect& specialEffect : attack.mvCharacterTileSpecialEffects)
     {
-        if (!characterTypeFit(specialEffect.mAttackTargetType, attack.mAttackTargetAlive, attackedCharacter.mType, attackedCharacter.isAlive()))
+        if (!characterTypeFit(specialEffect.mActionTargetType, attack.mActionTargetAlive, attackedCharacter.mType, attackedCharacter.isAlive()))
         {
             continue;
         }
@@ -287,7 +287,7 @@ void CombatManager::characterTileSpecialEffect(CombatCharacter& attackingCharact
     }
 }
 
-void CombatManager::genericSpecialEffect(CombatCharacter& attackingCharacter, const Attack& attack)
+void CombatManager::genericSpecialEffect(CombatCharacter& attackingCharacter, const Action& attack)
 {
     std::vector<CombatCharacter*> vpCharacters;
     for (const SpecialEffect& specialEffect : attack.mvGenericSpecialEffects)
@@ -299,7 +299,7 @@ void CombatManager::genericSpecialEffect(CombatCharacter& attackingCharacter, co
             break;
 
         default:
-            switch (specialEffect.mAttackTargetType)
+            switch (specialEffect.mActionTargetType)
             {
             case ECombatCharacterType_CHARACTER:
                 vpCharacters = getCurAliveCharacters();

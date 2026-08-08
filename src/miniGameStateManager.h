@@ -41,7 +41,7 @@ public:
 private:
     void updateTileColors();
 
-    void colorTile(Tile& tile, const ECombatActionType tileType);
+    void colorTile(Tile& tile, const EMiniGameStateAction tileType);
 
     void createDebugLog();
 };

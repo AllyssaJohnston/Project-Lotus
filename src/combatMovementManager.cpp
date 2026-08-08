@@ -1,11 +1,26 @@
 #include "combatMovementManager.h"
 
 CombatMovementManager::CombatMovementManager(Tile& startingTile, const CombatCharacterPreset& preset) : mType(preset.mMoveType), 
-        mNum(preset.mMoveNum), mOut(preset.mMoveOut), mStartingTile(startingTile), mpCurTile(&startingTile), mvAttacks(preset.mvAttacks), mvOrgAttackBehaviors(preset.mvAttackBehaviors)
+        mNum(preset.mMoveNum), mOut(preset.mMoveOut), mStartingTile(startingTile), mpCurTile(&startingTile), mvActions(preset.mvActions), mvOrgAttackBehaviors(preset.mvActionBehaviors)
 { 
-    for (const EAttackBehavior& behavior : preset.mvAttackBehaviors)
+    for (const EActionBehavior& behavior : preset.mvActionBehaviors)
     {
         mvAttackBehaviors.push(behavior);
+    }
+
+    for (Action& action : mvActions)
+    {
+        switch (action.mCategory)
+        {
+        case ECombatActionCategoryType_ATTACK:
+            mvpAttacks.push_back(&action);
+            break;
+        case ECombatActionCategoryType_SUPPORT:
+            mvpAttacks.push_back(&action);
+            break;
+        default:
+            SDL_assert(false);
+        }
     }
 }
 
@@ -16,7 +31,7 @@ CombatMovementManager::~CombatMovementManager()
 
 void CombatMovementManager::CombatMovementManager::postTick()
 {
-    for (Attack& attack : mvAttacks)
+    for (Action& attack : mvActions)
     {
         attack.postTick();
     }
@@ -25,7 +40,7 @@ void CombatMovementManager::CombatMovementManager::postTick()
 void CombatMovementManager::resetStats()
 {
     setCurTile(&mStartingTile);
-    for (Attack& attack : mvAttacks)
+    for (Action& attack : mvActions)
     {
         attack.mCurCooldown = 0;
     }
@@ -33,7 +48,7 @@ void CombatMovementManager::resetStats()
     {
         mvAttackBehaviors.pop();
     }
-    for (const EAttackBehavior& behavior : mvOrgAttackBehaviors)
+    for (const EActionBehavior& behavior : mvOrgAttackBehaviors)
     {
         mvAttackBehaviors.push(behavior);
     }
@@ -62,9 +77,15 @@ bool CombatMovementManager::isTileInMoveRange(const Tile& givenTile) const
     return false;
 }
 
-std::vector<Attack>& CombatMovementManager::getAttacks() { return mvAttacks; }
+std::vector<Action>& CombatMovementManager::getActions() { return mvActions; }
 
-Attack CombatMovementManager::getAttackCopy(int index) const { return mvAttacks[index]; }
+Action& CombatMovementManager::getActionRef(int index) { return mvActions[index]; }
+
+Action CombatMovementManager::getActionCopy(int index) const { return mvActions[index]; }
+
+std::vector<Action*>& CombatMovementManager::getAttacks() { return mvpAttacks; }
+
+std::vector<Action*>& CombatMovementManager::getSupports() { return mvpSupports; }
 
 Tile* CombatMovementManager::getCurTile() const { return mpCurTile; }
 
@@ -74,25 +95,25 @@ int CombatMovementManager::getMoveNum() const { return mNum; }
 
 int CombatMovementManager::getMoveOut() const { return mOut; }
 
-EAttackBehavior CombatMovementManager::getCurAttackBehavior() const { return mvAttackBehaviors.empty() ? EAttackBehavior_INVALID : mvAttackBehaviors.front(); }
+EActionBehavior CombatMovementManager::getCurActionBehavior() const { return mvAttackBehaviors.empty() ? EActionBehavior_INVALID : mvAttackBehaviors.front(); }
 
-EAttackBehavior CombatMovementManager::cycleAttackBehavior() 
+EActionBehavior CombatMovementManager::cycleActionBehavior() 
 {
-    EAttackBehavior& curBehavior = mvAttackBehaviors.front();
+    EActionBehavior& curBehavior = mvAttackBehaviors.front();
     mvAttackBehaviors.pop();
     mvAttackBehaviors.push(curBehavior);
     return curBehavior;
 }
 
-int CombatMovementManager::getNumAttackBehaviors() const { return (int)mvAttackBehaviors.size(); }
+int CombatMovementManager::getNumActionBehaviors() const { return (int)mvAttackBehaviors.size(); }
 
 void CombatMovementManager::revertToState(const CombatMovementManager& prev)
 {
     setCurTile(prev.getCurTile());
     setMoveTiles();
     mvAttackBehaviors = prev.mvAttackBehaviors;
-    for (int attackCount = 0; attackCount < getAttacks().size(); attackCount++)
+    for (int attackCount = 0; attackCount < (int)mvActions.size(); attackCount++)
     {
-        getAttacks()[attackCount].revertToState(prev.getAttackCopy(attackCount));
+        mvActions[attackCount].revertToState(prev.getActionCopy(attackCount));
     }
 }

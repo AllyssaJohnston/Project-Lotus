@@ -4,7 +4,20 @@
 
 std::string createTileName(const int row, const int col);
 
+// state
+enum EMiniGameStateAction
+{
+    EMiniGameStateAction_INVALID = -1,
+    EMiniGameStateAction_NONE,
+    EMiniGameStateAction_MOVE,
+    EMiniGameStateAction_ATTACK,
+    EMiniGameStateAction_DEFEND,
+    EMiniGameStateAction_HEAL,
+    EMiniGameStateAction_PASS,
+    EMiniGameStateAction_MAX
+};
 
+// shape on the board
 enum ECombatActionGridPattern
 {
     ECombatActionGridPattern_INVALID = -1,
@@ -16,15 +29,17 @@ enum ECombatActionGridPattern
     ECombatActionGridPattern_MAX
 };
 
-enum ECombatNumTilesToAttack
+// style of targeting on board
+enum ECombatNumTilesRange
 {
-    ECombatNumTilesToAttack_INVALID = -1,
-    ECombatNumTilesToAttack_ONE,
-    ECombatNumTilesToAttack_DIRECTION,
-    ECombatNumTilesToAttack_ALL,
-    ECombatNumTilesToAttack_MAX
+    ECombatNumTilesRange_INVALID = -1,
+    ECombatNumTilesRange_ONE,
+    ECombatNumTilesRange_DIRECTION,
+    ECombatNumTilesRange_ALL,
+    ECombatNumTilesRange_MAX
 };
 
+// special effects
 enum ECombatSpecialEffectTypes
 {
     ECombatSpecialEffectTypes_INVALID = -1,
@@ -41,38 +56,16 @@ enum ECombatSpecialEffectTypes
     ECombatSpecialEffectTypes_MAX
 };
 
-enum ECombatActionType
+// attack vs support
+enum ECombatActionCategoryType
 {
-    ECombatActionType_INVALID = -1,
-    ECombatActionType_NONE,
-    ECombatActionType_MOVE,
-    ECombatActionType_ATTACK,
-    ECombatActionType_DEFEND,
-    ECombatActionType_PASS,
-    ECombatActionType_MAX
+    ECombatActionCategoryType_INVALID = -1,
+    ECombatActionCategoryType_ATTACK,
+    ECombatActionCategoryType_SUPPORT,
+    ECombatActionCategoryType_MAX
 };
 
-enum EMiniGameStateAction
-{
-    EMiniGameStateAction_INVALID = -1,
-    EMiniGameStateAction_ATTACK,
-    EMiniGameStateAction_DEFEND,
-    EMiniGameStateAction_HEAL,
-    EMiniGameStateAction_PASS,
-    EMiniGameStateAction_MAX
-};
-
-// under the hood, attack and support, are implemented as attacks,
-// however I separate these in the menu into categories that will make more sense
-// to the player
-enum ECombatAttackCategoryType
-{
-    ECombatAttackCategoryType_INVALID = -1,
-    ECombatAttackCategoryType_ATTACK,
-    ECombatAttackCategoryType_SUPPORT,
-    ECombatAttackCategoryType_MAX
-};
-
+// character type targeting
 enum ECombatCharacterType
 {
     ECombatCharacterType_INVALID = -1,
@@ -82,6 +75,16 @@ enum ECombatCharacterType
     ECombatCharacterType_MAX
 };
 
+// character aliveness targeting
+enum ECombatActionTargetAlive
+{
+    ECombatActionTargetAlive_INVALID = -1,
+    ECombatActionTargetAlive_ALIVE,
+    ECombatActionTargetAlive_DEAD,
+    ECombatActionTargetAlive_MAX
+};
+
+// tile properties
 enum ECombatTileType
 {
     ECombatTileType_INVALID = -1,
@@ -91,6 +94,7 @@ enum ECombatTileType
     ECombatTileType_MAX
 };
    
+// mouse on tile?
 enum ECombatTileMode
 {
     ECombatTileMode_INVALID = -1,
@@ -100,24 +104,17 @@ enum ECombatTileMode
     ECombatTileMode_MAX
 };
 
-enum ECombatAttackTargetAlive
+// enemy action behavior
+enum EActionBehavior
 {
-    ECombatAttackTargetAlive_INVALID = -1,
-    ECombatAttackTargetAlive_ALIVE,
-    ECombatAttackTargetAlive_DEAD,
-    ECombatAttackTargetAlive_MAX
-};
-
-enum EAttackBehavior
-{
-    EAttackBehavior_INVALID = -1,
-    EAttackBehavior_AGGRESSIVE_MELEE,
-    EAttackBehavior_AGGRESSIVE_RANGED,
-    EAttackBehavior_DEFENSIVE_MELEE,
-    EAttackBehavior_DEFENSIVE_RANGED,
-    EAttackBehavior_PACT_TACTICS,
-    EAttackBehavior_SUPPORTIVE,
-    EAttackBehavior_MAX
+    EActionBehavior_INVALID = -1,
+    EActionBehavior_AGGRESSIVE_MELEE,
+    EActionBehavior_AGGRESSIVE_RANGED,
+    EActionBehavior_DEFENSIVE_MELEE,
+    EActionBehavior_DEFENSIVE_RANGED,
+    EActionBehavior_PACT_TACTICS,
+    EActionBehavior_SUPPORTIVE,
+    EActionBehavior_MAX
 };
 
 struct GameOverStats
@@ -127,10 +124,10 @@ struct GameOverStats
 };
 
 
-bool characterTypeFit(const ECombatCharacterType targetType, const ECombatAttackTargetAlive targetAlive, const ECombatCharacterType givenCharacterType, const bool givenCharacterAlive);
+bool characterTypeFit(const ECombatCharacterType targetType, const ECombatActionTargetAlive targetAlive, const ECombatCharacterType givenCharacterType, const bool givenCharacterAlive);
 
 std::string returnDescriptionOfGridPattern(const ECombatActionGridPattern moveAttackType, const int num, const int out);
 
-std::string returnDescriptionCharacterAttack(const ECombatNumTilesToAttack numTiles, const ECombatCharacterType targetType);
+std::string returnDescriptionCharacterAction(const ECombatNumTilesRange numTiles, const ECombatCharacterType targetType);
 
-std::string getActionBehaviorString(const EAttackBehavior attackBehavior);
+std::string getActionBehaviorString(const EActionBehavior attackBehavior);

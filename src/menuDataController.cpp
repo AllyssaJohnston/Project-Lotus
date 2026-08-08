@@ -209,7 +209,7 @@ bool MenuDataController::shouldShowUIBox(const UIBoxData& data)
 		}
 		if (std::find(vMiniGameStateWhenToShowList.begin(), vMiniGameStateWhenToShowList.end(), mMiniGameStateManagerData.mCurStateEnum) != vMiniGameStateWhenToShowList.end())
 		{
-			return data.mAttackCategory == mMiniGameStateManagerData.mStateData.mAttackCategory;
+			return data.mActionCategory == mMiniGameStateManagerData.mStateData.mActionCategory;
 		}
 		return false;
 	case EUIBoxType_MINI_GAME_BOX:
@@ -324,6 +324,7 @@ std::string MenuDataController::updateCharacterStatBoxCurTextBoxMessage(const Te
 {
 	CombatManager& combatManager = mMiniGameWorldData.getStage()->mCombatManager;
 	CombatCharacter* pCharacter = textBox.mData.mCombatCharacterIndex == -1 ? mMiniGameStateManagerData.mStateData.getCharacter() /*default*/ : combatManager.getFromAllCharacters(textBox.mData.mCombatCharacterIndex); // requested a specific character
+	const Action* pCharacterAction = (pCharacter == nullptr || textBox.mData.mActionNum == -1) ? nullptr : &(pCharacter->mCombatMovementManager.getActionRef(textBox.mData.mActionNum));
 	if (pCharacter == nullptr)
 	{
 		return "null character";
@@ -339,20 +340,20 @@ std::string MenuDataController::updateCharacterStatBoxCurTextBoxMessage(const Te
 	case EUIBoxValueToDisplay_CHARACTER_DEFENSE_CAPACITY:			return std::to_string(pCharacter->getCurDefenseCapacity());
 	case EUIBoxValueToDisplay_CHARACTER_ATTACK:						return std::to_string(pCharacter->getCurDamage());
 	case EUIBoxValueToDisplay_CHARACTER_STUN:						return std::to_string(pCharacter->getStuns());
-	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_NAME:			return pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum].mName;
-	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_TYPE:			return getAttackType(pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum]);
+	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_NAME:			return pCharacterAction->mName;
+	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_TYPE:			return getActionType(*pCharacterAction);
 	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_CUR_COOLDOWN:
-		if (pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum].mCurCooldown > 0)
+		if (pCharacterAction->mCurCooldown > 0)
 		{
-			return getAttackCooldownAmount(pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum]) + " TURN COOLDOWN. Currently on " + getAttackCurCooldown(pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum]) + " turn cooldown";
+			return getActionCooldownAmount(*pCharacterAction) + " TURN COOLDOWN. Currently on " + getActionCurCooldown(*pCharacterAction) + " turn cooldown";
 		}
 		else
 		{
-			return getAttackCooldownAmount(pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum]) + " TURN COOLDOWN";
+			return getActionCooldownAmount(*pCharacterAction) + " TURN COOLDOWN";
 		}
-	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_COOLDOWN_AMOUNT:				return getAttackCooldownAmount(pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum]) + " TURN COOLDOWN";
-	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_DAMAGE:						return getAttackDamage(pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum], pCharacter->getBaseDamage());
-	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_SPECIAL_EFFECTS_AND_NOTES:	return getSpecialEffectAndNotes(pCharacter->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum]);
+	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_COOLDOWN_AMOUNT:				return getActionCooldownAmount(*pCharacterAction) + " TURN COOLDOWN";
+	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_DAMAGE:						return getActionDamage(*pCharacterAction, pCharacter->getBaseDamage());
+	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_SPECIAL_EFFECTS_AND_NOTES:	return getSpecialEffectAndNotes(*pCharacterAction);
 
 	case EUIBoxValueToDisplay_CHARACTER_CUR_ATTACK_NAME:	return (mMiniGameStateManagerData.mStateData.mpCurAttack == nullptr) ? "null" : mMiniGameStateManagerData.mStateData.mpCurAttack->mName;
 	case EUIBoxValueToDisplay_CHARACTER_MOVE_TYPE:			return returnDescriptionOfGridPattern(pCharacter->mCombatMovementManager.getMoveType(), pCharacter->mCombatMovementManager.getMoveNum(), pCharacter->mCombatMovementManager.getMoveOut());
@@ -399,7 +400,7 @@ void MenuDataController::updateUIBoxDisable(TextBox& textBox)
 	CombatManager& combatManager = mMiniGameWorldData.getStage()->mCombatManager;
 	if (textBox.mShow && textBox.mData.mType == EUIBoxType_MINI_GAME_PLAYER_ATTACK_BOX)
 	{
-		textBox.changeIsDisabled(!combatManager.getFromAllCharacters(textBox.mData.mCombatCharacterIndex)->mCombatMovementManager.getAttacks()[textBox.mData.mAttackNum].canUse());
+		textBox.changeIsDisabled(!combatManager.getFromAllCharacters(textBox.mData.mCombatCharacterIndex)->mCombatMovementManager.getActionRef(textBox.mData.mActionNum).canUse());
 	}
 }
 

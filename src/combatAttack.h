@@ -9,7 +9,7 @@
 struct SpecialEffect
 {
     const  ECombatSpecialEffectTypes  mType;
-    const  ECombatCharacterType       mAttackTargetType;
+    const  ECombatCharacterType       mActionTargetType;
     const std::string                 mName;
     const float                       mAmount;
     const int                         mTurns;
@@ -18,16 +18,16 @@ struct SpecialEffect
 };
 
 
-class Attack
+class Action
 {
 public:
     ECombatActionGridPattern                mType                           = ECombatActionGridPattern_INVALID;
     int                                     mNum                            = -1;
     int                                     mOut                            = -1;
-    ECombatAttackCategoryType               mCategory                       = ECombatAttackCategoryType_INVALID;
-    ECombatCharacterType                    mAttackTargetType               = ECombatCharacterType_INVALID;
-    ECombatAttackTargetAlive                mAttackTargetAlive              = ECombatAttackTargetAlive_ALIVE;
-    ECombatNumTilesToAttack                 mNumTilesToAttack               = ECombatNumTilesToAttack_ONE;
+    ECombatActionCategoryType               mCategory                       = ECombatActionCategoryType_INVALID;
+    ECombatCharacterType                    mActionTargetType               = ECombatCharacterType_INVALID;
+    ECombatActionTargetAlive                mActionTargetAlive              = ECombatActionTargetAlive_ALIVE;
+    ECombatNumTilesRange                    mNumTilesAffected               = ECombatNumTilesRange_ONE;
     float                                   mDamagePercent                  = 0;
     float                                   mConsecPenaltyPercent           = 0;
     std::string                             mName;
@@ -49,10 +49,10 @@ private:
 
     
 public:
-    Attack(const ECombatActionGridPattern type, ECombatCharacterType targetType, const int num, const int out, const ECombatAttackCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name, const std::string description);
-    Attack(const ECombatActionGridPattern type, ECombatCharacterType targetType, const int num, const int out, const ECombatAttackCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name);
-    Attack(const ECombatActionGridPattern type, ECombatCharacterType targetType, const ECombatAttackCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name, const std::string description);
-    Attack(const ECombatActionGridPattern type, ECombatCharacterType targetType, const ECombatAttackCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name);
+    Action(const ECombatActionGridPattern type, ECombatCharacterType targetType, const int num, const int out, const ECombatActionCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name, const std::string description);
+    Action(const ECombatActionGridPattern type, ECombatCharacterType targetType, const int num, const int out, const ECombatActionCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name);
+    Action(const ECombatActionGridPattern type, ECombatCharacterType targetType, const ECombatActionCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name, const std::string description);
+    Action(const ECombatActionGridPattern type, ECombatCharacterType targetType, const ECombatActionCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name);
 
     int getConsecUses() const;
 
@@ -62,5 +62,5 @@ public:
 
     void postTick();
 
-    void revertToState(const Attack& prev);
+    void revertToState(const Action& prev);
 };

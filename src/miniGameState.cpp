@@ -103,23 +103,23 @@ void MiniGamePlayerWaitForActionInput::postTick(const EMiniGameState nextStateEn
 
 MiniGamePlayerWaitForAttackOptionInput::MiniGamePlayerWaitForAttackOptionInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, levelManager){;}
 
-void MiniGamePlayerWaitForAttackOptionInput::postTick(Attack& attack)
+void MiniGamePlayerWaitForAttackOptionInput::postTick(Action& attack)
 {
 	mData.mpCurAttack = &attack;
-	switch (attack.mNumTilesToAttack)
+	switch (attack.mNumTilesAffected)
 	{
-	case ECombatNumTilesToAttack_ALL:
+	case ECombatNumTilesRange_ALL:
 		mData.mCurAttackDirection = EDirection_ALL;
 		mData.mNextMiniGameState = EMiniGameState_PLAYER_COMPLETE_ACTION_ATTACK;
 		break;
-	case ECombatNumTilesToAttack_DIRECTION:
+	case ECombatNumTilesRange_DIRECTION:
 		mData.mNextMiniGameState = EMiniGameState_PLAYER_WAIT_FOR_ATTACK_DIRECTION_INPUT;
 		break;
-	case ECombatNumTilesToAttack_ONE:
+	case ECombatNumTilesRange_ONE:
 		if (attack.mType == ECombatActionGridPattern_WHOLE_GRID)
 		{
 			mData.mNextMiniGameState = EMiniGameState_PLAYER_WAIT_FOR_ATTACK_CHARACTER_INPUT;
-			mData.mTargetCharacterType = mData.mpCurAttack->mAttackTargetType;
+			mData.mTargetCharacterType = mData.mpCurAttack->mActionTargetType;
 		}
 		else
 		{
@@ -291,13 +291,13 @@ void MiniGameEnemyMoveCharacter::decideTileToMoveTo()
 	// get all tiles that enemy can actually move to
 	std::vector <Tile*> vpAllPossibleMoveTiles = getPlayableTiles(curEnemy, grid, combatManager);
 
-	switch (curEnemy.mCombatMovementManager.getCurAttackBehavior())
+	switch (curEnemy.mCombatMovementManager.getCurActionBehavior())
 	{
-	case EAttackBehavior_AGGRESSIVE_MELEE:	aggressiveMeleeMove(vpAllPossibleMoveTiles);	break;
-	case EAttackBehavior_AGGRESSIVE_RANGED:	aggressiveRangedMove(vpAllPossibleMoveTiles);	break;
-	case EAttackBehavior_DEFENSIVE_MELEE:	defensiveMeleeMove(vpAllPossibleMoveTiles);		break;
-	case EAttackBehavior_DEFENSIVE_RANGED:	defensiveRangedMove(vpAllPossibleMoveTiles);	break;
-	case EAttackBehavior_SUPPORTIVE:		supportiveMove(vpAllPossibleMoveTiles);			break;
+	case EActionBehavior_AGGRESSIVE_MELEE:	aggressiveMeleeMove(vpAllPossibleMoveTiles);	break;
+	case EActionBehavior_AGGRESSIVE_RANGED:	aggressiveRangedMove(vpAllPossibleMoveTiles);	break;
+	case EActionBehavior_DEFENSIVE_MELEE:	defensiveMeleeMove(vpAllPossibleMoveTiles);		break;
+	case EActionBehavior_DEFENSIVE_RANGED:	defensiveRangedMove(vpAllPossibleMoveTiles);	break;
+	case EActionBehavior_SUPPORTIVE:		supportiveMove(vpAllPossibleMoveTiles);			break;
 	default:	
 		SDL_assert(false);
 		break;
@@ -369,18 +369,18 @@ void MiniGameEnemyTakeAction::tick()
 
 void MiniGameEnemyTakeAction::planAction()
 {
-	switch (mData.getCharacter()->mCombatMovementManager.getCurAttackBehavior())
+	switch (mData.getCharacter()->mCombatMovementManager.getCurActionBehavior())
 	{
-	case EAttackBehavior_AGGRESSIVE_MELEE:
-	case EAttackBehavior_AGGRESSIVE_RANGED:
+	case EActionBehavior_AGGRESSIVE_MELEE:
+	case EActionBehavior_AGGRESSIVE_RANGED:
 		planAggressiveAction();
 		break;
-	case EAttackBehavior_DEFENSIVE_MELEE:
-	case EAttackBehavior_DEFENSIVE_RANGED:
+	case EActionBehavior_DEFENSIVE_MELEE:
+	case EActionBehavior_DEFENSIVE_RANGED:
 		planDefensiveAction();
 		break;
-	case EAttackBehavior_PACT_TACTICS:
-	case EAttackBehavior_SUPPORTIVE:
+	case EActionBehavior_PACT_TACTICS:
+	case EActionBehavior_SUPPORTIVE:
 		planSupportiveAction();
 		break;
 	default:
@@ -393,14 +393,14 @@ bool MiniGameEnemyTakeAction::shouldAttack()
 {
 	const CombatManager& combatManager	= mWorldData.getStage()->mCombatManager;
 	const Grid& grid					= mWorldData.getStage()->mGrid;
-	Attack* pBestAttack					= nullptr;
+	Action* pBestAttack					= nullptr;
 	std::vector<Tile*> vpBestTilesToAttack;
 	float maxDamageOutput	= -1.0f;
 	EDirection attackDir	= EDirection_NONE;
 
 	// figure out if enemy can attack any characters
 	// choose the attack with the highest damage output
-	for (Attack& attack : mData.getCharacter()->mCombatMovementManager.getAttacks())
+	for (Action& attack : mData.getCharacter()->mCombatMovementManager.getActions())
 	{
 		if (!attack.canUse())
 		{
@@ -410,16 +410,16 @@ bool MiniGameEnemyTakeAction::shouldAttack()
 		std::vector <Tile*> vpTilesToAttackWithCharacters;
 		EDirection curBestDirection = EDirection_INVALID;
 		
-		switch (attack.mNumTilesToAttack)
+		switch (attack.mNumTilesAffected)
 		{
-		case ECombatNumTilesToAttack_ALL:
+		case ECombatNumTilesRange_ALL:
 			curBestDirection = EDirection_ALL;
-			vpTilesToAttackWithCharacters = returnTilesFromAttackWithPlayersOnThem(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
+			vpTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
 			break;
-		case ECombatNumTilesToAttack_DIRECTION:
+		case ECombatNumTilesRange_DIRECTION:
 			for (int i = 0; i < 4; i++)
 			{
-				const std::vector <Tile*> vpCurDirectionalTilesToAttackWithCharacters = returnTilesFromAttackWithPlayersOnThem(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, (EDirection)i);
+				const std::vector <Tile*> vpCurDirectionalTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, (EDirection)i);
 				if (vpCurDirectionalTilesToAttackWithCharacters.size() > vpTilesToAttackWithCharacters.size())
 				{
 					vpTilesToAttackWithCharacters = vpCurDirectionalTilesToAttackWithCharacters;
@@ -427,7 +427,7 @@ bool MiniGameEnemyTakeAction::shouldAttack()
 				}
 			}
 			break;
-		case ECombatNumTilesToAttack_ONE:
+		case ECombatNumTilesRange_ONE:
 			curBestDirection = EDirection_ALL;
 			pTile = returnTileFromAttackWithLowestHealthPlayer(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
 			if (pTile != nullptr)
@@ -441,7 +441,7 @@ bool MiniGameEnemyTakeAction::shouldAttack()
 		}
 
 		const float damageOutput = (int)vpTilesToAttackWithCharacters.size() * getDamageOutput(attack, mData.getCharacter()->getCurDamage());
-		if (damageOutput > maxDamageOutput && ((int)vpTilesToAttackWithCharacters.size() != 0) && !(attack.mCategory == ECombatAttackCategoryType_ATTACK && ((int)damageOutput) == 0))
+		if (damageOutput > maxDamageOutput && ((int)vpTilesToAttackWithCharacters.size() != 0) && !(attack.mCategory == ECombatActionCategoryType_ATTACK && ((int)damageOutput) == 0))
 		{
 			maxDamageOutput		= damageOutput;
 			vpBestTilesToAttack = vpTilesToAttackWithCharacters;
@@ -469,15 +469,15 @@ bool MiniGameEnemyTakeAction::shouldSupport()
 {
 	const CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 	const Grid& grid = mWorldData.getStage()->mGrid;
-	Attack* pBestAttack = nullptr;
+	Action* pBestAttack = nullptr;
 	std::vector<Tile*> vpBestTilesToAttack;
 	EDirection attackDir = EDirection_NONE;
 	float maxDamageOutput = 0.0f;
 	// figure out if enemy can attack any characters
 	// choose the attack with the highest damage output
-	for (Attack& attack : mData.getCharacter()->mCombatMovementManager.getAttacks())
+	for (Action& attack : mData.getCharacter()->mCombatMovementManager.getActions())
 	{
-		if (!attack.canUse() || attack.mCategory != ECombatAttackCategoryType_SUPPORT)
+		if (!attack.canUse() || attack.mCategory != ECombatActionCategoryType_SUPPORT)
 		{
 			continue;
 		}
@@ -485,16 +485,16 @@ bool MiniGameEnemyTakeAction::shouldSupport()
 		std::vector <Tile*> vpTilesToAttackWithCharacters;
 		EDirection curBestDirection = EDirection_INVALID;
 
-		switch (attack.mNumTilesToAttack)
+		switch (attack.mNumTilesAffected)
 		{
-		case ECombatNumTilesToAttack_ALL:
+		case ECombatNumTilesRange_ALL:
 			curBestDirection = EDirection_ALL;
-			vpTilesToAttackWithCharacters = returnTilesFromSupportiveAttack(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
+			vpTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
 			break;
-		case ECombatNumTilesToAttack_DIRECTION:
+		case ECombatNumTilesRange_DIRECTION:
 			for (int i = 0; i < 4; i++)
 			{
-				const std::vector <Tile*> vpCurDirectionalTilesToAttackWithCharacters = returnTilesFromSupportiveAttack(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, (EDirection)i);
+				const std::vector <Tile*> vpCurDirectionalTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, (EDirection)i);
 				if (vpCurDirectionalTilesToAttackWithCharacters.size() > vpTilesToAttackWithCharacters.size())
 				{
 					vpTilesToAttackWithCharacters = vpCurDirectionalTilesToAttackWithCharacters;
@@ -502,7 +502,7 @@ bool MiniGameEnemyTakeAction::shouldSupport()
 				}
 			}
 			break;
-		case ECombatNumTilesToAttack_ONE:
+		case ECombatNumTilesRange_ONE:
 			curBestDirection = EDirection_ALL;
 			pTile = returnTileFromAttackWithLowestHealthPlayer(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
 			if (pTile != nullptr)
@@ -555,9 +555,9 @@ bool MiniGameEnemyTakeAction::shouldDefend()
 			// potential attacker can't attack
 			continue;
 		}
-		for (const Attack& attack : pCharacter->mCombatMovementManager.getAttacks())
+		for (const Action& attack : pCharacter->mCombatMovementManager.getActions())
 		{
-			if (attack.mCurCooldown != 0 || !characterTypeFit(attack.mAttackTargetType, attack.mAttackTargetAlive, ECombatCharacterType_ENEMY, true))
+			if (attack.mCurCooldown != 0 || !characterTypeFit(attack.mActionTargetType, attack.mActionTargetAlive, ECombatCharacterType_ENEMY, true))
 			{
 				// potential attacker can't use this attack
 				continue;
@@ -658,7 +658,7 @@ void MiniGameEnemyTakeAction::performAttack() { mWorldData.getStage()->mCombatMa
 void MiniGameEnemyTakeAction::postTick()
 {
 	mData.mpTileLastMovedTo = nullptr;
-	mData.getCharacter()->mCombatMovementManager.cycleAttackBehavior();
+	mData.getCharacter()->mCombatMovementManager.cycleActionBehavior();
 	setUpForBufferState(mWorldData.getStage()->mCombatManager, mData);
 }
 

@@ -11,13 +11,15 @@
 class CombatMovementManager
 {
 private:
-    std::vector<Attack>         mvAttacks; // attack, attack cooldown pair
-    std::vector<EAttackBehavior> mvOrgAttackBehaviors;
-    std::queue<EAttackBehavior> mvAttackBehaviors;
-    ECombatActionGridPattern    mType = ECombatActionGridPattern_INVALID;
-    int                         mNum;
-    int                         mOut;
-    std::vector <TileCoords>    mvTileCoords;
+    std::vector<Action>             mvActions;
+    std::vector<Action*>            mvpAttacks;     // actions with attack type
+    std::vector<Action*>            mvpSupports;    // actions wtih support type
+    std::vector<EActionBehavior>    mvOrgAttackBehaviors;
+    std::queue<EActionBehavior>     mvAttackBehaviors;
+    ECombatActionGridPattern        mType = ECombatActionGridPattern_INVALID;
+    int                             mNum; // number of tiles in attack range
+    int                             mOut; // gap of tiles, from character, attack range starts
+    std::vector <TileCoords>        mvTileCoords;
 
     Tile& mStartingTile;
     Tile* mpCurTile;
@@ -41,9 +43,15 @@ public:
 
     bool isTileInMoveRange(const Tile& givenTile) const;
 
-    std::vector<Attack>& getAttacks();
+    std::vector<Action>& getActions();
 
-    Attack getAttackCopy(int index) const;
+    Action& getActionRef(int index);
+
+    Action getActionCopy(int index) const;
+
+    std::vector<Action*>& getAttacks();
+
+    std::vector<Action*>& getSupports();
 
     Tile* getCurTile() const;
 
@@ -53,11 +61,11 @@ public:
 
     int getMoveOut() const;
 
-    EAttackBehavior getCurAttackBehavior() const;
+    EActionBehavior getCurActionBehavior() const;
 
-    EAttackBehavior cycleAttackBehavior();
+    EActionBehavior cycleActionBehavior();
 
-    int getNumAttackBehaviors() const;
+    int getNumActionBehaviors() const;
 
     void revertToState(const CombatMovementManager& prev);
 };

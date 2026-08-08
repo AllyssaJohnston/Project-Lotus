@@ -23,8 +23,8 @@ void GameState::useInput(GameStateManagerData& gameStateManagerData)
 				mGameStateData.mNextGameState = EGameState_MENU;	
 				mMenuManager.setCurMenuPage(mMenuManager.mvpMenuPages[int(EMenuPageType_MAIN_MENU)]);
 				break;
-			case SettingsManager::switchTo2XTextScale:		SettingsManager::textScale = 2.0f;					break;
-			case SettingsManager::switchToNormalTextScale:	SettingsManager::textScale = 1.0f;					break;
+			case SettingsManager::switchTo2XTextScale:		SettingsManager::textScale = 2.0f; break;
+			case SettingsManager::switchToNormalTextScale:	SettingsManager::textScale = 1.0f; break;
 			case EKeyboardInput_UP:
 			case EKeyboardInput_W:
 				if (mTicksSinceInput > mTicksBeforeUseInput)
@@ -94,7 +94,7 @@ void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 {
 	TextBox* pCurSelectedTextBox = mMenuManager.mpCurMenuPage->getCurSelectedTextBox();
 	MiniGameState* pCurState = miniStateManager.mpCurState;
-	Attack* pAttack = nullptr;
+	Action* pAttack = nullptr;
 	if (pCurSelectedTextBox == nullptr)
 	{
 		return;
@@ -133,7 +133,7 @@ void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 	case ETextBoxFunction_ATTACK_CUR_COMBAT_CHARACTER_BOX:
 		if (miniStateManager.mData.mCurStateEnum == EMiniGameState_PLAYER_WAIT_FOR_ACTION_INPUT)
 		{
-			miniStateManager.mData.mStateData.mAttackCategory = ECombatAttackCategoryType_ATTACK;
+			miniStateManager.mData.mStateData.mActionCategory = ECombatActionCategoryType_ATTACK;
 			MiniGamePlayerWaitForActionInput* pSpecificCurState = (MiniGamePlayerWaitForActionInput*)pCurState;
 			pSpecificCurState->postTick(EMiniGameState_PLAYER_WAIT_FOR_ATTACK_OPTION_INPUT);
 			pSpecificCurState = nullptr;
@@ -142,7 +142,7 @@ void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 	case ETextBoxFunction_SUPPORT_CUR_COMBAT_CHARACTER_BOX:
 		if (miniStateManager.mData.mCurStateEnum == EMiniGameState_PLAYER_WAIT_FOR_ACTION_INPUT)
 		{
-			miniStateManager.mData.mStateData.mAttackCategory = ECombatAttackCategoryType_SUPPORT;
+			miniStateManager.mData.mStateData.mActionCategory = ECombatActionCategoryType_SUPPORT;
 			MiniGamePlayerWaitForActionInput* pSpecificCurState = (MiniGamePlayerWaitForActionInput*)pCurState;
 			pSpecificCurState->postTick(EMiniGameState_PLAYER_WAIT_FOR_ATTACK_OPTION_INPUT);
 			pSpecificCurState = nullptr;
@@ -176,7 +176,7 @@ void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 		if (miniStateManager.mData.mCurStateEnum == EMiniGameState_PLAYER_WAIT_FOR_ATTACK_OPTION_INPUT)
 		{
 			MiniGamePlayerWaitForAttackOptionInput* pSpecificCurState = (MiniGamePlayerWaitForAttackOptionInput*)pCurState;
-			pAttack = &miniStateManager.mData.mStateData.getCharacter()->mCombatMovementManager.getAttacks()[pCurSelectedTextBox->mData.mAttackNum];
+			pAttack = &miniStateManager.mData.mStateData.getCharacter()->mCombatMovementManager.getActionRef(pCurSelectedTextBox->mData.mActionNum);
 			if (pAttack->canUse())
 			{
 				pSpecificCurState->postTick(*pAttack);
@@ -189,7 +189,7 @@ void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 		if (miniStateManager.mData.mCurStateEnum == EMiniGameState_PLAYER_WAIT_FOR_ATTACK_DIRECTION_INPUT)
 		{
 			MiniGamePlayerWaitForAttackDirectionInput* pSpecificCurState = (MiniGamePlayerWaitForAttackDirectionInput*)pCurState;
-			pSpecificCurState->postTick(pCurSelectedTextBox->mData.mAttackDirection);
+			pSpecificCurState->postTick(pCurSelectedTextBox->mData.mActionDirection);
 			pSpecificCurState = nullptr;
 		}
 		break;

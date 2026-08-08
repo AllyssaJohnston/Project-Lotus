@@ -3,7 +3,7 @@
 SpecialEffectStun::SpecialEffectStun(const int numTurns) : SpecialEffectPreset()
 {
     mType = ECombatSpecialEffectTypes_STUN;
-    mAttackTargetType = ECombatCharacterType_CHARACTER;
+    mActionTargetType = ECombatCharacterType_CHARACTER;
     mName = "STUN " + std::to_string(numTurns) + ((numTurns == 1) ? " TURN" : " TURNS");
     mTurns = numTurns;
 }
@@ -11,7 +11,7 @@ SpecialEffectStun::SpecialEffectStun(const int numTurns) : SpecialEffectPreset()
 SpecialEffectSelfStun::SpecialEffectSelfStun(const int numTurns) : SpecialEffectPreset()
 {
     mType = ECombatSpecialEffectTypes_LOSE_TURN;
-    mAttackTargetType = ECombatCharacterType_CHARACTER;
+    mActionTargetType = ECombatCharacterType_CHARACTER;
     mTurns = numTurns;
     mName = "LOSE " + std::to_string(numTurns) + ((numTurns == 1) ? " TURN" : " TURNS");
 }
@@ -19,7 +19,7 @@ SpecialEffectSelfStun::SpecialEffectSelfStun(const int numTurns) : SpecialEffect
 SpecialEffectAttackMultiplier::SpecialEffectAttackMultiplier(const float multiplier, const int turns, const ECombatCharacterType attackTargetType) : SpecialEffectPreset()
 {
     mType = ECombatSpecialEffectTypes_ATTACK_MULTIPLIER;
-    mAttackTargetType = attackTargetType;
+    mActionTargetType = attackTargetType;
     mAmount = multiplier;
     mTurns = turns;
     mName = "INCREASE ATTACK BY " + floatDecimalToString(multiplier) + ((turns == INT_MAX) ? "" : (" FOR " + std::to_string(turns)) + ((turns == 1) ? " TURN" : " TURNS"));
@@ -28,7 +28,7 @@ SpecialEffectAttackMultiplier::SpecialEffectAttackMultiplier(const float multipl
 SpecialEffectDefenseCapacityMultiplier::SpecialEffectDefenseCapacityMultiplier(const float multiplier, const int turns, const ECombatCharacterType attackTargetType) : SpecialEffectPreset()
 {
     mType = ECombatSpecialEffectTypes_DEFENSE_CAPACITY_MULTIPLIER;
-    mAttackTargetType = attackTargetType;
+    mActionTargetType = attackTargetType;
     mAmount = multiplier;
     mTurns = turns;
     mName = "INCREASE DEFENSE CAPACITY BY " + floatDecimalToString(multiplier) + ((turns == INT_MAX) ? "" : (" FOR " + std::to_string(turns)) + ((turns == 1) ? " TURN" : " TURNS"));
@@ -40,7 +40,7 @@ SpecialEffectHeal::SpecialEffectHeal(const int amount, const ECombatCharacterTyp
     mName = "HEAL " + std::to_string(amount);
     mAmount = (float)amount;
     mTurns = 0;
-    mAttackTargetType = attackTargetType;
+    mActionTargetType = attackTargetType;
 }
 
 SpecialEffectFullHeal::SpecialEffectFullHeal(const ECombatCharacterType attackTargetType) : SpecialEffectPreset()
@@ -48,7 +48,7 @@ SpecialEffectFullHeal::SpecialEffectFullHeal(const ECombatCharacterType attackTa
     mType = ECombatSpecialEffectTypes_FULL_HEAL;
     mName = "FULL HEAL";
     mTurns = 0;
-    mAttackTargetType = attackTargetType;
+    mActionTargetType = attackTargetType;
 }
 
 SpecialEffectRevive::SpecialEffectRevive(const ECombatCharacterType attackTargetType) : SpecialEffectPreset()
@@ -56,7 +56,7 @@ SpecialEffectRevive::SpecialEffectRevive(const ECombatCharacterType attackTarget
     mType = ECombatSpecialEffectTypes_REVIVE;
     mName = "REVIVE";
     mTurns = 0;
-    mAttackTargetType = attackTargetType;
+    mActionTargetType = attackTargetType;
 }
 
 SpecialEffectPoison::SpecialEffectPoison(const int amount, const int turns)
@@ -65,5 +65,5 @@ SpecialEffectPoison::SpecialEffectPoison(const int amount, const int turns)
     mName = "POISON";
     mAmount = (float)amount;
     mTurns = turns;
-    mAttackTargetType = ECombatCharacterType_CHARACTER;
+    mActionTargetType = ECombatCharacterType_CHARACTER;
 }

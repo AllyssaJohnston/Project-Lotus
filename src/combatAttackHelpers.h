@@ -3,14 +3,14 @@
 
 
 
-float getDamageOutput(const Attack& attack, const int characterDamage);
+float getDamageOutput(const Action& action, const int characterDamage);
 
-std::string getAttackType(const Attack& attack);
+std::string getActionType(const Action& action);
 
-std::string getAttackDamage(const Attack& attack, const int characterDamage);
+std::string getActionDamage(const Action& attack, const int characterDamage);
 
-std::string getAttackCurCooldown(const Attack& attack);
+std::string getActionCurCooldown(const Action& attack);
 
-std::string getAttackCooldownAmount(const Attack& attack);
+std::string getActionCooldownAmount(const Action& attack);
 
-std::string getSpecialEffectAndNotes(const Attack& attack);
+std::string getSpecialEffectAndNotes(const Action& attack);

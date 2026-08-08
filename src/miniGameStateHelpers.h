@@ -20,8 +20,8 @@ public:
 
     EMiniGameStateAction        mActionPlan         = EMiniGameStateAction_INVALID;
     std::vector <Tile*>         mvpTilesToAttack;
-    Attack*                     mpCurAttack         = nullptr;
-    ECombatAttackCategoryType   mAttackCategory     = ECombatAttackCategoryType_INVALID;
+    Action*                     mpCurAttack         = nullptr;
+    ECombatActionCategoryType   mActionCategory     = ECombatActionCategoryType_INVALID;
     EDirection                  mCurAttackDirection = EDirection_INVALID;
 
     ECombatCharacterType mTargetCharacterType = ECombatCharacterType_INVALID;
@@ -79,17 +79,14 @@ Tile* moveAwayToPlayer(const std::vector <Tile*>& vpAllPossibleMoveTiles, const 
 
 
 
-std::vector <Tile*> returnTilesFromAttackWithPlayersOnThem(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const Attack& curAttack, const EDirection direction);
-std::vector <Tile*> returnTilesFromAttacksWithPlayersOnThem(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const std::vector<Attack>& vAttacks, const EDirection direction);
+std::vector <Tile*> returnTilesFromActionWithCharactersOnThem(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const Action& curAction, const EDirection direction);
+std::vector <Tile*> returnTilesFromActionsWithCharactersOnThem(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const std::vector<Action>& vActions, const EDirection direction);
+std::vector <Tile*> returnTilesFromActionsWithCharactersOnThem(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const std::vector<Action*>& vpActions, const EDirection direction);
 
-std::vector<Tile*> returnTilesFromSupportiveAttack(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const std::vector<Attack>& attacks, const EDirection direction);
-std::vector<Tile*> returnTilesFromSupportiveAttack(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const Attack& curAttack, const EDirection direction);
-
-
-Tile* returnTileFromAttackWithLowestHealthPlayer(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const Attack& curAttack, const EDirection direction);
+Tile* returnTileFromAttackWithLowestHealthPlayer(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const Action& curAttack, const EDirection direction);
 
 
-bool tileInAttackRange(const Attack& attack, const EDirection attackDirection, const Grid& grid, const Tile* const pGivenTile, const Tile* const pTileToAttackFrom);
+bool tileInAttackRange(const Action& attack, const EDirection attackDirection, const Grid& grid, const Tile* const pGivenTile, const Tile* const pTileToAttackFrom);
 
 std::vector <Tile*> returnTilesWithoutCharacters(const CombatManager& pCombatManager, const std::vector <Tile*>& vpListOfTiles);
 

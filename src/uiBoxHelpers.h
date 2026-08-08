@@ -170,16 +170,16 @@ struct UIBoxData
 	int								mCombatCharacterIndex		= -1;
 	ECombatCharacterType			mCombatCharacterType		= ECombatCharacterType_CHARACTER;
 	bool							mShowDuringAllCharacters	= false;
-	int								mAttackNum					= -1;
-	ECombatAttackCategoryType		mAttackCategory				= ECombatAttackCategoryType_INVALID;
-	EDirection						mAttackDirection			= EDirection_INVALID;
+	int								mActionNum					= -1;
+	ECombatActionCategoryType		mActionCategory				= ECombatActionCategoryType_INVALID;
+	EDirection						mActionDirection			= EDirection_INVALID;
 	EUIBoxType						mType						= EUIBoxType_INVALID;
 	int								mSetNumber					= 0;
 	std::vector <EMiniGameState>	mvMiniGameStateWhenToShowList;
 	LevelData						mLevelData					= LevelData(-1, -1, -1);
 
 	UIBoxData() { ; }
-	UIBoxData(EUIBoxValueToDisplay gameStatToDisplay, int combatCharacterIndex, bool showDuringAllCharacters, int attackNum, ECombatAttackCategoryType attackCategory, 
+	UIBoxData(EUIBoxValueToDisplay gameStatToDisplay, int combatCharacterIndex, bool showDuringAllCharacters, int attackNum, ECombatActionCategoryType attackCategory, 
 			EUIBoxType mType, std::vector <EMiniGameState>& vMiniGameStateWhenToShowList, LevelData levelData);
 };
 

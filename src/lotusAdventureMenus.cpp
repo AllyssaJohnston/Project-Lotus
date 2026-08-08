@@ -571,12 +571,12 @@ void createMiniGameCharacterAttackPanel(MenuManager& menuManager, const ScreenOb
 			//TARGET TYPE
 			//DAMAGE
 			//SPECIAL EFFECTS / NOTES
-			const std::vector<Attack>& vAttacks = character.mCombatMovementManager.getAttacks();
+			const std::vector<Action>& vAttacks = character.mCombatMovementManager.getActions();
 			int attackBodyHeight = panelBodyHeight / 3 - 9;
 			for (int countAttack = 0; countAttack < (int)vAttacks.size(); countAttack++)
 			{
-				const Attack& curAttack = vAttacks[countAttack];
-				ECombatAttackCategoryType category = curAttack.mCategory;
+				const Action& curAttack = vAttacks[countAttack];
+				const ECombatActionCategoryType category = curAttack.mCategory;
 
 				// bullet, name
 				// spacer, details
@@ -623,9 +623,9 @@ void createMiniGameCharacterAttackPanel(MenuManager& menuManager, const ScreenOb
 }
 
 // for attack/ move diagrams
-void createBlockDiagram(const Attack& attack, const int characterIndex, const int attackNum, MenuPage* pPage, UIBlock* pBlock, const std::vector<EMiniGameState>& vWhenToShow, MenuManager& menuManager, const bool playerBlock)
+void createBlockDiagram(const Action& attack, const int characterIndex, const int attackNum, MenuPage* pPage, UIBlock* pBlock, const std::vector<EMiniGameState>& vWhenToShow, MenuManager& menuManager, const bool playerBlock)
 		{ createBlockDiagram(attack.mNum, attack.mOut, attack.mType, attack.mCategory, characterIndex, attackNum, pPage, pBlock, vWhenToShow, menuManager, playerBlock); }
-void createBlockDiagram(int num, int out, const ECombatActionGridPattern type, ECombatAttackCategoryType category, const int characterIndex, const int attackNum, MenuPage* pPage, UIBlock* pBlock, const std::vector<EMiniGameState>& vWhenToShow, MenuManager& menuManager, const bool playerBlock)
+void createBlockDiagram(int num, int out, const ECombatActionGridPattern type, ECombatActionCategoryType category, const int characterIndex, const int attackNum, MenuPage* pPage, UIBlock* pBlock, const std::vector<EMiniGameState>& vWhenToShow, MenuManager& menuManager, const bool playerBlock)
 {
 	const SDL_Color& clear = StyleManager::clear;
 	const bool fill = true;
@@ -649,7 +649,7 @@ void createBlockDiagram(int num, int out, const ECombatActionGridPattern type, E
 		int leftBlockMargin = 20;
 		if (!playerBlock)
 		{
-			category = ECombatAttackCategoryType_INVALID;
+			category = ECombatActionCategoryType_INVALID;
 			blockSize = 4;
 			spacing = 1;
 			leftBlockMargin = 10;
@@ -788,7 +788,7 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 			pMiniGameMenuPage->addBox(new TextBox(StandardTextBoxPreset("Move Style:"), ETextBoxFunction_NO_FUNCTION,			UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, boxAfterBulletWidth, moveHeight,	Edges()), vFont, TextBoxSizeInfo(h2Text), accColors), false, pMoveBulletBlock);
 			pMoveBlock->mvpSubElems.push_back(pMoveBulletBlock);
 			pMoveBulletBlock = nullptr;
-			createBlockDiagram(character.mCombatMovementManager.getMoveNum(), character.mCombatMovementManager.getMoveOut(), character.mCombatMovementManager.getMoveType(), ECombatAttackCategoryType_INVALID, countCharacter, -1, pMiniGameMenuPage, pMoveBlock, vAllMiniStates, menuManager, false);
+			createBlockDiagram(character.mCombatMovementManager.getMoveNum(), character.mCombatMovementManager.getMoveOut(), character.mCombatMovementManager.getMoveType(), ECombatActionCategoryType_INVALID, countCharacter, -1, pMiniGameMenuPage, pMoveBlock, vAllMiniStates, menuManager, false);
 			pHoverBlock->mvpSubElems.push_back(pMoveBlock);
 			pMoveBlock = nullptr;
 
@@ -798,10 +798,9 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 			//SPECIAL EFFECTS / NOTES
 			const int attackHeight = 350;
 			UIBlock* pAttackBlock = new UIBlock(wholePanelWidth, attackHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 2, !fill, !fill, Edges(), 0, clear, "Attack block");
-			const std::vector<Attack>& vAttacks = character.mCombatMovementManager.getAttacks();
-			for (int countAttack = 0; countAttack < (int)vAttacks.size(); countAttack++)
+			for (int countAttack = 0; countAttack < (int)character.mCombatMovementManager.getActions().size(); countAttack++)
 			{
-				const Attack& curAttack = vAttacks[countAttack];
+				const Action& curAttack = character.mCombatMovementManager.getActions()[countAttack];
 				const int curAttackBodyHeight = attackHeight / 3;
 
 				// bullet, name

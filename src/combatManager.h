@@ -54,9 +54,9 @@ public:
 
     void tickAll();
 
-    void attack(CombatCharacter& attackingCharacter, const Tile& givenTile, Attack& attack);
-    void attack(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, Attack& attack);
-    void attackMultipleTiles(CombatCharacter& attackingCharacter, const std::vector <Tile*>& vpTilesToAttack, Attack& attack);
+    void attack(CombatCharacter& attackingCharacter, const Tile& givenTile, Action& attack);
+    void attack(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, Action& attack);
+    void attackMultipleTiles(CombatCharacter& attackingCharacter, const std::vector <Tile*>& vpTilesToAttack, Action& attack);
 
 
     std::vector<CombatCharacter> createCombatCharacterSnapShots();
@@ -73,11 +73,11 @@ public:
     void resetStats();
 
 private:
-    void attackInternal(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Attack& attack);
+    void attackInternal(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Action& attack);
 
     // special effects that happen per attacked character/ tile
-    void characterTileSpecialEffect(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Attack& attack);
+    void characterTileSpecialEffect(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Action& attack);
 
     // special effects that happen once, per the attack
-    void genericSpecialEffect(CombatCharacter& attackingCharacter, const Attack& attack);
+    void genericSpecialEffect(CombatCharacter& attackingCharacter, const Action& attack);
 };

@@ -65,7 +65,7 @@ struct MiniGamePlayerWaitForAttackOptionInput : public MiniGameState
 {
     MiniGamePlayerWaitForAttackOptionInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager);
 
-    void postTick(Attack& attack);
+    void postTick(Action& attack);
 };
 
 struct MiniGamePlayerWaitForAttackDirectionInput : public MiniGameState

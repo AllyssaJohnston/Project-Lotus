@@ -24,8 +24,8 @@ struct CombatCharacterPreset
     ECombatCharacterType mType          = ECombatCharacterType_INVALID;
     ECombatCharacterSpecies mSpecies    = ECombatCharacterSpecies_INVALID;
     std::string mName;
-    std::vector <Attack> mvAttacks;
-    std::vector<EAttackBehavior> mvAttackBehaviors;
+    std::vector <Action> mvActions;
+    std::vector<EActionBehavior> mvActionBehaviors;
 
     ECombatActionGridPattern mMoveType  = ECombatActionGridPattern_INVALID;
     int                      mMoveNum   = 1;

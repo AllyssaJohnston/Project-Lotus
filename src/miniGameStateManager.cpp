@@ -194,26 +194,26 @@ void MiniGameStateManager::updateTileColors()
 
 	// SHOW MOVE and ATTACK TILES
 	const CombatCharacter* pCurCombatCharacter = mData.mStateData.getCharacter();
-	ECombatActionType tileType = ECombatActionType_INVALID;
+	EMiniGameStateAction tileType = EMiniGameStateAction_INVALID;
 	std::vector <TileCoords> vTileCoordsList;
 	switch (mData.mCurStateEnum)
 	{
 	case EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT:
 	case EMiniGameState_ENEMY_MOVE_CHARACTER:
 		vTileCoordsList = pCurCombatCharacter->mCombatMovementManager.getMoveTileCoords();
-		tileType = ECombatActionType_MOVE;
+		tileType = EMiniGameStateAction_MOVE;
 		break;
 	case EMiniGameState_PLAYER_WAIT_FOR_ATTACK_TILE_INPUT:
 	case EMiniGameState_PLAYER_COMPLETE_ACTION_ATTACK:
 	case EMiniGameState_ENEMY_TAKE_ACTION:
-		tileType = ECombatActionType_ATTACK;
+		tileType = EMiniGameStateAction_ATTACK;
 		if (mData.mStateData.mpCurAttack != nullptr)
 		{
 			if (mData.mStateData.mpCurAttack->mType == ECombatActionGridPattern_WHOLE_GRID)
 			{
 				colorWholeGrid = true;
 			}
-			else if (mData.mStateData.mpCurAttack->mNumTilesToAttack == ECombatNumTilesToAttack_DIRECTION and mData.mStateData.mCurAttackDirection != EDirection_NONE and mData.mStateData.mCurAttackDirection != EDirection_INVALID)
+			else if (mData.mStateData.mpCurAttack->mNumTilesAffected == ECombatNumTilesRange_DIRECTION and mData.mStateData.mCurAttackDirection != EDirection_NONE and mData.mStateData.mCurAttackDirection != EDirection_INVALID)
 			{
 				vTileCoordsList = returnTileCoords(*pCurCombatCharacter->mCombatMovementManager.getCurTile(), mData.mStateData.mpCurAttack->mType, mData.mStateData.mpCurAttack->mNum, mData.mStateData.mpCurAttack->mOut, mData.mStateData.mCurAttackDirection);
 			}
@@ -248,7 +248,7 @@ void MiniGameStateManager::updateTileColors()
 	}
 }
 
-void MiniGameStateManager::colorTile(Tile& tile, const ECombatActionType tileType)
+void MiniGameStateManager::colorTile(Tile& tile, const EMiniGameStateAction tileType)
 {
 	const CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 	if (isPlayableTile(tile))
@@ -257,14 +257,14 @@ void MiniGameStateManager::colorTile(Tile& tile, const ECombatActionType tileTyp
 		SDL_Color otherColor;
 		switch (tileType)
 		{
-		case ECombatActionType_MOVE:
+		case EMiniGameStateAction_MOVE:
 			if (combatManager.isCharacterOnTile(tile))
 			{
 				return;
 			}
 			otherColor = StyleManager::sunYellow;
 			break;
-		case ECombatActionType_ATTACK:
+		case EMiniGameStateAction_ATTACK:
 			otherColor = StyleManager::red;
 			break;
 		default:
@@ -299,7 +299,7 @@ void MiniGameStateManager::createDebugLog()
 	std::string intro = preTickStateData.getCharacter()->mName;
 	if (DEBUG && preTickStateData.getCharacter()->mType == ECombatCharacterType_ENEMY)
 	{
-		intro += ", acting " + getActionBehaviorString(preTickStateData.getCharacter()->mCombatMovementManager.getCurAttackBehavior()) + ",";
+		intro += ", acting " + getActionBehaviorString(preTickStateData.getCharacter()->mCombatMovementManager.getCurActionBehavior()) + ",";
 	}
 
 	switch (mData.mCurStateEnum)
@@ -314,7 +314,7 @@ void MiniGameStateManager::createDebugLog()
 		{
 		case EMiniGameStateAction_ATTACK:
 			line = intro + " choose to " + mData.mStateData.mpCurAttack->mName
-					+ (mData.mStateData.mpCurAttack->mNumTilesToAttack == ECombatNumTilesToAttack_DIRECTION ? (" " + directionToString(mData.mStateData.mCurAttackDirection)) : "") 
+					+ (mData.mStateData.mpCurAttack->mNumTilesAffected == ECombatNumTilesRange_DIRECTION ? (" " + directionToString(mData.mStateData.mCurAttackDirection)) : "") 
 					+ (mData.mStateData.mpCurAttack->mCurCooldown != 0 ? (". " + mData.mStateData.mpCurAttack->mName + " is now on " + std::to_string(mData.mStateData.mpCurAttack->mCurCooldown) + " turn cooldown") : "");
 			if (DEBUG && mData.mStateData.mpCurAttack->getConsecUses() > 1)
 			{
