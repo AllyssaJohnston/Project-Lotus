@@ -17,7 +17,8 @@ Vect2 UIElement::getUpdatedPosFromBlockSpace(const Hitbox& blockSpace)
 		x = blockSpace.getBottomRight().getX() - getHitbox().getWidth();
 		break;
 	default:
-		SDL_assert(false);
+		SDL_assert(false); 
+		break;
 	}
 	switch (mPositionAlignV)
 	{
@@ -31,7 +32,8 @@ Vect2 UIElement::getUpdatedPosFromBlockSpace(const Hitbox& blockSpace)
 		y = blockSpace.getBottomRight().getY() - getHitbox().getHeight();
 		break;
 	default:
-		SDL_assert(false);
+		SDL_assert(false); 
+		break;
 	}
 
 	return Vect2(x, y);

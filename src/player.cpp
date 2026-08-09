@@ -12,10 +12,10 @@ Player::Player() : Entity()
 	mFramesTakingDamageBeforeDeath = 7;
 
 	mMovementManager.setupMovementManager(Vect2(0, 0), gStaticPlayerPreset);
-	mAnimationManager.setupAnimationManager(gStaticPlayerPreset.mvAnimationPresets, EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO);
+	mAnimationManager.setupAnimationManager(gStaticPlayerPreset.mvAnimationPresets, EImageRendering_GET_BEST_IMAGE_RATIO);
 	if (DEBUG)
 	{
-		mHitboxImage.setupImageObject("blue.bmp", gStaticPlayerPreset.mWidth, gStaticPlayerPreset.mHeight, EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);
+		mHitboxImage.setupImageObject("blue.bmp", gStaticPlayerPreset.mWidth, gStaticPlayerPreset.mHeight, EImageRendering_USE_WIDTH_AND_HEIGHT_INPUT);
 	}
 
 	mVulnerableToProjectiles = true;

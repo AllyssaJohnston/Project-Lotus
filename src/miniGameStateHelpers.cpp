@@ -649,10 +649,8 @@ EMiniGameState getPostBufferState(const CombatCharacter& character)
 	}
 	switch (character.mType)
 	{
-	case ECombatCharacterType_PLAYER:
-		return EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT;
-	case ECombatCharacterType_ENEMY:
-		return EMiniGameState_ENEMY_MOVE_CHARACTER;
+	case ECombatCharacterType_PLAYER:	return EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT;
+	case ECombatCharacterType_ENEMY:	return EMiniGameState_ENEMY_MOVE_CHARACTER;
 	default:
 		SDL_assert(false);
 		return EMiniGameState_INVALID;

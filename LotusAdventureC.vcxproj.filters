@@ -267,6 +267,12 @@
     <ClInclude Include="src\levelManager.h">
       <Filter>Source Files\Structural</Filter>
     </ClInclude>
+    <ClInclude Include="src\loggingManager.h">
+      <Filter>Source Files\Structural</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loggingHelpers.h">
+      <Filter>Source Files\Structural</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\movementManager.cpp">
@@ -486,6 +492,12 @@
       <Filter>Source Files\Structural</Filter>
     </ClCompile>
     <ClCompile Include="src\levelManager.cpp">
+      <Filter>Source Files\Structural</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loggingManager.cpp">
+      <Filter>Source Files\Structural</Filter>
+    </ClCompile>
+    <ClCompile Include="src\loggingHelpers.cpp">
       <Filter>Source Files\Structural</Filter>
     </ClCompile>
   </ItemGroup>

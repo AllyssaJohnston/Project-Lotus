@@ -10,10 +10,7 @@ Level::Level(const int levelNumber, const Vect2 playerStartingPosition, const Le
 	mSlashAllowed					= levelInfo.mSlashAllowed;
 	mMustKillAllEnemies		        = levelInfo.mMustKillAllEnemies;
 
-	if (mThrowDownwardProjectileAllowed and !mThrowProjectileAllowed)
-	{
-		SDL_assert(false);
-	}	
+	SDL_assert(mThrowDownwardProjectileAllowed && mThrowProjectileAllowed || !mThrowDownwardProjectileAllowed);	
 }
 
 Level::~Level()
@@ -306,7 +303,7 @@ void Level::setUpArtFileTexture(SDL_Renderer* pRenderer)
 {
 	if (mArtFileName != "")
 	{
-		mArtFileImage.setupImageObject(mArtFileName, mArtFileHitbox.getWidth(), mArtFileHitbox.getHeight(), EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);
+		mArtFileImage.setupImageObject(mArtFileName, mArtFileHitbox.getWidth(), mArtFileHitbox.getHeight(), EImageRendering_USE_WIDTH_AND_HEIGHT_INPUT);
 		mArtFileImage.setUpTexture(pRenderer);
 	}
 }

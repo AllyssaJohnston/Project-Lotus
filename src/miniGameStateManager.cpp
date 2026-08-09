@@ -372,10 +372,7 @@ void MiniGameStateManager::createDebugLog()
 
 	if (line != "")
 	{
-		if (DEBUG)
-		{
-			std::cout << line << "\n";
-		}
+		LoggingManager::get().Log(ELogType_INFO, ELogCategory_EVENT, line);
 		mData.mStateData.mDebugLine = line;
 	}
 }

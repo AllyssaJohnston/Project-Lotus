@@ -2204,34 +2204,32 @@ void WorldData::renderTexture(SDL_Texture* pTexture, const Hitbox& hitbox, const
 	SDL_FPoint rotationPoint = {printWidth / 2, printHeight / 2};
 	if (rotating)
 	{
-		if (offsetType == EImageOffset_PRINT_TOP_LEFT)
+		switch (offsetType)
 		{
+		case EImageOffset_PRINT_TOP_LEFT:
 			rotationPoint = {0.0f, 0.0f};
 			if (entityFacingDirection == EDirection_LEFT)
 			{
 				rotationPoint = {printWidth, 0.0f};
 			}
-		}
-		else if (offsetType == EImageOffset_FULL_UPWARDS || offsetType == EImageOffset_MIDDLE)
-		{
-			// defaults
-		}
-		else if (offsetType == EImageOffset_LEFT_X_MIDDLE_Y)
-		{
+			break;
+		case EImageOffset_FULL_UPWARDS:
+		case EImageOffset_MIDDLE:
+			break;
+		case EImageOffset_LEFT_X_MIDDLE_Y:
 			rotationPoint = {0.0f, printHeight / 2};
 			if (entityFacingDirection == EDirection_LEFT)
 			{
 				printX -= printWidth;
 				rotationPoint = {printWidth, printHeight / 2};
 			}
-		}
-		else if (offsetType == EImageOffset_MIDDLE_X_TOP_Y)
-		{
+			break;
+		case EImageOffset_MIDDLE_X_TOP_Y:
 			rotationPoint = {printWidth / 2, 0.0f};
-		}
-		else
-		{
+			break;
+		default:
 			SDL_assert(false);
+			break;
 		}
 
 		if (entityFacingDirection == EDirection_RIGHT)

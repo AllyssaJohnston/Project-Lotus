@@ -2,7 +2,7 @@
 
 std::list<ImageAsset> AssetManager::mlImageAssets;
 
-ImageObject::ImageObject(const std::string& fileName, const int maxWidth, const int maxHeight, const EHowToDetermineWidthHeight howToDetermineWidthHeight)
+ImageObject::ImageObject(const std::string& fileName, const int maxWidth, const int maxHeight, const EImageRendering howToDetermineWidthHeight)
 		{ setupImageObject(fileName, maxWidth, maxHeight, howToDetermineWidthHeight); }
 
 ImageObject::ImageObject(const std::string& fileName, const float imageRatio) { setupImageObject(fileName, imageRatio); }
@@ -13,30 +13,27 @@ ImageObject::~ImageObject() // asset manager is in charge of deleting the surfac
 	mpTexture = nullptr;
 }
 
-void ImageObject::setupImageObject(const std::string& fileName, const int maxWidth, const int maxHeight, const EHowToDetermineWidthHeight howToDetermineWidthHeight)
+void ImageObject::setupImageObject(const std::string& fileName, const int maxWidth, const int maxHeight, const EImageRendering howToDetermineWidthHeight)
 {
 	std::string filePath =  "./ArtFiles/" + fileName;
 	mpSurface = AssetManager::getSurfaceFromFile(filePath);
 	SDL_assert(mpSurface);
-
-	if (howToDetermineWidthHeight == EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO) 
+	float imageRatio = -1;
+	switch (howToDetermineWidthHeight)
 	{
-		mImageRatioUsed  = getBestImageRatio(mpSurface, maxWidth, maxHeight);
-
-		mIdealImageWidth  = int(mpSurface->w / mImageRatioUsed);
+	case EImageRendering_GET_BEST_IMAGE_RATIO:
+		mImageRatioUsed = getBestImageRatio(mpSurface, maxWidth, maxHeight);
+		mIdealImageWidth = int(mpSurface->w / mImageRatioUsed);
 		mIdealImageHeight = int(mpSurface->h / mImageRatioUsed);
-	}
-	else if (howToDetermineWidthHeight == EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT)
-	{
+		break;
+	case EImageRendering_USE_WIDTH_AND_HEIGHT_INPUT:
 		mImageRatioUsed = -1.0;
-		mIdealImageWidth  = maxWidth;
+		mIdealImageWidth = maxWidth;
 		mIdealImageHeight = maxHeight;
-	}
-	else if (EHowToDetermineWidthHeight_CHUNK_IMAGES)
-	{
-		//chunk
-		float imageRatio = (maxWidth > maxHeight) ? float(mpSurface->h) / float(maxHeight) : float(mpSurface->w) / float(maxWidth);
-		mIdealImageWidth  = int(mpSurface->w / imageRatio);
+		break;
+	case EImageRendering_CHUNK_IMAGES:
+		imageRatio = (maxWidth > maxHeight) ? float(mpSurface->h) / float(maxHeight) : float(mpSurface->w) / float(maxWidth);
+		mIdealImageWidth = int(mpSurface->w / imageRatio);
 		mIdealImageHeight = int(mpSurface->h / imageRatio);
 
 		if (maxHeight > maxWidth)
@@ -49,10 +46,10 @@ void ImageObject::setupImageObject(const std::string& fileName, const int maxWid
 			mNumChunks = (int)std::ceil(float(maxWidth) / float(mIdealImageWidth));
 			mChunkDirection = EDirection_RIGHT;
 		}
-	}
-	else
-	{
+		break;
+	default:
 		SDL_assert(false);
+		break;
 	}
 }
 

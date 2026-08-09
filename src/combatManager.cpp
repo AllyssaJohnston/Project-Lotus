@@ -301,18 +301,10 @@ void CombatManager::genericSpecialEffect(CombatCharacter& attackingCharacter, co
         default:
             switch (specialEffect.mActionTargetType)
             {
-            case ECombatCharacterType_CHARACTER:
-                vpCharacters = getCurAliveCharacters();
-                break;
-            case ECombatCharacterType_PLAYER:
-                vpCharacters = getCurAlivePlayers();
-                break;
-            case ECombatCharacterType_ENEMY:
-                vpCharacters = getCurAliveEnemies();
-                break;
-            default:
-                SDL_assert(false);
-                break;
+            case ECombatCharacterType_CHARACTER:    vpCharacters = getCurAliveCharacters(); break;
+            case ECombatCharacterType_PLAYER:       vpCharacters = getCurAlivePlayers();    break;
+            case ECombatCharacterType_ENEMY:        vpCharacters = getCurAliveEnemies();    break;
+            default: SDL_assert(false); break;
             }
             for (CombatCharacter* pCharacter : vpCharacters)
             {

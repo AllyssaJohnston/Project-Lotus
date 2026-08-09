@@ -6,3 +6,4 @@ bin
 
 src/lotusAdventureLevels.cpp
 src/lotusAdventureLevels.h
+LotusLog.txt

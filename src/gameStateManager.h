@@ -41,8 +41,6 @@ public:
 
 	void updateCurState(EGameState newStateEnum);
 
-    void resumeCurLevel();
-
     void updateCurLevel();
 
     void postTick();

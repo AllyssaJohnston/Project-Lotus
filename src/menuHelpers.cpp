@@ -62,8 +62,7 @@ void printShapeBox(const ShapeBox& shapeBox, const ScreenObject& screen)
 		{
 		case EShapeBoxClass_CIRCLE: drawCircle(shapeBox.mColor, hitbox.getCenter(), hitbox.getWidth() / 2, screen); break;
 		case EShapeBoxClass_RECT:   drawRect(hitbox, shapeBox.mColor, screen);										break;
-		default:
-			SDL_assert(false);
+		default: SDL_assert(false); break;
 		}
 	}
 }

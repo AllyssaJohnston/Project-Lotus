@@ -8,7 +8,7 @@ void MiniGameState::useInput(const EMiniGameState curStateEnum, const ScreenObje
 {
 	if (mKeyboardData.mKeyState[int(SettingsManager::skipLevel)] && !mKeyboardData.mLastFrameKeyState[int(SettingsManager::skipLevel)])
 	{
-		std::cout << "skip level" << std::endl;
+		LoggingManager::get().Log(ELogType_INFO, ELogCategory_KEYBOARD, "skip level");
 		mLevelManager.mpNextLevelData = mWorldData.getNextLevelData();
 		return;
 	}

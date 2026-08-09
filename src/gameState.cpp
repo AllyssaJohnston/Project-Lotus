@@ -1,7 +1,7 @@
 #include "gameState.h"
 
 // GAME STATE
-GameState::GameState(GameStateData& gameStateData, KeyboardData& keyboardData, MenuManager& menuManager, MenuDataController& menuController, ScreenObject& screen) 
+GameState::GameState(GameStateData& gameStateData, KeyboardData& keyboardData, MenuManager& menuManager, MenuDataController& menuController, ScreenObject& screen)
 		: mGameStateData(gameStateData), mKeyboardData(keyboardData), mMenuManager(menuManager), mMenuDataController(menuController), mScreen(screen) { ; }
 
 void GameState::preTick() { mMenuManager.preTick(); }
@@ -64,7 +64,7 @@ void GameState::useInput(GameStateManagerData& gameStateManagerData)
 				{
 					SettingsManager::miniGameRushMode = !SettingsManager::miniGameRushMode;
 					std::string str = (SettingsManager::miniGameRushMode ? "true" : "false");
-					std::cout << "rush mode: " + str << std::endl;
+					LoggingManager::get().Log(ELogType_INFO, ELogCategory_KEYBOARD, "rush mode" + str);
 				}
 				break;
 			case EKeyboardInput_DELETE: gameStateManagerData.mRunGame = false; break;
@@ -270,7 +270,7 @@ void GameStatePlay::useInput(GameStateManagerData& gameStateManagerData)
 			case SettingsManager::skipLevel:
 				if (!repeat)
 				{
-					std::cout << "skip level" << std::endl;
+					LoggingManager::get().Log(ELogType_INFO, ELogCategory_KEYBOARD, "skip level");
 					mGameStateData.mLevelManager.mpNextLevelData = &mWorldData.mvpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber]->mNextLevelData;
 				}
 				break;
@@ -279,7 +279,7 @@ void GameStatePlay::useInput(GameStateManagerData& gameStateManagerData)
 				{
 					SettingsManager::miniGameRushMode = !SettingsManager::miniGameRushMode;
 					std::string str = (SettingsManager::miniGameRushMode ? "true" : "false");
-					std::cout << "rush mode: " + str << std::endl;
+					LoggingManager::get().Log(ELogType_INFO, ELogCategory_KEYBOARD, "rush mode: " + str);
 				}
 				break;
 			case EKeyboardInput_DELETE: gameStateManagerData.mRunGame = false;			break;
@@ -336,11 +336,11 @@ void GameStatePlay::render(EGameState curState)
 	// standard platforms
 	for (Platform* pPlatform : pCurLevel->mvpPlatforms)
 	{
-		if (pPlatform->mPrintViaChunk)
+		if (pPlatform->mImageRendering == EImageRendering_CHUNK_IMAGES)
 		{
 			mWorldData.renderEntityViaChunk(*pPlatform);
 		}
-		else if (pPlatform->mSplice)
+		else if (pPlatform->mImageRendering == EImageRendering_SPLICE)
 		{
 			mWorldData.renderEntityViaSplice(*pPlatform);
 		}
@@ -352,11 +352,11 @@ void GameStatePlay::render(EGameState curState)
 	// non static
 	for (Platform* pPlatform : pCurLevel->mvpActiveNonStaticPlatforms)
 	{
-		if (pPlatform->mPrintViaChunk)
+		if (pPlatform->mImageRendering == EImageRendering_CHUNK_IMAGES)
 		{
 			mWorldData.renderEntityViaChunk(*pPlatform);
 		}
-		else if (pPlatform->mSplice)
+		else if (pPlatform->mImageRendering == EImageRendering_SPLICE)
 		{
 			mWorldData.renderEntityViaSplice(*pPlatform);
 		}
@@ -376,12 +376,12 @@ void GameStatePlay::render(EGameState curState)
 			const EImageOffset imageOffsetType = EImageOffset_MIDDLE;
 			const Hitbox& hitbox = pPlatform->mAreaEffectHitbox;
 
-			if (pPlatform->mPrintViaChunk)
+			if (pPlatform->mImageRendering == EImageRendering_CHUNK_IMAGES)
 			{
 				mWorldData.renderEntityViaChunk(*pPlatform);
 				mWorldData.renderEntityViaChunk(curImageObject, hitbox);
 			}
-			else if (pPlatform->mSplice)
+			else if (pPlatform->mImageRendering == EImageRendering_SPLICE)
 			{
 				mWorldData.renderEntityViaSplice(*pPlatform);
 				mWorldData.renderEntityViaSplice(animationManager, hitbox);
@@ -448,7 +448,7 @@ void GameStatePlay::render(EGameState curState)
 
 // GAME MINI GAME
 GameStatePlayMiniGame::GameStatePlayMiniGame(GameStateData& gameStateData, KeyboardData& keyboardData, MiniGameStateManager& miniGameStateManager, 
-	MenuManager& menuManager, MenuDataController& menuController, ScreenObject& screen) : GameState(gameStateData, keyboardData, menuManager, menuController, screen), 
+	MenuManager& menuManager, MenuDataController& menuController, ScreenObject& screen) : GameState(gameStateData, keyboardData, menuManager, menuController, screen),
 	mMiniGameStateManager(miniGameStateManager) { ; }
 
 void GameStatePlayMiniGame::setUp() { mTicks = 0; }

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -51,6 +51,8 @@
     <ClInclude Include="src\keyboard.h" />
     <ClInclude Include="src\levelEffects.h" />
     <ClInclude Include="src\levelManager.h" />
+    <ClInclude Include="src\loggingManager.h" />
+    <ClInclude Include="src\loggingHelpers.h" />
     <ClInclude Include="src\lotusAdventureLevels.h" />
     <ClInclude Include="src\lotusAdventureLevelsDemo.h" />
     <ClInclude Include="src\lotusAdventureMenus.h" />
@@ -133,6 +135,8 @@
     <ClCompile Include="src\keyboard.cpp" />
     <ClCompile Include="src\levelEffects.cpp" />
     <ClCompile Include="src\levelManager.cpp" />
+    <ClCompile Include="src\loggingHelpers.cpp" />
+    <ClCompile Include="src\loggingManager.cpp" />
     <ClCompile Include="src\lotusAdventureLevels.cpp" />
     <ClCompile Include="src\lotusAdventureLevelsDemo.cpp" />
     <ClCompile Include="src\lotusAdventureMenus.cpp" />

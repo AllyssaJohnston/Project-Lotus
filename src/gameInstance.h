@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include "screen.h"
+#include "loggingManager.h"
 #include "collisionManager.h"
 #include "styleManager.h"
 #include "settingsManager.h"
@@ -46,7 +47,9 @@ struct GameInstance
 	GameInstance();
 	~GameInstance() { ; }
 
+	void start();
 	void preTick();
 	void tick();
 	void postTick();
+	void exit();
 };

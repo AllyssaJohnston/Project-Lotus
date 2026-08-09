@@ -7,7 +7,7 @@ Collectible::Collectible(const Vect2 position, const CCollectiblePreset& preset)
 	mEntityCharacterType = preset.mEntityCharacterType;
 
 	mMovementManager.setupMovementManager(position, preset, preset.mWidth, preset.mHeight);
-	mAnimationManager.setupAnimationManager(preset.mvAnimationPresets, preset.mvAnimationPresets[0].mMaxImageWidth, preset.mvAnimationPresets[0].mMaxImageHeight, EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO);
+	mAnimationManager.setupAnimationManager(preset.mvAnimationPresets, preset.mvAnimationPresets[0].mMaxImageWidth, preset.mvAnimationPresets[0].mMaxImageHeight, EImageRendering_GET_BEST_IMAGE_RATIO);
 	mVulnerableToProjectiles = false;
 }
 

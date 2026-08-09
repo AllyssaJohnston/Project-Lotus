@@ -9,13 +9,13 @@ void MovementState::tickUpdate(const bool moveHorizontal)
 	mAttemptMove.mInterrupted = false;
 }
 
-void MovementState::startedState()  {  mFramesInState = 0;  }
+void MovementState::startedState() {  mFramesInState = 0; }
 
 void MovementState::printState()  
 {  
-	if (DEBUG)
+	if (mFramesInState <= 1)
 	{
-		// std::cout << mStateName << "\n";
+		LoggingManager::get().Log(ELogType_INFO, ELogCategory_MOVEMENT, mStateName);
 	}
 }
 

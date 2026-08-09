@@ -7,9 +7,7 @@ struct PPlatformPreset : public EntityPreset
 	std::vector <AnimationPreset> mHorizontalAnimationPresets;
 	std::vector <AnimationPreset> mVerticalAnimationPresets;
 	HitboxEdges					  mHiddenHitboxEdges;
-	bool						  mPrintViaChunk = true;
-	bool						  mSplice        = false;
-	EHowToDetermineWidthHeight    mHowToDetermineWidthHeight = EHowToDetermineWidthHeight_CHUNK_IMAGES;
+	EImageRendering				  mHowToDetermineWidthHeight = EImageRendering_CHUNK_IMAGES;
 
 	int mExtraWidth = 0;
 	int mExtraHeight = 0; 
@@ -31,20 +29,11 @@ struct PSolidPreset : public PPlatformPreset
 	void setUpAnimationPresets(EWorldType worldType);
 };
 
-struct PStickyPreset : public PPlatformPreset
-{
-	PStickyPreset();
-};
+struct PStickyPreset : public PPlatformPreset { PStickyPreset(); };
 
-struct PIcyPreset : public PPlatformPreset
-{
-	PIcyPreset();
-};
+struct PIcyPreset : public PPlatformPreset { PIcyPreset(); };
 
-struct PMagneticPreset: public PPlatformPreset
-{
-	PMagneticPreset();
-};
+struct PMagneticPreset: public PPlatformPreset { PMagneticPreset(); };
 
 struct PCrumblingPreset : public PPlatformPreset
 {
@@ -53,30 +42,15 @@ struct PCrumblingPreset : public PPlatformPreset
 	PCrumblingPreset();
 };
 
-struct PSpikePreset : public PPlatformPreset
-{
-	PSpikePreset();
-};
+struct PSpikePreset : public PPlatformPreset { PSpikePreset(); };
 
-struct PLavaPreset : public PPlatformPreset
-{
-	PLavaPreset();
-};
+struct PLavaPreset : public PPlatformPreset { PLavaPreset(); };
 
-struct PElectricPreset : public PPlatformPreset
-{
-	PElectricPreset();
-};
+struct PElectricPreset : public PPlatformPreset { PElectricPreset(); };
 
-struct PBouncyPreset : public PPlatformPreset
-{
-	PBouncyPreset();
-};
+struct PBouncyPreset : public PPlatformPreset { PBouncyPreset(); };
 
-struct PWallJumpablePreset : public PPlatformPreset
-{
-	PWallJumpablePreset();
-};
+struct PWallJumpablePreset : public PPlatformPreset { PWallJumpablePreset(); };
 
 
 struct PGatePreset : public PPlatformPreset 
@@ -107,26 +81,14 @@ struct PTargetPreset : public PPlatformPreset
 };
 
 
-struct PCratePreset : public PPlatformPreset
-{
-	PCratePreset();
-};
+struct PCratePreset : public PPlatformPreset { PCratePreset(); };
 
-struct PMagneticCratePreset : public PCratePreset
-{
-	PMagneticCratePreset();
-};
+struct PMagneticCratePreset : public PCratePreset { PMagneticCratePreset(); };
 
-struct PArmoredCratePreset : public PCratePreset
-{
-	PArmoredCratePreset();
-};
+struct PArmoredCratePreset : public PCratePreset { PArmoredCratePreset(); };
 
 
-struct PPressurePlatePreset : public PPlatformPreset
-{
-	PPressurePlatePreset();
-};
+struct PPressurePlatePreset : public PPlatformPreset { PPressurePlatePreset(); };
 
 
 struct PMovingPreset : public PPlatformPreset

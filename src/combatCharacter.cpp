@@ -15,7 +15,7 @@ CombatCharacter::CombatCharacter(Tile& curTile, const CombatCharacterPreset& pre
     mModelFileName = preset.mModelFileName;
     mIconFileName = preset.mIconFileName;
 
-    mModel.setupImageObject(mModelFileName, preset.mMaxWidth, preset.mMaxHeight, EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO);
+    mModel.setupImageObject(mModelFileName, preset.mMaxWidth, preset.mMaxHeight, EImageRendering_GET_BEST_IMAGE_RATIO);
     mCombatMovementManager.mHitbox = Hitbox(curTile.mHitbox.getCenter().getX() - mModel.mIdealImageWidth / 2, curTile.mHitbox.getCenter().getX() + mModel.mIdealImageWidth / 2, curTile.mHitbox.getBottomRight().getY() - mModel.mIdealImageHeight, curTile.mHitbox.getBottomRight().getY());
 }
 

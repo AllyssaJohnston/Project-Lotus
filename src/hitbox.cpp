@@ -135,13 +135,7 @@ Hitbox::Hitbox(CoordsX1Y1WidthHeight coords)
 
 Hitbox::Hitbox() { checkCoordsValidity(); }
 
-void Hitbox::checkCoordsValidity() 
-{
-	if (mHalfWidthHeight.getX() < 0 or mHalfWidthHeight.getY() < 0)
-	{
-		SDL_assert(false);
-	}
-}
+void Hitbox::checkCoordsValidity() { SDL_assert(mHalfWidthHeight.getX() >= 0 && mHalfWidthHeight.getY() >= 0); }
 
 bool Hitbox::overlap(const Hitbox& otherHitbox) const
 {
@@ -243,30 +237,18 @@ void Hitbox::setCenter(Vect2 newCenter) { mCenterPos = newCenter; }
 
 void Hitbox::setWidth(int w)
 {
-	if (w < 0)
-	{
-		SDL_assert(false);
-	}
-	else
-	{
-		Vect2 topLeft = getTopLeft();
-		mHalfWidthHeight.setX(w / 2);
-		mCenterPos.setX(topLeft.getX() + mHalfWidthHeight.getX());
-	}
+	SDL_assert(w >= 0);
+	Vect2 topLeft = getTopLeft();
+	mHalfWidthHeight.setX(w / 2);
+	mCenterPos.setX(topLeft.getX() + mHalfWidthHeight.getX());
 }
 
 void Hitbox::setHeight(int h)
 {
-	if (h < 0)
-	{
-		SDL_assert(false);
-	}
-	else
-	{
-		Vect2 topLeft = getTopLeft();
-		mHalfWidthHeight.setY(h / 2);
-		mCenterPos.setY(topLeft.getY() + mHalfWidthHeight.getY());
-	}
+	SDL_assert(h >= 0);
+	Vect2 topLeft = getTopLeft();
+	mHalfWidthHeight.setY(h / 2);
+	mCenterPos.setY(topLeft.getY() + mHalfWidthHeight.getY());
 }
 
 

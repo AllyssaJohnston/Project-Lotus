@@ -87,11 +87,11 @@ public:
 	AnimationManager();
 	~AnimationManager();
 
-	void setupAnimationManager(const std::vector <AnimationPreset>& vAnimationPresets, const EHowToDetermineWidthHeight howToDetermineWidthHeight);
-	void setupAnimationManager(const std::vector <AnimationPreset>& vAnimationPresets, const int maxImageWidth, const int maxImageHeight, const EHowToDetermineWidthHeight howToDetermineWidthHeight);
+	void setupAnimationManager(const std::vector <AnimationPreset>& vAnimationPresets, const EImageRendering howToDetermineWidthHeight);
+	void setupAnimationManager(const std::vector <AnimationPreset>& vAnimationPresets, const int maxImageWidth, const int maxImageHeight, const EImageRendering howToDetermineWidthHeight);
 
-	void setUpAnimation(const AnimationPreset& animationPreset, const EHowToDetermineWidthHeight howToDetermineWidthHeight);
-	void setUpAnimation(const AnimationPreset& animationPreset, const int maxImageWidth, const int maxImageHeight, const EHowToDetermineWidthHeight howToDetermineWidthHeight);
+	void setUpAnimation(const AnimationPreset& animationPreset, const EImageRendering howToDetermineWidthHeight);
+	void setUpAnimation(const AnimationPreset& animationPreset, const int maxImageWidth, const int maxImageHeight, const EImageRendering howToDetermineWidthHeight);
 
 	void setUpAllTextures(SDL_Renderer* pRenderer);
 

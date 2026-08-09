@@ -2,6 +2,7 @@
 #include "globals.h"
 #include "helpers.h"
 #include "hitbox.h"
+#include "loggingManager.h"
 #include <iostream>
 #include <vector>
 

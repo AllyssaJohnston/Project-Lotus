@@ -4,6 +4,7 @@
 #include "menuDataController.h"
 #include "miniGameStateManager.h"
 #include "keyboard.h"
+#include "loggingManager.h"
 
 class GameState
 {

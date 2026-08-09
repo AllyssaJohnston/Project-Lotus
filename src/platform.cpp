@@ -9,11 +9,11 @@ Platform::Platform(const CoordsX1X2Y1Y2 coordsInput, const PPlatformPreset& pres
 	mMovementManager.setupMovementManager(Vect2(coordsInput.mX1, coordsInput.mY1), preset, width, height);
 	if (height > width)
 	{
-		mAnimationManager.setupAnimationManager(preset.mVerticalAnimationPresets, width + preset.mExtraWidth, height + preset.mExtraHeight, mHowToDetermineWidthHeight);
+		mAnimationManager.setupAnimationManager(preset.mVerticalAnimationPresets, width + preset.mExtraWidth, height + preset.mExtraHeight, mImageRendering);
 	}
 	else
 	{
-		mAnimationManager.setupAnimationManager(preset.mHorizontalAnimationPresets, width + preset.mExtraWidth, height + preset.mExtraHeight, mHowToDetermineWidthHeight);
+		mAnimationManager.setupAnimationManager(preset.mHorizontalAnimationPresets, width + preset.mExtraWidth, height + preset.mExtraHeight, mImageRendering);
 	}
 }
 
@@ -23,20 +23,9 @@ void Platform::setUpPlatformBaseStats(const CoordsX1X2Y1Y2& coordsInput, const P
 {
 	setUpBaseStats(preset);
 	mAmAlive = true;
-	mMovementEffect   = preset.mMovementEffect;
-	mCoords		      = coordsInput;
-	mPrintViaChunk    = preset.mPrintViaChunk;
-	mSplice           = preset.mSplice;
-	mHowToDetermineWidthHeight = preset.mHowToDetermineWidthHeight;
-
-	if ((!mPrintViaChunk 	and mHowToDetermineWidthHeight == EHowToDetermineWidthHeight_CHUNK_IMAGES) 	or (mPrintViaChunk 	and mHowToDetermineWidthHeight != EHowToDetermineWidthHeight_CHUNK_IMAGES))
-	{
-		SDL_assert(false);
-	}
-	if ((!mSplice 			and mHowToDetermineWidthHeight == EHowToDetermineWidthHeight_SPLICE) 		or (mSplice 		and mHowToDetermineWidthHeight != EHowToDetermineWidthHeight_SPLICE))
-	{
-		SDL_assert(false);
-	}
+	mMovementEffect		= preset.mMovementEffect;
+	mCoords				= coordsInput;
+	mImageRendering		= preset.mHowToDetermineWidthHeight;
 }
 
 
@@ -100,7 +89,7 @@ Crate::Crate(const CoordsX1X2Y1Y2 coordsInput, const PCratePreset& preset) : Pla
 	const int width = coordsInput.mX2 - coordsInput.mX1;
 	const int height = coordsInput.mY2 - coordsInput.mY1;
 	mMovementManager.setupMovementManager(Vect2(coordsInput.mX1, coordsInput.mY1), preset, width, height);
-	mAnimationManager.setupAnimationManager(preset.mHorizontalAnimationPresets, width + preset.mExtraWidth, height + preset.mExtraHeight, mHowToDetermineWidthHeight);
+	mAnimationManager.setupAnimationManager(preset.mHorizontalAnimationPresets, width + preset.mExtraWidth, height + preset.mExtraHeight, mImageRendering);
 	mIsMoveable = true;
 }
 
@@ -149,7 +138,7 @@ Crumbling::Crumbling(const CoordsX1X2Y1Y2 coordsInput, const PCrumblingPreset& p
 	mStartingHitboxEdges   = preset.mHitboxEdges;
 	mHiddenHitboxEdges	   = preset.mHiddenHitboxEdges;
 
-	mAnimationManager.setupAnimationManager(preset.mHorizontalAnimationPresets, width + preset.mExtraWidth, height + preset.mExtraHeight, mHowToDetermineWidthHeight);
+	mAnimationManager.setupAnimationManager(preset.mHorizontalAnimationPresets, width + preset.mExtraWidth, height + preset.mExtraHeight, mImageRendering);
 }
 
 Crumbling::~Crumbling() { Platform::~Platform(); }
@@ -226,7 +215,7 @@ void Gate::setUpGate(const CoordsX1X2Y1Y2& coordsInput, const PGatePreset& prese
 	mStartingHitboxEdges = preset.mHitboxEdges;
 	mHiddenHitboxEdges	 = preset.mHiddenHitboxEdges;
 
-	mAnimationManager.setupAnimationManager(preset.mVerticalAnimationPresets, width + preset.mExtraWidth, height + preset.mExtraHeight, mHowToDetermineWidthHeight);
+	mAnimationManager.setupAnimationManager(preset.mVerticalAnimationPresets, width + preset.mExtraWidth, height + preset.mExtraHeight, mImageRendering);
 }
 
 void Gate::preTick()
@@ -290,7 +279,7 @@ Target::Target(const CoordsX1X2Y1Y2 coordsInput, const PTargetPreset& preset) : 
 	mStartingHitboxEdges = preset.mHitboxEdges;
 	mHiddenHitboxEdges	 = preset.mHiddenHitboxEdges;
 
-	mAnimationManager.setupAnimationManager(preset.mHorizontalAnimationPresets, width + preset.mExtraWidth, height + preset.mExtraHeight, mHowToDetermineWidthHeight);
+	mAnimationManager.setupAnimationManager(preset.mHorizontalAnimationPresets, width + preset.mExtraWidth, height + preset.mExtraHeight, mImageRendering);
 }
 
 Target::~Target() { Platform::~Platform(); }
@@ -336,10 +325,7 @@ PressurePlate::PressurePlate(const CoordsX1X2Y1Y2 coordsInput, const PPressurePl
 	const int width			 = coordsInput.mX2 - coordsInput.mX1;
 	const int height			 = coordsInput.mY2 - coordsInput.mY1;
 	mMovementManager.setupMovementManager(Vect2(coordsInput.mX1, coordsInput.mY1), preset, width, height);
-
-	mPrintViaChunk = false;
-	mAnimationManager.setupAnimationManager(preset.mHorizontalAnimationPresets, width + preset.mExtraWidth, height + preset.mExtraHeight, mHowToDetermineWidthHeight);
-
+	mAnimationManager.setupAnimationManager(preset.mHorizontalAnimationPresets, width + preset.mExtraWidth, height + preset.mExtraHeight, mImageRendering);
 	mFramesSinceUnactivated = 0;
 }
 
@@ -415,20 +401,20 @@ AreaEffectPlatform::AreaEffectPlatform(const CoordsX1X2Y1Y2 hitboxCoords, const 
 	switch (effectDirection)
 	{
 	case EDirection_LEFT:
-		mAnimationManager.setupAnimationManager(			preset.mvLeftAnimationPresets,			  width,			  height,			mHowToDetermineWidthHeight);
-		mAreaEffectAnimationManager.setupAnimationManager(	preset.mvAreaEffectLeftAnimationPresets,  areaEffectWidth,    areaEffectHeight, mHowToDetermineWidthHeight);
+		mAnimationManager.setupAnimationManager(			preset.mvLeftAnimationPresets,			  width,			  height,			mImageRendering);
+		mAreaEffectAnimationManager.setupAnimationManager(	preset.mvAreaEffectLeftAnimationPresets,  areaEffectWidth,    areaEffectHeight, mImageRendering);
 		break;
 	case EDirection_RIGHT:
-		mAnimationManager.setupAnimationManager(			preset.mvRightAnimationPresets,			  width,			  height,			mHowToDetermineWidthHeight);
-		mAreaEffectAnimationManager.setupAnimationManager(	preset.mvAreaEffectRightAnimationPresets, areaEffectWidth,    areaEffectHeight, mHowToDetermineWidthHeight);
+		mAnimationManager.setupAnimationManager(			preset.mvRightAnimationPresets,			  width,			  height,			mImageRendering);
+		mAreaEffectAnimationManager.setupAnimationManager(	preset.mvAreaEffectRightAnimationPresets, areaEffectWidth,    areaEffectHeight, mImageRendering);
 		break;
 	case EDirection_UP:
-		mAnimationManager.setupAnimationManager(			preset.mvUpAnimationPresets,			  width,			  height,			mHowToDetermineWidthHeight);
-		mAreaEffectAnimationManager.setupAnimationManager(	preset.mvAreaEffectUpAnimationPresets,    areaEffectWidth,    areaEffectHeight, mHowToDetermineWidthHeight);
+		mAnimationManager.setupAnimationManager(			preset.mvUpAnimationPresets,			  width,			  height,			mImageRendering);
+		mAreaEffectAnimationManager.setupAnimationManager(	preset.mvAreaEffectUpAnimationPresets,    areaEffectWidth,    areaEffectHeight, mImageRendering);
 		break;
 	case EDirection_DOWN:
-		mAnimationManager.setupAnimationManager(			preset.mvDownAnimationPresets,			  width,			  height,			mHowToDetermineWidthHeight);
-		mAreaEffectAnimationManager.setupAnimationManager(	preset.mvAreaEffectDownAnimationPresets,  areaEffectWidth,    areaEffectHeight, mHowToDetermineWidthHeight);
+		mAnimationManager.setupAnimationManager(			preset.mvDownAnimationPresets,			  width,			  height,			mImageRendering);
+		mAreaEffectAnimationManager.setupAnimationManager(	preset.mvAreaEffectDownAnimationPresets,  areaEffectWidth,    areaEffectHeight, mImageRendering);
 		break;
 	default:
 		SDL_assert(false);

@@ -38,11 +38,8 @@ std::vector<std::string> tokenizeByStringLength(const std::string input, int lin
 	std::vector<std::string> lines;
 	for (int i = 0; i < vTokens.size(); i++)
 	{
-		if (0 == i and (vTokens[0].length() > lineLength))
-		{
-			SDL_assert(false);  // max width is too small
-		}
-		else if (curLine.length() + vTokens[i].length() + 1 < lineLength)
+		SDL_assert(0 != i or (vTokens[0].length() <= lineLength));  // is max width is too small?
+		if (curLine.length() + vTokens[i].length() + 1 < lineLength)
 		{
 			curLine += " " + vTokens[i];
 		}

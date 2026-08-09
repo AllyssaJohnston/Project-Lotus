@@ -99,6 +99,7 @@ void setUpAllTextures()
 
 int main(int argc, char* args[]) 
 {
+	gameInstance.start();
 	gameInstance.mWorldData.mCurWorldNumber = START_WORLD;
 	gameInstance.mWorldData.mCurLevelNumber = START_LEVEL;
 	gameInstance.mMiniGameWorldData.mpCheatLevelData = new LevelData(CHEAT_MINI_WORLD, CHEAT_MINI_LEVEL, CHEAT_MINI_STAGE);
@@ -106,11 +107,7 @@ int main(int argc, char* args[])
 	const std::string basePath = SDL_GetBasePath();
 	bool runGame = true;
 
-	if (TTF_Init() < 0)
-	{  
-		SDL_assert(false); //Can't start without UI
-		return -1;
-	}
+	SDL_assert(TTF_Init() >= 0); //Can't start without UI
 
 	createLevels(gameInstance.mWorldData, gameInstance.mMiniGameWorldData, gameInstance.mScreen); // PLATFORMING + MINI GAME
 	setUpFontSizeChart(gameInstance.mFontSizeChart, gameInstance.mScreen.mpRenderer);
@@ -149,5 +146,6 @@ int main(int argc, char* args[])
 	}
 	AssetManager::destroyAssets();
 	TTF_Quit();
+	gameInstance.exit();
 	return 0;
 }

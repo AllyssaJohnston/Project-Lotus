@@ -80,7 +80,7 @@ AnimationManager::~AnimationManager()
 	mpCurImage = nullptr;
 }
 
-void AnimationManager::setupAnimationManager(const std::vector <AnimationPreset>& vAnimationPresets, const EHowToDetermineWidthHeight howToDetermineWidthHeight)
+void AnimationManager::setupAnimationManager(const std::vector <AnimationPreset>& vAnimationPresets, const EImageRendering howToDetermineWidthHeight)
 {
 	for (const AnimationPreset& preset : vAnimationPresets)
 	{
@@ -90,7 +90,7 @@ void AnimationManager::setupAnimationManager(const std::vector <AnimationPreset>
 	mpCurImage = mpCurAnimation->mvpOutfits[mCurOutfitIndex]->mvpFrames[0];
 }
 
-void AnimationManager::setupAnimationManager(const std::vector <AnimationPreset>& vAnimationPresets, const int maxImageWidth, const int maxImageHeight, const EHowToDetermineWidthHeight howToDetermineWidthHeight)
+void AnimationManager::setupAnimationManager(const std::vector <AnimationPreset>& vAnimationPresets, const int maxImageWidth, const int maxImageHeight, const EImageRendering howToDetermineWidthHeight)
 {
 	for (const AnimationPreset& preset : vAnimationPresets)
 	{
@@ -100,10 +100,10 @@ void AnimationManager::setupAnimationManager(const std::vector <AnimationPreset>
 	mpCurImage = mpCurAnimation->mvpOutfits[mCurOutfitIndex]->mvpFrames[0];
 }
 
-void AnimationManager::setUpAnimation(const AnimationPreset& animationPreset, const EHowToDetermineWidthHeight howToDetermineWidthHeight)
+void AnimationManager::setUpAnimation(const AnimationPreset& animationPreset, const EImageRendering howToDetermineWidthHeight)
 		{ setUpAnimation(animationPreset, animationPreset.mMaxImageWidth, animationPreset.mMaxImageHeight, howToDetermineWidthHeight); }
 
-void AnimationManager::setUpAnimation(const AnimationPreset& animationPreset, const int maxImageWidth, const int maxImageHeight, const EHowToDetermineWidthHeight howToDetermineWidthHeight)
+void AnimationManager::setUpAnimation(const AnimationPreset& animationPreset, const int maxImageWidth, const int maxImageHeight, const EImageRendering howToDetermineWidthHeight)
 {
 	std::vector <Outfit*> vpOutfits;
 	float imageRatio = -1;
@@ -111,7 +111,7 @@ void AnimationManager::setUpAnimation(const AnimationPreset& animationPreset, co
 
 	switch (howToDetermineWidthHeight)
 	{
-	case EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO:
+	case EImageRendering_GET_BEST_IMAGE_RATIO:
 		for (int countOutfit = 0; countOutfit < (int)animationPreset.mvvOutfitsWithFrameNames.size(); countOutfit++)
 		{
 			Outfit* pCurOutfit = new Outfit();
@@ -136,7 +136,7 @@ void AnimationManager::setUpAnimation(const AnimationPreset& animationPreset, co
 		}
 		break;
 
-	case EHowToDetermineWidthHeight_SPLICE:
+	case EImageRendering_SPLICE:
 		EDirection spliceDirection;
 		int numSplices;
 
@@ -174,7 +174,7 @@ void AnimationManager::setUpAnimation(const AnimationPreset& animationPreset, co
 			Outfit* pCurOutfit = new Outfit();
 			for (int countFrame = 0; countFrame < (int)animationPreset.mvvOutfitsWithFrameNames[countOutfit].size(); countFrame++)
 			{
-				ImageObject* pCurImageObject = new ImageObject(animationPreset.mvvOutfitsWithFrameNames[countOutfit][countFrame], idealImageWidth, idealImageHeight, EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);
+				ImageObject* pCurImageObject = new ImageObject(animationPreset.mvvOutfitsWithFrameNames[countOutfit][countFrame], idealImageWidth, idealImageHeight, EImageRendering_USE_WIDTH_AND_HEIGHT_INPUT);
 				pCurImageObject->mNumChunks = numSplices;
 				pCurImageObject->mChunkDirection = spliceDirection;
 				pCurImageObject->setImageOffset(animationPreset.mImageOffsetX, animationPreset.mImageOffsetY);
@@ -268,15 +268,9 @@ void AnimationManager::changeAnimation(const EAnimationType animationType)
 
 void AnimationManager::changeOutfit(const int outfitNum)
 {
-	if (outfitNum > -1 and outfitNum < (int)mpCurAnimation->mvpOutfits.size())
-	{
-		mCurOutfitIndex = outfitNum;
-		mpCurImage = mpCurAnimation->mvpOutfits[mCurOutfitIndex]->mvpFrames[mpCurAnimation->mCurFrameNumber];
-	}
-	else
-	{
-		SDL_assert(false);
-	}
+	SDL_assert(outfitNum > -1 and outfitNum < (int)mpCurAnimation->mvpOutfits.size()); // within bounds?
+	mCurOutfitIndex = outfitNum;
+	mpCurImage = mpCurAnimation->mvpOutfits[mCurOutfitIndex]->mvpFrames[mpCurAnimation->mCurFrameNumber];
 }
 
 void AnimationManager::restartCurAnimation()

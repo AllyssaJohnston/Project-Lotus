@@ -23,12 +23,12 @@ public:
 	int          mImageOffsetY = 0;
 
 	ImageObject() { ; }
-	ImageObject(const std::string& fileName, const int maxWidth, const int maxHeight, const EHowToDetermineWidthHeight howToDetermineWidthHeight);
+	ImageObject(const std::string& fileName, const int maxWidth, const int maxHeight, const EImageRendering howToDetermineWidthHeight);
 	ImageObject(const std::string& fileName, const float imageRatio);
 
 	~ImageObject();
 
-	void setupImageObject(const std::string& fileName, const int maxWidth, const int maxHeight, const EHowToDetermineWidthHeight howToDetermineWidthHeight);
+	void setupImageObject(const std::string& fileName, const int maxWidth, const int maxHeight, const EImageRendering howToDetermineWidthHeight);
 	void setupImageObject(const std::string& fileName, const float imageRatio);
 
 	SDL_Surface* getSurface() const;

@@ -297,9 +297,7 @@ std::string MenuDataController::updateGameStatBoxCurTextBoxMessage(const TextBox
 	case EUIBoxValueToDisplay_SET_TEXT_FACTOR_NORMAL_KEY:	return keyboardToStringMap.at(SettingsManager::switchToNormalTextScale);
 	case EUIBoxValueToDisplay_SET_TEXT_FACTOR_2X_KEY:		return keyboardToStringMap.at(SettingsManager::switchTo2XTextScale);
 	case EUIBoxValueToDisplay_CUR_TEXT_SIZE_FACTOR:			return std::to_string(SettingsManager::textScale);
-	default:
-		SDL_assert(false);
-		break;
+	default: SDL_assert(false); break;
 	}
 	return "error";
 }
@@ -314,9 +312,7 @@ std::string MenuDataController::updateMiniGameStatBoxCurTextBoxMessage(const Tex
 		return "ROUND: " + std::to_string(mMiniGameWorldData.getStage()->mCombatManager.getRoundNum());
 	case EUIBoxValueToDisplay_MINI_GAME_DEBUG_LINE:
 		return mMiniGameStateManagerData.mStateData.mDebugLine;
-	default:
-		SDL_assert(false);
-		return "UNKNOWN TYPE";
+	default: SDL_assert(false); return "UNKNOWN TYPE";
 	}
 }
 
@@ -358,10 +354,8 @@ std::string MenuDataController::updateCharacterStatBoxCurTextBoxMessage(const Te
 	case EUIBoxValueToDisplay_CHARACTER_CUR_ATTACK_NAME:	return (mMiniGameStateManagerData.mStateData.mpCurAttack == nullptr) ? "null" : mMiniGameStateManagerData.mStateData.mpCurAttack->mName;
 	case EUIBoxValueToDisplay_CHARACTER_MOVE_TYPE:			return returnDescriptionOfGridPattern(pCharacter->mCombatMovementManager.getMoveType(), pCharacter->mCombatMovementManager.getMoveNum(), pCharacter->mCombatMovementManager.getMoveOut());
 	case EUIBoxValueToDisplay_INVALID:						return textBox.mMessage;
-	default:
-		SDL_assert(false);
+	default: SDL_assert(false); break;
 	}
-
 	return "error";
 }
 
@@ -388,9 +382,7 @@ std::string MenuDataController::updateHealthStatBoxCurTextBoxMessage(const Healt
 		return combatCharacter.getIsEnraged() ? "ENRAGED!" : std::to_string(combatCharacter.getCurRage());
 	case EUIBoxValueToDisplay_CHARACTER_DEFENSE:
 		return std::to_string(combatCharacter.getCurDefense());
-	default:
-		SDL_assert(false);
-		break;
+	default: SDL_assert(false); break;
 	}
 	return "invalid";
 }
@@ -412,9 +404,7 @@ float MenuDataController::updateHealthStatBoxCurTextBoxRatio(const HealthBox& he
 	case EUIBoxValueToDisplay_CHARACTER_HEALTH:  return combatManager.getFromAllCharacters(healthBox.mData.mCombatCharacterIndex)->getHealthRatio();
 	case EUIBoxValueToDisplay_CHARACTER_RAGE:	 return combatManager.getFromAllCharacters(healthBox.mData.mCombatCharacterIndex)->getRageRatio();
 	case EUIBoxValueToDisplay_CHARACTER_DEFENSE: return combatManager.getFromAllCharacters(healthBox.mData.mCombatCharacterIndex)->getDefenseRatio();
-	default:
-		SDL_assert(false);
-		break;
+	default: SDL_assert(false); break;
 	}
 	return -1.0f;
 }

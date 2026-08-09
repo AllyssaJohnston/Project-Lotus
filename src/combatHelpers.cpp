@@ -10,7 +10,7 @@ bool characterTypeFit(const ECombatCharacterType targetType, const ECombatAction
 		{
 		case ECombatActionTargetAlive_ALIVE: return givenCharacterAlive;
 		case ECombatActionTargetAlive_DEAD:  return !givenCharacterAlive;
-		default: SDL_assert(false);
+		default: SDL_assert(false); break;
 		}
 	}
 	return false;
@@ -25,11 +25,8 @@ std::string returnDescriptionOfGridPattern(const ECombatActionGridPattern moveAt
 	case ECombatActionGridPattern_CROSS:		type = "CROSS";			break;
 	case ECombatActionGridPattern_CHECKERBOARD: type = "CHECKERBOARD";	break;
 	case ECombatActionGridPattern_WHOLE_GRID: return "WHOLE GRID";
-	default:
-		SDL_assert(false);
-		break;
+	default: SDL_assert(false); break;
 	}
-	
 	
 	if (out == 0)
 	{
@@ -46,9 +43,7 @@ std::string returnDescriptionCharacterAction(const ECombatNumTilesRange numTiles
 	case ECombatCharacterType_CHARACTER:	target = "CHARACTER";	break;
 	case ECombatCharacterType_PLAYER:		target = "PLAYER";		break;
 	case ECombatCharacterType_ENEMY:		target = "ENEMY";		break;
-	default:
-		SDL_assert(false);
-		break;
+	default: SDL_assert(false); break;
 	}
 	
 	switch (numTiles)
@@ -56,8 +51,7 @@ std::string returnDescriptionCharacterAction(const ECombatNumTilesRange numTiles
 	case ECombatNumTilesRange_ONE:			return "ONE " + target + " TILE";
 	case ECombatNumTilesRange_DIRECTION:	return "ALL " + target + " TILES IN ONE DIRECTION";
 	case ECombatNumTilesRange_ALL:			return "ALL " + target + " TILES";
-	default:
-		SDL_assert(false);
+	default: SDL_assert(false); break;
 	}
 	return "";
 }

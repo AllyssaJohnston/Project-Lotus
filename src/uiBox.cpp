@@ -56,7 +56,7 @@ void TextBox::setUp(SDL_Renderer* pRenderer)
 	mMaxFontSizeGivenText = calcMaxFontSizeGivenText();
 	if (DEBUG && mHighlightedFontSize > mMaxFontSizeGivenText && !mSetUp)
 	{
-		std::cout << "Font size too big: " + mMessage + "\n max size: " + std::to_string(mMaxFontSizeGivenText) + " requested size: " + std::to_string(mHighlightedFontSize) << "\n";
+		LoggingManager::get().Log(ELogType_WARN, ELogCategory_UI, "Font size too big: " + mMessage + "\n max size: " + std::to_string(mMaxFontSizeGivenText) + " requested size: " + std::to_string(mHighlightedFontSize));
 	}
 	if (mHighlightedFontSize > mMaxFontSizeGivenText)
 	{
@@ -293,9 +293,9 @@ void TextBox::updateHitboxesInternal(const bool isHighlighted, Hitbox& hitbox, s
 		maxWidth = std::max(maxWidth, size.x);
 		if (size.x > mMaxWidth)
 		{
-			if (DEBUG && !mSetUp)
+			if (!mSetUp)
 			{
-				std::cout << "too wide " + mMessage;
+				LoggingManager::get().Log(ELogType_WARN, ELogCategory_UI, "too wide " + mMessage);
 			}
 			maxWidth = mMaxWidth;
 			size.x = mMaxWidth;
@@ -306,9 +306,9 @@ void TextBox::updateHitboxesInternal(const bool isHighlighted, Hitbox& hitbox, s
 
 	if (totalHeight > mMaxHeight)
 	{
-		if (DEBUG && !mSetUp)
+		if (!mSetUp)
 		{
-			std::cout << "too tall " + mMessage;
+			LoggingManager::get().Log(ELogType_WARN, ELogCategory_UI, "too tall " + mMessage);
 		}
 		totalHeight = mMaxHeight;
 	}
@@ -554,7 +554,7 @@ void ImageBox::setUpImageObjects(const UIPositionInfo& positionInfo, const std::
 {
 	for (const std::string& fileName : vFileNames)
 	{
-		mvImageObjects.push_back(ImageObject(fileName, positionInfo.mMaxWidth, positionInfo.mMaxHeight, EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO));
+		mvImageObjects.push_back(ImageObject(fileName, positionInfo.mMaxWidth, positionInfo.mMaxHeight, EImageRendering_GET_BEST_IMAGE_RATIO));
 	}
 	mpCurImageObject = &mvImageObjects[0];
 }

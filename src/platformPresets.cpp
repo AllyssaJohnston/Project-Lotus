@@ -184,10 +184,8 @@ PSpikePreset::PSpikePreset() : PPlatformPreset()
 	
 	mHitboxEdges = HitboxEdges(EEntityEdgeType_SPIKEY, EEntityEdgeType_NEUTRAL, EEntityEdgeType_NEUTRAL, EEntityEdgeType_NEUTRAL);
 
-	mPrintViaChunk = false;
-	mHowToDetermineWidthHeight = EHowToDetermineWidthHeight_SPLICE;
+	mHowToDetermineWidthHeight = EImageRendering_SPLICE;
 
-	mSplice = true;
 	const std::vector <std::string> vHorizontalFileNames = { "Platforms/platformSpike1.bmp", "Platforms/platformSpike2.bmp", "Platforms/platformSpike3.bmp" };
 	mHorizontalAnimationPresets = { vHorizontalFileNames };	
 }
@@ -269,8 +267,7 @@ PGatePreset::PGatePreset(int worldNumber) : PPlatformPreset()
 	mHitboxEdges			= HitboxEdges(EEntityEdgeType_NEUTRAL,	   EEntityEdgeType_NEUTRAL,		 EEntityEdgeType_NEUTRAL,	   EEntityEdgeType_NEUTRAL);
 	mHiddenHitboxEdges		= HitboxEdges(EEntityEdgeType_NON_EXISTENT, EEntityEdgeType_NON_EXISTENT, EEntityEdgeType_NON_EXISTENT, EEntityEdgeType_NON_EXISTENT);
 	
-	mPrintViaChunk			= false;
-	mHowToDetermineWidthHeight = EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT;
+	mHowToDetermineWidthHeight = EImageRendering_USE_WIDTH_AND_HEIGHT_INPUT;
 
 	setUpAnimationPresets(EWorldType(worldNumber));
 }
@@ -336,7 +333,7 @@ PPressureOperatedGatePreset::PPressureOperatedGatePreset() : PGatePreset(0)
 	mTypeName = "PRESSURE OPERATED GATE";
 
 	mExtraWidth = 25;
-	mHowToDetermineWidthHeight = EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT;
+	mHowToDetermineWidthHeight = EImageRendering_USE_WIDTH_AND_HEIGHT_INPUT;
 
 	std::vector <std::string> vVerticalFileNames = { "Platforms/platformPressureOperatedGate.bmp" };
 	mVerticalAnimationPresets = { vVerticalFileNames };
@@ -354,9 +351,7 @@ PTargetPreset::PTargetPreset(int worldNumber) : PPlatformPreset()
 	mHitboxEdges =		 HitboxEdges(EEntityEdgeType_NEUTRAL,	   EEntityEdgeType_NEUTRAL,      EEntityEdgeType_NEUTRAL,      EEntityEdgeType_NEUTRAL);
 	mHiddenHitboxEdges = HitboxEdges(EEntityEdgeType_NON_EXISTENT, EEntityEdgeType_NON_EXISTENT, EEntityEdgeType_NON_EXISTENT, EEntityEdgeType_NON_EXISTENT);
 	
-	
-	mPrintViaChunk = false;
-	mHowToDetermineWidthHeight = EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO;
+	mHowToDetermineWidthHeight = EImageRendering_GET_BEST_IMAGE_RATIO;
 	mExtraWidth  = 10;
 	mExtraHeight = 10;
 
@@ -410,8 +405,7 @@ PCratePreset::PCratePreset() : PPlatformPreset()
 	mSpreadEdgesInterval = 0;
 	mImmuneToStatusEffects = false;
 
-	mPrintViaChunk = false;
-	mHowToDetermineWidthHeight = EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT;
+	mHowToDetermineWidthHeight = EImageRendering_USE_WIDTH_AND_HEIGHT_INPUT;
 
 	std::vector <std::string> vHorizontalFileNames = { "Platforms/platformCrate.bmp" };
 	mHorizontalAnimationPresets = { vHorizontalFileNames };
@@ -428,7 +422,7 @@ PMagneticCratePreset::PMagneticCratePreset() : PCratePreset()
 
 	mHitboxEdges				= HitboxEdges(EEntityEdgeType_MAGNETIC, EEntityEdgeType_NON_EXISTENT, EEntityEdgeType_MOVEABLE, EEntityEdgeType_MOVEABLE);
 	
-	mHowToDetermineWidthHeight = EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT;
+	mHowToDetermineWidthHeight = EImageRendering_USE_WIDTH_AND_HEIGHT_INPUT;
 
 	mHorizontalAnimationPresets.clear();
 	std::vector <std::string> vHorizontalFileNames = { "Platforms/platformMetalCrate.bmp" };
@@ -445,7 +439,7 @@ PArmoredCratePreset::PArmoredCratePreset() : PCratePreset()
 	
 	mVulnerableToProjectiles = false;
 
-	mHowToDetermineWidthHeight = EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT;
+	mHowToDetermineWidthHeight = EImageRendering_USE_WIDTH_AND_HEIGHT_INPUT;
 
 	mHorizontalAnimationPresets.clear();
 	std::vector <std::string> vHorizontalFileNames = { "Platforms/platformArmoredCrate.bmp" };
@@ -462,8 +456,7 @@ PPressurePlatePreset::PPressurePlatePreset() : PPlatformPreset()
 	
 	mHitboxEdges = HitboxEdges(EEntityEdgeType_WEIGHT_SENSITIVE, EEntityEdgeType_NEUTRAL, EEntityEdgeType_NEUTRAL, EEntityEdgeType_NEUTRAL);
 
-	mPrintViaChunk = false;
-	mHowToDetermineWidthHeight = EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT;
+	mHowToDetermineWidthHeight = EImageRendering_USE_WIDTH_AND_HEIGHT_INPUT;
 
 	std::vector <std::string> vHorizontalFileNames = { "Platforms/platformPressurePlate.bmp" };
 	mHorizontalAnimationPresets = { vHorizontalFileNames};
@@ -486,7 +479,7 @@ PMovingPreset::PMovingPreset(int worldNumber) : PPlatformPreset()
 
 	mHitboxEdges = HitboxEdges(EEntityEdgeType_NEUTRAL, EEntityEdgeType_NON_EXISTENT, EEntityEdgeType_NEUTRAL, EEntityEdgeType_NEUTRAL);
 
-	mHowToDetermineWidthHeight = EHowToDetermineWidthHeight_CHUNK_IMAGES;
+	mHowToDetermineWidthHeight = EImageRendering_CHUNK_IMAGES;
 	setUpAnimationPresets(EWorldType(worldNumber));
 }
 

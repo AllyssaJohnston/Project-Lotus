@@ -181,15 +181,15 @@ enum EEntityCharacteristicsTypes
 	EEntityCharacteristicsTypes_MAX
 };
 
-enum EHowToDetermineWidthHeight
+enum EImageRendering
 {
-	EHowToDetermineWidthHeight_INVALID = -1,
-	EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT,
-	EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO,
-	EHowToDetermineWidthHeight_USE_IMAGE_RATIO_INPUT,
-	EHowToDetermineWidthHeight_CHUNK_IMAGES,
-	EHowToDetermineWidthHeight_SPLICE,
-	EHowToDetermineWidthHeight_MAX
+	EImageRendering_INVALID = -1,
+	EImageRendering_USE_WIDTH_AND_HEIGHT_INPUT,
+	EImageRendering_GET_BEST_IMAGE_RATIO,
+	EImageRendering_USE_IMAGE_RATIO_INPUT,
+	EImageRendering_CHUNK_IMAGES,
+	EImageRendering_SPLICE,
+	EImageRendering_MAX
 };
 
 enum EWorldType

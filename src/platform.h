@@ -12,10 +12,8 @@ protected:
 	Platform() { ; } // subclasses are in charge of their own setup
 
 public:
-	bool mPrintViaChunk				= false;
-	bool mSplice					= false;
 	int  mCodeNumber				= -1;
-	EHowToDetermineWidthHeight mHowToDetermineWidthHeight = EHowToDetermineWidthHeight_INVALID;
+	EImageRendering mImageRendering = EImageRendering_INVALID;
 
 	Platform(const CoordsX1X2Y1Y2 coordsInput, const PPlatformPreset& preset);
 

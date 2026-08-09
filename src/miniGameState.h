@@ -8,6 +8,7 @@
 #include "miniGameWorldData.h"
 #include "screen.h"
 #include "keyboard.h"
+#include "loggingManager.h"
 
 
 struct MiniGameState

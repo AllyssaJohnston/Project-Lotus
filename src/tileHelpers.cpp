@@ -11,9 +11,6 @@ std::vector <TileCoords> returnTileCoords(const Tile& givenTile, const ECombatAc
     case ECombatActionGridPattern_CHECKERBOARD:
         return getCheckerboardTiles(givenTile, out, num, direction);
     case ECombatActionGridPattern_WHOLE_GRID:
-    case ECombatActionGridPattern_NONE:
-        SDL_assert(false);
-        break;
     default:
         SDL_assert(false);
         break;

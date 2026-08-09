@@ -12,11 +12,11 @@ EntityDistance::EntityDistance(Entity& entity, const int distance) : mEntity(ent
 SlashManager::SlashManager()
 {
 	mTimeOfLastSlash = std::chrono::high_resolution_clock::now();
-	mAnimationManager.setupAnimationManager(PlayerProjectilePreset(EEntityMovementPath_HORIZONTAL).mvAnimationPresets, EHowToDetermineWidthHeight_GET_BEST_IMAGE_RATIO);
+	mAnimationManager.setupAnimationManager(PlayerProjectilePreset(EEntityMovementPath_HORIZONTAL).mvAnimationPresets, EImageRendering_GET_BEST_IMAGE_RATIO);
 	if (DEBUG)
 	{
-		mTipHitboxImage.setupImageObject("blue.bmp", mHitbox.getWidth(), mHitbox.getHeight(), EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);
-		mHitboxImage.setupImageObject("pink.bmp", mAnimationManager.getCurImage()->mIdealImageWidth, mAnimationManager.getCurImage()->mIdealImageHeight, EHowToDetermineWidthHeight_USE_WIDTH_AND_HEIGHT_INPUT);
+		mTipHitboxImage.setupImageObject("blue.bmp", mHitbox.getWidth(), mHitbox.getHeight(), EImageRendering_USE_WIDTH_AND_HEIGHT_INPUT);
+		mHitboxImage.setupImageObject("pink.bmp", mAnimationManager.getCurImage()->mIdealImageWidth, mAnimationManager.getCurImage()->mIdealImageHeight, EImageRendering_USE_WIDTH_AND_HEIGHT_INPUT);
 	}
 }
 

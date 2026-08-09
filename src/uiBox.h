@@ -11,7 +11,7 @@
 #include "image.h"
 #include "UIElement.h"
 #include "uiboxHelpers.h"
-
+#include "loggingManager.h"
 
 
 
