@@ -9,6 +9,7 @@
 #include "combatCharacter.h"
 #include "miniGameWorldData.h"
 #include "settingsManager.h"
+#include "loggingManager.h"
 
 class MiniGameStateData
 {
@@ -62,29 +63,17 @@ struct MiniGameStateManagerData
 
 std::vector <Tile*> getPlayableTiles(const CombatCharacter& curCharacter, const Grid& grid, const CombatManager& combatManager);
 
-Tile* getMostAggressiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const CombatManager& combatManager, const Grid& grid, CombatCharacter& curEnemy, const bool melee);
-
-Tile* getMostDefensiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const CombatManager& combatManager, const Grid& grid, const CombatCharacter& curEnemy, const bool melee);
-
-Tile* getPactTacticsTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const CombatManager& combatManager, const Grid& grid, const CombatCharacter& curEnemy);
-
-Tile* getMostSupportiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const CombatManager& combatManager, const Grid& grid, CombatCharacter& curEnemy);
-
-
-
-Tile* getMostDamageTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const CombatManager& combatManager, const Grid& grid, CombatCharacter& curEnemy, const bool melee);
-
-Tile* moveCloserToPlayer(const std::vector <Tile*>& vpAllPossibleMoveTiles, const CombatManager& combatManager, const CombatCharacter& curEnemy);
-
-Tile* moveAwayToPlayer(const std::vector <Tile*>& vpAllPossibleMoveTiles, const CombatManager& combatManager, const CombatCharacter& curEnemy);
-
-
-
 std::vector <Tile*> returnTilesFromActionWithCharactersOnThem(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const Action& curAction, const EDirection direction);
-std::vector <Tile*> returnTilesFromActionsWithCharactersOnThem(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const std::vector<Action>& vActions, const EDirection direction);
-std::vector <Tile*> returnTilesFromActionsWithCharactersOnThem(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const std::vector<Action*>& vpActions, const EDirection direction);
 
 Tile* returnTileFromAttackWithLowestHealthPlayer(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const Action& curAttack, const EDirection direction);
+
+std::vector <Tile*> returnEncirclingTiles(const CombatCharacter& target, const std::vector<Tile*>& vpAllPossibleMoveTiles, const bool idealRangeFromPlayer, const bool margin);
+
+std::vector<CombatCharacter*> findEncircling(const CombatManager& combatManager, const CombatCharacter& curEnemy, const CombatCharacter& target, const float idealRangeFromPlayer, const float margin);
+
+Tile* encircle(const std::vector<Tile*>& vpCircleTiles, const std::vector<CombatCharacter*>& vpPackMembers, const float idealRangeFromPack);
+
+Tile* tileShortestDistanceAway(const std::vector<Tile*>& vpMoveTiles, const CombatCharacter& curEnemy);
 
 
 bool tileInAttackRange(const Action& attack, const EDirection attackDirection, const Grid& grid, const Tile* const pGivenTile, const Tile* const pTileToAttackFrom);

@@ -132,6 +132,10 @@ struct MiniGameEnemyMoveCharacter : public MiniGameState
     void postTick();
 
 private:
+    const float mIdealRangeFromPlayer = 2.0f;
+    const float mIdealRangeFromPack = 4.0f;
+    const float mMargin = .5f;
+
     void decideTileToMoveTo();
 
     void aggressiveMeleeMove(const std::vector <Tile*>& vpAllPossibleMoveTiles);
@@ -145,6 +149,25 @@ private:
     void pactPacticsMove(const std::vector <Tile*>& vpAllPossibleMoveTiles);
 
     void supportiveMove(const std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+
+    Tile* getMostAggressiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const bool melee);
+
+    Tile* getMostDefensiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const bool melee);
+
+    Tile* getPactTacticsTile(const std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    Tile* getMostSupportiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+
+    Tile* getMostDamageTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, ECombatActionCategoryType actionType, const bool melee);
+
+    Tile* moveCloserToCharacterType(const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatCharacterType targetCharacterType);
+
+    Tile* moveAwayFromCharacterType(const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatCharacterType targetCharacterType);
+
+    CombatCharacter* findPlayerTarget();
+
 };
 
 struct MiniGameEnemyTakeAction : public MiniGameState

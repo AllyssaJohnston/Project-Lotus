@@ -22,7 +22,7 @@ SpecialEffectAttackMultiplier::SpecialEffectAttackMultiplier(const float multipl
     mActionTargetType = attackTargetType;
     mAmount = multiplier;
     mTurns = turns;
-    mName = "INCREASE ATTACK BY " + floatDecimalToString(multiplier) + ((turns == INT_MAX) ? "" : (" FOR " + std::to_string(turns)) + ((turns == 1) ? " TURN" : " TURNS"));
+    mName = "INCREASE ATTACK BY " + floatToString(multiplier) + ((turns == INT_MAX) ? "" : (" FOR " + std::to_string(turns)) + ((turns == 1) ? " TURN" : " TURNS"));
 }
 
 SpecialEffectDefenseCapacityMultiplier::SpecialEffectDefenseCapacityMultiplier(const float multiplier, const int turns, const ECombatCharacterType attackTargetType) : SpecialEffectPreset()
@@ -31,7 +31,7 @@ SpecialEffectDefenseCapacityMultiplier::SpecialEffectDefenseCapacityMultiplier(c
     mActionTargetType = attackTargetType;
     mAmount = multiplier;
     mTurns = turns;
-    mName = "INCREASE DEFENSE CAPACITY BY " + floatDecimalToString(multiplier) + ((turns == INT_MAX) ? "" : (" FOR " + std::to_string(turns)) + ((turns == 1) ? " TURN" : " TURNS"));
+    mName = "INCREASE DEFENSE CAPACITY BY " + floatToString(multiplier) + ((turns == INT_MAX) ? "" : (" FOR " + std::to_string(turns)) + ((turns == 1) ? " TURN" : " TURNS"));
 }
 
 SpecialEffectHeal::SpecialEffectHeal(const int amount, const ECombatCharacterType attackTargetType) : SpecialEffectPreset()

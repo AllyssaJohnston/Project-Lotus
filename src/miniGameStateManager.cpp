@@ -271,7 +271,7 @@ void MiniGameStateManager::colorTile(Tile& tile, const EMiniGameStateAction tile
 			SDL_assert(false);
 			break;
 		}
-		const float alpha = .25;
+		const float alpha = .25f;
 		const SDL_Color updatedColor = blendColors(&curColor, &otherColor, alpha);
 		tile.setCurColor(updatedColor);
 	}

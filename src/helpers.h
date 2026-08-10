@@ -223,7 +223,7 @@ void addToListIfUnique(std::vector<T*>& list, T* elementToAdd)
 	list.push_back(elementToAdd);
 }
 
-std::string floatDecimalToString(float num);
+std::string floatToString(float num);
 
 bool withinRange(float a, float b, float range);
 

@@ -16,7 +16,7 @@ CombatMovementManager::CombatMovementManager(Tile& startingTile, const CombatCha
             mvpAttacks.push_back(&action);
             break;
         case ECombatActionCategoryType_SUPPORT:
-            mvpAttacks.push_back(&action);
+            mvpSupports.push_back(&action);
             break;
         default:
             SDL_assert(false);
