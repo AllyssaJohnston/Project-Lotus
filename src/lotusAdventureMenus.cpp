@@ -30,9 +30,9 @@ void createMenus(MenuManager& menuManager, const ScreenObject& screen, WorldData
 
 void createMainMenu(MenuManager& menuManager, const ScreenObject& screen)
 {
-	const char*& vFontFileName	= StyleManager::fontName;
-	const SDL_Color& clear		= StyleManager::clear;
-	const SDL_Color& hintBlue	= StyleManager::hintBlue;
+	const char*& vFontFileName			= StyleManager::fontName;
+	const SDL_Color& clear				= StyleManager::clear;
+	const SDL_Color& hintBlue			= StyleManager::hintBlue;
 	const TextBoxColorInfo optionBox = TextBoxColorInfo(StyleManager::white, StyleManager::sunYellow, StyleManager::pink, StyleManager::pink, StyleManager::white, StyleManager::sunYellow);
 
 
@@ -50,14 +50,14 @@ void createMainMenu(MenuManager& menuManager, const ScreenObject& screen)
 	const UIPositionInfo posInfo = UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, levelChunkWidth, levelChunkHeight / 4, Edges(0, 8, 0, 0));
 	UIBlock* pTitleText = new UIBlock(Hitbox(CoordsX1Y1WidthHeight(0, 0, levelChunkWidth, levelChunkHeight)), EUIPositionAlign_CENTER, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 1, fill, !fill, Edges(100, 0, 0, 0), 0, clear, "title text block");
 	pMainMenuPage->addBox(		new ImageBox(ImageBoxPreset(),																				UIPositionInfo(0, EUIPositionAlign_CENTER, EUIPositionAlign_TOP, levelChunkWidth, titleImageWidth, Edges(0, 8, 0, 0)),	"Menu/TitleScreen.bmp"),					pTitleText);
-	pMainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("PLAY GAME"),			ETextBoxFunction_PLAY_GAME_BOX,						posInfo,																												vFontFileName, fontSize, optionBox), true,	pTitleText);
+	pMainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("PLAY GAME"),			ETextBoxFunction_PLAY_GAME_BOX,						posInfo, vFontFileName,	fontSize, optionBox), true,	pTitleText);
 	if (DEBUG == 1)
 	{
-		pMainMenuPage->addBox(	new TextBox(StandardTextBoxPreset("PLAY MINI GAME"),	ETextBoxFunction_PLAY_MINI_GAME_BOX,				posInfo,																												vFontFileName, fontSize, optionBox), true,	pTitleText);
+		pMainMenuPage->addBox(	new TextBox(StandardTextBoxPreset("PLAY MINI GAME"),	ETextBoxFunction_PLAY_MINI_GAME_BOX,				posInfo, vFontFileName,	fontSize, optionBox), true,	pTitleText);
 	}
-	pMainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("LEVEL SELECTION"),	ETextBoxFunction_GO_TO_LEVEL_SELECTION_BOX,			posInfo, 																												vFontFileName, fontSize, optionBox), true,	pTitleText);
-	pMainMenuPage->addBox(new TextBox(StandardTextBoxPreset("KEYBOARD MAPPINGS"),		ETextBoxFunction_GO_TO_KEYBOARD_MAPPING_MENU_BOX,	posInfo, 																												vFontFileName, fontSize, optionBox), true,	pTitleText);
-	pMainMenuPage->addBox(new TextBox(StandardTextBoxPreset("QUIT"),					ETextBoxFunction_QUIT_GAME_BOX,						posInfo,																												vFontFileName, fontSize, optionBox), true,	pTitleText);
+	pMainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("LEVEL SELECTION"),	ETextBoxFunction_GO_TO_LEVEL_SELECTION_BOX,			posInfo, vFontFileName,	fontSize, optionBox), true,	pTitleText);
+	pMainMenuPage->addBox(new TextBox(StandardTextBoxPreset("KEYBOARD MAPPINGS"),		ETextBoxFunction_GO_TO_KEYBOARD_MAPPING_MENU_BOX,	posInfo, vFontFileName,	fontSize, optionBox), true,	pTitleText);
+	pMainMenuPage->addBox(new TextBox(StandardTextBoxPreset("QUIT"),					ETextBoxFunction_QUIT_GAME_BOX,						posInfo, vFontFileName,	fontSize, optionBox), true,	pTitleText);
 
 
 	pMainMenuPage->mvpElems.push_back(pTitleText);
@@ -211,6 +211,7 @@ void createMainGameMenu(MenuManager& menuManager, const ScreenObject& screen)
 
 void createMiniGameMenu(MenuManager& menuManager, const ScreenObject& screen,  MiniGameWorldData& worldData)
 {
+	//const char*& vHeadingFont = StyleManager::headingFontName;
 	const char*& vFont = StyleManager::fontName;
 
 	MenuPage* pMiniGameMenuPage = new MenuPage();
@@ -370,6 +371,7 @@ void createMiniGameCharacterStatsMenu(MenuManager& menuManager, const ScreenObje
 	MenuPage* pMiniGameMenuPage = menuManager.mvpMenuPages[EMenuPageType_MINI_GAME_MENU];
 
 	const char*& vFont = StyleManager::fontName;
+	//const char*& vHeadingFont = StyleManager::headingFontName;
 	const TextBoxColorInfo colors = TextBoxColorInfo(StyleManager::pink);
 	const SDL_Color& panelColor				= StyleManager::sunYellow;
 	const SDL_Color& healthColor			= StyleManager::lightYellow;
@@ -969,4 +971,8 @@ void createKeyboardMappingsMenu(MenuManager& menuManager, const ScreenObject& sc
 	pKeyboardMappingMenuPage = nullptr;
 }
 
-void setUpFontSizeChart(FontSizeChart& vFontSizeChart, SDL_Renderer* pRenderer)  { vFontSizeChart.createFontChart(StyleManager::fontName, pRenderer); }
+void setUpFontSizeChart(FontSizeChart& vFontSizeChart, SDL_Renderer* pRenderer)  
+{ 
+	vFontSizeChart.createFontChart(StyleManager::fontName, pRenderer); 
+	vFontSizeChart.createFontChart(StyleManager::headingFontName, pRenderer);
+}

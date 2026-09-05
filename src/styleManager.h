@@ -6,6 +6,7 @@
 
 struct StyleManager
 {
+	const static char* headingFontName;
 	const static char* fontName;
 	const static SDL_Color lightPink;
 	const static SDL_Color pink;

@@ -40,238 +40,265 @@
     <Filter Include="Source Files\UI">
       <UniqueIdentifier>{2c092465-a33a-4408-a63c-9435b9584b8e}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\MiniGame">
+      <UniqueIdentifier>{7c0df344-a9cc-458d-8346-c743c3721eaa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\MiniGame\Attack">
+      <UniqueIdentifier>{8f428818-f774-4cb6-8e35-698e06027b4a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\MiniGame\Character">
+      <UniqueIdentifier>{a5f77d75-e653-4c03-b095-c32ecc0872e3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\MiniGame\Tile">
+      <UniqueIdentifier>{0dfc835c-cedf-44c3-bda7-b2ba3ecdf4bb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Platforming">
+      <UniqueIdentifier>{4f91c8d7-aad9-47f1-a1b9-e16048028565}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Platforming\Movement">
+      <UniqueIdentifier>{0796e02d-d81a-4ab7-8251-0f74176af895}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Platforming\PlatformingEntities">
+      <UniqueIdentifier>{76648009-2c29-4703-9b8e-b4b5a7b2b2cb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Structural">
+      <UniqueIdentifier>{f66fdebc-86b4-4aa7-8fd4-f3e691f14af9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\UI">
+      <UniqueIdentifier>{a5a403a5-7c41-4617-a1b8-bd1478ab6ea5}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\movementHelpers.h">
-      <Filter>Source Files\Platforming\Movement</Filter>
-    </ClInclude>
-    <ClInclude Include="src\movementManager.h">
-      <Filter>Source Files\Platforming\Movement</Filter>
-    </ClInclude>
-    <ClInclude Include="src\movementStanding.h">
-      <Filter>Source Files\Platforming\Movement</Filter>
-    </ClInclude>
-    <ClInclude Include="src\movementWalk.h">
-      <Filter>Source Files\Platforming\Movement</Filter>
-    </ClInclude>
-    <ClInclude Include="src\movementJump.h">
-      <Filter>Source Files\Platforming\Movement</Filter>
-    </ClInclude>
-    <ClInclude Include="src\movementFalling.h">
-      <Filter>Source Files\Platforming\Movement</Filter>
-    </ClInclude>
-    <ClInclude Include="src\movementFly.h">
-      <Filter>Source Files\Platforming\Movement</Filter>
-    </ClInclude>
-    <ClInclude Include="src\combatManager.h">
-      <Filter>Source Files\MiniGame</Filter>
-    </ClInclude>
-    <ClInclude Include="src\combatHelpers.h">
-      <Filter>Source Files\MiniGame</Filter>
-    </ClInclude>
-    <ClInclude Include="src\miniGameLevel.h">
-      <Filter>Source Files\MiniGame</Filter>
-    </ClInclude>
-    <ClInclude Include="src\grid.h">
-      <Filter>Source Files\MiniGame</Filter>
-    </ClInclude>
-    <ClInclude Include="src\collectible.h">
-      <Filter>Source Files\Platforming\PlatformingEntities</Filter>
-    </ClInclude>
-    <ClInclude Include="src\enemy.h">
-      <Filter>Source Files\Platforming\PlatformingEntities</Filter>
-    </ClInclude>
-    <ClInclude Include="src\entity.h">
-      <Filter>Source Files\Platforming\PlatformingEntities</Filter>
-    </ClInclude>
-    <ClInclude Include="src\platform.h">
-      <Filter>Source Files\Platforming\PlatformingEntities</Filter>
-    </ClInclude>
-    <ClInclude Include="src\player.h">
-      <Filter>Source Files\Platforming\PlatformingEntities</Filter>
-    </ClInclude>
-    <ClInclude Include="src\projectile.h">
-      <Filter>Source Files\Platforming\PlatformingEntities</Filter>
-    </ClInclude>
-    <ClInclude Include="src\collisionManager.h">
-      <Filter>Source Files\Platforming</Filter>
-    </ClInclude>
-    <ClInclude Include="src\damageManager.h">
-      <Filter>Source Files\Platforming</Filter>
-    </ClInclude>
-    <ClInclude Include="src\entityQuadTree.h">
-      <Filter>Source Files\Platforming</Filter>
-    </ClInclude>
-    <ClInclude Include="src\miniGameWorldData.h">
-      <Filter>Source Files\MiniGame</Filter>
-    </ClInclude>
-    <ClInclude Include="src\slashManager.h">
-      <Filter>Source Files\Platforming</Filter>
-    </ClInclude>
-    <ClInclude Include="src\worldData.h">
-      <Filter>Source Files\Platforming</Filter>
-    </ClInclude>
-    <ClInclude Include="src\gameInstance.h">
-      <Filter>Source Files\Structural</Filter>
-    </ClInclude>
-    <ClInclude Include="src\gameStateManager.h">
-      <Filter>Source Files\Structural</Filter>
-    </ClInclude>
-    <ClInclude Include="src\gameStateHelpers.h">
-      <Filter>Source Files\Structural</Filter>
-    </ClInclude>
-    <ClInclude Include="src\helpers.h">
-      <Filter>Source Files\Structural</Filter>
-    </ClInclude>
-    <ClInclude Include="src\hitbox.h">
-      <Filter>Source Files\Structural</Filter>
-    </ClInclude>
-    <ClInclude Include="src\image.h">
-      <Filter>Source Files\Structural</Filter>
-    </ClInclude>
-    <ClInclude Include="src\ImageHelpers.h">
-      <Filter>Source Files\Structural</Filter>
-    </ClInclude>
-    <ClInclude Include="src\settingsManager.h">
-      <Filter>Source Files\Structural</Filter>
-    </ClInclude>
-    <ClInclude Include="src\styleManager.h">
-      <Filter>Source Files\Structural</Filter>
-    </ClInclude>
-    <ClInclude Include="src\world.h">
-      <Filter>Source Files\Platforming</Filter>
-    </ClInclude>
-    <ClInclude Include="src\combatAttack.h">
-      <Filter>Source Files\MiniGame\Attack</Filter>
-    </ClInclude>
-    <ClInclude Include="src\combatAttackHelpers.h">
-      <Filter>Source Files\MiniGame\Attack</Filter>
-    </ClInclude>
-    <ClInclude Include="src\combatCharacter.h">
-      <Filter>Source Files\MiniGame\Character</Filter>
-    </ClInclude>
-    <ClInclude Include="src\combatCharacterPresets.h">
-      <Filter>Source Files\MiniGame\Character</Filter>
-    </ClInclude>
-    <ClInclude Include="src\combatMovementManager.h">
-      <Filter>Source Files\MiniGame\Character</Filter>
-    </ClInclude>
-    <ClInclude Include="src\tileCoords.h">
-      <Filter>Source Files\MiniGame\Tile</Filter>
-    </ClInclude>
-    <ClInclude Include="src\tile.h">
-      <Filter>Source Files\MiniGame\Tile</Filter>
-    </ClInclude>
-    <ClInclude Include="src\tileHelpers.h">
-      <Filter>Source Files\MiniGame\Tile</Filter>
-    </ClInclude>
-    <ClInclude Include="src\tilePresets.h">
-      <Filter>Source Files\MiniGame\Tile</Filter>
-    </ClInclude>
-    <ClInclude Include="src\projectilePresets.h">
-      <Filter>Source Files\Platforming\PlatformingEntities</Filter>
-    </ClInclude>
-    <ClInclude Include="src\collectiblePresets.h">
-      <Filter>Source Files\Platforming\PlatformingEntities</Filter>
-    </ClInclude>
-    <ClInclude Include="src\enemyPresets.h">
-      <Filter>Source Files\Platforming\PlatformingEntities</Filter>
-    </ClInclude>
-    <ClInclude Include="src\entityPresets.h">
-      <Filter>Source Files\Platforming\PlatformingEntities</Filter>
-    </ClInclude>
-    <ClInclude Include="src\platformPresets.h">
-      <Filter>Source Files\Platforming\PlatformingEntities</Filter>
-    </ClInclude>
-    <ClInclude Include="src\playerPreset.h">
-      <Filter>Source Files\Platforming\PlatformingEntities</Filter>
-    </ClInclude>
-    <ClInclude Include="src\worldHelpers.h">
-      <Filter>Source Files\Platforming</Filter>
-    </ClInclude>
-    <ClInclude Include="src\lotusAdventureLevelsDemo.h">
-      <Filter>Source Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\lotusAdventureLevels.h">
-      <Filter>Source Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\movementStationary.h">
-      <Filter>Source Files\Platforming\Movement</Filter>
-    </ClInclude>
-    <ClInclude Include="src\lotusAdventureMenus.h">
-      <Filter>Source Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\menuManager.h">
-      <Filter>Source Files\UI</Filter>
-    </ClInclude>
-    <ClInclude Include="src\menuHelpers.h">
-      <Filter>Source Files\UI</Filter>
-    </ClInclude>
-    <ClInclude Include="src\screen.h">
-      <Filter>Source Files\UI</Filter>
-    </ClInclude>
-    <ClInclude Include="src\uiBox.h">
-      <Filter>Source Files\UI</Filter>
-    </ClInclude>
-    <ClInclude Include="src\uiBoxHelpers.h">
-      <Filter>Source Files\UI</Filter>
-    </ClInclude>
-    <ClInclude Include="src\uiBoxPresets.h">
-      <Filter>Source Files\UI</Filter>
-    </ClInclude>
-    <ClInclude Include="src\UIBlock.h">
-      <Filter>Source Files\UI</Filter>
-    </ClInclude>
-    <ClInclude Include="src\miniGameState.h">
-      <Filter>Source Files\MiniGame</Filter>
-    </ClInclude>
     <ClInclude Include="src\globals.h">
       <Filter>Source Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\miniGameStateHelpers.h">
-      <Filter>Source Files\MiniGame</Filter>
+    <ClInclude Include="src\combatAttack.h">
+      <Filter>Header Files\MiniGame\Attack</Filter>
     </ClInclude>
-    <ClInclude Include="src\animationManager.h">
-      <Filter>Source Files\Structural</Filter>
-    </ClInclude>
-    <ClInclude Include="src\levelEffects.h">
-      <Filter>Source Files\Platforming\PlatformingEntities</Filter>
+    <ClInclude Include="src\combatAttackHelpers.h">
+      <Filter>Header Files\MiniGame\Attack</Filter>
     </ClInclude>
     <ClInclude Include="src\combatAttackPresets.h">
-      <Filter>Source Files\MiniGame\Attack</Filter>
+      <Filter>Header Files\MiniGame\Attack</Filter>
     </ClInclude>
-    <ClInclude Include="src\menuPage.h">
-      <Filter>Source Files\UI</Filter>
+    <ClInclude Include="src\combatCharacter.h">
+      <Filter>Header Files\MiniGame\Character</Filter>
+    </ClInclude>
+    <ClInclude Include="src\combatCharacterPresets.h">
+      <Filter>Header Files\MiniGame\Character</Filter>
+    </ClInclude>
+    <ClInclude Include="src\combatMovementManager.h">
+      <Filter>Header Files\MiniGame\Character</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tile.h">
+      <Filter>Header Files\MiniGame\Tile</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tileCoords.h">
+      <Filter>Header Files\MiniGame\Tile</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tileHelpers.h">
+      <Filter>Header Files\MiniGame\Tile</Filter>
+    </ClInclude>
+    <ClInclude Include="src\tilePresets.h">
+      <Filter>Header Files\MiniGame\Tile</Filter>
+    </ClInclude>
+    <ClInclude Include="src\combatHelpers.h">
+      <Filter>Header Files\MiniGame</Filter>
+    </ClInclude>
+    <ClInclude Include="src\combatManager.h">
+      <Filter>Header Files\MiniGame</Filter>
+    </ClInclude>
+    <ClInclude Include="src\grid.h">
+      <Filter>Header Files\MiniGame</Filter>
+    </ClInclude>
+    <ClInclude Include="src\miniGameLevel.h">
+      <Filter>Header Files\MiniGame</Filter>
+    </ClInclude>
+    <ClInclude Include="src\miniGameState.h">
+      <Filter>Header Files\MiniGame</Filter>
+    </ClInclude>
+    <ClInclude Include="src\miniGameStateHelpers.h">
+      <Filter>Header Files\MiniGame</Filter>
     </ClInclude>
     <ClInclude Include="src\miniGameStateManager.h">
-      <Filter>Source Files\MiniGame</Filter>
+      <Filter>Header Files\MiniGame</Filter>
+    </ClInclude>
+    <ClInclude Include="src\miniGameWorldData.h">
+      <Filter>Header Files\MiniGame</Filter>
+    </ClInclude>
+    <ClInclude Include="src\movementFalling.h">
+      <Filter>Header Files\Platforming\Movement</Filter>
+    </ClInclude>
+    <ClInclude Include="src\movementFly.h">
+      <Filter>Header Files\Platforming\Movement</Filter>
+    </ClInclude>
+    <ClInclude Include="src\movementHelpers.h">
+      <Filter>Header Files\Platforming\Movement</Filter>
+    </ClInclude>
+    <ClInclude Include="src\movementJump.h">
+      <Filter>Header Files\Platforming\Movement</Filter>
+    </ClInclude>
+    <ClInclude Include="src\movementManager.h">
+      <Filter>Header Files\Platforming\Movement</Filter>
+    </ClInclude>
+    <ClInclude Include="src\movementStanding.h">
+      <Filter>Header Files\Platforming\Movement</Filter>
+    </ClInclude>
+    <ClInclude Include="src\movementStationary.h">
+      <Filter>Header Files\Platforming\Movement</Filter>
+    </ClInclude>
+    <ClInclude Include="src\movementWalk.h">
+      <Filter>Header Files\Platforming\Movement</Filter>
+    </ClInclude>
+    <ClInclude Include="src\collectible.h">
+      <Filter>Header Files\Platforming\PlatformingEntities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\collectiblePresets.h">
+      <Filter>Header Files\Platforming\PlatformingEntities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\enemy.h">
+      <Filter>Header Files\Platforming\PlatformingEntities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\enemyPresets.h">
+      <Filter>Header Files\Platforming\PlatformingEntities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\entity.h">
+      <Filter>Header Files\Platforming\PlatformingEntities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\entityPresets.h">
+      <Filter>Header Files\Platforming\PlatformingEntities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\levelEffects.h">
+      <Filter>Header Files\Platforming\PlatformingEntities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platform.h">
+      <Filter>Header Files\Platforming\PlatformingEntities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\platformPresets.h">
+      <Filter>Header Files\Platforming\PlatformingEntities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\player.h">
+      <Filter>Header Files\Platforming\PlatformingEntities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\playerPreset.h">
+      <Filter>Header Files\Platforming\PlatformingEntities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\projectile.h">
+      <Filter>Header Files\Platforming\PlatformingEntities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\projectilePresets.h">
+      <Filter>Header Files\Platforming\PlatformingEntities</Filter>
+    </ClInclude>
+    <ClInclude Include="src\collisionManager.h">
+      <Filter>Header Files\Platforming</Filter>
+    </ClInclude>
+    <ClInclude Include="src\damageManager.h">
+      <Filter>Header Files\Platforming</Filter>
+    </ClInclude>
+    <ClInclude Include="src\entityQuadTree.h">
+      <Filter>Header Files\Platforming</Filter>
+    </ClInclude>
+    <ClInclude Include="src\slashManager.h">
+      <Filter>Header Files\Platforming</Filter>
+    </ClInclude>
+    <ClInclude Include="src\world.h">
+      <Filter>Header Files\Platforming</Filter>
+    </ClInclude>
+    <ClInclude Include="src\worldData.h">
+      <Filter>Header Files\Platforming</Filter>
+    </ClInclude>
+    <ClInclude Include="src\worldHelpers.h">
+      <Filter>Header Files\Platforming</Filter>
+    </ClInclude>
+    <ClInclude Include="src\animationManager.h">
+      <Filter>Header Files\Structural</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gameInstance.h">
+      <Filter>Header Files\Structural</Filter>
     </ClInclude>
     <ClInclude Include="src\gameState.h">
-      <Filter>Source Files\Structural</Filter>
+      <Filter>Header Files\Structural</Filter>
     </ClInclude>
-    <ClInclude Include="src\UIElement.h">
-      <Filter>Source Files\UI</Filter>
+    <ClInclude Include="src\gameStateHelpers.h">
+      <Filter>Header Files\Structural</Filter>
     </ClInclude>
-    <ClInclude Include="src\menuDataController.h">
-      <Filter>Source Files\UI</Filter>
+    <ClInclude Include="src\gameStateManager.h">
+      <Filter>Header Files\Structural</Filter>
     </ClInclude>
-    <ClInclude Include="src\uiHelpers.h">
-      <Filter>Source Files\UI</Filter>
+    <ClInclude Include="src\helpers.h">
+      <Filter>Header Files\Structural</Filter>
     </ClInclude>
-    <ClInclude Include="src\gLevels.h">
-      <Filter>Source Files</Filter>
+    <ClInclude Include="src\hitbox.h">
+      <Filter>Header Files\Structural</Filter>
+    </ClInclude>
+    <ClInclude Include="src\image.h">
+      <Filter>Header Files\Structural</Filter>
+    </ClInclude>
+    <ClInclude Include="src\ImageHelpers.h">
+      <Filter>Header Files\Structural</Filter>
     </ClInclude>
     <ClInclude Include="src\keyboard.h">
-      <Filter>Source Files\Structural</Filter>
+      <Filter>Header Files\Structural</Filter>
     </ClInclude>
     <ClInclude Include="src\levelManager.h">
-      <Filter>Source Files\Structural</Filter>
-    </ClInclude>
-    <ClInclude Include="src\loggingManager.h">
-      <Filter>Source Files\Structural</Filter>
+      <Filter>Header Files\Structural</Filter>
     </ClInclude>
     <ClInclude Include="src\loggingHelpers.h">
-      <Filter>Source Files\Structural</Filter>
+      <Filter>Header Files\Structural</Filter>
+    </ClInclude>
+    <ClInclude Include="src\loggingManager.h">
+      <Filter>Header Files\Structural</Filter>
+    </ClInclude>
+    <ClInclude Include="src\settingsManager.h">
+      <Filter>Header Files\Structural</Filter>
+    </ClInclude>
+    <ClInclude Include="src\styleManager.h">
+      <Filter>Header Files\Structural</Filter>
+    </ClInclude>
+    <ClInclude Include="src\menuDataController.h">
+      <Filter>Header Files\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="src\menuHelpers.h">
+      <Filter>Header Files\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="src\menuManager.h">
+      <Filter>Header Files\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="src\menuPage.h">
+      <Filter>Header Files\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="src\screen.h">
+      <Filter>Header Files\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="src\UIBlock.h">
+      <Filter>Header Files\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="src\uiBox.h">
+      <Filter>Header Files\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="src\uiBoxHelpers.h">
+      <Filter>Header Files\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="src\uiBoxPresets.h">
+      <Filter>Header Files\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="src\UIElement.h">
+      <Filter>Header Files\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="src\uiHelpers.h">
+      <Filter>Header Files\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gLevels.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\lotusAdventureLevels.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\lotusAdventureLevelsDemo.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\lotusAdventureMenus.h">
+      <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
