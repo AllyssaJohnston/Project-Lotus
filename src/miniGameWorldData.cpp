@@ -62,7 +62,7 @@ const LevelData* MiniGameWorldData::getNextLevelData() const
     }
 }
 
-bool MiniGameWorldData::onLastStage() const { return mCurStageNumber + 1 >= mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mvpStages.size(); }
+bool MiniGameWorldData::onLastStage() const { return mCurStageNumber + 1 >= (int)mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mvpStages.size(); }
 
 MiniGameLevel* MiniGameWorldData::getLevel() const { return mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]; }
 

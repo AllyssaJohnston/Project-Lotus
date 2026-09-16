@@ -19,6 +19,9 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="LotusAdventureC.Lib.vcxproj">
+      <Project>{7c4e9a12-3b8f-4d61-9e20-5a8c1f7b2463}</Project>
+    </ProjectReference>
     <ProjectReference Include="SDKs\SDL\VisualC\SDL\SDL.vcxproj">
       <Project>{81ce8daf-ebb2-4761-8e45-b71abcca8c68}</Project>
     </ProjectReference>
@@ -27,160 +30,7 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\animationManager.h" />
-    <ClInclude Include="src\combatAttackPresets.h" />
-    <ClInclude Include="src\entityPresets.h" />
-    <ClInclude Include="src\collectible.h" />
-    <ClInclude Include="src\collectiblePresets.h" />
-    <ClInclude Include="src\collisionManager.h" />
-    <ClInclude Include="src\combatAttack.h" />
-    <ClInclude Include="src\combatAttackHelpers.h" />
-    <ClInclude Include="src\combatCharacter.h" />
-    <ClInclude Include="src\combatCharacterPresets.h" />
-    <ClInclude Include="src\combatManager.h" />
-    <ClInclude Include="src\combatHelpers.h" />
-    <ClInclude Include="src\combatMovementManager.h" />
-    <ClInclude Include="src\damageManager.h" />
-    <ClInclude Include="src\enemy.h" />
-    <ClInclude Include="src\enemyPresets.h" />
-    <ClInclude Include="src\entity.h" />
-    <ClInclude Include="src\gameState.h" />
-    <ClInclude Include="src\gLevels.h" />
-    <ClInclude Include="src\globals.h" />
-    <ClInclude Include="src\ImageHelpers.h" />
-    <ClInclude Include="src\keyboard.h" />
-    <ClInclude Include="src\levelEffects.h" />
-    <ClInclude Include="src\levelManager.h" />
-    <ClInclude Include="src\loggingManager.h" />
-    <ClInclude Include="src\loggingHelpers.h" />
-    <ClInclude Include="src\lotusAdventureLevels.h" />
-    <ClInclude Include="src\lotusAdventureLevelsDemo.h" />
-    <ClInclude Include="src\lotusAdventureMenus.h" />
-    <ClInclude Include="src\menuDataController.h" />
-    <ClInclude Include="src\menuHelpers.h" />
-    <ClInclude Include="src\menuPage.h" />
-    <ClInclude Include="src\miniGameState.h" />
-    <ClInclude Include="src\miniGameStateHelpers.h" />
-    <ClInclude Include="src\miniGameStateManager.h" />
-    <ClInclude Include="src\miniGameWorldData.h" />
-    <ClInclude Include="src\movementFalling.h" />
-    <ClInclude Include="src\gameInstance.h" />
-    <ClInclude Include="src\gameStateManager.h" />
-    <ClInclude Include="src\gameStateHelpers.h" />
-    <ClInclude Include="src\grid.h" />
-    <ClInclude Include="src\helpers.h" />
-    <ClInclude Include="src\hitbox.h" />
-    <ClInclude Include="src\image.h" />
-    <ClInclude Include="src\menuManager.h" />
-    <ClInclude Include="src\miniGameLevel.h" />
-    <ClInclude Include="src\movementFly.h" />
-    <ClInclude Include="src\movementManager.h" />
-    <ClInclude Include="src\movementHelpers.h" />
-    <ClInclude Include="src\movementJump.h" />
-    <ClInclude Include="src\movementStanding.h" />
-    <ClInclude Include="src\movementStationary.h" />
-    <ClInclude Include="src\movementWalk.h" />
-    <ClInclude Include="src\platform.h" />
-    <ClInclude Include="src\platformPresets.h" />
-    <ClInclude Include="src\player.h" />
-    <ClInclude Include="src\playerPreset.h" />
-    <ClInclude Include="src\projectile.h" />
-    <ClInclude Include="src\projectilePresets.h" />
-    <ClInclude Include="src\entityQuadTree.h" />
-    <ClInclude Include="src\screen.h" />
-    <ClInclude Include="src\settingsManager.h" />
-    <ClInclude Include="src\slashManager.h" />
-    <ClInclude Include="src\styleManager.h" />
-    <ClInclude Include="src\uiBox.h" />
-    <ClInclude Include="src\uiBoxHelpers.h" />
-    <ClInclude Include="src\uiBoxPresets.h" />
-    <ClInclude Include="src\tileCoords.h" />
-    <ClInclude Include="src\tile.h" />
-    <ClInclude Include="src\tileHelpers.h" />
-    <ClInclude Include="src\tilePresets.h" />
-    <ClInclude Include="src\UIBlock.h" />
-    <ClInclude Include="src\UIElement.h" />
-    <ClInclude Include="src\uiHelpers.h" />
-    <ClInclude Include="src\worldData.h" />
-    <ClInclude Include="src\world.h" />
-    <ClInclude Include="src\worldHelpers.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClCompile Include="src\animationManager.cpp" />
-    <ClCompile Include="src\collectible.cpp" />
-    <ClCompile Include="src\collectiblePreset.cpp" />
-    <ClCompile Include="src\collisionManager.cpp" />
-    <ClCompile Include="src\combatAttack.cpp" />
-    <ClCompile Include="src\combatAttackHelpers.cpp" />
-    <ClCompile Include="src\combatAttackPresets.cpp" />
-    <ClCompile Include="src\combatCharacter.cpp" />
-    <ClCompile Include="src\combatCharacterPresets.cpp" />
-    <ClCompile Include="src\combatManager.cpp" />
-    <ClCompile Include="src\combatHelpers.cpp" />
-    <ClCompile Include="src\combatMovementManager.cpp" />
-    <ClCompile Include="src\damageManager.cpp" />
-    <ClCompile Include="src\enemy.cpp" />
-    <ClCompile Include="src\enemyPresets.cpp" />
-    <ClCompile Include="src\entity.cpp" />
-    <ClCompile Include="src\entityQuadTree.cpp" />
-    <ClCompile Include="src\gameInstance.cpp" />
-    <ClCompile Include="src\gameState.cpp" />
-    <ClCompile Include="src\gameStateHelpers.cpp" />
-    <ClCompile Include="src\gameStateManager.cpp" />
-    <ClCompile Include="src\grid.cpp" />
-    <ClCompile Include="src\helpers.cpp" />
-    <ClCompile Include="src\hitbox.cpp" />
-    <ClCompile Include="src\Image.cpp" />
-    <ClCompile Include="src\ImageHelpers.cpp" />
-    <ClCompile Include="src\keyboard.cpp" />
-    <ClCompile Include="src\levelEffects.cpp" />
-    <ClCompile Include="src\levelManager.cpp" />
-    <ClCompile Include="src\loggingHelpers.cpp" />
-    <ClCompile Include="src\loggingManager.cpp" />
-    <ClCompile Include="src\lotusAdventureLevels.cpp" />
-    <ClCompile Include="src\lotusAdventureLevelsDemo.cpp" />
-    <ClCompile Include="src\lotusAdventureMenus.cpp" />
     <ClCompile Include="src\main.cpp" />
-    <ClCompile Include="src\menuDataController.cpp" />
-    <ClCompile Include="src\menuManager.cpp" />
-    <ClCompile Include="src\menuHelpers.cpp" />
-    <ClCompile Include="src\menuPage.cpp" />
-    <ClCompile Include="src\miniGameLevel.cpp" />
-    <ClCompile Include="src\miniGameState.cpp" />
-    <ClCompile Include="src\miniGameStateHelpers.cpp" />
-    <ClCompile Include="src\miniGameStateManager.cpp" />
-    <ClCompile Include="src\miniGameWorldData.cpp" />
-    <ClCompile Include="src\movementFalling.cpp" />
-    <ClCompile Include="src\movementFly.cpp" />
-    <ClCompile Include="src\movementManager.cpp" />
-    <ClCompile Include="src\movementHelpers.cpp" />
-    <ClCompile Include="src\movementJump.cpp" />
-    <ClCompile Include="src\movementStanding.cpp" />
-    <ClCompile Include="src\movementStationary.cpp" />
-    <ClCompile Include="src\movementWalk.cpp" />
-    <ClCompile Include="src\platform.cpp" />
-    <ClCompile Include="src\platformPresets.cpp" />
-    <ClCompile Include="src\player.cpp" />
-    <ClCompile Include="src\playerPreset.cpp" />
-    <ClCompile Include="src\projectile.cpp" />
-    <ClCompile Include="src\projectilePresets.cpp" />
-    <ClCompile Include="src\screen.cpp" />
-    <ClCompile Include="src\settingsManager.cpp" />
-    <ClCompile Include="src\slashManager.cpp" />
-    <ClCompile Include="src\styleManager.cpp" />
-    <ClCompile Include="src\uiBox.cpp" />
-    <ClCompile Include="src\uiBoxHelpers.cpp" />
-    <ClCompile Include="src\uiBoxPresets.cpp" />
-    <ClCompile Include="src\tileCoords.cpp" />
-    <ClCompile Include="src\tile.cpp" />
-    <ClCompile Include="src\tileHelpers.cpp" />
-    <ClCompile Include="src\tilePresets.cpp" />
-    <ClCompile Include="src\UIBlock.cpp" />
-    <ClCompile Include="src\UIElement.cpp" />
-    <ClCompile Include="src\uiHelpers.cpp" />
-    <ClCompile Include="src\worldData.cpp" />
-    <ClCompile Include="src\world.cpp" />
-    <ClCompile Include="src\worldHelpers.cpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>
@@ -276,7 +126,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NOMINMAX;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>.\SDKs\SDL\include\;.\SDKs\SDL_ttf\include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.\src;.\SDKs\SDL\include\;.\SDKs\SDL_ttf\include\;.\SDKs\googletest\googletest\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -286,6 +136,7 @@
       <IgnoreAllDefaultLibraries>
       </IgnoreAllDefaultLibraries>
       <IgnoreSpecificDefaultLibraries>/NODEFAULTLIB:MSVCRT</IgnoreSpecificDefaultLibraries>
+      <AdditionalOptions>/WHOLEARCHIVE:LotusAdventureC.Lib.lib %(AdditionalOptions)</AdditionalOptions>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -296,7 +147,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NOMINMAX;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>.\SDKs\SDL\include\;.\SDKs\SDL_ttf\include\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.\src;.\SDKs\SDL\include\;.\SDKs\SDL_ttf\include\;.\SDKs\googletest\googletest\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -306,6 +157,7 @@
       <AdditionalDependencies>$(CoreLibraryDependencies);%(AdditionalDependencies);sdl3_ttf.lib</AdditionalDependencies>
       <IgnoreSpecificDefaultLibraries>/NODEFAULTLIB:MSVCRT</IgnoreSpecificDefaultLibraries>
       <AdditionalLibraryDirectories>.\bin;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalOptions>/WHOLEARCHIVE:LotusAdventureC.Lib.lib %(AdditionalOptions)</AdditionalOptions>
     </Link>
   </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

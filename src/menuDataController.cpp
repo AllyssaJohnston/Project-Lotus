@@ -336,8 +336,8 @@ std::string MenuDataController::updateCharacterStatBoxCurTextBoxMessage(const Te
 	case EUIBoxValueToDisplay_CHARACTER_DEFENSE_CAPACITY:			return std::to_string(pCharacter->getCurDefenseCapacity());
 	case EUIBoxValueToDisplay_CHARACTER_ATTACK:						return std::to_string(pCharacter->getCurDamage());
 	case EUIBoxValueToDisplay_CHARACTER_STUN:						return std::to_string(pCharacter->getStuns());
-	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_NAME:			return pCharacterAction->mName;
-	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_TYPE:			return getActionType(*pCharacterAction);
+	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_NAME:			return pCharacterAction == nullptr ? "null action" : pCharacterAction->mName;
+	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_TYPE:			return pCharacterAction == nullptr ? "null action" : getActionType(*pCharacterAction);
 	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_CUR_COOLDOWN:
 		if (pCharacterAction->mCurCooldown > 0)
 		{

@@ -67,14 +67,11 @@ std::vector <Tile*> returnTilesFromActionWithCharactersOnThem(const CombatManage
 
 Tile* returnTileFromAttackWithLowestHealthPlayer(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const Action& curAttack, const EDirection direction);
 
-std::vector <Tile*> returnEncirclingTiles(const CombatCharacter& target, const std::vector<Tile*>& vpAllPossibleMoveTiles, const bool idealRangeFromPlayer, const bool margin);
-
-std::vector<CombatCharacter*> findEncircling(const CombatManager& combatManager, const CombatCharacter& curEnemy, const CombatCharacter& target, const float idealRangeFromPlayer, const float margin);
-
-Tile* encircle(const std::vector<Tile*>& vpCircleTiles, const std::vector<CombatCharacter*>& vpPackMembers, const float idealRangeFromPack);
+CombatCharacter* getClosestCharacterType(const CombatManager& combatManager, const Tile* const pReferenceTile, const ECombatCharacterType characterType, float& outDist);
 
 Tile* tileShortestDistanceAway(const std::vector<Tile*>& vpMoveTiles, const CombatCharacter& curEnemy);
 
+bool safeTile(const std::vector<CombatCharacter*> pCharacters, const CombatCharacter& curEnemy, const Tile* const pReferenceTile, const Grid& grid);
 
 bool tileInAttackRange(const Action& attack, const EDirection attackDirection, const Grid& grid, const Tile* const pGivenTile, const Tile* const pTileToAttackFrom);
 

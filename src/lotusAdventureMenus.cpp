@@ -211,7 +211,7 @@ void createMainGameMenu(MenuManager& menuManager, const ScreenObject& screen)
 
 void createMiniGameMenu(MenuManager& menuManager, const ScreenObject& screen,  MiniGameWorldData& worldData)
 {
-	//const char*& vHeadingFont = StyleManager::headingFontName;
+	const char*& vHeadingFont = StyleManager::headingFontName;
 	const char*& vFont = StyleManager::fontName;
 
 	MenuPage* pMiniGameMenuPage = new MenuPage();
@@ -261,7 +261,7 @@ void createMiniGameMenu(MenuManager& menuManager, const ScreenObject& screen,  M
 
 	const int characterNameText = 18;
 	vWhenToShow = { EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT, EMiniGameState_PLAYER_WAIT_FOR_ACTION_INPUT, EMiniGameState_PLAYER_WAIT_FOR_ATTACK_OPTION_INPUT, EMiniGameState_PLAYER_WAIT_FOR_ATTACK_DIRECTION_INPUT, EMiniGameState_PLAYER_WAIT_FOR_ATTACK_TILE_INPUT, EMiniGameState_PLAYER_WAIT_FOR_ATTACK_CHARACTER_INPUT };
-	pMiniGameMenuPage->addBox(new TextBox(MiniGamePlayerBoxPreset(EUIBoxValueToDisplay_CHARACTER_NAME, vWhenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, panelWidth, panelHeadingHeight / 2 - 20, Edges(18, 8, 0, 0)), vFont, TextBoxSizeInfo(characterNameText), black), false, characterOptionsHeadingBlock);
+	pMiniGameMenuPage->addBox(new TextBox(MiniGamePlayerBoxPreset(EUIBoxValueToDisplay_CHARACTER_NAME, vWhenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, panelWidth, panelHeadingHeight / 2 - 20, Edges(18, 8, 0, 0)), vHeadingFont, TextBoxSizeInfo(characterNameText), black), false, characterOptionsHeadingBlock);
 
 	// undo
 	pMiniGameMenuPage->addBox(new TextBox(StandardTextBoxPreset("UNDO"), ETextBoxFunction_MINI_GAME_UNDO_BOX, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_CENTER, Hitbox(CoordsX1Y1WidthHeight(1250, 377, 150, 50)), Edges()), vFont, TextBoxSizeInfo(optionText, optionText + 5, 2), optionBox), true);
@@ -371,7 +371,7 @@ void createMiniGameCharacterStatsMenu(MenuManager& menuManager, const ScreenObje
 	MenuPage* pMiniGameMenuPage = menuManager.mvpMenuPages[EMenuPageType_MINI_GAME_MENU];
 
 	const char*& vFont = StyleManager::fontName;
-	//const char*& vHeadingFont = StyleManager::headingFontName;
+	const char*& vHeadingFont = StyleManager::headingFontName;
 	const TextBoxColorInfo colors = TextBoxColorInfo(StyleManager::pink);
 	const SDL_Color& panelColor				= StyleManager::sunYellow;
 	const SDL_Color& healthColor			= StyleManager::lightYellow;
@@ -389,7 +389,7 @@ void createMiniGameCharacterStatsMenu(MenuManager& menuManager, const ScreenObje
 	const int spacing = 10;
 	const int padding = 5;
 
-	const int headingSize = 20;
+	const int headingSize = 25;
 	const int detailSize = 15;
 
 	// level
@@ -423,7 +423,7 @@ void createMiniGameCharacterStatsMenu(MenuManager& menuManager, const ScreenObje
 			pCharacterStatsLine->mvpSubElems.push_back(pCurCharacterPortraitBlock);
 
 			UIBlock* pCurCharacterInfoBlock	= new UIBlock(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, true,  2, Edges(0, 0, 0, 20),	0, clear, "character stat info block");
-			pMiniGameMenuPage->addBox(new TextBox(MiniGameCharacterBoxPreset(count, true, EUIBoxValueToDisplay_CHARACTER_NAME),	ETextBoxFunction_NO_FUNCTION,	UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, maxWidth, maxHeight, Edges(padding,	8, 0, 0)), vFont, TextBoxSizeInfo(headingSize), colors), false, pCurCharacterInfoBlock);
+			pMiniGameMenuPage->addBox(new TextBox(MiniGameCharacterBoxPreset(count, true, EUIBoxValueToDisplay_CHARACTER_NAME),	ETextBoxFunction_NO_FUNCTION,	UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, maxWidth, maxHeight, Edges(padding,	8, 0, 0)), vHeadingFont, TextBoxSizeInfo(headingSize), colors), false, pCurCharacterInfoBlock);
 
 			const int maxHealthWidth = 130;
 			maxWidth += (-iconWidth - maxHealthWidth);

@@ -29,6 +29,7 @@
   <ItemGroup>
     <ClInclude Include="googletest\include\gtest\gtest.h" />
     <ClInclude Include="googlemock\include\gmock\gmock.h" />
+    <ClInclude Include="googletest\include\gtest\gtest_prod.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>

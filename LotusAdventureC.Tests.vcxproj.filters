@@ -9,36 +9,25 @@
       <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
       <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
     </Filter>
-    <Filter Include="Tests">
-      <UniqueIdentifier>{a7c4e91b-3d52-4f08-9c1e-6b8a2d4f7e10}</UniqueIdentifier>
-    </Filter>
     <Filter Include="GoogleTest">
       <UniqueIdentifier>{b8d5f02c-4e63-5019-ad2f-7c9b3e5a8f21}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Tests">
+      <UniqueIdentifier>{c3e8a91f-2d47-4b16-9f80-6a1c5e8d3b24}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="SDKs\googletest\googlemock\src\gmock_main.cc">
+      <Filter>GoogleTest</Filter>
+    </ClCompile>
     <ClCompile Include="tests\helpers_test.cpp">
+      <Filter>Tests</Filter>
+    </ClCompile>
+    <ClCompile Include="tests\miniGameEnemyMoveCharacter_test.cpp">
       <Filter>Tests</Filter>
     </ClCompile>
     <ClCompile Include="tests\tileCoords_test.cpp">
       <Filter>Tests</Filter>
     </ClCompile>
-    <ClCompile Include="src\helpers.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\tileCoords.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="SDKs\googletest\googlemock\src\gmock_main.cc">
-      <Filter>GoogleTest</Filter>
-    </ClCompile>
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="src\helpers.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\tileCoords.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
   </ItemGroup>
 </Project>

@@ -124,62 +124,20 @@ Tile* returnTileFromAttackWithLowestHealthPlayer(const CombatManager& combatMana
 	return nullptr;
 }
 
-std::vector <Tile*> returnEncirclingTiles(const CombatCharacter& target, const std::vector<Tile*>& vpAllPossibleMoveTiles, const bool idealRangeFromPlayer, const bool margin)
+CombatCharacter* getClosestCharacterType(const CombatManager& combatManager, const Tile* const pReferenceTile, const ECombatCharacterType characterType, float& outDist)
 {
-	Tile* pCurTileToMoveTo = nullptr;
-	float minDistanceFromPlayer = FLT_MAX;
-	std::vector<Tile*> vpCircleTiles;
-	for (Tile* pCurTile : vpAllPossibleMoveTiles)
+	outDist = FLT_MAX;
+	CombatCharacter* pTarget = nullptr;
+	for (CombatCharacter* pPotentialTarget : characterType == ECombatCharacterType_PLAYER ? combatManager.getCurAlivePlayers() : combatManager.getCurAliveEnemies())
 	{
-		const float distance = getDistanceBetweenTiles(*pCurTile, *target.mCombatMovementManager.getCurTile());
-		if (withinRange(distance, idealRangeFromPlayer, margin))
+		const float distance = getDistanceBetweenTiles(*pReferenceTile, *pPotentialTarget->mCombatMovementManager.getCurTile());
+		if (distance < outDist)
 		{
-			// encircling tile
-			vpCircleTiles.push_back(pCurTile);
+			pTarget = pPotentialTarget;
+			outDist = distance;
 		}
 	}
-	return vpCircleTiles;
-}
-
-std::vector<CombatCharacter*> findEncircling(const CombatManager& combatManager, const CombatCharacter& curEnemy, const CombatCharacter& target, const float idealRangeFromPlayer, const float margin)
-{
-	// find enemies encirling the target player
-	std::vector<CombatCharacter*> vpPackEnemies;
-	for (CombatCharacter* pEnemy : combatManager.getCurAliveEnemies())
-	{
-		if (pEnemy == &curEnemy)
-		{
-			continue;
-		}
-		const float distanceFromPlayer = getDistanceBetweenTiles(*pEnemy->mCombatMovementManager.getCurTile(), *target.mCombatMovementManager.getCurTile());
-		if (withinRange(distanceFromPlayer, idealRangeFromPlayer, margin))
-		{
-			vpPackEnemies.push_back(pEnemy);
-		}
-	}
-	return vpPackEnemies;
-}
-
-Tile* encircle(const std::vector<Tile*>& vpCircleTiles, const std::vector<CombatCharacter*>& vpPackMembers, const float idealRangeFromPack)
-{
-	// try to find a tile with spacing between all pack enemies,
-	for (Tile* pTile : vpCircleTiles)
-	{
-		bool validTile = true;
-		for (CombatCharacter* pEnemy : vpPackMembers)
-		{
-			const float distanceFromEnemy = getDistanceBetweenTiles(*pTile, *pEnemy->mCombatMovementManager.getCurTile());
-			if (distanceFromEnemy < idealRangeFromPack)
-			{
-				validTile = false;
-			}
-		}
-		if (validTile)
-		{
-			return pTile;
-		}
-	}
-	return nullptr;
+	return pTarget;
 }
 
 Tile* tileShortestDistanceAway(const std::vector<Tile*>& vpMoveTiles, const CombatCharacter& curCharacter)
@@ -198,6 +156,26 @@ Tile* tileShortestDistanceAway(const std::vector<Tile*>& vpMoveTiles, const Comb
 	return pShortestDistAway;
 }
 
+bool safeTile(const std::vector<CombatCharacter*> pCharacters, const CombatCharacter& curEnemy, const Tile* const pReferenceTile, const Grid& grid)
+{
+	for (CombatCharacter* pCharacter : pCharacters)
+	{
+		if (pCharacter->getStuns() <= 0)
+		{
+			// not stunned
+			for (const Action& attack : pCharacter->mCombatMovementManager.getActions())
+			{
+				if (attack.mCurCooldown == 0 && characterTypeFit(attack.mActionTargetType, attack.mActionTargetAlive, curEnemy.mType, true)
+					&& (tileInAttackRange(attack, EDirection_ALL, grid, pReferenceTile, pCharacter->mCombatMovementManager.getCurTile()) && attack.mDamagePercent > 0))
+				{
+					// in attack range
+					return false;
+				}
+			}
+		}
+	}
+	return true;
+}
 
 bool tileInAttackRange(const Action& attack, const EDirection attackDirection, const Grid& grid, const Tile* const pGivenTile, const Tile* const pTileToAttackFrom)
 {

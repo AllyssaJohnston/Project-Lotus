@@ -10,6 +10,8 @@
 #include "keyboard.h"
 #include "loggingManager.h"
 
+#include "gtest/gtest_prod.h"
+
 
 struct MiniGameState
 {
@@ -33,6 +35,8 @@ private:
     virtual void selectTile(const Vect2& pos) { ; }
 };
 
+
+
 struct MiniGamePlayerWaitForMoveInput : public MiniGameState
 {
     MiniGamePlayerWaitForMoveInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager);
@@ -44,7 +48,6 @@ private:
 
     void moveToTile(Tile& givenTile);
 };
-
 
 struct MiniGamePlayerMoveCharacter : public MiniGameState
 {
@@ -123,6 +126,9 @@ struct MiniGamePlayerCompleteActionHeal : public MiniGameState
     void postTick();
 };
 
+
+
+
 struct MiniGameEnemyMoveCharacter : public MiniGameState
 {
     MiniGameEnemyMoveCharacter(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager);
@@ -151,23 +157,40 @@ private:
     void supportiveMove(const std::vector <Tile*>& vpAllPossibleMoveTiles);
 
 
-    Tile* getMostAggressiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const bool melee);
+    Tile* getMostAggressiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const bool melee) const;
 
-    Tile* getMostDefensiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const bool melee);
+    Tile* getMostDefensiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const bool melee) const;
 
-    Tile* getPactTacticsTile(const std::vector <Tile*>& vpAllPossibleMoveTiles);
+    Tile* getPactTacticsTile(const std::vector <Tile*>& vpAllPossibleMoveTiles) const;
 
-    Tile* getMostSupportiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles);
+    Tile* getMostSupportiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles) const;
 
 
-    Tile* getMostDamageTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, ECombatActionCategoryType actionType, const bool melee);
+    Tile* getMostDamageTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, ECombatActionCategoryType actionType, const bool melee) const;
 
-    Tile* moveCloserToCharacterType(const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatCharacterType targetCharacterType);
+    Tile* moveCloserToCharacterType(const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatCharacterType targetCharacterType) const;
 
-    Tile* moveAwayFromCharacterType(const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatCharacterType targetCharacterType);
+    Tile* moveAwayFromCharacterType(const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatCharacterType targetCharacterType) const;
 
-    CombatCharacter* findPlayerTarget();
+    std::vector <Tile*> returnEncirclingTiles(const CombatCharacter& target, const std::vector<Tile*>& vpAllPossibleMoveTiles) const;
 
+    std::vector<CombatCharacter*> findEncirclingPackMembers(const CombatCharacter& target) const;
+
+    Tile* getBestEncircleTile(const std::vector<Tile*>& vpCircleTiles, const std::vector<CombatCharacter*>& vpPackMembers) const;
+
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveTile);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveMeleeTileWithUnreachablePlayers);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveRangedTileWithUnreachablePlayers);
+
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostDefensiveTile);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostDefensiveTileWhenNoSafeTiles);
+
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, ReturnEncirclingTiles);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, FindEncirclingPackMembers);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetBestEncircleTile);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTile);
+
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostSupportiveTile);
 };
 
 struct MiniGameEnemyTakeAction : public MiniGameState

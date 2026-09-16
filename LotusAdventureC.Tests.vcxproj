@@ -19,6 +19,9 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="LotusAdventureC.Lib.vcxproj">
+      <Project>{7c4e9a12-3b8f-4d61-9e20-5a8c1f7b2463}</Project>
+    </ProjectReference>
     <ProjectReference Include="SDKs\googletest\gtest.vcxproj">
       <Project>{3f2a8b91-6c4e-4d17-9b5a-1e8c7d2f4a60}</Project>
     </ProjectReference>
@@ -33,14 +36,10 @@
     <ClCompile Include="SDKs\googletest\googlemock\src\gmock_main.cc">
       <WarningLevel>TurnOffAllWarnings</WarningLevel>
     </ClCompile>
-    <ClCompile Include="src\helpers.cpp" />
-    <ClCompile Include="src\tileCoords.cpp" />
     <ClCompile Include="tests\helpers_test.cpp" />
+    <ClCompile Include="tests\miniGameEnemyMoveCharacter_test.cpp" />
     <ClCompile Include="tests\tileCoords_test.cpp" />
-  </ItemGroup>
-  <ItemGroup>
-    <ClInclude Include="src\helpers.h" />
-    <ClInclude Include="src\tileCoords.h" />
+    <!-- Exclude main.cpp: gmock_main.cc already provides main(). -->
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>

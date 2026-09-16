@@ -26,13 +26,11 @@
 #include "lotusAdventureMenus.h"
 
 
-GameInstance gameInstance	= {};
-Player& player				= gameInstance.mWorldData.mPlayer;
-ScreenObject& screen		= gameInstance.mScreen;
-LevelChunk& curLevelChunk	= gameInstance.mWorldData.mCurLevelChunk;
-
-void setUpAllTextures()
+void setUpAllTextures(GameInstance& gameInstance)
 {
+	Player& player = gameInstance.mWorldData.mPlayer;
+	ScreenObject& screen = gameInstance.mScreen;
+
 	//Player
 	player.setUpAllTextures(screen.mpRenderer);
 
@@ -99,6 +97,12 @@ void setUpAllTextures()
 
 int main(int argc, char* args[]) 
 {
+	// Construct after CRT static init so lib globals (AssetManager list, SettingsManager
+	// vectors, font chart, ...) are already constructed. A process-lifetime GameInstance
+	// in this TU can run before those .lib objects when they live in a static library.
+	GameInstance gameInstance = {};
+	Player& player = gameInstance.mWorldData.mPlayer;
+
 	gameInstance.start();
 	gameInstance.mWorldData.mCurWorldNumber = START_WORLD;
 	gameInstance.mWorldData.mCurLevelNumber = START_LEVEL;
@@ -112,7 +116,7 @@ int main(int argc, char* args[])
 	createLevels(gameInstance.mWorldData, gameInstance.mMiniGameWorldData, gameInstance.mScreen); // PLATFORMING + MINI GAME
 	setUpFontSizeChart(gameInstance.mFontSizeChart, gameInstance.mScreen.mpRenderer);
 	createMenus(gameInstance.mMenuManager, gameInstance.mScreen, gameInstance.mWorldData, gameInstance.mMiniGameWorldData);
-	setUpAllTextures();
+	setUpAllTextures(gameInstance);
 
 	player.getMovementManager().setStartPosition(gameInstance.mWorldData.mvpWorlds[gameInstance.mWorldData.mCurWorldNumber]->mvpLevels[gameInstance.mWorldData.mCurLevelNumber]->mPlayerStartingPosition);
 	gameInstance.mWorldData.resetStats();
