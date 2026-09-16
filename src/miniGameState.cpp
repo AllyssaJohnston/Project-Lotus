@@ -57,7 +57,7 @@ void MiniGamePlayerWaitForMoveInput::selectTile(const Vect2& pos)
 
 void MiniGamePlayerWaitForMoveInput::moveToTile(Tile& givenTile)
 {
-	mData.getCharacter()->mCombatMovementManager.setMoveTiles();
+	mData.getCharacter()->mCombatMovementManager.setMoveTileCoords();
 	if (mData.getCharacter()->mCombatMovementManager.isTileInMoveRange(givenTile) && !mWorldData.getStage()->mCombatManager.isCharacterOnTile(givenTile) && isPlayableTile(givenTile))
 	{
 		postTick(givenTile);
@@ -540,14 +540,31 @@ Tile* MiniGameEnemyMoveCharacter::moveAwayFromCharacterType(const std::vector <T
 	return pCurTileToMoveTo;
 }
 
+// go through all actions and figure out which action has the greatest range
+float MiniGameEnemyMoveCharacter::getMaxActionDist() const
+{
+	float maxActionRange = 0;
+	CombatCharacter& curEnemy = *mData.getCharacter();
+	for (const Action& action : curEnemy.mCombatMovementManager.getActions())
+	{
+		if (action.canUse())
+		{
+			float actionRange = action.mPatternType == ECombatActionGridPattern_WHOLE_GRID ? 0.0f : (float)action.mNum + (float)action.mOut;
+			maxActionRange = std::max(maxActionRange, actionRange);
+		}
+	}
+	return maxActionRange;
+}
+
 // gets encircling tiles around a target character
 std::vector <Tile*> MiniGameEnemyMoveCharacter::returnEncirclingTiles(const CombatCharacter& target, const std::vector<Tile*>& vpAllPossibleMoveTiles) const
 {
+	float rangeFromPlayer = std::min(getMaxActionDist(), mIdealRangeFromPlayer);
 	std::vector<Tile*> vpCircleTiles;
 	for (Tile* pCurTile : vpAllPossibleMoveTiles)
 	{
 		const float distance = getDistanceBetweenTiles(*pCurTile, *target.mCombatMovementManager.getCurTile());
-		if (withinRange(distance, mIdealRangeFromPlayer, mMargin))
+		if (withinRange(distance, rangeFromPlayer, mMargin))
 		{
 			// encircling tile
 			vpCircleTiles.push_back(pCurTile);
@@ -559,7 +576,7 @@ std::vector <Tile*> MiniGameEnemyMoveCharacter::returnEncirclingTiles(const Comb
 // finds enemies already encircling the target
 std::vector<CombatCharacter*> MiniGameEnemyMoveCharacter::findEncirclingPackMembers(const CombatCharacter& target) const
 {
-	// find enemies encirling the target player
+	// find enemies encirling the target player (within idealRangeFromPlayer away from the player)
 	std::vector<CombatCharacter*> vpPackEnemies;
 	for (CombatCharacter* pEnemy : mWorldData.getStage()->mCombatManager.getCurAliveEnemies())
 	{
@@ -568,7 +585,7 @@ std::vector<CombatCharacter*> MiniGameEnemyMoveCharacter::findEncirclingPackMemb
 			continue;
 		}
 		const float distanceFromPlayer = getDistanceBetweenTiles(*pEnemy->mCombatMovementManager.getCurTile(), *target.mCombatMovementManager.getCurTile());
-		if (withinRange(distanceFromPlayer, mIdealRangeFromPlayer, mMargin))
+		if (distanceFromPlayer < mIdealRangeFromPlayer + mMargin)
 		{
 			vpPackEnemies.push_back(pEnemy);
 		}

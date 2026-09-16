@@ -19,7 +19,9 @@ private:
     ECombatActionGridPattern        mType = ECombatActionGridPattern_INVALID;
     int                             mNum; // number of tiles in attack range
     int                             mOut; // gap of tiles, from character, attack range starts
-    std::vector <TileCoords>        mvTileCoords;
+
+    std::vector <TileCoords>        mvMoveTileCoords;
+    std::map<Action*, std::vector<TileCoords>> mvActionTileCoords;
 
     Tile& mStartingTile;
     Tile* mpCurTile;
@@ -37,7 +39,9 @@ public:
 
     void setCurTile(Tile* pTileInput);
 
-    void setMoveTiles();
+    void setMoveTileCoords();
+
+    void setActionTileCoords();
 
     std::vector<TileCoords> getMoveTileCoords() const;
 

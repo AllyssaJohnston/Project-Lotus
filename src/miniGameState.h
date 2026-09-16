@@ -138,7 +138,7 @@ struct MiniGameEnemyMoveCharacter : public MiniGameState
     void postTick();
 
 private:
-    const float mIdealRangeFromPlayer = 2.0f;
+    const float mIdealRangeFromPlayer = 4.0f;
     const float mIdealRangeFromPack = 2.0f;
     const float mMargin = .5f;
 
@@ -172,6 +172,8 @@ private:
 
     Tile* moveAwayFromCharacterType(const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatCharacterType targetCharacterType) const;
 
+    float getMaxActionDist() const;
+
     std::vector <Tile*> returnEncirclingTiles(const CombatCharacter& target, const std::vector<Tile*>& vpAllPossibleMoveTiles) const;
 
     std::vector<CombatCharacter*> findEncirclingPackMembers(const CombatCharacter& target) const;
@@ -185,6 +187,7 @@ private:
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostDefensiveTile);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostDefensiveTileWhenNoSafeTiles);
 
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMaxActionDist);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, ReturnEncirclingTiles);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, FindEncirclingPackMembers);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetBestEncircleTile);

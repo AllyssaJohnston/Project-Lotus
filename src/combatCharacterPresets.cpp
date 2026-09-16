@@ -105,7 +105,7 @@ RatCombatPreset::RatCombatPreset() : CombatCharacterPreset()
     mvActions.push_back(attack1);
 
     // SPIT THORNS
-    Action attack2 = Action(ECombatActionGridPattern_CROSS, ECombatCharacterType_PLAYER, 3, 1, ECombatActionCategoryType_ATTACK, 1.0f, 0.2f, 0, "Spit Thorns");
+    Action attack2 = Action(ECombatActionGridPattern_CROSS, ECombatCharacterType_PLAYER, 3, 1, ECombatActionCategoryType_ATTACK, 1.0f, 0.2f, 1, "Spit Thorns");
     attack2.mNumTilesAffected = ECombatNumTilesRange_ALL;
     mvActions.push_back(attack2);
 

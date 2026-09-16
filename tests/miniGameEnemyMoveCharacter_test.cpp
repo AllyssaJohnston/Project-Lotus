@@ -4,7 +4,7 @@
 
 const static LotusCombatPreset		mgLotusPreset = LotusCombatPreset();
 const static RatCombatPreset		mgRatPreset = RatCombatPreset();
-const static FastRatCombatPreset    mgFastRatPreset = FastRatCombatPreset();
+const static HidingRatCombatPreset  mgHidingRatPreset = HidingRatCombatPreset();
 
 static KeyboardData keyboardData = KeyboardData();
 static LevelManager levelManager = LevelManager();
@@ -22,7 +22,7 @@ static void setUpState(MiniGameStateManager& stateManager, CombatCharacter* pEne
     stateManager.start();
     stateManager.updateCurState(EMiniGameState_ENEMY_MOVE_CHARACTER);
     stateManager.mpCurState->mData.setCharacter(pEnemy, 1);
-    pEnemy->mCombatMovementManager.setMoveTiles();
+    pEnemy->mCombatMovementManager.setMoveTileCoords();
 }
 
 TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveTile)
@@ -189,7 +189,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetMostDefensiveTileWhenNoSafeTiles)
     pState = nullptr;
 }
 
-TEST(MiniGameEnemyMoveCharacterTest, ReturnEncirclingTiles)
+TEST(MiniGameEnemyMoveCharacterTest, GetMaxActionDist)
 {
     MiniGameWorldData mgWorldData = MiniGameWorldData(levelManager);
     MiniGameStateManager stateManager = MiniGameStateManager(keyboardData, mgWorldData, levelManager);
@@ -198,22 +198,59 @@ TEST(MiniGameEnemyMoveCharacterTest, ReturnEncirclingTiles)
     CombatManager& combatManager = mgWorldData.getStage()->mCombatManager;
     Grid& grid = mgWorldData.getStage()->mGrid;
     grid.createGrid(8, 8);
-    CombatCharacter* pEnemy     = new CombatCharacter(*grid.findTile(2, 5), mgRatPreset);
+    CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(2, 5), mgRatPreset);
     combatManager.addCharacter(0, pEnemy);
-    CombatCharacter* pTarget    = new CombatCharacter(*grid.findTile(2, 4), mgLotusPreset);
+    setUpState(stateManager, pEnemy);
+    MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
+
+    // find no tiles for target too far away
+    float maxActionDist = pState->getMaxActionDist();
+    float expectedMaxActionDist = 4.0f;
+    ASSERT_TRUE(std::abs(maxActionDist - expectedMaxActionDist) < .05f);
+
+    pEnemy = new CombatCharacter(*grid.findTile(2, 6), mgHidingRatPreset);
+    combatManager.addCharacter(0, pEnemy);
+    pState->mData.setCharacter(pEnemy, 1);
+
+    // different enemy with different action ranges
+    maxActionDist = pState->getMaxActionDist();
+    expectedMaxActionDist = 2.0f;
+    ASSERT_TRUE(std::abs(maxActionDist - expectedMaxActionDist) < .05f);
+
+    // ignore actions that aren't usuable
+    pEnemy->mCombatMovementManager.getActionRef(0).use();
+    maxActionDist = pState->getMaxActionDist();
+    expectedMaxActionDist = 1.0f;
+    ASSERT_TRUE(std::abs(maxActionDist - expectedMaxActionDist) < .05f);
+
+    pEnemy = nullptr;
+    pState = nullptr;
+}
+
+TEST(MiniGameEnemyMoveCharacterTest, ReturnEncirclingTiles)
+{
+    MiniGameWorldData mgWorldData = MiniGameWorldData(levelManager);
+    MiniGameStateManager stateManager = MiniGameStateManager(keyboardData, mgWorldData, levelManager);
+
+    setUpStage(mgWorldData);
+    CombatManager& combatManager = mgWorldData.getStage()->mCombatManager;
+    Grid& grid = mgWorldData.getStage()->mGrid;
+    grid.createGrid(8, 12);
+    CombatCharacter* pEnemy     = new CombatCharacter(*grid.findTile(2, 4), mgRatPreset);
+    combatManager.addCharacter(0, pEnemy);
+    CombatCharacter* pTarget    = new CombatCharacter(*grid.findTile(2, 7), mgLotusPreset);
     combatManager.addCharacter(0, pTarget);
     setUpState(stateManager, pEnemy);
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
 
-    // find tiles 2.5 units from the target
+    // find tiles 4.5 units from the target
     std::vector<Tile*> vpCircleTiles = pState->returnEncirclingTiles(*pTarget, getPlayableTiles(*pEnemy, grid, combatManager));
-    std::vector<Tile*> vpExpectedTiles = { grid.findTile(2, 6), grid.findTile(0, 5), grid.findTile(4, 5)};
+    std::vector<Tile*> vpExpectedTiles = { grid.findTile(2, 3), grid.findTile(0, 4), grid.findTile(4, 4)};
     ASSERT_EQ(vpCircleTiles, vpExpectedTiles);
 
     // find no tiles for target too far away
-    pTarget = new CombatCharacter(*grid.findTile(2, 0), mgLotusPreset);
-    combatManager.addCharacter(0, pTarget);
-    combatManager.createCurAliveCharacterList();
+    pEnemy->mCombatMovementManager.setCurTile(grid.findTile(2, 0));
+    pEnemy->mCombatMovementManager.setMoveTileCoords();
     vpCircleTiles = pState->returnEncirclingTiles(*pTarget, getPlayableTiles(*pEnemy, grid, combatManager));
     vpExpectedTiles.clear();
     ASSERT_EQ(vpCircleTiles, vpExpectedTiles);
@@ -231,20 +268,20 @@ TEST(MiniGameEnemyMoveCharacterTest, FindEncirclingPackMembers)
     setUpStage(mgWorldData);
     CombatManager& combatManager = mgWorldData.getStage()->mCombatManager;
     Grid& grid = mgWorldData.getStage()->mGrid;
-    grid.createGrid(8, 8);
-    CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(2, 5), mgRatPreset);
+    grid.createGrid(8, 12);
+    CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(2, 4), mgRatPreset);
     combatManager.addCharacter(0, pEnemy);
-    CombatCharacter* pTarget = new CombatCharacter(*grid.findTile(2, 4), mgLotusPreset);
+    CombatCharacter* pTarget = new CombatCharacter(*grid.findTile(2, 7), mgLotusPreset);
     combatManager.addCharacter(0, pTarget);
-    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 6), mgRatPreset));
-    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(4, 4), mgRatPreset));
-    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(1, 7), mgRatPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 10), mgRatPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(5, 0), mgRatPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(6, 7), mgRatPreset));
     setUpState(stateManager, pEnemy);
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
 
     // find encircling pack members
     std::vector<CombatCharacter*> vpPackMembers = pState->findEncirclingPackMembers(*pTarget);
-    std::vector<CombatCharacter*> vpExpectedPackMembers = { combatManager.getFromAllCharacters(2), combatManager.getFromAllCharacters(3) };
+    std::vector<CombatCharacter*> vpExpectedPackMembers = { combatManager.getFromAllCharacters(2), combatManager.getFromAllCharacters(4) };
     ASSERT_EQ(vpPackMembers, vpExpectedPackMembers);
 
     pTarget = nullptr;
@@ -260,24 +297,22 @@ TEST(MiniGameEnemyMoveCharacterTest, GetBestEncircleTile)
     setUpStage(mgWorldData);
     CombatManager& combatManager = mgWorldData.getStage()->mCombatManager;
     Grid& grid = mgWorldData.getStage()->mGrid;
-    grid.createGrid(8, 8);
-    CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(2, 1), mgRatPreset);
+    grid.createGrid(8, 12);
+    CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(2, 4), mgRatPreset);
     combatManager.addCharacter(0, pEnemy);
-    CombatCharacter* pTarget = new CombatCharacter(*grid.findTile(2, 4), mgLotusPreset);
-    combatManager.addCharacter(0, pTarget);
-    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 6), mgRatPreset));
-    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(4, 4), mgRatPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 7), mgLotusPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 11), mgRatPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(6, 7), mgRatPreset));
     setUpState(stateManager, pEnemy);
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
 
-    std::vector<Tile*> vpCircleTiles = { grid.findTile(2, 2)};
+    std::vector<Tile*> vpCircleTiles = { grid.findTile(2, 3), grid.findTile(0, 4), grid.findTile(4, 4) };
     std::vector<CombatCharacter*> vpPackMembers = { combatManager.getFromAllCharacters(2), combatManager.getFromAllCharacters(3) };
 
     Tile* pEncircleTile = pState->getBestEncircleTile(vpCircleTiles, vpPackMembers);
-    Tile* pExpectedEncircleTile = grid.findTile(2, 2);
+    Tile* pExpectedEncircleTile = grid.findTile(2, 3);
     ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
    
-    pTarget = nullptr;
     pEnemy = nullptr;
     pState = nullptr;
 }
@@ -290,17 +325,17 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTile)
     setUpStage(mgWorldData);
     CombatManager& combatManager = mgWorldData.getStage()->mCombatManager;
     Grid& grid = mgWorldData.getStage()->mGrid;
-    grid.createGrid(8, 8);
-    CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(2, 1), mgRatPreset);
+    grid.createGrid(8, 12);
+    CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(2, 4), mgRatPreset);
     combatManager.addCharacter(0, pEnemy);
-    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 4), mgLotusPreset));
-    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 6), mgRatPreset));
-    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(4, 4), mgRatPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 7), mgLotusPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 11), mgRatPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(6, 7), mgRatPreset));
     setUpState(stateManager, pEnemy);
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
 
     Tile* pEncircleTile = pState->getPactTacticsTile(getPlayableTiles(*pEnemy, grid, combatManager));
-    Tile* pExpectedEncircleTile = grid.findTile(2, 2);
+    Tile* pExpectedEncircleTile = grid.findTile(2, 3);
     ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
 
     pEnemy = nullptr;
@@ -318,7 +353,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWithUnreachablePlayers)
     grid.createGrid(8, 8);
     CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(2, 0), mgRatPreset);
     combatManager.addCharacter(0, pEnemy);
-    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 5), mgLotusPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 7), mgLotusPreset));
     setUpState(stateManager, pEnemy);
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
 
@@ -340,7 +375,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWhenNoPackMembers)
     CombatManager& combatManager = mgWorldData.getStage()->mCombatManager;
     Grid& grid = mgWorldData.getStage()->mGrid;
     grid.createGrid(8, 8);
-    CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(1, 3), mgRatPreset);
+    CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(2, 2), mgRatPreset);
     combatManager.addCharacter(0, pEnemy);
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 5), mgLotusPreset));
     setUpState(stateManager, pEnemy);
@@ -348,7 +383,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWhenNoPackMembers)
 
     // no pack members to encircle with, so pick closest encircling tile
     Tile* pEncircleTile = pState->getPactTacticsTile(getPlayableTiles(*pEnemy, grid, combatManager));
-    Tile* pExpectedEncircleTile = grid.findTile(2, 3);
+    Tile* pExpectedEncircleTile = grid.findTile(2, 1);
     ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
 
     pEnemy = nullptr;
@@ -363,19 +398,19 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWhenNoSpacing)
     setUpStage(mgWorldData);
     CombatManager& combatManager = mgWorldData.getStage()->mCombatManager;
     Grid& grid = mgWorldData.getStage()->mGrid;
-    grid.createGrid(8, 8);
-    CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(3, 1), mgFastRatPreset);
+    grid.createGrid(8, 12);
+    CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(4, 2), mgRatPreset);
     combatManager.addCharacter(0, pEnemy);
-    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(3, 4), mgLotusPreset));
-    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(1, 4), mgRatPreset));
-    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 2), mgRatPreset));
-    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(5, 3), mgRatPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(5, 6), mgLotusPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(3, 3), mgRatPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(1, 6), mgRatPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(5, 11), mgRatPreset));
     setUpState(stateManager, pEnemy);
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
 
     // can't space between all pack members, so move further away from closest one to attempt to space out
     Tile* pEncircleTile = pState->getPactTacticsTile(getPlayableTiles(*pEnemy, grid, combatManager));
-    Tile* pExpectedEncircleTile = grid.findTile(4, 2);
+    Tile* pExpectedEncircleTile = grid.findTile(5, 2);
     ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
 
     pEnemy = nullptr;

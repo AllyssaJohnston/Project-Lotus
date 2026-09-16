@@ -25,7 +25,8 @@ void CombatCharacter::preTick()
 {
     if (mAmAlive)
     {
-        mCombatMovementManager.setMoveTiles();
+        mCombatMovementManager.setMoveTileCoords();
+        mCombatMovementManager.setActionTileCoords();
     }
 }
 
@@ -33,7 +34,6 @@ void CombatCharacter::postTick()
 {
     if (mAmAlive)
     {
-        mCombatMovementManager.setMoveTiles();
         mCombatMovementManager.postTick();
         mTurnsToPass = std::max(0, mTurnsToPass - 1);
         
