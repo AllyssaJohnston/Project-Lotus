@@ -77,7 +77,8 @@ bool tileInAttackRange(const Action& attack, const EDirection attackDirection, c
 
 std::vector <Tile*> returnTilesWithoutCharacters(const CombatManager& pCombatManager, const std::vector <Tile*>& vpListOfTiles);
 
-
+// tile needs to be at least rangeFromPack away from packMembers
+bool encirclingTile(const std::vector<CombatCharacter*> vpPackMembers, const float rangeFromPack, const Tile* const pTile);
 
 std::string getCharacterChangesString(const CombatManager& combatManager, const std::vector<CombatCharacter>& vpreTickCharacters);
 

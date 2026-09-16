@@ -194,6 +194,18 @@ bool tileInAttackRange(const Action& attack, const EDirection attackDirection, c
 	return false;
 }
 
+bool encirclingTile(const std::vector<CombatCharacter*> vpPackMembers, const float rangeFromPack, const Tile* const pTile)
+{
+	for (CombatCharacter* pEnemy : vpPackMembers)
+	{
+		if (getDistanceBetweenTiles(*pTile, *pEnemy->mCombatMovementManager.getCurTile()) < rangeFromPack)
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
 
 std::vector <Tile*> returnTilesWithoutCharacters(const CombatManager& combatManager, const std::vector <Tile*>& listOfTiles)
 {

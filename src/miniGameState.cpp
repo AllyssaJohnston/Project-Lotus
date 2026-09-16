@@ -380,9 +380,10 @@ Tile* MiniGameEnemyMoveCharacter::getPactTacticsTile(const std::vector <Tile*>& 
 	const CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 	const CombatCharacter& curEnemy = *mData.getCharacter();
 	float outDist;
-	CombatCharacter* pPlayerTarget = getClosestCharacterType(combatManager, curEnemy.mCombatMovementManager.getCurTile(), ECombatCharacterType_PLAYER, outDist);
+	const CombatCharacter* pPlayerTarget = getClosestCharacterType(combatManager, curEnemy.mCombatMovementManager.getCurTile(), ECombatCharacterType_PLAYER, outDist);
 	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Targeting " + (pPlayerTarget == nullptr ? " NULL " : pPlayerTarget->mName) + " who is " + floatToString(outDist) + " away"));
 	SDL_assert(pPlayerTarget != nullptr);
+	if (pPlayerTarget == nullptr) { return moveCloserToCharacterType(vpAllPossibleMoveTiles, ECombatCharacterType_PLAYER); }
 
 	// get tiles circling the player
 	const std::vector<Tile*> vpCircleTiles = returnEncirclingTiles(*pPlayerTarget, vpAllPossibleMoveTiles);
@@ -403,18 +404,20 @@ Tile* MiniGameEnemyMoveCharacter::getPactTacticsTile(const std::vector <Tile*>& 
 
 	if ((int)vpPackEnemies.size() == 0)
 	{
-		// no enemies are encircling the target player, move closer to player
+		// no enemies are encircling the target player, pick the closest encircling tile
 		LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, "No encircling enemies.");
-		return moveCloserToCharacterType(vpAllPossibleMoveTiles, ECombatCharacterType_PLAYER);
+		Tile* pClosestTile = tileShortestDistanceAway(vpCircleTiles, curEnemy);
+		LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, "Closest tile: " + pClosestTile->mName);
+		return pClosestTile;
 	}
 
-	// try to find closest encircling tile in range of all pack enemies
+	// try to find closest encircling tile spaced from all pack enemies
 	Tile* pBestTile = getBestEncircleTile(vpCircleTiles, vpPackEnemies);
 	if (pBestTile == nullptr)
 	{
-		// no encircling tiles within pack range, move closer to enemy
-		LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, "No encircling tile within pack range.");
-		return moveCloserToCharacterType(vpAllPossibleMoveTiles,  ECombatCharacterType_ENEMY);
+		// no encircling tiles within pack range, move away from enemies to build space
+		LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, "No encircling tile spaced from pack.");
+		return moveAwayFromCharacterType(vpCircleTiles,  ECombatCharacterType_ENEMY);
 	}
 
 	// found a good encircling tile
@@ -426,7 +429,7 @@ Tile* MiniGameEnemyMoveCharacter::getMostSupportiveTile(const std::vector <Tile*
 {
 	// priortize num characters that can effect
 	const bool melee = false;
-	Tile* pBestTileToMoveTo = getMostDamageTile(vpAllPossibleMoveTiles, ECombatActionCategoryType_ATTACK, melee);
+	Tile* pBestTileToMoveTo = getMostDamageTile(vpAllPossibleMoveTiles, ECombatActionCategoryType_SUPPORT, melee);
 	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, "Most supportive tile: " + pBestTileToMoveTo->mName);
 	return pBestTileToMoveTo;
 }
@@ -573,22 +576,14 @@ std::vector<CombatCharacter*> MiniGameEnemyMoveCharacter::findEncirclingPackMemb
 	return vpPackEnemies;
 }
 
+// returns closest tile with minimum spacing between all pack enemies
 Tile* MiniGameEnemyMoveCharacter::getBestEncircleTile(const std::vector<Tile*>& vpCircleTiles, const std::vector<CombatCharacter*>& vpPackMembers) const
 {
-	// try to find tiles with spacing between all pack enemies
+	// try to find tiles with minimum spacing between all pack enemies
 	std::vector<Tile*> vpSpacedCircleTiles;
 	for (Tile* pTile : vpCircleTiles)
 	{
-		bool validTile = true;
-		for (CombatCharacter* pEnemy : vpPackMembers)
-		{
-			const float distanceFromEnemy = getDistanceBetweenTiles(*pTile, *pEnemy->mCombatMovementManager.getCurTile());
-			if (distanceFromEnemy < mIdealRangeFromPack)
-			{
-				validTile = false;
-			}
-		}
-		if (validTile)
+		if (encirclingTile(vpPackMembers, mIdealRangeFromPack, pTile))
 		{
 			vpSpacedCircleTiles.push_back(pTile);
 		}

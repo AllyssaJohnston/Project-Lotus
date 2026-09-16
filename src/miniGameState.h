@@ -139,7 +139,7 @@ struct MiniGameEnemyMoveCharacter : public MiniGameState
 
 private:
     const float mIdealRangeFromPlayer = 2.0f;
-    const float mIdealRangeFromPack = 4.0f;
+    const float mIdealRangeFromPack = 2.0f;
     const float mMargin = .5f;
 
     void decideTileToMoveTo();
@@ -189,8 +189,9 @@ private:
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, FindEncirclingPackMembers);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetBestEncircleTile);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTile);
-
-    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostSupportiveTile);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWithUnreachablePlayers);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWhenNoPackMembers);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWhenNoSpacing);
 };
 
 struct MiniGameEnemyTakeAction : public MiniGameState

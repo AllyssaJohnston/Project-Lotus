@@ -1,25 +1,10 @@
 #include <gtest/gtest.h>
-#include "gameInstance.h"
+#include "miniGameStateManager.h"
 #include "miniGameWorldData.h"
-
-/*
-* FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveTile);
-    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostDefensiveTile);
-    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTile);
-    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostSupportiveTile);
-    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostDamageTile);
-    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, MoveCloserToCharacterType);
-    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, MoveAwayFromCharacterType);
-    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, FindPlayerTarget);
-    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, ReturnEncirclingTiles);
-    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, FindEncirclingPackMembers);
-    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetBestEncircleTile);
-*/
 
 const static LotusCombatPreset		mgLotusPreset = LotusCombatPreset();
 const static RatCombatPreset		mgRatPreset = RatCombatPreset();
-
-const static ImpassableTilePreset mgImpassiblePreset = ImpassableTilePreset();
+const static FastRatCombatPreset    mgFastRatPreset = FastRatCombatPreset();
 
 static KeyboardData keyboardData = KeyboardData();
 static LevelManager levelManager = LevelManager();
@@ -204,45 +189,6 @@ TEST(MiniGameEnemyMoveCharacterTest, GetMostDefensiveTileWhenNoSafeTiles)
     pState = nullptr;
 }
 
-TEST(MiniGameEnemyMoveCharacterTest, FindPlayerTarget)
-{
-    MiniGameWorldData mgWorldData = MiniGameWorldData(levelManager);
-    MiniGameStateManager stateManager = MiniGameStateManager(keyboardData, mgWorldData, levelManager);
-
-    setUpStage(mgWorldData);
-    CombatManager& combatManager = mgWorldData.getStage()->mCombatManager;
-    Grid& grid = mgWorldData.getStage()->mGrid;
-    grid.createGrid(8, 8);
-    CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(1, 5), mgRatPreset);
-    combatManager.addCharacter(0, pEnemy);
-    setUpState(stateManager, pEnemy);
-    MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
-
-    // find player
-    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(1, 0), mgLotusPreset));
-    combatManager.createCurAliveCharacterList();
-    float outDist;
-    CombatCharacter* pCharacter = getClosestCharacterType(combatManager, pEnemy->mCombatMovementManager.getCurTile(), ECombatCharacterType_PLAYER, outDist);
-    ASSERT_EQ(pCharacter, combatManager.getFromAllCharacters(1));
-
-    // find closer player
-    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(1, 1), mgLotusPreset));
-    combatManager.createCurAliveCharacterList();
-    pCharacter = pCharacter = getClosestCharacterType(combatManager, pEnemy->mCombatMovementManager.getCurTile(), ECombatCharacterType_PLAYER, outDist);
-    ASSERT_EQ(pCharacter, combatManager.getFromAllCharacters(2));
-
-    // find closest player
-    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 5), mgLotusPreset));
-    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(1, 3), mgLotusPreset));
-    combatManager.createCurAliveCharacterList();
-    pCharacter = pCharacter = getClosestCharacterType(combatManager, pEnemy->mCombatMovementManager.getCurTile(), ECombatCharacterType_PLAYER, outDist);
-    ASSERT_EQ(pCharacter, combatManager.getFromAllCharacters(3));
-
-    pCharacter = nullptr;
-    pEnemy = nullptr;
-    pState = nullptr;
-}
-
 TEST(MiniGameEnemyMoveCharacterTest, ReturnEncirclingTiles)
 {
     MiniGameWorldData mgWorldData = MiniGameWorldData(levelManager);
@@ -302,6 +248,136 @@ TEST(MiniGameEnemyMoveCharacterTest, FindEncirclingPackMembers)
     ASSERT_EQ(vpPackMembers, vpExpectedPackMembers);
 
     pTarget = nullptr;
+    pEnemy = nullptr;
+    pState = nullptr;
+}
+
+TEST(MiniGameEnemyMoveCharacterTest, GetBestEncircleTile)
+{
+    MiniGameWorldData mgWorldData = MiniGameWorldData(levelManager);
+    MiniGameStateManager stateManager = MiniGameStateManager(keyboardData, mgWorldData, levelManager);
+
+    setUpStage(mgWorldData);
+    CombatManager& combatManager = mgWorldData.getStage()->mCombatManager;
+    Grid& grid = mgWorldData.getStage()->mGrid;
+    grid.createGrid(8, 8);
+    CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(2, 1), mgRatPreset);
+    combatManager.addCharacter(0, pEnemy);
+    CombatCharacter* pTarget = new CombatCharacter(*grid.findTile(2, 4), mgLotusPreset);
+    combatManager.addCharacter(0, pTarget);
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 6), mgRatPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(4, 4), mgRatPreset));
+    setUpState(stateManager, pEnemy);
+    MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
+
+    std::vector<Tile*> vpCircleTiles = { grid.findTile(2, 2)};
+    std::vector<CombatCharacter*> vpPackMembers = { combatManager.getFromAllCharacters(2), combatManager.getFromAllCharacters(3) };
+
+    Tile* pEncircleTile = pState->getBestEncircleTile(vpCircleTiles, vpPackMembers);
+    Tile* pExpectedEncircleTile = grid.findTile(2, 2);
+    ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
+   
+    pTarget = nullptr;
+    pEnemy = nullptr;
+    pState = nullptr;
+}
+
+TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTile)
+{
+    MiniGameWorldData mgWorldData = MiniGameWorldData(levelManager);
+    MiniGameStateManager stateManager = MiniGameStateManager(keyboardData, mgWorldData, levelManager);
+
+    setUpStage(mgWorldData);
+    CombatManager& combatManager = mgWorldData.getStage()->mCombatManager;
+    Grid& grid = mgWorldData.getStage()->mGrid;
+    grid.createGrid(8, 8);
+    CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(2, 1), mgRatPreset);
+    combatManager.addCharacter(0, pEnemy);
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 4), mgLotusPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 6), mgRatPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(4, 4), mgRatPreset));
+    setUpState(stateManager, pEnemy);
+    MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
+
+    Tile* pEncircleTile = pState->getPactTacticsTile(getPlayableTiles(*pEnemy, grid, combatManager));
+    Tile* pExpectedEncircleTile = grid.findTile(2, 2);
+    ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
+
+    pEnemy = nullptr;
+    pState = nullptr;
+}
+
+TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWithUnreachablePlayers)
+{
+    MiniGameWorldData mgWorldData = MiniGameWorldData(levelManager);
+    MiniGameStateManager stateManager = MiniGameStateManager(keyboardData, mgWorldData, levelManager);
+
+    setUpStage(mgWorldData);
+    CombatManager& combatManager = mgWorldData.getStage()->mCombatManager;
+    Grid& grid = mgWorldData.getStage()->mGrid;
+    grid.createGrid(8, 8);
+    CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(2, 0), mgRatPreset);
+    combatManager.addCharacter(0, pEnemy);
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 5), mgLotusPreset));
+    setUpState(stateManager, pEnemy);
+    MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
+
+    // can't encircle player, so move closer to it
+    Tile* pEncircleTile = pState->getPactTacticsTile(getPlayableTiles(*pEnemy, grid, combatManager));
+    Tile* pExpectedEncircleTile = grid.findTile(2, 2);
+    ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
+
+    pEnemy = nullptr;
+    pState = nullptr;
+}
+
+TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWhenNoPackMembers)
+{
+    MiniGameWorldData mgWorldData = MiniGameWorldData(levelManager);
+    MiniGameStateManager stateManager = MiniGameStateManager(keyboardData, mgWorldData, levelManager);
+
+    setUpStage(mgWorldData);
+    CombatManager& combatManager = mgWorldData.getStage()->mCombatManager;
+    Grid& grid = mgWorldData.getStage()->mGrid;
+    grid.createGrid(8, 8);
+    CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(1, 3), mgRatPreset);
+    combatManager.addCharacter(0, pEnemy);
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 5), mgLotusPreset));
+    setUpState(stateManager, pEnemy);
+    MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
+
+    // no pack members to encircle with, so pick closest encircling tile
+    Tile* pEncircleTile = pState->getPactTacticsTile(getPlayableTiles(*pEnemy, grid, combatManager));
+    Tile* pExpectedEncircleTile = grid.findTile(2, 3);
+    ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
+
+    pEnemy = nullptr;
+    pState = nullptr;
+}
+
+TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWhenNoSpacing)
+{
+    MiniGameWorldData mgWorldData = MiniGameWorldData(levelManager);
+    MiniGameStateManager stateManager = MiniGameStateManager(keyboardData, mgWorldData, levelManager);
+
+    setUpStage(mgWorldData);
+    CombatManager& combatManager = mgWorldData.getStage()->mCombatManager;
+    Grid& grid = mgWorldData.getStage()->mGrid;
+    grid.createGrid(8, 8);
+    CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(3, 1), mgFastRatPreset);
+    combatManager.addCharacter(0, pEnemy);
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(3, 4), mgLotusPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(1, 4), mgRatPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 2), mgRatPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(5, 3), mgRatPreset));
+    setUpState(stateManager, pEnemy);
+    MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
+
+    // can't space between all pack members, so move further away from closest one to attempt to space out
+    Tile* pEncircleTile = pState->getPactTacticsTile(getPlayableTiles(*pEnemy, grid, combatManager));
+    Tile* pExpectedEncircleTile = grid.findTile(4, 2);
+    ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
+
     pEnemy = nullptr;
     pState = nullptr;
 }
