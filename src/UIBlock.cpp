@@ -46,6 +46,7 @@ void UIBlock::constructBlock(const Hitbox hitbox, const EUIPositionAlign positio
 {
 	mClassType = EUIClass_BLOCK;
 	mHitbox		= hitbox;
+	mCropBox	= hitbox;
 	mMaxWidth	= hitbox.getWidth();
 	mMaxHeight	= hitbox.getHeight();
 
@@ -92,6 +93,8 @@ void UIBlock::updateAnchor(const Vect2 nextAnchor) { mAnchorPoint = nextAnchor; 
 
 Hitbox& UIBlock::getHitbox() { return mHitbox; }
 
+Hitbox& UIBlock::getCropbox() { return mCropBox; }
+
 void UIBlock::adjustBlocksWidthHeight()
 {
 	// update num rows
@@ -123,12 +126,12 @@ void UIBlock::adjustBlocksWidthHeight()
 			}
 			lastActive = i;
 
-			curWidth = elem.getHitbox().getWidth();
+			curWidth = elem.getCropbox().getWidth();
 			if (curWidth != 0)
 			{
 				curWidth += elem.mMargins.mLeft + elem.mMargins.mRight + mSpacing;
 			}
-			curHeight = elem.getHitbox().getHeight();
+			curHeight = elem.getCropbox().getHeight();
 			if (curHeight != 0)
 			{
 				curHeight += elem.mMargins.mTop + elem.mMargins.mBottom + mSpacing;
@@ -166,27 +169,34 @@ void UIBlock::adjustBlocksWidthHeight()
 	}
 
 	// restrict to within 0 to max
-	totalWidth  = std::max(std::min(totalWidth, mMaxWidth), 0);
-	totalHeight = std::max(std::min(totalHeight, mMaxHeight), 0);
+	
+	totalWidth  = std::max(totalWidth, 0);
+	totalHeight = std::max(totalHeight, 0);
+	int cropWidth	= std::min(totalWidth, mMaxWidth);
+	int cropHeight  = std::min(totalHeight, mMaxHeight);
 	if (mFillWidth && firstActive != -1 && lastActive != -1)
 	{
 		// center items if not full
-		int difWidth = mMaxWidth - totalWidth;
+		int difWidth = mMaxWidth - cropWidth;
 		mvColWidths[firstActive / mNumRows] += difWidth / 2;
 		mvColWidths[lastActive / mNumRows] += difWidth / 2;
 		// then set to full width
-		totalWidth = mMaxWidth;
+		totalWidth	= std::max(totalWidth, mMaxWidth);
+		cropWidth	= mMaxWidth;
 	}
 	if (mFillHeight && firstActive != -1 && lastActive != -1)
 	{
 		// center items if not full
-		int difHeight = mMaxHeight - totalHeight;
+		int difHeight = mMaxHeight - cropHeight;
 		mvRowHeights[firstActive / mNumCols] += difHeight / 2;
 		mvRowHeights[lastActive / mNumCols]  += difHeight / 2;
 		// then set to full width
-		totalHeight = mMaxHeight;
+		totalHeight = std::max(totalHeight, mMaxHeight);;
+		cropHeight = mMaxHeight;
 	}
 
+	mCropBox.setWidth(cropWidth);
+	mCropBox.setHeight(cropHeight);
 	mHitbox.setWidth(totalWidth);
 	mHitbox.setHeight(totalHeight);
 }
@@ -373,6 +383,7 @@ void UIBlock::updateBlocks()
 		break;
 	}
 
+	mCropBox.setTopLeft(Vect2(x, y)); // in a non-scroll box, have cropbox follow hitbox pos
 	mHitbox.setTopLeft(Vect2(x, y));
 
 	// figure out block locations
@@ -390,14 +401,14 @@ void UIBlock::setMaxSize()
 		}
 		if (pElem->isActive())
 		{
-			if (pElem->getHitbox().getWidth() > mHitbox.getWidth())
+			if (pElem->getCropbox().getWidth() > mCropBox.getWidth())
 			{
-				pElem->getHitbox().setWidth(mHitbox.getWidth());
+				pElem->getCropbox().setWidth(mCropBox.getWidth());
 			}
 
-			if (pElem->getHitbox().getHeight() > mHitbox.getHeight())
+			if (pElem->getCropbox().getHeight() > mCropBox.getHeight())
 			{
-				pElem->getHitbox().setHeight(mHitbox.getHeight());
+				pElem->getCropbox().setHeight(mCropBox.getHeight());
 			}
 		}
 		
@@ -406,7 +417,11 @@ void UIBlock::setMaxSize()
 
 bool UIBlock::isActive() { return mHitbox.getWidth() > 0 || mHitbox.getHeight() > 0; }
 
-void UIBlock::updatePosFromBlockSpace(const Hitbox& blockSpace) { mHitbox.setTopLeft(getUpdatedPosFromBlockSpace(blockSpace)); }
+void UIBlock::updatePosFromBlockSpace(const Hitbox& blockSpace) 
+{ 
+	mHitbox.setTopLeft(getUpdatedPosFromBlockSpace(blockSpace)); 
+	mCropBox.setTopLeft(getUpdatedPosFromBlockSpace(blockSpace));
+}
 
 void UIBlock::setUpTexture(SDL_Renderer* pRenderer)
 {

@@ -21,16 +21,14 @@ public:
 	const UIBoxData	mData;
 	bool			mShow		= true;
 	Hitbox*			mpCurHitbox	= nullptr;
-	Hitbox*			mpCropHitbox = nullptr;
 	EUIBoxClass		mBoxType	= EUIBoxClass_INVALID;
-	bool			mScrollable = false;
 
 	UIBox(const UIBoxData data);
 	virtual ~UIBox();
 
 	virtual Hitbox& getHitbox() override;
 
-	Hitbox& getCropHitbox();
+	virtual Hitbox& getCropbox() override;
 
 	bool isActive() override;
 };

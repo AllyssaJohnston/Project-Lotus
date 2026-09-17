@@ -22,6 +22,8 @@ public:
 
 	virtual Hitbox& getHitbox() = 0;
 
+	virtual Hitbox& getCropbox() = 0;
+
 	virtual bool isActive() = 0;
 
 	virtual void setUpTexture(SDL_Renderer* pRenderer) = 0;

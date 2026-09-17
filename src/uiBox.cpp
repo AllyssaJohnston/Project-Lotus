@@ -4,12 +4,12 @@ UIBox::UIBox(const UIBoxData data) : mData(data) { mClassType = EUIClass_BOX; }
 
 UIBox::~UIBox() { 
 	mpCurHitbox = nullptr; 
-	mpCropHitbox = nullptr;
 }
 
 Hitbox& UIBox::getHitbox() { return *mpCurHitbox; }
 
-Hitbox& UIBox::getCropHitbox() { return *mpCropHitbox; };
+// cropbox is the whole hitbox
+Hitbox& UIBox::getCropbox() { return *mpCurHitbox; }
 
 bool UIBox::isActive() { return mShow; }
 
@@ -34,7 +34,6 @@ TextBox::TextBox(const TextBoxPreset preset, ETextBoxFunction textBoxFunction, U
 	mStandardHitbox			= Hitbox(x, positionInfo.mMaxWidth + x, y, positionInfo.mMaxHeight + y);
 	mHighlightedHitbox		= Hitbox(x, positionInfo.mMaxWidth + x, y, positionInfo.mMaxHeight + y);
 	mpCurHitbox				= &mStandardHitbox;
-	mpCropHitbox			= &mStandardHitbox;
 	mMaxWidth				= positionInfo.mMaxWidth;
 	mMaxHeight				= positionInfo.mMaxHeight;
 	mMargins				= positionInfo.mMargins;
@@ -54,7 +53,6 @@ TextBox::~TextBox()
 
 	mvpCurTextures = nullptr;
 	mpCurHitbox = nullptr;
-	mpCropHitbox = nullptr;
 	mvpCurLineHitboxes = nullptr;	
 }
 
@@ -282,7 +280,6 @@ void TextBox::updateHitboxes()
 	updateHitboxesInternal(true, mHighlightedHitbox, mvCurLineHighlightedHitboxes);
 	mvpCurLineHitboxes =  &getCurLineHitboxesForState();
 	mpCurHitbox = &getCurHitboxForState();
-	mpCropHitbox = mpCurHitbox; // TODO setup a proper crop box
 }
 
 void TextBox::updateHitboxesInternal(const bool isHighlighted, Hitbox& hitbox, std::vector<Hitbox>& hitboxes )
@@ -431,7 +428,6 @@ void TextBox::changeState(ETextBoxState state)
 		break;
 	}
 	mState = state;
-	mpCropHitbox = mpCurHitbox;
 }
 
 int TextBox::calcMaxFontSizeGivenText() const
@@ -532,7 +528,6 @@ ImageBox::ImageBox(const ImageBoxPreset preset, const UIPositionInfo positionInf
 	int y = positionInfo.mPosition.getY();
 
 	mpCurHitbox = new Hitbox(x, mpCurImageObject->mIdealImageWidth + x, y, mpCurImageObject->mIdealImageHeight + y);
-	mpCropHitbox = mpCurHitbox; // TODO setup a proper crop box
 	mMargins = positionInfo.mMargins;
 
 	mRotation = positionInfo.mRotation;
@@ -583,7 +578,6 @@ ShapeBox::ShapeBox(const ShapeBoxPreset preset, const UIPositionInfo positionInf
 	int y = positionInfo.mPosition.getY();
 
 	mpCurHitbox = new Hitbox(x, positionInfo.mMaxWidth + x, y, positionInfo.mMaxHeight + y);
-	mpCropHitbox = mpCurHitbox; // TODO setup a proper crop box
 	mMargins = positionInfo.mMargins;
 }
 
@@ -601,7 +595,6 @@ HealthBox::HealthBox(const HealthBoxPreset preset, const UIPositionInfo position
 	mPositionAlignV = positionInfo.mPositionAlignV;
 	mBoxType = EUIBoxClass_HEALTHBOX;
 	mpCurHitbox = mBoundingBox.mpCurHitbox;
-	mpCropHitbox = mpCurHitbox; // TODO setup a proper crop box
 	mMargins = positionInfo.mMargins;
 	mMaxWidth = positionInfo.mMaxWidth;
 	mMaxHeight = positionInfo.mMaxHeight;

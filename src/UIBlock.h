@@ -7,11 +7,12 @@ class UIBlock : public UIElement
 public:
 	const std::string		mName;
 	std::vector<UIElement*>	mvpSubElems; // more blocks or ui boxes
-	Hitbox					mHitbox;	// for entire block
+	Hitbox					mHitbox;	 // for entire block
+	Hitbox					mCropBox;	 // region of UIBlock that will be printed to the screen
 	
 	const SDL_Color			mBackgroundColor;
 	
-private:
+protected:
 	const bool mLimitByRows;
 	const int  mLimit	= -1;
 	int  mNumRows		= -1;
@@ -50,9 +51,13 @@ public:
 
 	Hitbox& getHitbox() override;
 
-	void adjustBlocksWidthHeight();
+	Hitbox& getCropbox() override;
 
-	void moveElems();
+	// set up this block's hitbox and cropbox based on child elems
+	virtual void adjustBlocksWidthHeight();
+
+	// move all child elems in virtual space
+	virtual void moveElems();
 
 	void updateBlocks();
 
@@ -68,7 +73,7 @@ public:
 
 	void getAllElems(std::vector<UIElement*>& vpList);
 
-private:
+protected:
 	void constructBlock(const Hitbox hitbox, const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const Edges margins);
 
 	void updatePosFromBlockSpace(const Hitbox& blockSpace) override;
@@ -82,4 +87,12 @@ private:
 	int getIndexOfLastActiveElem();
 
 	void updateNumRowsCols();
+};
+
+class UIScrollBlock : public UIBlock
+{
+	
+	int mYOffset = 0; // from top
+
+
 };
