@@ -343,17 +343,18 @@ void MenuPage::deleteBlock(UIBlock* pBlock)
 
 void MenuPage::printPage(const ScreenObject& screen)
 {
-	UIBox* pBox;
-	std::vector<UIElement*> pvAllElems = getAllElems();
-
-	UIBlock* toolTip = getToolTip();
-	if (toolTip != nullptr)
+	UIBlock* pToolTip = getToolTip();
+	if (pToolTip != nullptr)
 	{
-		pvAllElems.push_back(toolTip);
-		toolTip->getAllElems(pvAllElems);
-		toolTip = nullptr;
+		printSubElems(pToolTip->mvpSubElems, pToolTip->mCropBox, screen);
 	}
-	for (UIElement* pElem : pvAllElems)
+	// unparented items
+	printSubElems(mvpElems, screen.mGameLevelHitbox, screen);
+}
+
+void MenuPage::printSubElems(const std::vector<UIElement*>& vpElems, const Hitbox& parentCropBox, const ScreenObject& screen)
+{
+	for (UIElement* pElem : vpElems)
 	{
 		if (!pElem->isActive())
 		{
@@ -362,35 +363,31 @@ void MenuPage::printPage(const ScreenObject& screen)
 		switch (pElem->mClassType)
 		{
 		case EUIClass_BLOCK:
-			printBlock(*(UIBlock*)pElem, screen);
+			printBlockBackground(*(UIBlock*)pElem, parentCropBox, screen);
+			printSubElems(((UIBlock*)pElem)->mvpSubElems, ((UIBlock*)pElem)->mCropBox, screen);
 			break;
 		case EUIClass_BOX:
-			pBox = (UIBox*)pElem;
-			switch (pBox->mBoxType)
+			switch (((UIBox*)pElem)->mBoxType)
 			{
 			case EUIBoxClass_TEXTBOX:
-				printTextBox(*(TextBox*)pBox, screen);
+				printTextBox(*(TextBox*)pElem, parentCropBox, screen);
 				break;
 
 			case EUIBoxClass_IMAGEBOX:
-				printImageBox(*(ImageBox*)pBox, screen);
+				printImageBox(*(ImageBox*)pElem, parentCropBox, screen);
 				break;
 
 			case EUIBoxClass_SHAPEBOX:
-				printShapeBox(*(ShapeBox*)pBox, screen);
+				printShapeBox(*(ShapeBox*)pElem, parentCropBox, screen);
 				break;
 
 			case EUIBoxClass_HEALTHBOX:
-
-				printHealthBox(*(HealthBox*)pBox, screen);
+				printHealthBox(*(HealthBox*)pElem, parentCropBox, screen);
 				break;
 			}
 			break;
 		}
-
 	}
-	pBox = nullptr;
-	pvAllElems.clear();
 }
 
 

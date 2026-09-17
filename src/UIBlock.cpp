@@ -419,8 +419,9 @@ bool UIBlock::isActive() { return mHitbox.getWidth() > 0 || mHitbox.getHeight() 
 
 void UIBlock::updatePosFromBlockSpace(const Hitbox& blockSpace) 
 { 
-	mHitbox.setTopLeft(getUpdatedPosFromBlockSpace(blockSpace)); 
-	mCropBox.setTopLeft(getUpdatedPosFromBlockSpace(blockSpace));
+	Vect2 topLeft = getUpdatedPosFromBlockSpace(blockSpace);
+	mHitbox.setTopLeft(topLeft);
+	mCropBox.setTopLeft(topLeft);
 }
 
 void UIBlock::setUpTexture(SDL_Renderer* pRenderer)
@@ -514,4 +515,32 @@ void UIBlock::updateNumRowsCols()
 		mNumCols = mLimit;
 		mNumRows = (int)ceil((float)mvpSubElems.size() / (float)mNumCols);
 	}
+}
+
+
+
+
+void UIScrollBlock::adjustBlocksWidthHeight()
+{
+	int oldHitboxHeight = mHitbox.getHeight();
+	int oldCropWidth = mCropBox.getWidth();
+	int oldCropHeight = mCropBox.getHeight();
+	UIBlock::adjustBlocksWidthHeight();
+	// reset the scroll offset if the crop box changes
+	if (mCropBox.getWidth() != oldCropWidth || mCropBox.getHeight() != oldCropHeight || oldHitboxHeight > mHitbox.getHeight())
+	{
+		mYOffset = mScrollAnchor == EDirection_UP ? 0 : mHitbox.getHeight();
+	}
+	if (oldHitboxHeight != mHitbox.getHeight() && mScrollAnchor == EDirection_DOWN)
+	{
+		mYOffset = mHitbox.getHeight();
+	}
+}
+
+void UIScrollBlock::updatePosFromBlockSpace(const Hitbox& blockSpace)
+{
+	Vect2 topLeft = getUpdatedPosFromBlockSpace(blockSpace);
+	mCropBox.setTopLeft(topLeft);
+	topLeft.changeY(-mYOffset);
+	mHitbox.setTopLeft(topLeft);
 }

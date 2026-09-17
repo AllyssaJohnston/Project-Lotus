@@ -30,6 +30,35 @@ void drawRect(const Hitbox& hitboxRect, const SDL_Color& color, const ScreenObje
 	SDL_RenderFillRect(pRenderer, &rect);
 }
 
+SDL_FRect hitboxToSourceRect(const Hitbox& hitbox, const Hitbox& cropHitbox, SDL_Surface* pSurface, const ScreenObject& screen)
+{
+	const Vect2 sourceOffset = cropHitbox.getTopLeft() - hitbox.getTopLeft();
+	const float virtualToPrintRatio = (float)pSurface->w / (float)hitbox.getWidth() * screen.mGameScreenToGameLevelChunkRatio;
+
+	// in print pixel size
+	const float cropOffsetX = sourceOffset.getX() * virtualToPrintRatio;
+	const float cropOffsetY = sourceOffset.getY() * virtualToPrintRatio;
+	const float cropPrintWidth  = cropHitbox.getWidth()  * virtualToPrintRatio;
+	const float cropPrintHeight = cropHitbox.getHeight() * virtualToPrintRatio;
+
+	return SDL_FRect { cropOffsetX, cropOffsetY, cropPrintWidth, cropPrintHeight };
+}
+
+SDL_FRect hitboxToSourceRect(const Hitbox& hitbox, const Hitbox& cropHitbox, SDL_Texture* pTexture, const ScreenObject& screen)
+{
+	int textureWidth = 0;
+	SDL_QueryTexture(pTexture, NULL, NULL, &textureWidth, NULL);
+	const Vect2 sourceOffset = cropHitbox.getTopLeft() - hitbox.getTopLeft();
+	const float virtualToPrintRatio = (float)textureWidth / (float)hitbox.getWidth() * screen.mGameScreenToGameLevelChunkRatio;
+
+	// in print pixel size
+	const float cropOffsetX = sourceOffset.getX() * virtualToPrintRatio;
+	const float cropOffsetY = sourceOffset.getY() * virtualToPrintRatio;
+	const float cropPrintWidth = cropHitbox.getWidth() * virtualToPrintRatio;
+	const float cropPrintHeight = cropHitbox.getHeight() * virtualToPrintRatio;
+
+	return SDL_FRect{ cropOffsetX, cropOffsetY, cropPrintWidth, cropPrintHeight };
+}
 
 SDL_FRect hitboxToScreenRect(const Hitbox& hitbox, const ScreenObject& screen)
 {

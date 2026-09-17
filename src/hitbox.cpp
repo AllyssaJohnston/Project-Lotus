@@ -43,9 +43,9 @@ Vect2& Vect2::operator/=(int div)
 	return *this;
 }
 
-bool Vect2::operator==(Vect2& vect) { return (mX == vect.mX) && (mY == vect.mY); }
+bool Vect2::operator==(const Vect2& vect) const { return (mX == vect.mX) && (mY == vect.mY); }
 
-bool Vect2::operator!=(Vect2& vect) { return !(*this==vect); }
+bool Vect2::operator!=(const Vect2& vect) const { return !(*this==vect); }
 
 int Vect2::getX() const { return mX; }
 
@@ -251,6 +251,29 @@ void Hitbox::setHeight(int h)
 	mCenterPos.setY(topLeft.getY() + mHalfWidthHeight.getY());
 }
 
+bool Hitbox::operator==(const Hitbox& other) const { return mCenterPos == other.mCenterPos && mHalfWidthHeight == other.mHalfWidthHeight; }
+
+bool Hitbox::operator!=(const Hitbox& other) const { return !(*this == other); }
+
+
+Hitbox restrictToParentBox(const Hitbox& orgBox, const Hitbox& parentBox)
+{
+	bool xOverlap = rangeOverlap(orgBox.getTopLeft().getX(), orgBox.getBottomRight().getX(), parentBox.getTopLeft().getX(), parentBox.getBottomRight().getX());
+	bool yOverlap = rangeOverlap(orgBox.getTopLeft().getY(), orgBox.getBottomRight().getY(), parentBox.getTopLeft().getY(), parentBox.getBottomRight().getY());
+	if (!xOverlap || !yOverlap)
+	{
+		return Hitbox(0, 0, 0, 0);
+	}
+	if (&orgBox == &parentBox)
+	{
+		return orgBox;
+	}
+	int x1 = std::max(orgBox.getTopLeft().getX(),		parentBox.getTopLeft().getX());
+	int x2 = std::min(orgBox.getBottomRight().getX(),	parentBox.getBottomRight().getX());
+	int y1 = std::max(orgBox.getTopLeft().getY(),		parentBox.getTopLeft().getY());
+	int y2 = std::min(orgBox.getBottomRight().getY(),	parentBox.getBottomRight().getY());
+	return Hitbox(Vect2(x1, y1), Vect2(x2, y2));
+}
 
 
 EDirection returnOppositeDirection(EDirection givenDirection)
@@ -263,5 +286,3 @@ EDirection returnOppositeDirection(EDirection givenDirection)
 	default:				return EDirection_NONE;
 	}
 }
-
-

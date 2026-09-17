@@ -2,6 +2,7 @@
 #include <string>
 #include "wtypes.h"
 #include <SDL3/SDL.h>
+#include "hitbox.h"
 
 struct ScreenObject
 {
@@ -16,6 +17,7 @@ struct ScreenObject
 	// GAME WINDOW SIZE IN GAME UNITS
 	const int mGameLevelChunkWidth  = 1600;
 	const int mGameLevelChunkHeight = 900;
+	const Hitbox mGameLevelHitbox = Hitbox(0, mGameLevelChunkWidth, 0, mGameLevelChunkHeight);
 
 	float mGameScreenToGameLevelChunkRatio;
 

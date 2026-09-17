@@ -57,7 +57,7 @@ public:
 	virtual void adjustBlocksWidthHeight();
 
 	// move all child elems in virtual space
-	virtual void moveElems();
+	void moveElems();
 
 	void updateBlocks();
 
@@ -91,8 +91,10 @@ protected:
 
 class UIScrollBlock : public UIBlock
 {
-	
+	EDirection mScrollAnchor = EDirection_UP; // reset position to top
 	int mYOffset = 0; // from top
 
+	void adjustBlocksWidthHeight() override;
 
+	void updatePosFromBlockSpace(const Hitbox& blockSpace) override;
 };

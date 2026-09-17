@@ -70,6 +70,7 @@ public:
 	void deleteBlock(UIBlock* pBlock);
 
 	void printPage(const ScreenObject& screen);
+	void printSubElems(const std::vector<UIElement*>& vpElems, const Hitbox& parentCropBox, const ScreenObject& screen);
 
 private:
 	int getCurTextBoxIndex() const;

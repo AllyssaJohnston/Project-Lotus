@@ -56,8 +56,8 @@ public:
 	Vect2 operator+(const Vect2& vect) const;
 	Vect2 operator-(const Vect2& vect) const;
 
-	bool operator==(Vect2& vect);
-	bool operator!=(Vect2& vect);
+	bool operator==(const Vect2& vect) const;
+	bool operator!=(const Vect2& vect) const;
 
 	int getX() const;
 	int getY() const;
@@ -140,6 +140,11 @@ public:
 
 	void setWidth(int w);
 	void setHeight(int h);
+
+	bool operator==(const Hitbox& other) const;
+	bool operator!=(const Hitbox& other) const;
 };
+
+Hitbox restrictToParentBox(const Hitbox& orgBox, const Hitbox& parentBox);
 
 EDirection returnOppositeDirection(EDirection givenDirection);

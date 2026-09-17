@@ -25,12 +25,12 @@ enum EMenuPageType
 
 
 
-void printBlock(const UIBlock& block, const ScreenObject& screen);
+void printBlockBackground(const UIBlock& block, const Hitbox& parentCropBox, const ScreenObject& screen);
 
-void printTextBox(const TextBox& textBox, const ScreenObject& screen);
+void printTextBox(const TextBox& textBox, const Hitbox& parentCropBox, const ScreenObject& screen);
 
-void printImageBox(const ImageBox& iamgeBox, const ScreenObject& screen);
+void printImageBox(const ImageBox& iamgeBox, const Hitbox& parentCropBox, const ScreenObject& screen);
 
-void printShapeBox(const ShapeBox& shapeBox, const ScreenObject& screen);
+void printShapeBox(const ShapeBox& shapeBox, const Hitbox& parentCropBox, const ScreenObject& screen);
 
-void printHealthBox(const HealthBox& healthBox, const ScreenObject& screen);
+void printHealthBox(const HealthBox& healthBox, const Hitbox& parentCropBox, const ScreenObject& screen);
