@@ -2,7 +2,6 @@
 #include <SDL3/SDL.h>
 #include "combatHelpers.h"
 #include "styleManager.h"
-#include "tileCoords.h"
 
 struct TilePreset
 {
@@ -15,9 +14,3 @@ struct TilePreset
 struct RegularTilePreset : public TilePreset { RegularTilePreset(); };
 
 struct ImpassableTilePreset : public TilePreset { ImpassableTilePreset(); };
-
-struct TeleporterTilePreset : public TilePreset
-{
-    TileCoords* mpTileToMoveTo;
-    TeleporterTilePreset(TileCoords* pTileToMoveTo);
-};

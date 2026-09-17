@@ -26,9 +26,6 @@
     <ClCompile Include="tests\miniGameEnemyMoveCharacter_test.cpp">
       <Filter>Tests</Filter>
     </ClCompile>
-    <ClCompile Include="tests\tileCoords_test.cpp">
-      <Filter>Tests</Filter>
-    </ClCompile>
     <ClCompile Include="tests\miniGameStateHelpers_test.cpp">
       <Filter>Tests</Filter>
     </ClCompile>

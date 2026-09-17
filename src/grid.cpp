@@ -15,8 +15,6 @@ std::vector <Tile*> Grid::getAllTiles() const { return mvpTiles; }
 
 int Grid::getIndex(const int x, const int y) const { return (x * mNumCols) + y; }
 
-Tile* Grid::findTile(const TileCoords& tileCoords) const { return findTile(tileCoords.mRow, tileCoords.mCol); }
-
 Tile* Grid::findTile(const int row, const int col) const
 {
     if (isLegalCoords(row, col))

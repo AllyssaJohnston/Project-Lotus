@@ -3,7 +3,6 @@
 #include <map>
 #include "tile.h"
 #include "tileHelpers.h"
-#include "tileCoords.h"
 #include "uiHelpers.h"
 #include "gridHelpers.h"
 
@@ -38,7 +37,6 @@ public:
     std::vector <Tile*> getAllTiles() const;
 
     Tile* findTile(const int row, const int col) const;
-    Tile* findTile(const TileCoords& tileCoords) const;
 
     Tile* useMouseInput(const int mouseX, const int mouseY);
 

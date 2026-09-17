@@ -4,7 +4,6 @@
 #include "combatAttack.h"
 #include "combatHelpers.h"
 #include "combatCharacterPresets.h"
-#include "tileCoords.h"
 #include "tile.h"
 #include "tileHelpers.h"
 
@@ -19,8 +18,6 @@ private:
     ECombatActionGridPattern        mType = ECombatActionGridPattern_INVALID;
     int                             mNum; // number of tiles in attack range
     int                             mOut; // gap of tiles, from character, attack range starts
-
-    std::vector <TileCoords>        mvMoveTileCoords;
 
     Tile& mStartingTile;
     Tile* mpCurTile;
@@ -37,12 +34,6 @@ public:
     void resetStats();
 
     void setCurTile(Tile* pTileInput);
-
-    void setMoveTileCoords();
-
-    std::vector<TileCoords> getMoveTileCoords() const;
-
-    bool isTileInMoveRange(const Tile& givenTile) const;
 
     std::vector<Action>& getActions();
 

@@ -39,7 +39,6 @@
     <ClCompile Include="tests\helpers_test.cpp" />
     <ClCompile Include="tests\miniGameEnemyMoveCharacter_test.cpp" />
     <ClCompile Include="tests\miniGameStateHelpers_test.cpp" />
-    <ClCompile Include="tests\tileCoords_test.cpp" />
     <!-- Exclude main.cpp: gmock_main.cc already provides main(). -->
   </ItemGroup>
   <PropertyGroup Label="Globals">

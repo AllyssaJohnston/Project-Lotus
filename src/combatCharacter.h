@@ -54,7 +54,7 @@ public:
 
     void start();
 
-    void preTick();
+    void preTick() { ; }
 
     void postTick();
 

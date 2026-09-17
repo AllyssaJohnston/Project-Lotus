@@ -5,7 +5,6 @@
 #include <algorithm>
 
 #include "tile.h"
-#include "tileCoords.h"
 #include "combatCharacter.h"
 #include "miniGameWorldData.h"
 #include "settingsManager.h"

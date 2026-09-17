@@ -21,14 +21,6 @@ CombatCharacter::CombatCharacter(Tile& curTile, const CombatCharacterPreset& pre
 
 void CombatCharacter::start() { mStarted = true; }
 
-void CombatCharacter::preTick()
-{
-    if (mAmAlive)
-    {
-        mCombatMovementManager.setMoveTileCoords();
-    }
-}
-
 void CombatCharacter::postTick()
 {
     if (mAmAlive)

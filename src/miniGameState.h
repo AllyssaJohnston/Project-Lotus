@@ -1,7 +1,6 @@
 #pragma once
 #include "hitbox.h"
 #include "combatAttack.h"
-#include "tileCoords.h"
 #include "helpers.h"
 #include "miniGameLevel.h"
 #include "miniGameStateHelpers.h"

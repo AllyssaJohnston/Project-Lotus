@@ -95,7 +95,6 @@
     <ClInclude Include="src\uiBox.h" />
     <ClInclude Include="src\uiBoxHelpers.h" />
     <ClInclude Include="src\uiBoxPresets.h" />
-    <ClInclude Include="src\tileCoords.h" />
     <ClInclude Include="src\tile.h" />
     <ClInclude Include="src\tileHelpers.h" />
     <ClInclude Include="src\tilePresets.h" />
@@ -172,7 +171,6 @@
     <ClCompile Include="src\uiBox.cpp" />
     <ClCompile Include="src\uiBoxHelpers.cpp" />
     <ClCompile Include="src\uiBoxPresets.cpp" />
-    <ClCompile Include="src\tileCoords.cpp" />
     <ClCompile Include="src\tile.cpp" />
     <ClCompile Include="src\tileHelpers.cpp" />
     <ClCompile Include="src\tilePresets.cpp" />

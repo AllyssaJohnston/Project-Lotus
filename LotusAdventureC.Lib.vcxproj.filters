@@ -93,9 +93,6 @@
     <ClInclude Include="src\tile.h">
       <Filter>Header Files\MiniGame\Tile</Filter>
     </ClInclude>
-    <ClInclude Include="src\tileCoords.h">
-      <Filter>Header Files\MiniGame\Tile</Filter>
-    </ClInclude>
     <ClInclude Include="src\tileHelpers.h">
       <Filter>Header Files\MiniGame\Tile</Filter>
     </ClInclude>
@@ -382,9 +379,6 @@
     </ClCompile>
     <ClCompile Include="src\miniGameWorldData.cpp">
       <Filter>Source Files\MiniGame</Filter>
-    </ClCompile>
-    <ClCompile Include="src\tileCoords.cpp">
-      <Filter>Source Files\MiniGame\Tile</Filter>
     </ClCompile>
     <ClCompile Include="src\tile.cpp">
       <Filter>Source Files\MiniGame\Tile</Filter>
