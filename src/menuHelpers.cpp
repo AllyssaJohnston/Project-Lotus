@@ -13,7 +13,7 @@ void printBlock(const UIBlock& block, const ScreenObject& screen)
 
 void printTextBox(const TextBox& textBox, const ScreenObject& screen)
 {	
-	const Hitbox& hitbox = *textBox.mpCurHitbox;
+	const Hitbox& hitbox = *textBox.mpCropHitbox;
 	
 	// outline box
 	const SDL_Color& curOutlineColor = textBox.getOutlineColor();
@@ -36,6 +36,7 @@ void printTextBox(const TextBox& textBox, const ScreenObject& screen)
 		}
 	}
 
+	// TODO, crop text to show just the region in the crop box
 	// text
 	for (int i = 0; i < (*(textBox.mvpCurTextures)).size(); i++)
 	{

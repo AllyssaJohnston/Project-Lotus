@@ -50,15 +50,6 @@ void KeyboardData::getInput()
 				break;
 			}
 			break;
-
-		case SDL_EVENT_FINGER_DOWN:
-			down = true;
-			curKey = EKeyboardInput_MOUSE_LEFT;
-			break;
-		case SDL_EVENT_FINGER_UP:
-			down = false;
-			curKey = EKeyboardInput_MOUSE_LEFT;
-			break;
 		case SDL_EVENT_QUIT:
 			down = true;
 			curKey = EKeyboardInput_DELETE;
