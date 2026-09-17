@@ -1,16 +1,26 @@
 #pragma once
 #include <vector>
 #include <map>
+#include <SDL3/SDL.h>
 #include "tile.h"
 #include "tileHelpers.h"
 #include "uiHelpers.h"
 #include "gridHelpers.h"
 
+enum EGridState
+{
+    EGridState_INVALID = -1,
+    EGridState_NOT_SETUP = 0,
+    EGridState_TILES_CREATED = 1,
+    EGridState_SETUP_COMPLETE = 2,
+    EGridState_MAX
+};
+
 class Grid
 {
 private:
     Tile* mpMouseTile = nullptr; // tile under mouse pointer
-    bool mIsSetup = false;
+    EGridState mSetupState = EGridState_NOT_SETUP;
 
     std::vector <Tile*> mvpTiles; // the actual 'grid' of tiles
 
@@ -32,6 +42,8 @@ public:
 
     void createGrid(const int numRows, const int numCols);
 
+    void createPatternLookup();
+
     void preTick();
 
     std::vector <Tile*> getAllTiles() const;
@@ -44,15 +56,13 @@ public:
 
     void printGrid(const ScreenObject& screen) const;
 
-    bool isSetUp() const;
+    EGridState isSetUp() const;
 
     bool withinPattern(const Tile& refTile, const Tile& givenTile, const ECombatActionGridPattern patternType, const int num, const int out, const EDirection direction) const;
 
     std::vector <Tile*> getPatternTiles(const Tile& refTile, const ECombatActionGridPattern patternType, const int num, const int out, const EDirection direction) const;
 
 private:
-    void createPatternLookup();
-
     int getIndex(const int row, const int col) const;
 
     void resetTileColors();

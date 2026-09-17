@@ -18,7 +18,6 @@ public:
     MiniGameState* mpCurState = nullptr;
     MiniGameStateManagerData mData = MiniGameStateManagerData();
     MiniGameWorldData& mWorldData;
-    bool setUp = false;
 
     MiniGameStateManager(KeyboardData& keyboardData, MiniGameWorldData& miniGameWorldData, LevelManager& levelManager);
 
@@ -39,6 +38,8 @@ public:
     void updateCurState(EMiniGameState state);
 
 private:
+    bool mSetUp = false;
+
     void updateTileColors();
 
     void colorTile(Tile& tile, const EMiniGameStateAction tileType);

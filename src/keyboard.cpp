@@ -8,6 +8,7 @@ void KeyboardData::getInput()
 	{
 		mLastFrameKeyState[count] = mKeyState[count];
 	}
+	mLastMouseScroll = mMouseScroll;
 	mCurKeysString = "Keys: ";
 
 	int numEvents = SDL_PeepEvents(mEvents, numEventsToGrab, SDL_GETEVENT, SDL_EVENT_FIRST, SDL_EVENT_LAST);
@@ -61,6 +62,9 @@ void KeyboardData::getInput()
 		case SDL_EVENT_QUIT:
 			down = true;
 			curKey = EKeyboardInput_DELETE;
+			break;
+		case SDL_EVENT_MOUSE_WHEEL:
+			mMouseScroll = mEvents[count].wheel.y * (mEvents[count].wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -1 : 1);
 			break;
 		default:
 			break;

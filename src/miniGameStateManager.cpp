@@ -35,6 +35,8 @@ MiniGameStateManager::~MiniGameStateManager()
 
 void MiniGameStateManager::start()
 {
+	Grid& grid = mWorldData.getStage()->mGrid;
+	grid.createPatternLookup();
 	CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 	combatManager.createCurAliveCharacterList();
 	mWorldData.resetStage();
@@ -52,7 +54,7 @@ void MiniGameStateManager::start()
 		mData.msvPreTickCharacters.pop();
 	}
 	mData.mStateData.mDebugLine = " ";
-	setUp = true;
+	mSetUp = true;
 	pCharacter = nullptr;
 }
 
@@ -74,7 +76,7 @@ void MiniGameStateManager::preTick()
 
 void MiniGameStateManager::tick()
 {
-	if (!setUp)
+	if (!mSetUp)
 	{
 		start();
 	}

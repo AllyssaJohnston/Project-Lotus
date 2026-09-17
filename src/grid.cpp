@@ -41,8 +41,7 @@ void Grid::createGrid(const int numRows, const int numCols)
         }
         curY += mTileHeight + mSpacing;
     }
-    createPatternLookup();
-    mIsSetup = true;
+    mSetupState = EGridState_TILES_CREATED;
 }
 
 Tile* Grid::useMouseInput(const int mouseX, const int mouseY)
@@ -66,6 +65,11 @@ Tile* Grid::useMouseInput(const int mouseX, const int mouseY)
 
 void Grid::createPatternLookup()
 {
+    if (mSetupState == EGridState_SETUP_COMPLETE)
+    {
+        return;
+    }
+    SDL_assert(mSetupState == EGridState_TILES_CREATED);
     for (Tile* pTile : mvpTiles)
     {
         for (int pattern = (int)ECombatActionGridPattern_NONE + 1; pattern < ECombatActionGridPattern_MAX; pattern++)
@@ -91,6 +95,7 @@ void Grid::createPatternLookup()
             
         }
     }
+    mSetupState = EGridState_SETUP_COMPLETE;
 }
 
 void Grid::setPatternTiles(const Tile& refTile, const ECombatActionGridPattern patternType, const int num, const int out, const EDirection direction)
@@ -290,4 +295,4 @@ void Grid::printGrid(const ScreenObject& screen) const
     }
 }
 
-bool Grid::isSetUp() const { return mIsSetup; }
+EGridState Grid::isSetUp() const { return mSetupState; }

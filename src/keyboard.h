@@ -18,6 +18,7 @@ enum EKeyboardInput
 	EKeyboardInput_SHIFT, EKeyboardInput_CTRL, EKeyboardInput_CAPS, EKeyboardInput_ENTER, EKeyboardInput_ESC, EKeyboardInput_DELETE,
 	EKeyboardInput_SPACE_BAR,
 	EKeyboardInput_MOUSE_LEFT, EKeyboardInput_MOUSE_MIDDLE, EKeyboardInput_MOUSE_RIGHT,
+	EKeyboardInput_MOUSE_WHEEL_UP, EKeyboardInput_MOUSE_WHEEL_DOWN,
 	EKeyboardInput_NONE,
 	EKeyboardInput_MAX
 };
@@ -55,23 +56,24 @@ static const std::map<const SDL_Keycode, const EKeyboardInput> SDLKToKeyboardMap
 
 static const std::map<const EKeyboardInput, const std::string> keyboardToStringMap =
 {
-	{EKeyboardInput_LEFT,			"left"},		{EKeyboardInput_RIGHT,			"right"},		{EKeyboardInput_UP, 			"up"},
-	{EKeyboardInput_DOWN, 			"down"},		{EKeyboardInput_Q, 				"Q"},			{EKeyboardInput_W, 				"W"},
-	{EKeyboardInput_E, 				"E"},			{EKeyboardInput_R, 				"R"},			{EKeyboardInput_T, 				"T"},
-	{EKeyboardInput_Y, 				"Y"},			{EKeyboardInput_U, 				"U"},			{EKeyboardInput_I, 				"I"},
-	{EKeyboardInput_O, 				"O"},			{EKeyboardInput_P, 				"P"},			{EKeyboardInput_A, 				"A"},
-	{EKeyboardInput_S, 				"S"},			{EKeyboardInput_D, 				"D"},			{EKeyboardInput_F, 				"F"},
-	{EKeyboardInput_G, 				"G"},			{EKeyboardInput_H, 				"H"},			{EKeyboardInput_J, 				"J"},
-	{EKeyboardInput_K, 				"K"},			{EKeyboardInput_L, 				"L"},			{EKeyboardInput_Z, 				"Z"},
-	{EKeyboardInput_X, 				"X"},			{EKeyboardInput_C, 				"C"},			{EKeyboardInput_V, 				"V"},
-	{EKeyboardInput_B, 				"B"},			{EKeyboardInput_N, 				"N"},			{EKeyboardInput_M, 				"M"},
-	{EKeyboardInput_1, 				"1"},			{EKeyboardInput_2, 				"2"},			{EKeyboardInput_3,				"3"},
-	{EKeyboardInput_4,				"4"},			{EKeyboardInput_5,				"5"},			{EKeyboardInput_6,				"6"},
-	{EKeyboardInput_7,				"7"},			{EKeyboardInput_8,				"8"},			{EKeyboardInput_9,				"9"},
-	{EKeyboardInput_0,				"0"},			{EKeyboardInput_SHIFT,			"shift"},		{EKeyboardInput_CAPS,			"caps"},
-	{EKeyboardInput_CTRL,			"ctrl"},		{EKeyboardInput_ENTER,			"enter"},		{EKeyboardInput_ESC,			"esc"},
-	{EKeyboardInput_SPACE_BAR,		"space"},		{EKeyboardInput_DELETE,			"delete"},		{EKeyboardInput_MOUSE_LEFT,		"mouse-left"},	
-	{EKeyboardInput_MOUSE_MIDDLE,	"mouse-middle"}, {EKeyboardInput_MOUSE_RIGHT,	"mouse-right"}
+	{EKeyboardInput_LEFT,				"left"},		{EKeyboardInput_RIGHT,			"right"},		{EKeyboardInput_UP, 			"up"},
+	{EKeyboardInput_DOWN, 				"down"},		{EKeyboardInput_Q, 				"Q"},			{EKeyboardInput_W, 				"W"},
+	{EKeyboardInput_E, 					"E"},			{EKeyboardInput_R, 				"R"},			{EKeyboardInput_T, 				"T"},
+	{EKeyboardInput_Y, 					"Y"},			{EKeyboardInput_U, 				"U"},			{EKeyboardInput_I, 				"I"},
+	{EKeyboardInput_O, 					"O"},			{EKeyboardInput_P, 				"P"},			{EKeyboardInput_A, 				"A"},
+	{EKeyboardInput_S, 					"S"},			{EKeyboardInput_D, 				"D"},			{EKeyboardInput_F, 				"F"},
+	{EKeyboardInput_G, 					"G"},			{EKeyboardInput_H, 				"H"},			{EKeyboardInput_J, 				"J"},
+	{EKeyboardInput_K, 					"K"},			{EKeyboardInput_L, 				"L"},			{EKeyboardInput_Z, 				"Z"},
+	{EKeyboardInput_X, 					"X"},			{EKeyboardInput_C, 				"C"},			{EKeyboardInput_V, 				"V"},
+	{EKeyboardInput_B, 					"B"},			{EKeyboardInput_N, 				"N"},			{EKeyboardInput_M, 				"M"},
+	{EKeyboardInput_1, 					"1"},			{EKeyboardInput_2, 				"2"},			{EKeyboardInput_3,				"3"},
+	{EKeyboardInput_4,					"4"},			{EKeyboardInput_5,				"5"},			{EKeyboardInput_6,				"6"},
+	{EKeyboardInput_7,					"7"},			{EKeyboardInput_8,				"8"},			{EKeyboardInput_9,				"9"},
+	{EKeyboardInput_0,					"0"},			{EKeyboardInput_SHIFT,			"shift"},		{EKeyboardInput_CAPS,			"caps"},
+	{EKeyboardInput_CTRL,				"ctrl"},		{EKeyboardInput_ENTER,			"enter"},		{EKeyboardInput_ESC,			"esc"},
+	{EKeyboardInput_SPACE_BAR,			"space"},		{EKeyboardInput_DELETE,			"delete"},		{EKeyboardInput_MOUSE_LEFT,		"mouse-left"},	
+	{EKeyboardInput_MOUSE_MIDDLE,		"mouse-middle"}, {EKeyboardInput_MOUSE_RIGHT,	"mouse-right"}, {EKeyboardInput_MOUSE_WHEEL_UP,	"mouse-wheel-up"},
+	{EKeyboardInput_MOUSE_WHEEL_DOWN,	"mouse-wheel-down"}
 };
 
 
@@ -82,6 +84,8 @@ struct KeyboardData
 	bool            mLastFrameKeyState[(int)EKeyboardInput_MAX];
 	bool	        mKeyState[(int)EKeyboardInput_MAX];
 	int 	        mKeyStateRepeat[(int)EKeyboardInput_MAX];
+	float			mMouseScroll;
+	float			mLastMouseScroll;
 	std::string		mCurKeysString;
 
 	void getInput();
