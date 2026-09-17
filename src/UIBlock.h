@@ -27,6 +27,7 @@ protected:
 	bool   mFillHeight = false;
 
 	Vect2  mAnchorPoint;
+	int mYOffset = 0; // from top
 
 	const EDirection mGrowthDirectionHorizontal = EDirection_INVALID;
 	const EDirection mGrowthDirectionVertical = EDirection_INVALID;
@@ -92,9 +93,19 @@ protected:
 class UIScrollBlock : public UIBlock
 {
 	EDirection mScrollAnchor = EDirection_UP; // reset position to top
-	int mYOffset = 0; // from top
+
+public:
+	// HEAD BLOCK
+	UIScrollBlock(const Hitbox hitbox, const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const EDirection growthDirectionH, const EDirection growthDirectionV, const EDirection scrollAnchor,
+		const bool limitByRows, const int limit, const bool fillWidth, const bool fillHeight, const Edges margins, const int spacing, const SDL_Color backgroundColor, const std::string name);
+
+	// SUB BLOCKS
+	UIScrollBlock(const int maxWidth, const int maxHeight, const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const EDirection growthDirectionH, const EDirection growthDirectionV, const EDirection scrollAnchor,
+		const bool limitByRows, const int limit, const bool fillWidth, const bool fillHeight, const Edges margins, const int spacing, const SDL_Color backgroundColor, const std::string name);
+
+	// SUB BLOCKS (no max width or height, ok with parent block with max width and height)
+	UIScrollBlock(const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const EDirection growthDirectionH, const EDirection growthDirectionV, const EDirection scrollAnchor,
+		const bool limitByRows, const int limit, const Edges margins, const int spacing, const SDL_Color backgroundColor, const std::string name);
 
 	void adjustBlocksWidthHeight() override;
-
-	void updatePosFromBlockSpace(const Hitbox& blockSpace) override;
 };

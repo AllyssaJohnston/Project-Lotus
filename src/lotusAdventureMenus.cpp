@@ -20,7 +20,11 @@ void createMenus(MenuManager& menuManager, const ScreenObject& screen, WorldData
 	// LEVEL SELCTION MENU PAGE
 	createLevelSelectionMenu(menuManager, screen, worldData, miniWorldData);
 
+	// KEYBOARD MAPPING MENU
 	createKeyboardMappingsMenu(menuManager, screen);
+
+	// TEST MENU
+	createTestMenu(menuManager, screen);
 
 	menuManager.mpCurMenuPage = menuManager.mvpMenuPages[EMenuPageType_MAIN_GAME_MENU];
 
@@ -50,14 +54,19 @@ void createMainMenu(MenuManager& menuManager, const ScreenObject& screen)
 	const UIPositionInfo posInfo = UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, levelChunkWidth, levelChunkHeight / 4, Edges(0, 8, 0, 0));
 	UIBlock* pTitleText = new UIBlock(Hitbox(CoordsX1Y1WidthHeight(0, 0, levelChunkWidth, levelChunkHeight)), EUIPositionAlign_CENTER, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 1, fill, !fill, Edges(100, 0, 0, 0), 0, clear, "title text block");
 	pMainMenuPage->addBox(		new ImageBox(ImageBoxPreset(),																				UIPositionInfo(0, EUIPositionAlign_CENTER, EUIPositionAlign_TOP, levelChunkWidth, titleImageWidth, Edges(0, 8, 0, 0)),	"Menu/TitleScreen.bmp"),					pTitleText);
-	pMainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("PLAY GAME"),			ETextBoxFunction_PLAY_GAME_BOX,						posInfo, vFontFileName,	fontSize, optionBox), true,	pTitleText);
+	pMainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("PLAY GAME"),				ETextBoxFunction_PLAY_GAME_BOX,						posInfo, vFontFileName,	fontSize, optionBox), true,	pTitleText);
 	if (DEBUG == 1)
 	{
-		pMainMenuPage->addBox(	new TextBox(StandardTextBoxPreset("PLAY MINI GAME"),	ETextBoxFunction_PLAY_MINI_GAME_BOX,				posInfo, vFontFileName,	fontSize, optionBox), true,	pTitleText);
+		pMainMenuPage->addBox(	new TextBox(StandardTextBoxPreset("PLAY MINI GAME"),		ETextBoxFunction_PLAY_MINI_GAME_BOX,				posInfo, vFontFileName,	fontSize, optionBox), true,	pTitleText);
 	}
-	pMainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("LEVEL SELECTION"),	ETextBoxFunction_GO_TO_LEVEL_SELECTION_BOX,			posInfo, vFontFileName,	fontSize, optionBox), true,	pTitleText);
-	pMainMenuPage->addBox(new TextBox(StandardTextBoxPreset("KEYBOARD MAPPINGS"),		ETextBoxFunction_GO_TO_KEYBOARD_MAPPING_MENU_BOX,	posInfo, vFontFileName,	fontSize, optionBox), true,	pTitleText);
-	pMainMenuPage->addBox(new TextBox(StandardTextBoxPreset("QUIT"),					ETextBoxFunction_QUIT_GAME_BOX,						posInfo, vFontFileName,	fontSize, optionBox), true,	pTitleText);
+	pMainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("LEVEL SELECTION"),		ETextBoxFunction_GO_TO_LEVEL_SELECTION_BOX,			posInfo, vFontFileName,	fontSize, optionBox), true,	pTitleText);
+	pMainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("KEYBOARD MAPPINGS"),		ETextBoxFunction_GO_TO_KEYBOARD_MAPPING_MENU_BOX,	posInfo, vFontFileName,	fontSize, optionBox), true,	pTitleText);
+	if (DEMO == 0)
+	{
+		pMainMenuPage->addBox(	new TextBox(StandardTextBoxPreset("TEST MENU"),				ETextBoxFunction_GO_TO_TEST_MENU_BOX,				posInfo, vFontFileName,	fontSize, optionBox), true,	pTitleText);
+	
+	}
+	pMainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("QUIT"),					ETextBoxFunction_QUIT_GAME_BOX,						posInfo, vFontFileName,	fontSize, optionBox), true,	pTitleText);
 
 
 	pMainMenuPage->mvpElems.push_back(pTitleText);
@@ -966,6 +975,40 @@ void createKeyboardMappingsMenu(MenuManager& menuManager, const ScreenObject& sc
 
 	menuManager.mvpMenuPages.push_back(pKeyboardMappingMenuPage);
 	pKeyboardMappingMenuPage = nullptr;
+}
+
+void createTestMenu(MenuManager& menuManager, const ScreenObject& screen)
+{
+	//EMenuPageType_TEST_MENU
+	const SDL_Color& hintBlue = StyleManager::hintBlue;
+	const SDL_Color& clear = StyleManager::clear;
+	const SDL_Color& darkPink = StyleManager::pink;
+	const char*& vFontFileName = StyleManager::fontName;
+
+	const int levelChunkWidth = screen.mGameLevelChunkWidth;
+	const int levelChunkHeight = screen.mGameLevelChunkHeight;
+
+	const bool fill = true;
+
+	//MAIN GAME MENU PAGE
+	MenuPage* pTestMenuPage = new MenuPage();
+
+	if (DEBUG == 1)
+	{
+		pTestMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_CUR_KEYBOARD), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, Hitbox(CoordsX1Y1WidthHeight(3 * levelChunkWidth / 4, 0, levelChunkWidth / 4, levelChunkHeight / 2)), Edges(3, 0, 0, 0)), vFontFileName, TextBoxSizeInfo(12), TextBoxColorInfo(hintBlue)), false);
+	}
+
+	const int textSize = 16;
+	const UIPositionInfo textPosition = UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, 180, levelChunkHeight - 40, Edges(5, 0, 5, 5));
+
+	UIScrollBlock* pBlock = new UIScrollBlock(Hitbox(CoordsX1Y1WidthHeight(20, 20, 200, 200)), EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, EDirection_UP, true, 1, !fill, !fill, Edges(), 0, darkPink, "scroll block");
+	pTestMenuPage->addBox(new TextBox(StandardTextBoxPreset("Here is a very long text block to test out the scrolling mechanics. Here is a very long text block to test out the scrolling mechanics. Here is a very long text block to test out the scrolling mechanics. Here is a very long text block to test out the scrolling mechanics. Here is a very long text block to test out the scrolling mechanics. Here is a very long text block to test out the scrolling mechanics. Here is a very long text block to test out the scrolling mechanics."), 
+			ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pTestMenuPage->mvpElems.push_back(pBlock);
+	pBlock = nullptr;
+
+	menuManager.mvpMenuPages.push_back(pTestMenuPage);
+	pTestMenuPage = nullptr;
 }
 
 void setUpFontSizeChart(FontSizeChart& vFontSizeChart, SDL_Renderer* pRenderer)  

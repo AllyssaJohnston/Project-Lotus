@@ -112,7 +112,6 @@ public:
 
 	SDL_Color getOutlineColor() const;
 
-
 	void updateHitboxes();
 
 	void updatePosFromBlockSpace(const Hitbox& blockSpace) override;

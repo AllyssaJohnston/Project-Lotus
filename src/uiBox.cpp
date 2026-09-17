@@ -273,7 +273,6 @@ SDL_Color TextBox::getOutlineColor() const
 	return mOutlineColor;
 }
 
-
 void TextBox::updateHitboxes() 
 {
 	updateHitboxesInternal(false, mStandardHitbox, mvCurLineStandardHitboxes);

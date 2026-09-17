@@ -1,8 +1,6 @@
 #pragma once
 #include "menuHelpers.h"
 
-
-
 void printBlockBackground(const UIBlock& block, const Hitbox& parentCropBox, const ScreenObject& screen)
 {
 	if (block.mBackgroundColor.a != 0)
@@ -38,7 +36,7 @@ void printTextBox(const TextBox& textBox, const Hitbox& parentCropBox, const Scr
 	}
 
 	// text
-	for (int i = 0; i < (*(textBox.mvpCurTextures)).size(); i++)
+	for (int i = 0; i < (int)(*(textBox.mvpCurTextures)).size(); i++)
 	{
 		const Hitbox& curLineBox = (*(textBox.mvpCurLineHitboxes))[i];
 		const Hitbox croppedDestLineBox = restrictToParentBox(curLineBox, parentCropBox);

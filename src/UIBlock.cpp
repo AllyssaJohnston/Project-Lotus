@@ -260,7 +260,7 @@ void UIBlock::moveElems()
 		y2 = mHitbox.getBottomRight().getY() - totalHeight;
 		y1 = y2 - mvRowHeights[curRow];
 	}
-	Hitbox blockSpace{ x1 + pLastElem->mMargins.mLeft, x2 - pLastElem->mMargins.mRight, y1 + pLastElem->mMargins.mTop, y2 - pLastElem->mMargins.mBottom };
+	Hitbox blockSpace{ x1 + pLastElem->mMargins.mLeft, x2 - pLastElem->mMargins.mRight, y1 + pLastElem->mMargins.mTop - mYOffset, y2 - pLastElem->mMargins.mBottom - mYOffset};
 
 	pLastElem->updatePosFromBlockSpace(blockSpace);
 	if (pLastElem->mClassType == EUIClass_BLOCK)
@@ -327,7 +327,7 @@ void UIBlock::moveElems()
 				x1 = x2 - mvColWidths[curCol];
 			}
 		}
-		Hitbox blockSpace{x1 + pCurElem->mMargins.mLeft, x2 - pCurElem->mMargins.mRight, y1 + pCurElem->mMargins.mTop, y2 - pCurElem->mMargins.mBottom};
+		Hitbox blockSpace{x1 + pCurElem->mMargins.mLeft, x2 - pCurElem->mMargins.mRight, y1 + pCurElem->mMargins.mTop - mYOffset, y2 - pCurElem->mMargins.mBottom - mYOffset};
 
 		pCurElem->updatePosFromBlockSpace(blockSpace);
 		if (pCurElem->mClassType == EUIClass_BLOCK)
@@ -403,12 +403,12 @@ void UIBlock::setMaxSize()
 		{
 			if (pElem->getCropbox().getWidth() > mCropBox.getWidth())
 			{
-				pElem->getCropbox().setWidth(mCropBox.getWidth());
+				pElem->getCropbox().setWidth(mCropBox.getWidth()); // pure crop
 			}
 
 			if (pElem->getCropbox().getHeight() > mCropBox.getHeight())
 			{
-				pElem->getCropbox().setHeight(mCropBox.getHeight());
+				pElem->getCropbox().setHeight(mCropBox.getHeight()); // pure crop
 			}
 		}
 		
@@ -518,6 +518,28 @@ void UIBlock::updateNumRowsCols()
 }
 
 
+UIScrollBlock::UIScrollBlock(const Hitbox hitbox, const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const EDirection growthDirectionH, const EDirection growthDirectionV, const EDirection scrollAnchor,
+	const bool limitByRows, const int limit, const bool fillWidth, const bool fillHeight, const Edges margins, const int spacing, const SDL_Color backgroundColor, const std::string name)
+	: UIBlock(hitbox, positionAlignH, positionAlignV, growthDirectionH, growthDirectionV, limitByRows, limit, fillWidth, fillHeight, margins, spacing, backgroundColor, name) 
+{
+	mScrollAnchor = scrollAnchor;
+}
+
+// SUB BLOCKS
+UIScrollBlock::UIScrollBlock(const int maxWidth, const int maxHeight, const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const EDirection growthDirectionH, const EDirection growthDirectionV, const EDirection scrollAnchor,
+	const bool limitByRows, const int limit, const bool fillWidth, const bool fillHeight, const Edges margins, const int spacing, const SDL_Color backgroundColor, const std::string name)
+	: UIBlock(maxWidth, maxHeight, positionAlignH, positionAlignV, growthDirectionH, growthDirectionV, limitByRows, limit, fillWidth, fillHeight, margins, spacing, backgroundColor, name)
+{
+	mScrollAnchor = scrollAnchor;
+}
+
+// SUB BLOCKS (no max width or height, ok with parent block with max width and height)
+UIScrollBlock::UIScrollBlock(const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const EDirection growthDirectionH, const EDirection growthDirectionV, const EDirection scrollAnchor,
+	const bool limitByRows, const int limit, const Edges margins, const int spacing, const SDL_Color backgroundColor, const std::string name)
+	: UIBlock(positionAlignH, positionAlignV, growthDirectionH, growthDirectionV, limitByRows, limit, margins, spacing, backgroundColor, name)
+{
+	mScrollAnchor = scrollAnchor;
+}
 
 
 void UIScrollBlock::adjustBlocksWidthHeight()
@@ -535,12 +557,4 @@ void UIScrollBlock::adjustBlocksWidthHeight()
 	{
 		mYOffset = mHitbox.getHeight();
 	}
-}
-
-void UIScrollBlock::updatePosFromBlockSpace(const Hitbox& blockSpace)
-{
-	Vect2 topLeft = getUpdatedPosFromBlockSpace(blockSpace);
-	mCropBox.setTopLeft(topLeft);
-	topLeft.changeY(-mYOffset);
-	mHitbox.setTopLeft(topLeft);
 }

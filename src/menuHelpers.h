@@ -19,6 +19,7 @@ enum EMenuPageType
 	EMenuPageType_MINI_GAME_MENU,
 	EMenuPageType_LEVEL_SELECTION_MENU,
 	EMenuPageType_KEYBOARD_MAPPING_MENU,
+	EMenuPageType_TEST_MENU,
 	EMenuPageType_MAX
 };
 
