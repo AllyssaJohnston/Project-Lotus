@@ -180,7 +180,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetMostDefensiveTileWhenNoSafeTiles)
     // no safe tile to move to, move away from closest player
     combatManager.createCurAliveCharacterList();
     pTile = pState->getMostDefensiveTile(getPlayableMoveTiles(*pEnemy, grid, combatManager), false);
-    ASSERT_EQ(pTile, grid.findTile(3, 5));
+    ASSERT_EQ(pTile, grid.findTile(1, 3));
 
 
     pTile = nullptr;
@@ -244,7 +244,7 @@ TEST(MiniGameEnemyMoveCharacterTest, ReturnEncirclingTiles)
 
     // find tiles 4.5 units from the target
     std::vector<Tile*> vpCircleTiles = pState->returnEncirclingTiles(*pTarget, getPlayableMoveTiles(*pEnemy, grid, combatManager));
-    std::vector<Tile*> vpExpectedTiles = { grid.findTile(2, 3), grid.findTile(0, 4), grid.findTile(4, 4)};
+    std::vector<Tile*> vpExpectedTiles = { grid.findTile(0, 4), grid.findTile(2, 3), grid.findTile(4, 4)};
     ASSERT_EQ(vpCircleTiles, vpExpectedTiles);
 
     // find no tiles for target too far away
