@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <SDL3/SDL.h>
+#include "helpers.h"
 
 std::string createTileName(const int row, const int col);
 
@@ -123,6 +124,20 @@ struct GameOverStats
     bool mWonGame = false;
 };
 
+struct Pattern
+{
+    const ECombatActionGridPattern mPatternType;
+    const int mPatternSize;
+    const int mPatternOut;
+
+    Pattern(const ECombatActionGridPattern patternType, const int patternSize, const int patternOut);
+
+    bool operator== (const Pattern& other) const;
+
+    bool operator!= (const Pattern& other) const;
+
+    bool operator< (const Pattern& other) const;
+};
 
 bool characterTypeFit(const ECombatCharacterType targetType, const ECombatActionTargetAlive targetAlive, const ECombatCharacterType givenCharacterType, const bool givenCharacterAlive);
 

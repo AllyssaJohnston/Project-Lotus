@@ -71,3 +71,24 @@ std::string getActionBehaviorString(const EActionBehavior attackBehavior)
 		return "unknown";
 	}
 }
+
+Pattern::Pattern(const ECombatActionGridPattern patternType, const int patternSize, const int patternOut) : mPatternType(patternType), 
+	mPatternSize(patternType == ECombatActionGridPattern_WHOLE_GRID ? 0 : patternSize),
+	mPatternOut(patternType == ECombatActionGridPattern_WHOLE_GRID ? 0 : patternOut) { ; }
+
+bool Pattern::operator== (const Pattern& other) const { return mPatternType == other.mPatternType && mPatternSize == other.mPatternSize && mPatternOut == other.mPatternOut; }
+
+bool Pattern::operator!= (const Pattern& other) const { return !(*this == other); }
+
+bool Pattern::operator< (const Pattern& other) const
+{	
+	if (mPatternType == other.mPatternType)
+	{
+		if (mPatternSize == other.mPatternSize)
+		{
+			return mPatternOut < other.mPatternOut;
+		}
+		return mPatternSize < other.mPatternSize;
+	}
+	return mPatternType < other.mPatternType;
+}

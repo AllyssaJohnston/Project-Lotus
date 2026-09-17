@@ -9,6 +9,13 @@ const static HidingRatCombatPreset  mgHidingRatPreset = HidingRatCombatPreset();
 static KeyboardData keyboardData = KeyboardData();
 static LevelManager levelManager = LevelManager();
 
+static std::set<Pattern> vPatternsInPlay = {    Pattern(ECombatActionGridPattern_CROSS, 2, 0),
+                                                Pattern(ECombatActionGridPattern_CROSS, 1, 0),
+                                                Pattern(ECombatActionGridPattern_SQUARE, 1, 0),
+                                                Pattern(ECombatActionGridPattern_SQUARE, 2, 0),
+                                                Pattern(ECombatActionGridPattern_CROSS, 3, 1),
+                                                Pattern(ECombatActionGridPattern_WHOLE_GRID, 0, 0)};
+
 static void setUpStage(MiniGameWorldData& worldData)
 {
     worldData.mvpMiniGameWorlds.push_back(new MiniGameWorld(0));
@@ -19,6 +26,8 @@ static void setUpStage(MiniGameWorldData& worldData)
 
 static void setUpState(MiniGameStateManager& stateManager, CombatCharacter* pEnemy)
 {
+    Grid& grid = stateManager.mWorldData.getStage()->mGrid;
+    grid.createPatternLookup(vPatternsInPlay);
     stateManager.start();
     stateManager.updateCurState(EMiniGameState_ENEMY_MOVE_CHARACTER);
     stateManager.mpCurState->mData.setCharacter(pEnemy, 1);
@@ -178,7 +187,6 @@ TEST(MiniGameEnemyMoveCharacterTest, GetMostDefensiveTileWhenNoSafeTiles)
     ASSERT_EQ(pTile, grid.findTile(3, 2));
 
     // no safe tile to move to, move away from closest player
-    combatManager.createCurAliveCharacterList();
     pTile = pState->getMostDefensiveTile(getPlayableMoveTiles(*pEnemy, grid, combatManager), false);
     ASSERT_EQ(pTile, grid.findTile(1, 3));
 

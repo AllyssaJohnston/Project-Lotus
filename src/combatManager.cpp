@@ -48,6 +48,12 @@ void CombatManager::addCharacter(int roundNum, CombatCharacter* pCharacter)
 {
     mpAllCombatCharacters.push_back(pCharacter);
     mpCharactersToSpawnInRound[roundNum].push_back(pCharacter);
+    CombatMovementManager& movementManager = pCharacter->mCombatMovementManager;
+    mPatternsInPlay.emplace(Pattern(movementManager.getMoveType(), movementManager.getMoveNum(), movementManager.getMoveOut()));
+    for (Action& action : pCharacter->mCombatMovementManager.getActions())
+    {
+        mPatternsInPlay.emplace(Pattern(action.mPatternType, action.mNum, action.mOut));
+    }
 }
 
 void CombatManager::createCurAliveCharacterList()
@@ -401,6 +407,8 @@ GameOverStats CombatManager::getGameOverStats() const
     }
     return stats;
 }
+
+std::set<Pattern> CombatManager::getPatternsInPlay() const { return mPatternsInPlay; }
 
 void CombatManager::resetStats()
 {

@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <map>
+#include <set>
 #include <SDL3/SDL.h>
 #include "tile.h"
 #include "tileHelpers.h"
@@ -42,7 +43,7 @@ public:
 
     void createGrid(const int numRows, const int numCols);
 
-    void createPatternLookup();
+    void createPatternLookup(const std::set<Pattern>& vPatterns);
 
     void preTick();
 

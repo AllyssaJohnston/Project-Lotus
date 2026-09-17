@@ -1,5 +1,6 @@
 #pragma once
 #include <vector>
+#include <set>
 #include "combatCharacter.h"
 #include "combatAttack.h"
 #include "combatAttackHelpers.h"
@@ -17,6 +18,8 @@ private:
 
     // int round number to spawn the list of characters
     std::map<int, std::vector<CombatCharacter*>> mpCharactersToSpawnInRound;
+
+    std::set<Pattern> mPatternsInPlay; // a list of all move + action patterns across all characters
 
 public:
     CombatManager() { ; }
@@ -69,6 +72,8 @@ public:
     int getRoundNum();
 
     GameOverStats getGameOverStats() const;
+
+    std::set<Pattern> getPatternsInPlay() const;
 
     void resetStats();
 

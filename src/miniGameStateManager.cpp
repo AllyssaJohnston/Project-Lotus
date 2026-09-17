@@ -35,9 +35,9 @@ MiniGameStateManager::~MiniGameStateManager()
 
 void MiniGameStateManager::start()
 {
-	Grid& grid = mWorldData.getStage()->mGrid;
-	grid.createPatternLookup();
 	CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
+	Grid& grid = mWorldData.getStage()->mGrid;
+	grid.createPatternLookup(combatManager.getPatternsInPlay());
 	combatManager.createCurAliveCharacterList();
 	mWorldData.resetStage();
 	mData.mStateData.reset();
