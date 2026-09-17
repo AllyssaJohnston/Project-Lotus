@@ -21,7 +21,6 @@ private:
     int                             mOut; // gap of tiles, from character, attack range starts
 
     std::vector <TileCoords>        mvMoveTileCoords;
-    std::map<Action*, std::vector<TileCoords>> mvActionTileCoords;
 
     Tile& mStartingTile;
     Tile* mpCurTile;
@@ -40,8 +39,6 @@ public:
     void setCurTile(Tile* pTileInput);
 
     void setMoveTileCoords();
-
-    void setActionTileCoords();
 
     std::vector<TileCoords> getMoveTileCoords() const;
 

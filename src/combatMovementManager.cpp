@@ -60,25 +60,11 @@ void CombatMovementManager::setCurTile(Tile* pTileInput)
     mHitbox.setCenter(mpCurTile->mHitbox.getCenter());
     mHitbox.setTopLeftY(mpCurTile->mHitbox.getBottomRight().getY() - mHitbox.getHeight());
     setMoveTileCoords();
-    setActionTileCoords();
 }
 
 std::vector<TileCoords> CombatMovementManager::getMoveTileCoords() const { return mvMoveTileCoords; }
 
 void CombatMovementManager::setMoveTileCoords() { mvMoveTileCoords = returnTileCoords(*mpCurTile, mType, mNum, mOut, EDirection_ALL); }
-
-void CombatMovementManager::setActionTileCoords()
-{
-    for (Action& action : mvActions)
-    {
-        if (action.mPatternType == ECombatActionGridPattern_WHOLE_GRID)
-        {
-            mvActionTileCoords[&action] = std::vector<TileCoords>();
-            continue;
-        }
-        mvActionTileCoords[&action] = returnTileCoords(*mpCurTile, action.mPatternType, action.mNum, action.mOut, EDirection_ALL);
-    }
-}
 
 bool CombatMovementManager::isTileInMoveRange(const Tile& givenTile) const
 {
@@ -126,7 +112,6 @@ void CombatMovementManager::revertToState(const CombatMovementManager& prev)
 {
     setCurTile(prev.getCurTile());
     setMoveTileCoords();
-    setActionTileCoords();
     mvAttackBehaviors = prev.mvAttackBehaviors;
     for (int attackCount = 0; attackCount < (int)mvActions.size(); attackCount++)
     {

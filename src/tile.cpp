@@ -31,3 +31,7 @@ ECombatTileType Tile::getType() const { return mType; }
 void Tile::setCurColor(const SDL_Color& newColor) { mCurColor = newColor; }
 
 void Tile::resetCurColor() { mCurColor = mRegularColor; }
+
+bool Tile::operator==(const Tile& other) const { return mRow == other.mRow && mCol == other.mCol; }
+
+bool Tile::operator!=(const Tile& other) const { return !(*this == other); }

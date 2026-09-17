@@ -300,6 +300,9 @@
     <ClInclude Include="src\lotusAdventureMenus.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="src\gridHelpers.h">
+      <Filter>Header Files\MiniGame</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\movementManager.cpp">
@@ -523,6 +526,9 @@
     </ClCompile>
     <ClCompile Include="src\loggingHelpers.cpp">
       <Filter>Source Files\Structural</Filter>
+    </ClCompile>
+    <ClCompile Include="src\gridHelpers.cpp">
+      <Filter>Source Files\MiniGame</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

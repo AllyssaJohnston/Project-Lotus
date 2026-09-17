@@ -193,15 +193,18 @@ void MiniGameStateManager::updateTileColors()
 	}
 
 	// SHOW MOVE and ATTACK TILES
-	const CombatCharacter* pCurCombatCharacter = mData.mStateData.getCharacter();
+	const CombatCharacter& curCombatCharacter = *mData.mStateData.getCharacter();
+	const CombatMovementManager& movementManager = curCombatCharacter.mCombatMovementManager;
+	const Action* pAttack = mData.mStateData.mpCurAttack;
+	EDirection attackDirection = EDirection_ALL;
 	EMiniGameStateAction tileType = EMiniGameStateAction_INVALID;
-	std::vector <TileCoords> vTileCoordsList;
+	std::vector <Tile*> vpTileList;
 	switch (mData.mCurStateEnum)
 	{
 	case EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT:
 	case EMiniGameState_ENEMY_MOVE_CHARACTER:
-		vTileCoordsList = pCurCombatCharacter->mCombatMovementManager.getMoveTileCoords();
 		tileType = EMiniGameStateAction_MOVE;
+		vpTileList = grid.getPatternTiles(*movementManager.getCurTile(), movementManager.getMoveType(), movementManager.getMoveNum(), movementManager.getMoveOut(), EDirection_ALL);
 		break;
 	case EMiniGameState_PLAYER_WAIT_FOR_ATTACK_TILE_INPUT:
 	case EMiniGameState_PLAYER_COMPLETE_ACTION_ATTACK:
@@ -209,40 +212,18 @@ void MiniGameStateManager::updateTileColors()
 		tileType = EMiniGameStateAction_ATTACK;
 		if (mData.mStateData.mpCurAttack != nullptr)
 		{
-			if (mData.mStateData.mpCurAttack->mPatternType == ECombatActionGridPattern_WHOLE_GRID)
-			{
-				colorWholeGrid = true;
-			}
-			else if (mData.mStateData.mpCurAttack->mNumTilesAffected == ECombatNumTilesRange_DIRECTION and mData.mStateData.mCurAttackDirection != EDirection_NONE and mData.mStateData.mCurAttackDirection != EDirection_INVALID)
-			{
-				vTileCoordsList = returnTileCoords(*pCurCombatCharacter->mCombatMovementManager.getCurTile(), mData.mStateData.mpCurAttack->mPatternType, mData.mStateData.mpCurAttack->mNum, mData.mStateData.mpCurAttack->mOut, mData.mStateData.mCurAttackDirection);
-			}
-			else
-			{
-				vTileCoordsList = returnTileCoords(*pCurCombatCharacter->mCombatMovementManager.getCurTile(), mData.mStateData.mpCurAttack->mPatternType, mData.mStateData.mpCurAttack->mNum, mData.mStateData.mpCurAttack->mOut, EDirection_ALL);
-			}
+			attackDirection = (mData.mStateData.mpCurAttack->mNumTilesAffected == ECombatNumTilesRange_DIRECTION and mData.mStateData.mCurAttackDirection != EDirection_NONE and mData.mStateData.mCurAttackDirection != EDirection_INVALID) ? mData.mStateData.mCurAttackDirection : EDirection_ALL;
+			vpTileList = grid.getPatternTiles(*movementManager.getCurTile(), pAttack->mPatternType, pAttack->mNum, pAttack->mOut, attackDirection);
 		}
 		break;
 	default:
 		break;
 	}
 
-	if (colorWholeGrid)
+	for (Tile* pTile : vpTileList)
 	{
-		for (Tile* pTile : grid.getAllTiles())
+		if (isPlayableTile(*pTile))
 		{
-			colorTile(*pTile, tileType);
-		}
-	}
-	else
-	{
-		for (const TileCoords& tileCoord : vTileCoordsList)
-		{
-			Tile* pTile = grid.findTile(tileCoord);
-			if (pTile == nullptr)
-			{
-				continue;
-			}
 			colorTile(*pTile, tileType);
 		}
 	}
@@ -251,30 +232,27 @@ void MiniGameStateManager::updateTileColors()
 void MiniGameStateManager::colorTile(Tile& tile, const EMiniGameStateAction tileType)
 {
 	const CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
-	if (isPlayableTile(tile))
+	const SDL_Color& curColor = tile.mCurColor;
+	SDL_Color otherColor;
+	switch (tileType)
 	{
-		const SDL_Color& curColor = tile.mCurColor;
-		SDL_Color otherColor;
-		switch (tileType)
+	case EMiniGameStateAction_MOVE:
+		if (combatManager.isCharacterOnTile(tile))
 		{
-		case EMiniGameStateAction_MOVE:
-			if (combatManager.isCharacterOnTile(tile))
-			{
-				return;
-			}
-			otherColor = StyleManager::sunYellow;
-			break;
-		case EMiniGameStateAction_ATTACK:
-			otherColor = StyleManager::red;
-			break;
-		default:
-			SDL_assert(false);
-			break;
+			return;
 		}
-		const float alpha = .25f;
-		const SDL_Color updatedColor = blendColors(&curColor, &otherColor, alpha);
-		tile.setCurColor(updatedColor);
+		otherColor = StyleManager::sunYellow;
+		break;
+	case EMiniGameStateAction_ATTACK:
+		otherColor = StyleManager::red;
+		break;
+	default:
+		SDL_assert(false);
+		break;
 	}
+	const float alpha = .25f;
+	const SDL_Color updatedColor = blendColors(&curColor, &otherColor, alpha);
+	tile.setCurColor(updatedColor);
 }
 
 void MiniGameStateManager::updateCurState(EMiniGameState state)

@@ -57,8 +57,9 @@ void MiniGamePlayerWaitForMoveInput::selectTile(const Vect2& pos)
 
 void MiniGamePlayerWaitForMoveInput::moveToTile(Tile& givenTile)
 {
-	mData.getCharacter()->mCombatMovementManager.setMoveTileCoords();
-	if (mData.getCharacter()->mCombatMovementManager.isTileInMoveRange(givenTile) && !mWorldData.getStage()->mCombatManager.isCharacterOnTile(givenTile) && isPlayableTile(givenTile))
+	const Grid& grid = mWorldData.getStage()->mGrid;
+	const CombatMovementManager& movementManager = mData.getCharacter()->mCombatMovementManager;
+	if (grid.withinPattern(*movementManager.getCurTile(), givenTile, movementManager.getMoveType(), movementManager.getMoveNum(), movementManager.getMoveOut(), EDirection_ALL) && !mWorldData.getStage()->mCombatManager.isCharacterOnTile(givenTile) && isPlayableTile(givenTile))
 	{
 		postTick(givenTile);
 	}
@@ -146,7 +147,8 @@ void MiniGamePlayerWaitForAttackTileInput::selectTile(const Vect2& pos)
 {
 	Grid& grid = mWorldData.getStage()->mGrid;
 	Tile* pMouseTile = grid.useMouseInput(pos.getX(), pos.getY());
-	if (pMouseTile != nullptr && tileInAttackRange(*mData.mpCurAttack, mData.mCurAttackDirection, grid, pMouseTile, mData.getCharacter()->mCombatMovementManager.getCurTile()))
+	CombatMovementManager& movementManager = mData.getCharacter()->mCombatMovementManager;
+	if (pMouseTile != nullptr && grid.withinPattern(*movementManager.getCurTile(), *pMouseTile, mData.mpCurAttack->mPatternType, mData.mpCurAttack->mNum, mData.mpCurAttack->mOut, mData.mCurAttackDirection))
 	{
 		pMouseTile->setMode(ECombatTileMode_SELECTED);
 		mData.mvpTilesToAttack = { pMouseTile };
@@ -194,26 +196,15 @@ void MiniGamePlayerCompleteActionAttack::attackTiles()
 	else
 	{
 		const Grid& grid = mWorldData.getStage()->mGrid;
+		CombatMovementManager& movementManager = mData.getCharacter()->mCombatMovementManager;
 		std::vector <Tile* > vpTilesToAttack;
-		if (mData.mpCurAttack->mPatternType == ECombatActionGridPattern_WHOLE_GRID)
-		{
-			vpTilesToAttack = grid.getAllTiles();
-		}
-		else if (mData.mvpTilesToAttack.size() > 0)
+		if (mData.mvpTilesToAttack.size() > 0)
 		{
 			vpTilesToAttack = mData.mvpTilesToAttack;
 		}
 		else
 		{
-			const std::vector <TileCoords> vTileCoords = returnTileCoords(*mData.getCharacter()->mCombatMovementManager.getCurTile(), mData.mpCurAttack->mPatternType, mData.mpCurAttack->mNum, mData.mpCurAttack->mOut, mData.mCurAttackDirection);
-			for (const TileCoords& curCoords : vTileCoords)
-			{
-				Tile* pTile = grid.findTile(curCoords);
-				if (pTile != nullptr)
-				{
-					vpTilesToAttack.push_back(pTile);
-				}
-			}
+			vpTilesToAttack = grid.getPatternTiles(*movementManager.getCurTile(), mData.mpCurAttack->mPatternType, mData.mpCurAttack->mNum, mData.mpCurAttack->mOut, mData.mCurAttackDirection);
 		}
 		combatManager.attackMultipleTiles(*mData.getCharacter(), vpTilesToAttack, *mData.mpCurAttack);
 	}
@@ -289,7 +280,7 @@ void MiniGameEnemyMoveCharacter::decideTileToMoveTo()
 	mData.mTicks = 0;
 
 	// get all tiles that enemy can actually move to
-	std::vector <Tile*> vpAllPossibleMoveTiles = getPlayableTiles(curEnemy, grid, combatManager);
+	std::vector <Tile*> vpAllPossibleMoveTiles = getPlayableMoveTiles(curEnemy, grid, combatManager);
 	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, (curEnemy.mName + " is acting " + getActionBehaviorString(curEnemy.mCombatMovementManager.getCurActionBehavior())));
 	switch (curEnemy.mCombatMovementManager.getCurActionBehavior())
 	{
@@ -342,7 +333,7 @@ Tile* MiniGameEnemyMoveCharacter::getMostDefensiveTile(const std::vector <Tile*>
 
 	for (Tile* pTile : vpAllPossibleMoveTiles)
 	{
-		if (safeTile(mWorldData.getStage()->mCombatManager.getCurAlivePlayers(), *mData.getCharacter(), pTile, mWorldData.getStage()->mGrid))
+		if (onSafeTile(mWorldData.getStage()->mCombatManager.getCurAlivePlayers(), *mData.getCharacter(), *pTile, mWorldData.getStage()->mGrid))
 		{
 			LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Safe tile: " + pTile->mName));
 			pBestTilesToMoveTo.push_back(pTile);
@@ -817,30 +808,7 @@ bool MiniGameEnemyTakeAction::shouldDefend()
 	MiniGameStage* pStage = mWorldData.getStage();
 	const Grid& grid = pStage->mGrid;
 	const CombatManager& combatManager = pStage->mCombatManager;
-	Tile* pCurTile = mData.getCharacter()->mCombatMovementManager.getCurTile();
-
-	for (CombatCharacter* pCharacter : combatManager.getCurAlivePlayers())
-	{
-		if (pCharacter->getStuns() > 0)
-		{
-			// potential attacker can't attack
-			continue;
-		}
-		for (const Action& attack : pCharacter->mCombatMovementManager.getActions())
-		{
-			if (attack.mCurCooldown != 0 || !characterTypeFit(attack.mActionTargetType, attack.mActionTargetAlive, ECombatCharacterType_ENEMY, true))
-			{
-				// potential attacker can't use this attack
-				continue;
-			}
-			if (tileInAttackRange(attack, EDirection_ALL, grid, pCurTile, pCharacter->mCombatMovementManager.getCurTile()) && attack.mDamagePercent > 0)
-			{
-				// enemy is in this player's attack range
-				return true;
-			}
-		}
-	}
-	return false;
+	return !(onSafeTile(combatManager.getCurAlivePlayers(), *mData.getCharacter(), *mData.getCharacter()->mCombatMovementManager.getCurTile(), grid));
 }
 
 // can only heal if heal amount is greater than zero

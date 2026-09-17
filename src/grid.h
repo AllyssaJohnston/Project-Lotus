@@ -1,30 +1,12 @@
 #pragma once
 #include <vector>
 #include <map>
-#include <tuple>
 #include "tile.h"
 #include "tileHelpers.h"
 #include "tileCoords.h"
 #include "uiHelpers.h"
+#include "gridHelpers.h"
 
-struct PatternLookup
-{
-    const Tile& mRefTile;
-    const ECombatActionGridPattern mPatternType;
-    const EDirection mDirection;
-    const int mPatternSize;
-    const int mPatternOut;
-
-    PatternLookup(const Tile& refTile, const ECombatActionGridPattern patternType, const EDirection direction, const int patternSize, const int patternOut);
-
-    bool operator== (const PatternLookup& other) const;
-
-    bool operator!= (const PatternLookup& other) const;
-
-    bool operator< (const PatternLookup& other) const;
-};
-
-// TODO make one grid for the whole game (20 by 20 or something). For each level, restrict which tiles are shown and adjust the tilePatternLookup to the list of shown tiles
 class Grid
 {
 private:
@@ -66,6 +48,10 @@ public:
 
     bool isSetUp() const;
 
+    bool withinPattern(const Tile& refTile, const Tile& givenTile, const ECombatActionGridPattern patternType, const int num, const int out, const EDirection direction) const;
+
+    std::vector <Tile*> getPatternTiles(const Tile& refTile, const ECombatActionGridPattern patternType, const int num, const int out, const EDirection direction) const;
+
 private:
     void createPatternLookup();
 
@@ -75,7 +61,7 @@ private:
 
     void resetAllTilesModes(const ECombatTileMode tileMode);
 
-    void setPatternTiles(const Tile& givenTile, const ECombatActionGridPattern moveAttackType, const int num, const int out, const EDirection direction);
+    void setPatternTiles(const Tile& givenTile, const ECombatActionGridPattern patternType, const int num, const int out, const EDirection direction);
 
     void setSquareTiles(const Tile& centerTile, const int startOut, const int numOut, const EDirection directions);
 

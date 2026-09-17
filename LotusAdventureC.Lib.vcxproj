@@ -47,6 +47,7 @@
     <ClInclude Include="src\gameState.h" />
     <ClInclude Include="src\gLevels.h" />
     <ClInclude Include="src\globals.h" />
+    <ClInclude Include="src\gridHelpers.h" />
     <ClInclude Include="src\ImageHelpers.h" />
     <ClInclude Include="src\keyboard.h" />
     <ClInclude Include="src\levelEffects.h" />
@@ -128,6 +129,7 @@
     <ClCompile Include="src\gameStateHelpers.cpp" />
     <ClCompile Include="src\gameStateManager.cpp" />
     <ClCompile Include="src\grid.cpp" />
+    <ClCompile Include="src\gridHelpers.cpp" />
     <ClCompile Include="src\helpers.cpp" />
     <ClCompile Include="src\hitbox.cpp" />
     <ClCompile Include="src\Image.cpp" />

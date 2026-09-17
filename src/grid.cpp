@@ -1,45 +1,5 @@
 #include "grid.h"
 
-PatternLookup::PatternLookup(const Tile& refTile, const ECombatActionGridPattern patternType, const EDirection direction, const int patternSize, const int patternOut) 
-    : mRefTile(refTile), mPatternType(patternType), 
-    mDirection(     patternType == ECombatActionGridPattern_WHOLE_GRID ? EDirection_ALL : direction),
-    mPatternSize(   patternType == ECombatActionGridPattern_WHOLE_GRID ? 0              : patternSize),
-    mPatternOut(    patternType == ECombatActionGridPattern_WHOLE_GRID ? 0              : patternOut)  { ; }
-
-bool PatternLookup::operator== (const PatternLookup& other) const
-{
-    return &mRefTile == &other.mRefTile && mPatternType == other.mPatternType 
-        && mPatternSize == other.mPatternSize 
-        && mPatternOut == other.mPatternOut 
-        && mDirection == other.mDirection;
-}
-
-bool PatternLookup::operator!= (const PatternLookup& other) const { return !(*this == other); }
-
-bool PatternLookup::operator< (const PatternLookup& other) const
-{
-    if (mRefTile.mRow == other.mRefTile.mRow)
-    {
-        if (mRefTile.mCol == other.mRefTile.mCol)
-        {
-            if (mPatternType == other.mPatternType)
-            {
-                if (mDirection == other.mDirection)
-                {
-                    if (mPatternSize == other.mPatternSize)
-                    {
-                        return mPatternOut < other.mPatternOut;
-                    }
-                    return mPatternSize < other.mPatternSize;
-                }
-                return mDirection < other.mDirection;
-            }
-            return mPatternType < other.mPatternType;
-        }
-        return mRefTile.mCol < other.mRefTile.mCol;
-    }
-    return mRefTile.mRow < other.mRefTile.mRow;
-}
 
 void Grid::preTick()
 {
@@ -289,6 +249,18 @@ void Grid::setCheckerboardTiles(const Tile& centerTile, const int startOut, cons
         }
     }
     mvTilePatternLookup[PatternLookup(centerTile, ECombatActionGridPattern_CHECKERBOARD, direction, squareSize, startOut)] = vpTileList;
+}
+
+bool Grid::withinPattern(const Tile& refTile, const Tile& givenTile, const ECombatActionGridPattern patternType, const int num, const int out, const EDirection direction) const
+{
+    const std::vector<Tile*>& vpTiles = mvTilePatternLookup.find(PatternLookup(refTile, patternType, direction, num, out))->second;
+    std::vector<Tile*>::const_iterator tileIt = std::find(vpTiles.cbegin(), vpTiles.cend(), &givenTile);
+    return tileIt != vpTiles.end(); // when tile iter is not at the end, tile has been found
+}
+
+std::vector <Tile*> Grid::getPatternTiles(const Tile& refTile, const ECombatActionGridPattern patternType, const int num, const int out, const EDirection direction) const
+{
+    return mvTilePatternLookup.find(PatternLookup(refTile, patternType, direction, num, out))->second;
 }
 
 void Grid::resetTileColors()

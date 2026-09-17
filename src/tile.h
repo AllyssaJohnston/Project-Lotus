@@ -40,4 +40,8 @@ public:
     void setCurColor(const SDL_Color& newColor);
 
     void resetCurColor();
+
+    bool operator==(const Tile& other) const;
+
+    bool operator!=(const Tile& other) const;
 };

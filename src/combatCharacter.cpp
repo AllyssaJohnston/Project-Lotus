@@ -26,7 +26,6 @@ void CombatCharacter::preTick()
     if (mAmAlive)
     {
         mCombatMovementManager.setMoveTileCoords();
-        mCombatMovementManager.setActionTileCoords();
     }
 }
 

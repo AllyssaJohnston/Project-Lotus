@@ -61,7 +61,7 @@ struct MiniGameStateManagerData
     int mTicksSinceUndo = 0;
 };
 
-std::vector <Tile*> getPlayableTiles(const CombatCharacter& curCharacter, const Grid& grid, const CombatManager& combatManager);
+std::vector <Tile*> getPlayableMoveTiles(const CombatCharacter& curCharacter, const Grid& grid, const CombatManager& combatManager);
 
 std::vector <Tile*> returnTilesFromActionWithCharactersOnThem(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const Action& curAction, const EDirection direction);
 
@@ -71,9 +71,7 @@ CombatCharacter* getClosestCharacterType(const CombatManager& combatManager, con
 
 Tile* tileShortestDistanceAway(const std::vector<Tile*>& vpMoveTiles, const CombatCharacter& curEnemy);
 
-bool safeTile(const std::vector<CombatCharacter*> pCharacters, const CombatCharacter& curEnemy, const Tile* const pReferenceTile, const Grid& grid);
-
-bool tileInAttackRange(const Action& attack, const EDirection attackDirection, const Grid& grid, const Tile* const pGivenTile, const Tile* const pTileToAttackFrom);
+bool onSafeTile(const std::vector<CombatCharacter*> pAllCharacters, const CombatCharacter& curCharacter, const Tile& tileToTest, const Grid& grid);
 
 std::vector <Tile*> returnTilesWithoutCharacters(const CombatManager& pCombatManager, const std::vector <Tile*>& vpListOfTiles);
 
