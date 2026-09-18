@@ -14,6 +14,7 @@ MenuPage::~MenuPage()
 		}
 	}
 	mvpElems.clear();
+	mvpScrollBlocks.clear();
 
 	for (TextBox* pBox : mvpAllSelectableTextBoxes)
 	{
@@ -46,7 +47,11 @@ MenuPage::~MenuPage()
 	mvpHealthBoxes.clear();
 }
 
-void MenuPage::preTick() { mpLastFrameCurTextBox = mpCurTextBox; }
+void MenuPage::preTick() 
+{ 
+	mpLastFrameCurTextBox = mpCurTextBox; 
+	mpLastFrameCurScrollBlock = mpCurScrollBlock;
+}
 
 
 void MenuPage::addBox(TextBox* pBox, bool selectable, UIBlock* pBlock)
@@ -111,6 +116,14 @@ void MenuPage::addBox(HealthBox* pBox)
 	mvpHealthBoxes.push_back(pBox);
 }
 
+void MenuPage::addBlock(UIBlock* pBlock)
+{
+	mvpElems.push_back(pBlock);
+	if (pBlock->mScrollable)
+	{
+		mvpScrollBlocks.push_back((UIScrollBlock*)pBlock);
+	}
+}
 
 void MenuPage::goToPreviousBox()
 {
@@ -146,6 +159,14 @@ void MenuPage::goToNextBox()
 	}
 }
 
+void MenuPage::scroll(const float mouseScroll, std::chrono::nanoseconds duration)
+{
+	if (mpCurScrollBlock == nullptr)
+	{
+		return;
+	}
+	mpCurScrollBlock->scroll(mouseScroll, duration);
+}
 
 void MenuPage::setCurTextBox(TextBox* pTextBox)
 {
@@ -181,6 +202,15 @@ void MenuPage::setSelectedMouseTextbox(const Hitbox& mouseHitbox)
 		setCurSelectedTextBox(pTextBox);
 	}
 	pTextBox = nullptr;
+}
+
+void MenuPage::setMouseScrollBlock(const Hitbox& mouseHitbox)
+{
+	if (mpCurScrollBlock != nullptr && mpCurScrollBlock->getCropbox().overlap(mouseHitbox))
+	{
+		return; // done
+	}
+	mpCurScrollBlock = returnMouseScrollBlock(mouseHitbox);
 }
 
 void MenuPage::setDefaultSelectedBox()
@@ -236,6 +266,12 @@ TextBox* MenuPage::getCurTextBox() const { return mpCurTextBox; }
 TextBox* MenuPage::getCurSelectedTextBox() const { return mpCurSelectedTextBox; }
 
 bool MenuPage::curTextBoxChange() { return mpLastFrameCurTextBox != mpCurTextBox; }
+
+
+bool MenuPage::curScrollBlockChange() 
+{
+	return mpLastFrameCurScrollBlock != mpCurScrollBlock || (mpCurScrollBlock != nullptr && mpCurScrollBlock->mScrolledThisFrame); 
+}
 
 
 std::vector <TextBox*> MenuPage::getAllTextBoxes() const
@@ -315,6 +351,14 @@ void MenuPage::adjustBlocks()
 void MenuPage::deleteBlock(UIBlock* pBlock)
 {
 	std::vector<UIBox*> allBoxes = pBlock->getAllBoxes();
+	if (pBlock->mScrollable)
+	{
+		for (int i = (int)mvpScrollBlocks.size() - 1; i > -1; i--)
+		{
+			UIScrollBlock* pBlock = mvpScrollBlocks[i];
+			mvpScrollBlocks.erase(std::remove(mvpScrollBlocks.begin(), mvpScrollBlocks.end(), pBlock), mvpScrollBlocks.end());
+		}
+	}
 	delete pBlock;
 	for (int i = (int)allBoxes.size() - 1; i > -1; i--)
 	{
@@ -408,9 +452,21 @@ TextBox* MenuPage::returnMouseTextBox(const Hitbox& mouseHitbox)
 {
 	for (TextBox* pTextBox : mvpAllSelectableTextBoxes)
 	{
-		if (pTextBox->mShow && pTextBox->mpCurHitbox->overlap(mouseHitbox))
+		if (pTextBox->mShow && pTextBox->getCropbox().overlap(mouseHitbox))
 		{
 			return pTextBox;
+		}
+	}
+	return nullptr;
+}
+
+UIScrollBlock* MenuPage::returnMouseScrollBlock(const Hitbox& mouseHitbox)
+{
+	for (UIScrollBlock* pBlock : mvpScrollBlocks)
+	{
+		if (pBlock->isActive() && pBlock->getCropbox().overlap(mouseHitbox))
+		{
+			return pBlock;
 		}
 	}
 	return nullptr;

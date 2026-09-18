@@ -83,6 +83,15 @@ std::string floatToString(float num)
 	return std::to_string(numPercent / 100) + "." + std::to_string(numPercent % 100);
 }
 
+int getSign(float val)
+{
+	if (abs(val) < FLT_EPSILON)
+	{
+		return 0;
+	}
+	return val < 0 ? -1 : 1;
+}
+
 bool withinRange(float a, float b, float range) { return abs(a - b) <= range + FLT_EPSILON; }
 
 std::chrono::nanoseconds getTimerDuration(std::chrono::time_point<std::chrono::steady_clock> startTime, std::chrono::time_point<std::chrono::steady_clock>& curTime)

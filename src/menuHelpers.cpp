@@ -75,6 +75,10 @@ void printShapeBox(const ShapeBox& shapeBox, const Hitbox& parentCropBox, const 
 	{
 		const Hitbox& hitbox = *shapeBox.mpCurHitbox;
 		const Hitbox croppedBox = restrictToParentBox(hitbox, parentCropBox);
+		if (croppedBox.getWidth() == 0 || croppedBox.getHeight() == 0)
+		{
+			return;
+		}
 		switch (shapeBox.mShapeType)
 		{
 		case EShapeBoxClass_CIRCLE: drawCircle(shapeBox.mColor, hitbox.getCenter(), hitbox.getWidth() / 2, screen); break;

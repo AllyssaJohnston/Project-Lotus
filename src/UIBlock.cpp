@@ -523,6 +523,7 @@ UIScrollBlock::UIScrollBlock(const Hitbox hitbox, const EUIPositionAlign positio
 	: UIBlock(hitbox, positionAlignH, positionAlignV, growthDirectionH, growthDirectionV, limitByRows, limit, fillWidth, fillHeight, margins, spacing, backgroundColor, name) 
 {
 	mScrollAnchor = scrollAnchor;
+	mScrollable = true;
 }
 
 // SUB BLOCKS
@@ -531,6 +532,7 @@ UIScrollBlock::UIScrollBlock(const int maxWidth, const int maxHeight, const EUIP
 	: UIBlock(maxWidth, maxHeight, positionAlignH, positionAlignV, growthDirectionH, growthDirectionV, limitByRows, limit, fillWidth, fillHeight, margins, spacing, backgroundColor, name)
 {
 	mScrollAnchor = scrollAnchor;
+	mScrollable = true;
 }
 
 // SUB BLOCKS (no max width or height, ok with parent block with max width and height)
@@ -539,6 +541,7 @@ UIScrollBlock::UIScrollBlock(const EUIPositionAlign positionAlignH, const EUIPos
 	: UIBlock(positionAlignH, positionAlignV, growthDirectionH, growthDirectionV, limitByRows, limit, margins, spacing, backgroundColor, name)
 {
 	mScrollAnchor = scrollAnchor;
+	mScrollable = true;
 }
 
 
@@ -551,10 +554,26 @@ void UIScrollBlock::adjustBlocksWidthHeight()
 	// reset the scroll offset if the crop box changes
 	if (mCropBox.getWidth() != oldCropWidth || mCropBox.getHeight() != oldCropHeight || oldHitboxHeight > mHitbox.getHeight())
 	{
-		mYOffset = mScrollAnchor == EDirection_UP ? 0 : mHitbox.getHeight();
+		mYOffset = mScrollAnchor == EDirection_UP ? 0 : mHitbox.getHeight() - mCropBox.getHeight();
 	}
 	if (oldHitboxHeight != mHitbox.getHeight() && mScrollAnchor == EDirection_DOWN)
 	{
 		mYOffset = mHitbox.getHeight();
 	}
+}
+
+void UIScrollBlock::scroll(const float scrollInput, std::chrono::nanoseconds duration)
+{
+	if (abs(scrollInput) <= FLT_EPSILON)
+	{
+		return;
+	}
+	int sign = scrollInput > 0 ? 1 : -1;
+	int roundedScrollAmount = abs((int)(scrollInput * mScrollMultiplier * duration.count()));
+	roundedScrollAmount = std::min(roundedScrollAmount, 50);
+
+	int scrollAmount = roundedScrollAmount * sign; //(int)((roundedScrollAmount - mYOffset) * mScrollLerp) * sign;
+	mYOffset += scrollAmount;
+	mYOffset = std::min(std::max(0, mYOffset), mHitbox.getHeight() - mCropBox.getHeight());
+	mScrolledThisFrame = true;
 }

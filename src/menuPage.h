@@ -17,18 +17,21 @@ private:
 	TextBox* mpCurSelectedTextBox = nullptr;
 	TextBox* mpLastFrameCurTextBox = nullptr;
 	TextBox* mpCurTextBox = nullptr;
+	UIScrollBlock* mpLastFrameCurScrollBlock = nullptr;
+	UIScrollBlock* mpCurScrollBlock = nullptr;
 	UIBlock* mpTooltip = nullptr;
 	UIBlock* mpCurHoverTooltip = nullptr;
 	UIBlock* mpLastTooltip = nullptr;
 public:
-	std::vector <TextBox*>		mvpAllSelectableTextBoxes;
-	std::vector <TextBox*>		mvpAllDisplayOnlyTextBoxes;
-	std::vector <ImageBox*>		mvpImageBoxes;
-	std::vector <ShapeBox*>		mvpShapeBoxes;
-	std::vector <HealthBox*>	mvpHealthBoxes;
-	std::vector <UIElement*>	mvpElems;
-	std::vector <UIBlock*>		mvpHoverBlocks;
-	bool						mSetUp = false;
+	std::vector <TextBox*>			mvpAllSelectableTextBoxes;
+	std::vector <TextBox*>			mvpAllDisplayOnlyTextBoxes;
+	std::vector <ImageBox*>			mvpImageBoxes;
+	std::vector <ShapeBox*>			mvpShapeBoxes;
+	std::vector <HealthBox*>		mvpHealthBoxes;
+	std::vector <UIElement*>		mvpElems;
+	std::vector <UIScrollBlock*>	mvpScrollBlocks;
+	std::vector <UIBlock*>			mvpHoverBlocks;
+	bool							mSetUp = false;
 
 	~MenuPage();
 
@@ -43,14 +46,21 @@ public:
 	void addBox(HealthBox* pTextBox, UIBlock* pBlock);
 	void addBox(HealthBox* pTextBox);
 
+	void addBlock(UIBlock* pBlock);
+
 	void goToPreviousBox();
 	void goToNextBox();
+
+	void scroll(const float mouseScroll, std::chrono::nanoseconds duration);
 
 	void setCurTextBox(TextBox* pTextBox);
 	void setCurSelectedTextBox(TextBox* pTextBox);
 	void setMouseTextbox(const Hitbox& mouseHitbox);
 	void setSelectedMouseTextbox(const Hitbox& mouseHitbox);
+	void setMouseScrollBlock(const Hitbox& mouseHitbox);
 	void setDefaultSelectedBox();
+
+	bool curScrollBlockChange();
 	
 	TextBox* getCurTextBox() const;
 	TextBox* getCurSelectedTextBox() const;
@@ -76,4 +86,6 @@ private:
 	int getCurTextBoxIndex() const;
 
 	TextBox* returnMouseTextBox(const Hitbox& mouseHitbox);
+
+	UIScrollBlock* returnMouseScrollBlock(const Hitbox& mouseHitbox);
 };

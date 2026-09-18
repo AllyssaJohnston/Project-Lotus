@@ -225,6 +225,8 @@ void addToListIfUnique(std::vector<T*>& list, T* elementToAdd)
 
 std::string floatToString(float num);
 
+int getSign(float val);
+
 bool withinRange(float a, float b, float range);
 
 struct TimeInfo 

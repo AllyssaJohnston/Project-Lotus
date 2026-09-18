@@ -69,7 +69,7 @@ void createMainMenu(MenuManager& menuManager, const ScreenObject& screen)
 	pMainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("QUIT"),					ETextBoxFunction_QUIT_GAME_BOX,						posInfo, vFontFileName,	fontSize, optionBox), true,	pTitleText);
 
 
-	pMainMenuPage->mvpElems.push_back(pTitleText);
+	pMainMenuPage->addBlock(pTitleText);
 	pTitleText = nullptr;
 
 	//debug HUD
@@ -127,7 +127,7 @@ void createMainGameMenu(MenuManager& menuManager, const ScreenObject& screen)
 
 	pUpperHUDBlock->mvpSubElems.push_back(pULine1);
 	pUpperHUDBlock->mvpSubElems.push_back(pULine2);
-	pMainGameMenuPage->mvpElems.push_back(pUpperHUDBlock);
+	pMainGameMenuPage->addBlock(pUpperHUDBlock);
 	pULine1 = nullptr;
 	pULine2 = nullptr;
 	pUpperHUDBlock = nullptr;
@@ -169,7 +169,7 @@ void createMainGameMenu(MenuManager& menuManager, const ScreenObject& screen)
 	pLowerLeftHUDBlock->mvpSubElems.push_back(pProjectileIcons);
 	pProjectileIcons = nullptr;
 
-	pMainGameMenuPage->mvpElems.push_back(pLowerLeftHUDBlock);
+	pMainGameMenuPage->addBlock(pLowerLeftHUDBlock);
 	pLowerLeftHUDBlock = nullptr;
 
 	//LOWER RIGHT HUD
@@ -211,7 +211,7 @@ void createMainGameMenu(MenuManager& menuManager, const ScreenObject& screen)
 	pMainGameMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_MAIN_MENU_KEY),		ETextBoxFunction_NO_FUNCTION, resetTextPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pLowerRightHUDBlock);
 
 
-	pMainGameMenuPage->mvpElems.push_back(pLowerRightHUDBlock);
+	pMainGameMenuPage->addBlock(pLowerRightHUDBlock);
 	pLowerRightHUDBlock = nullptr;
 
 	menuManager.mvpMenuPages.push_back(pMainGameMenuPage);
@@ -264,7 +264,7 @@ void createMiniGameMenu(MenuManager& menuManager, const ScreenObject& screen,  M
 	UIBlock* pCharacterOptionsDetailsBlock	= new UIBlock(										panelWidth, panelBodyHeight,		EUIPositionAlign_LEFT,		EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 1, fill, fill,	Edges(), 0,	standardPanelColor,  "character panel details box");
 	characterOptionsBlock->mvpSubElems.push_back(characterOptionsHeadingBlock);
 	characterOptionsBlock->mvpSubElems.push_back(pCharacterOptionsDetailsBlock);
-	pMiniGameMenuPage->mvpElems.push_back(characterOptionsBlock);
+	pMiniGameMenuPage->addBlock(characterOptionsBlock);
 	characterOptionsBlockNum = (int)pMiniGameMenuPage->mvpElems.size() - 1;
 	characterOptionsDetailsBlockNum = (int)characterOptionsBlock->mvpSubElems.size() - 1;
 
@@ -362,7 +362,7 @@ void createMiniGameMenu(MenuManager& menuManager, const ScreenObject& screen,  M
 	// LOG
 	UIBlock* pDebugStatLine = new UIBlock(Hitbox(CoordsX1Y1WidthHeight(0, levelChunkHeight, levelChunkWidth, 50)), EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_UP, true, 1, !fill, !fill, Edges(0, 15, 20, 0), 0, highlightPanelColor, "log line");
 	pMiniGameMenuPage->addBox(new TextBox(MiniGameStatBoxPreset(EUIBoxValueToDisplay_MINI_GAME_DEBUG_LINE), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, levelChunkWidth - 15, 50, Edges()), vFont, TextBoxSizeInfo(detailText , detailText), darkPink), false, pDebugStatLine);
-	pMiniGameMenuPage->mvpElems.push_back(pDebugStatLine);
+	pMiniGameMenuPage->addBlock(pDebugStatLine);
 	pDebugStatLine = nullptr;
 
 	// hover boxes
@@ -472,7 +472,7 @@ void createMiniGameCharacterStatsMenu(MenuManager& menuManager, const ScreenObje
 	else
 	{
 		//first time through, place the block
-		pMiniGameMenuPage->mvpElems.push_back(pStatBlock);
+		pMiniGameMenuPage->addBlock(pStatBlock);
 	}
 	
 	pStatBlock = nullptr;
@@ -922,7 +922,7 @@ void createLevelSelectionMenu(MenuManager& menuManager, const ScreenObject& scre
 		pMenuBlock->mvpSubElems.push_back(pWorldBlock);
 		pWorldBlock = nullptr;
 	}
-	pLevelSelectionPage->mvpElems.push_back(pMenuBlock);
+	pLevelSelectionPage->addBlock(pMenuBlock);
 	pMenuBlock = nullptr;
 	pLevelSelectionPage = nullptr;
 }
@@ -970,7 +970,7 @@ void createKeyboardMappingsMenu(MenuManager& menuManager, const ScreenObject& sc
 	pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_SET_TEXT_FACTOR_NORMAL_KEY),	ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
 	pKeyboardMappingMenuPage->addBox(new TextBox(StandardTextBoxPreset("Set text scale factor to 2x"),					ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
 	pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_SET_TEXT_FACTOR_2X_KEY),		ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
-	pKeyboardMappingMenuPage->mvpElems.push_back(pBlock);
+	pKeyboardMappingMenuPage->addBlock(pBlock);
 	pBlock = nullptr;
 
 	menuManager.mvpMenuPages.push_back(pKeyboardMappingMenuPage);
@@ -999,12 +999,16 @@ void createTestMenu(MenuManager& menuManager, const ScreenObject& screen)
 	}
 
 	const int textSize = 16;
-	const UIPositionInfo textPosition = UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, 180, levelChunkHeight - 40, Edges(5, 0, 5, 5));
+	const UIPositionInfo textPosition = UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, 200, levelChunkHeight - 40, Edges(5, 0, 5, 5));
 
-	UIScrollBlock* pBlock = new UIScrollBlock(Hitbox(CoordsX1Y1WidthHeight(20, 20, 200, 200)), EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, EDirection_UP, true, 1, !fill, !fill, Edges(), 0, darkPink, "scroll block");
+	UIScrollBlock* pBlock = new UIScrollBlock(Hitbox(CoordsX1Y1WidthHeight(20, 20, 600, 200)), EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, EDirection_UP, true, 1, !fill, !fill, Edges(), 0, darkPink, "scroll block");
 	pTestMenuPage->addBox(new TextBox(StandardTextBoxPreset("Here is a very long text block to test out the scrolling mechanics. Here is a very long text block to test out the scrolling mechanics. Here is a very long text block to test out the scrolling mechanics. Here is a very long text block to test out the scrolling mechanics. Here is a very long text block to test out the scrolling mechanics. Here is a very long text block to test out the scrolling mechanics. Here is a very long text block to test out the scrolling mechanics."), 
 			ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
-	pTestMenuPage->mvpElems.push_back(pBlock);
+	pTestMenuPage->addBox(new TextBox(StandardTextBoxPreset("Here is a second textbox with lots of text to test out multi text box scrolling."),
+		ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pTestMenuPage->addBox(new ShapeBox(ShapeBoxPreset(EShapeBoxClass_CIRCLE), UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_BOTTOM, 20, 20, Edges(5, 0, 5, 0)), StyleManager::white), pBlock);
+	pTestMenuPage->addBox(new ImageBox(ImageBoxPreset(), UIPositionInfo(0, EUIPositionAlign_LEFT, EUIPositionAlign_BOTTOM, 80, 80, Edges(5, 0, 5, 0)), "UIElements/HUDUI.bmp"), pBlock);
+	pTestMenuPage->addBlock(pBlock);
 	pBlock = nullptr;
 
 	menuManager.mvpMenuPages.push_back(pTestMenuPage);

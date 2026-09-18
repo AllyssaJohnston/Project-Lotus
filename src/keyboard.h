@@ -2,7 +2,9 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <chrono>
 #include <SDL3/SDL.h>
+#include "helpers.h"
 
 enum EKeyboardInput
 {
@@ -84,9 +86,14 @@ struct KeyboardData
 	bool            mLastFrameKeyState[(int)EKeyboardInput_MAX];
 	bool	        mKeyState[(int)EKeyboardInput_MAX];
 	int 	        mKeyStateRepeat[(int)EKeyboardInput_MAX];
-	float			mMouseScroll;
-	float			mLastMouseScroll;
 	std::string		mCurKeysString;
+
+	std::chrono::time_point<std::chrono::steady_clock>				mStartMouseScrollTime;
+	std::chrono::time_point<std::chrono::steady_clock>				mLastMouseScrollTime;
+	float															mMouseScroll;
+	float															mLastMouseScroll;
+	
+	void setMouseWheelInput(SDL_Event mouseWheelEvent);
 
 	void getInput();
 };

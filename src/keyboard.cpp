@@ -2,6 +2,24 @@
 
 KeyData::KeyData(int key, int repeat) : mKey(key), mRepeat(repeat) { ; }
 
+void KeyboardData::setMouseWheelInput(SDL_Event mouseWheelEvent)
+{
+	std::chrono::time_point<std::chrono::steady_clock> currentTime = std::chrono::high_resolution_clock::now();
+	mMouseScroll = mouseWheelEvent.wheel.y * (mouseWheelEvent.wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? 1 : -1);
+	if ((getSign(mMouseScroll) == getSign(mLastMouseScroll) || getSign(mLastMouseScroll) == 0) && std::chrono::duration_cast<std::chrono::nanoseconds>(currentTime - mLastMouseScrollTime) < std::chrono::nanoseconds(250000000))
+	{
+		// still scrolling in same direction
+		int x = 0;
+	}
+	else
+	{
+		mStartMouseScrollTime = currentTime;
+		mLastMouseScroll = 0.0f;
+	}
+	mLastMouseScrollTime = currentTime;
+	mLastMouseScroll = mMouseScroll;
+}
+
 void KeyboardData::getInput()
 {
 	for (int count = 0; count < mNumKeys; count++)
@@ -9,6 +27,7 @@ void KeyboardData::getInput()
 		mLastFrameKeyState[count] = mKeyState[count];
 	}
 	mLastMouseScroll = mMouseScroll;
+	mMouseScroll = 0.0f;
 	mCurKeysString = "Keys: ";
 
 	int numEvents = SDL_PeepEvents(mEvents, numEventsToGrab, SDL_GETEVENT, SDL_EVENT_FIRST, SDL_EVENT_LAST);
@@ -55,7 +74,7 @@ void KeyboardData::getInput()
 			curKey = EKeyboardInput_DELETE;
 			break;
 		case SDL_EVENT_MOUSE_WHEEL:
-			mMouseScroll = mEvents[count].wheel.y * (mEvents[count].wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -1 : 1);
+			setMouseWheelInput(mEvents[count]);
 			break;
 		default:
 			break;

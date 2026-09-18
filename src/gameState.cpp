@@ -74,6 +74,7 @@ void GameState::useInput(GameStateManagerData& gameStateManagerData)
 			}
 		}
 	}
+	mMenuManager.mpCurMenuPage->scroll(mKeyboardData.mMouseScroll, std::chrono::duration_cast<std::chrono::nanoseconds>(mKeyboardData.mStartMouseScrollTime - mKeyboardData.mLastMouseScrollTime));
 }
 
 void GameState::useMouseCursor()
@@ -88,6 +89,7 @@ void GameState::useMouseCursor()
 
 	mMouseHitbox = Hitbox(x1, x2, y1, y2);
 	mMenuManager.mpCurMenuPage->setMouseTextbox(mMouseHitbox);
+	mMenuManager.mpCurMenuPage->setMouseScrollBlock(mMouseHitbox);
 }
 
 void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)

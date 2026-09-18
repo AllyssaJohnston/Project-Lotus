@@ -11,6 +11,8 @@ public:
 	Hitbox					mCropBox;	 // region of UIBlock that will be printed to the screen
 	
 	const SDL_Color			mBackgroundColor;
+
+	bool					mScrollable = false;
 	
 protected:
 	const bool mLimitByRows;
@@ -93,8 +95,12 @@ protected:
 class UIScrollBlock : public UIBlock
 {
 	EDirection mScrollAnchor = EDirection_UP; // reset position to top
+	float mScrollMultiplier = .015f;
+	float mScrollLerp = .15f;
 
 public:
+	bool mScrolledThisFrame = false;
+
 	// HEAD BLOCK
 	UIScrollBlock(const Hitbox hitbox, const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const EDirection growthDirectionH, const EDirection growthDirectionV, const EDirection scrollAnchor,
 		const bool limitByRows, const int limit, const bool fillWidth, const bool fillHeight, const Edges margins, const int spacing, const SDL_Color backgroundColor, const std::string name);
@@ -108,4 +114,6 @@ public:
 		const bool limitByRows, const int limit, const Edges margins, const int spacing, const SDL_Color backgroundColor, const std::string name);
 
 	void adjustBlocksWidthHeight() override;
+
+	void scroll(const float scrollInput, std::chrono::nanoseconds duration);
 };

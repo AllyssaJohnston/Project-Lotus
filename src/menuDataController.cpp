@@ -23,6 +23,10 @@ void MenuDataController::getUpdatedMenuBoxes(const EGameState curState, const bo
 	{
 		updated = true;
 	}
+	if (mMenuManager.mpCurMenuPage->curScrollBlockChange())
+	{
+		updated = true;
+	}
 
 	std::vector<TextBox*> vpTextboxes;
 	if (mMenuManager.mpCurMenuPage->mSetUp)
@@ -82,6 +86,8 @@ void MenuDataController::getUpdatedMenuBoxes(const EGameState curState, const bo
 			pHealthBox->updateRatio(ratio);
 		}
 	}
+
+	
 
 	if (SettingsManager::lastTextScale != SettingsManager::textScale)
 	{
