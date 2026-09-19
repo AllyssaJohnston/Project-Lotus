@@ -13,7 +13,11 @@ void printTextBox(const TextBox& textBox, const Hitbox& parentCropBox, const Scr
 {	
 	const Hitbox& hitbox = *textBox.mpCurHitbox;
 	const Hitbox croppedDestBox = restrictToParentBox(hitbox, parentCropBox);
-	
+	if (croppedDestBox.getWidth() == 0 || croppedDestBox.getHeight() == 0)
+	{
+		return;
+	}
+
 	// outline box
 	const SDL_Color& curOutlineColor = textBox.getOutlineColor();
 	if (textBox.mOutlineWidth != 0 && curOutlineColor.a != 0)
@@ -40,6 +44,10 @@ void printTextBox(const TextBox& textBox, const Hitbox& parentCropBox, const Scr
 	{
 		const Hitbox& curLineBox = (*(textBox.mvpCurLineHitboxes))[i];
 		const Hitbox croppedDestLineBox = restrictToParentBox(curLineBox, parentCropBox);
+		if (croppedDestLineBox.getWidth() == 0 || croppedDestLineBox.getHeight() == 0)
+		{
+			continue;
+		}
 		const SDL_FRect destinationText = hitboxToScreenRect(croppedDestLineBox, screen);
 		if (curLineBox == croppedDestLineBox)
 		{
@@ -56,6 +64,10 @@ void printTextBox(const TextBox& textBox, const Hitbox& parentCropBox, const Scr
 void printImageBox(const ImageBox& imageBox, const Hitbox& parentCropBox, const ScreenObject& screen)
 {
 	const Hitbox croppedDestBox = restrictToParentBox(*imageBox.mpCurHitbox, parentCropBox);
+	if (croppedDestBox.getWidth() == 0 || croppedDestBox.getHeight() == 0)
+	{
+		return;
+	}
 	const SDL_FRect destRect = hitboxToScreenRect(croppedDestBox, screen);
 	const int rotation = imageBox.mRotation;
 	if (*imageBox.mpCurHitbox == croppedDestBox)

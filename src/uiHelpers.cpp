@@ -38,8 +38,8 @@ SDL_FRect hitboxToSourceRect(const Hitbox& hitbox, const Hitbox& cropHitbox, SDL
 	// in print pixel size
 	const float cropOffsetX = sourceOffset.getX() * virtualToPrintRatio;
 	const float cropOffsetY = sourceOffset.getY() * virtualToPrintRatio;
-	const float cropPrintWidth  = cropHitbox.getWidth()  * virtualToPrintRatio - cropOffsetX;
-	const float cropPrintHeight = cropHitbox.getHeight() * virtualToPrintRatio - cropOffsetY;
+	const float cropPrintWidth  = cropHitbox.getWidth()  * virtualToPrintRatio;
+	const float cropPrintHeight = cropHitbox.getHeight() * virtualToPrintRatio;
 	return SDL_FRect { cropOffsetX, cropOffsetY, cropPrintWidth, cropPrintHeight };
 }
 

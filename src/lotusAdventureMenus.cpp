@@ -1001,13 +1001,15 @@ void createTestMenu(MenuManager& menuManager, const ScreenObject& screen)
 	const int textSize = 16;
 	const UIPositionInfo textPosition = UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, 200, levelChunkHeight - 40, Edges(5, 0, 5, 5));
 
-	UIScrollBlock* pBlock = new UIScrollBlock(Hitbox(CoordsX1Y1WidthHeight(20, 20, 600, 200)), EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, EDirection_UP, true, 1, !fill, !fill, Edges(), 0, darkPink, "scroll block");
+	UIScrollBlock* pBlock = new UIScrollBlock(Hitbox(CoordsX1Y1WidthHeight(20, 20, 700, 200)), EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, EDirection_UP, true, 1, !fill, !fill, Edges(), 0, darkPink, "scroll block");
 	pTestMenuPage->addBox(new TextBox(StandardTextBoxPreset("Here is a very long text block to test out the scrolling mechanics. Here is a very long text block to test out the scrolling mechanics. Here is a very long text block to test out the scrolling mechanics. Here is a very long text block to test out the scrolling mechanics. Here is a very long text block to test out the scrolling mechanics. Here is a very long text block to test out the scrolling mechanics. Here is a very long text block to test out the scrolling mechanics."), 
 			ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
 	pTestMenuPage->addBox(new TextBox(StandardTextBoxPreset("Here is a second textbox with lots of text to test out multi text box scrolling."),
 		ETextBoxFunction_NO_FUNCTION, textPosition, vFontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
-	pTestMenuPage->addBox(new ShapeBox(ShapeBoxPreset(EShapeBoxClass_CIRCLE), UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_BOTTOM, 20, 20, Edges(5, 0, 5, 0)), StyleManager::white), pBlock);
-	pTestMenuPage->addBox(new ImageBox(ImageBoxPreset(), UIPositionInfo(0, EUIPositionAlign_LEFT, EUIPositionAlign_BOTTOM, 80, 80, Edges(5, 0, 5, 0)), "UIElements/HUDUI.bmp"), pBlock);
+	UIBlock* pSubBlock = new UIBlock(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, true, 1, Edges(), 0, clear, "sub scroll block");
+	pTestMenuPage->addBox(new ShapeBox(ShapeBoxPreset(EShapeBoxClass_CIRCLE), UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_BOTTOM, 20, 20, Edges(5, 0, 5, 0)), StyleManager::white), pSubBlock);
+	pTestMenuPage->addBox(new ImageBox(ImageBoxPreset(), UIPositionInfo(0, EUIPositionAlign_LEFT, EUIPositionAlign_BOTTOM, 80, 80, Edges(5, 0, 5, 0)), "UIElements/HUDUI.bmp"), pSubBlock);
+	pBlock->mvpSubElems.push_back(pSubBlock);
 	pTestMenuPage->addBlock(pBlock);
 	pBlock = nullptr;
 

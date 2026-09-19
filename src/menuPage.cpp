@@ -400,6 +400,7 @@ void MenuPage::printSubElems(const std::vector<UIElement*>& vpElems, const Hitbo
 {
 	for (UIElement* pElem : vpElems)
 	{
+		Hitbox croppedBox;
 		if (!pElem->isActive())
 		{
 			continue;
@@ -407,8 +408,9 @@ void MenuPage::printSubElems(const std::vector<UIElement*>& vpElems, const Hitbo
 		switch (pElem->mClassType)
 		{
 		case EUIClass_BLOCK:
-			printBlockBackground(*(UIBlock*)pElem, parentCropBox, screen);
-			printSubElems(((UIBlock*)pElem)->mvpSubElems, ((UIBlock*)pElem)->mCropBox, screen);
+			croppedBox = restrictToParentBox(pElem->getCropbox(), parentCropBox);
+			printBlockBackground(*(UIBlock*)pElem, croppedBox, screen);
+			printSubElems(((UIBlock*)pElem)->mvpSubElems, croppedBox, screen);
 			break;
 		case EUIClass_BOX:
 			switch (((UIBox*)pElem)->mBoxType)
