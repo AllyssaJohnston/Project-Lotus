@@ -169,7 +169,6 @@ void UIBlock::adjustBlocksWidthHeight()
 	}
 
 	// restrict to within 0 to max
-	
 	totalWidth  = std::max(totalWidth, 0);
 	totalHeight = std::max(totalHeight, 0);
 	int cropWidth	= std::min(totalWidth, mMaxWidth);
@@ -526,7 +525,6 @@ UIScrollBlock::UIScrollBlock(const Hitbox hitbox, const EUIPositionAlign positio
 	mScrollable = true;
 }
 
-// SUB BLOCKS
 UIScrollBlock::UIScrollBlock(const int maxWidth, const int maxHeight, const EUIPositionAlign positionAlignH, const EUIPositionAlign positionAlignV, const EDirection growthDirectionH, const EDirection growthDirectionV, const EDirection scrollAnchor,
 	const bool limitByRows, const int limit, const bool fillWidth, const bool fillHeight, const Edges margins, const int spacing, const SDL_Color backgroundColor, const std::string name)
 	: UIBlock(maxWidth, maxHeight, positionAlignH, positionAlignV, growthDirectionH, growthDirectionV, limitByRows, limit, fillWidth, fillHeight, margins, spacing, backgroundColor, name)

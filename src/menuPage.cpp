@@ -253,6 +253,7 @@ void MenuPage::setToolTip(const int count, const Vect2& toolTipLoc)
 		// hovered enough, show the tooltip
 		mpTooltip = mpCurHoverTooltip;
 		mpTooltip->updateAnchor(toolTipLoc);
+		mpCurScrollBlock = (UIScrollBlock*)(mpTooltip->mvpSubElems[1]);
 	}
 }
 
@@ -379,6 +380,15 @@ void MenuPage::deleteBlock(UIBlock* pBlock)
 
 		delete pBox;
 	}
+
+	mpCurHoverTooltip = nullptr;
+	mpLastTooltip = nullptr;
+	mpTooltip = nullptr;
+	mpLastFrameCurScrollBlock = nullptr;
+	mpCurScrollBlock = nullptr;
+	mpCurTextBox = nullptr;
+	mpCurSelectedTextBox = nullptr;
+	mpLastFrameCurTextBox = nullptr;
 }
 
 

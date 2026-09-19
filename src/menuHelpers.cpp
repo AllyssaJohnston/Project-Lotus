@@ -3,9 +3,13 @@
 
 void printBlockBackground(const UIBlock& block, const Hitbox& parentCropBox, const ScreenObject& screen)
 {
+	if (parentCropBox.getWidth() == 0 || parentCropBox.getHeight() == 0)
+	{
+		return;
+	}
 	if (block.mBackgroundColor.a != 0)
 	{
-		drawRect(block.mCropBox, block.mBackgroundColor, screen);
+		drawRect(parentCropBox, block.mBackgroundColor, screen);
 	}
 }
 
