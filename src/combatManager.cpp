@@ -19,7 +19,7 @@ void CombatManager::endRound()
         pCombatCharacter->postTickRound();
     }
     mRounds++;
-    if (mpCharactersToSpawnInRound[mRounds].size() > 0 || mpCharactersToSpawnInRound[mRounds + 1].size() > 0)
+    if (mpCharctersSpawningNextRound.size() > 0 || mpCharactersToSpawnInRound[mRounds].size() > 0 || mpCharactersToSpawnInRound[mRounds + 1].size() > 0)
     {
         createCurAliveCharacterList();
     }
