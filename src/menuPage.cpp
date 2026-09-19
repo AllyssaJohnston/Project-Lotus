@@ -268,10 +268,7 @@ TextBox* MenuPage::getCurSelectedTextBox() const { return mpCurSelectedTextBox; 
 bool MenuPage::curTextBoxChange() { return mpLastFrameCurTextBox != mpCurTextBox; }
 
 
-bool MenuPage::curScrollBlockChange() 
-{
-	return mpLastFrameCurScrollBlock != mpCurScrollBlock || (mpCurScrollBlock != nullptr && mpCurScrollBlock->mScrolledThisFrame); 
-}
+bool MenuPage::curScrollBlockChange()  { return mpLastFrameCurScrollBlock != mpCurScrollBlock || (mpCurScrollBlock != nullptr && mpCurScrollBlock->mScrolledThisFrame);  }
 
 
 std::vector <TextBox*> MenuPage::getAllTextBoxes() const
@@ -387,10 +384,9 @@ void MenuPage::deleteBlock(UIBlock* pBlock)
 
 void MenuPage::printPage(const ScreenObject& screen)
 {
-	UIBlock* pToolTip = getToolTip();
-	if (pToolTip != nullptr)
+	if (mpTooltip != nullptr)
 	{
-		printSubElems(std::vector<UIElement*>{pToolTip}, pToolTip->mCropBox, screen);
+		printSubElems(std::vector<UIElement*>{mpTooltip}, mpTooltip->mCropBox, screen);
 	}
 	// unparented items
 	printSubElems(mvpElems, screen.mGameLevelHitbox, screen);
@@ -471,5 +467,5 @@ UIScrollBlock* MenuPage::returnMouseScrollBlock(const Hitbox& mouseHitbox)
 			return pBlock;
 		}
 	}
-	return nullptr;
+	return mpCurScrollBlock;
 }

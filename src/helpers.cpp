@@ -46,7 +46,7 @@ std::vector<std::string> tokenizeByStringLength(const std::string input, int lin
 		else
 		{
 			lines.push_back(curLine);
-			curLine = vTokens[i];
+			curLine = " " + vTokens[i];
 		}
 	}
 	lines.push_back(curLine);

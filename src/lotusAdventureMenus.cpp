@@ -755,8 +755,8 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 	const SDL_Color& clear = StyleManager::clear;
 
 	const int wholePanelWidth	= 350;
-	const int textPanelWidth	= 275;
-	const int panelHeight		= 650;
+	const int textPanelWidth	= 285;
+	const int panelHeight		= 675;
 
 	const int headingSize	= 18;
 	const int h2Text		= 15;
@@ -793,8 +793,8 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 
 			//MOVE
 			const int moveHeight = 100;
-			UIBlock* pMoveBlock			= new UIBlock(wholePanelWidth, moveHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 3, !fill, !fill, Edges(2, 0, 0, 0), 0, clear, "Attack block");
-			UIBlock* pMoveBulletBlock	= new UIBlock(textPanelWidth,  moveHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 3, !fill, !fill, Edges(0, 0, 1, 0), 0, clear, "Attack block");
+			UIBlock* pMoveBlock			= new UIBlock(wholePanelWidth, moveHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 3, !fill, !fill, Edges(2, 0, 0, 0), 0, clear, "Move block");
+			UIBlock* pMoveBulletBlock	= new UIBlock(textPanelWidth,  moveHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 3, !fill, !fill, Edges(0, 0, 1, 0), 0, clear, "Move bullet block");
 			pMiniGameMenuPage->addBox(new ShapeBox(MiniGameCharacterShapeBoxPreset(EShapeBoxClass_CIRCLE, countCharacter, true), UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, bullet,				bullet,		Edges(0, 0, 0, 5)), white),										pMoveBulletBlock);
 			pMiniGameMenuPage->addBox(new TextBox(StandardTextBoxPreset("Move Style:"), ETextBoxFunction_NO_FUNCTION,			UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, boxAfterBulletWidth, moveHeight,	Edges()), vFont, TextBoxSizeInfo(h2Text), accColors), false, pMoveBulletBlock);
 			pMoveBlock->mvpSubElems.push_back(pMoveBulletBlock);
@@ -807,7 +807,7 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 			//TARGET TYPE
 			//DAMAGE
 			//SPECIAL EFFECTS / NOTES
-			const int attackHeight = 350;
+			const int attackHeight = 375;
 			UIBlock* pAttackBlock = new UIBlock(wholePanelWidth, attackHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 2, !fill, !fill, Edges(), 0, clear, "Attack block");
 			for (int countAttack = 0; countAttack < (int)character.mCombatMovementManager.getActions().size(); countAttack++)
 			{

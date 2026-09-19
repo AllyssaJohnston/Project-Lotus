@@ -279,7 +279,6 @@ FastRatCombatPreset::FastRatCombatPreset() : CombatCharacterPreset()
     mvActions.push_back(attack3);
 
     mvActionBehaviors = { EActionBehavior_SUPPORTIVE };
-    //mvActionBehaviors = { EActionBehavior_DEFENSIVE_RANGED, EActionBehavior_SUPPORTIVE };
 
     setMove(ECombatActionGridPattern_SQUARE, 2, 0);
 

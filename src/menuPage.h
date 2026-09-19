@@ -19,8 +19,8 @@ private:
 	TextBox* mpCurTextBox = nullptr;
 	UIScrollBlock* mpLastFrameCurScrollBlock = nullptr;
 	UIScrollBlock* mpCurScrollBlock = nullptr;
-	UIBlock* mpTooltip = nullptr;
-	UIBlock* mpCurHoverTooltip = nullptr;
+	UIBlock* mpTooltip = nullptr;			// actual tooltip shown
+	UIBlock* mpCurHoverTooltip = nullptr;	// tooltip hovering over
 	UIBlock* mpLastTooltip = nullptr;
 public:
 	std::vector <TextBox*>			mvpAllSelectableTextBoxes;

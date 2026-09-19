@@ -59,7 +59,7 @@ TextBox::~TextBox()
 void TextBox::setUp(SDL_Renderer* pRenderer) 
 {
 	mMaxFontSizeGivenText = calcMaxFontSizeGivenText();
-	if (DEBUG && mHighlightedFontSize > mMaxFontSizeGivenText && !mSetUp)
+	if (DEBUG && mHighlightedFontSize > mMaxFontSizeGivenText)
 	{
 		LoggingManager::get().Log(ELogType_WARN, ELogCategory_UI, "Font size too big: " + mMessage + "\n max size: " + std::to_string(mMaxFontSizeGivenText) + " requested size: " + std::to_string(mHighlightedFontSize));
 	}
