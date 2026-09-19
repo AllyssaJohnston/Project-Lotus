@@ -23,9 +23,12 @@ void createMenus(MenuManager& menuManager, const ScreenObject& screen, WorldData
 	// KEYBOARD MAPPING MENU
 	createKeyboardMappingsMenu(menuManager, screen);
 
-	// TEST MENU
-	createTestMenu(menuManager, screen);
-
+	if (DEMO == 0)
+	{
+		// TEST MENU
+		createTestMenu(menuManager, screen);
+	}
+	
 	menuManager.mpCurMenuPage = menuManager.mvpMenuPages[EMenuPageType_MAIN_GAME_MENU];
 
 	menuManager.setAllTextBoxTextures();
@@ -259,9 +262,9 @@ void createMiniGameMenu(MenuManager& menuManager, const ScreenObject& screen,  M
 	const int& panelBodyHeight		= StyleManager::panelBodyHeight;
 
 	std::vector <EMiniGameState> vWhenToShow;
-	UIBlock* characterOptionsBlock			= new UIBlock(Hitbox(CoordsX1Y1WidthHeight(x1, y1,	panelWidth, panelHeight)),			EUIPositionAlign_LEFT,		EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 1, fill, fill,	Edges(), 0, standardPanelColor,  "character panel box");
-	UIBlock* characterOptionsHeadingBlock	= new UIBlock(										panelWidth, panelHeadingHeight,		EUIPositionAlign_CENTER,	EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 1, fill, fill,	Edges(), 0,	highlightPanelColor, "character panel heading box");
-	UIBlock* pCharacterOptionsDetailsBlock	= new UIBlock(										panelWidth, panelBodyHeight,		EUIPositionAlign_LEFT,		EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 1, fill, fill,	Edges(), 0,	standardPanelColor,  "character panel details box");
+	UIBlock* characterOptionsBlock					= new UIBlock(Hitbox(CoordsX1Y1WidthHeight(x1, y1,			panelWidth, panelHeight)),			EUIPositionAlign_LEFT,		EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN,				false, 1, fill, fill,	Edges(), 0, standardPanelColor,  "character panel box");
+	UIBlock* characterOptionsHeadingBlock			= new UIBlock(												panelWidth, panelHeadingHeight,		EUIPositionAlign_CENTER,	EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN,				false, 1, fill, fill,	Edges(), 0,	highlightPanelColor, "character panel heading box");
+	UIScrollBlock* pCharacterOptionsDetailsBlock	= new UIScrollBlock(										panelWidth, panelBodyHeight,		EUIPositionAlign_LEFT,		EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, EDirection_UP, false, 1, fill, fill,	Edges(), 0,	standardPanelColor,  "character panel details box");
 	characterOptionsBlock->mvpSubElems.push_back(characterOptionsHeadingBlock);
 	characterOptionsBlock->mvpSubElems.push_back(pCharacterOptionsDetailsBlock);
 	pMiniGameMenuPage->addBlock(characterOptionsBlock);

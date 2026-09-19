@@ -390,7 +390,7 @@ void MenuPage::printPage(const ScreenObject& screen)
 	UIBlock* pToolTip = getToolTip();
 	if (pToolTip != nullptr)
 	{
-		printSubElems(pToolTip->mvpSubElems, pToolTip->mCropBox, screen);
+		printSubElems(std::vector<UIElement*>{pToolTip}, pToolTip->mCropBox, screen);
 	}
 	// unparented items
 	printSubElems(mvpElems, screen.mGameLevelHitbox, screen);
