@@ -50,7 +50,7 @@ void CombatManager::addCharacter(int roundNum, CombatCharacter* pCharacter)
     mpCharactersToSpawnInRound[roundNum].push_back(pCharacter);
     CombatMovementManager& movementManager = pCharacter->mCombatMovementManager;
     mPatternsInPlay.emplace(movementManager.getMovePattern());
-    for (Action& action : pCharacter->mCombatMovementManager.getActions())
+    for (Action& action : movementManager.getActions())
     {
         mPatternsInPlay.emplace(action.mPattern);
     }

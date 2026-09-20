@@ -62,11 +62,11 @@ struct MiniGameStateManagerData
 
 std::vector <Tile*> getPlayableMoveTiles(const CombatCharacter& curCharacter, const Grid& grid, const CombatManager& combatManager);
 
-std::vector <Tile*> returnTilesFromActionWithCharactersOnThem(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const Action& curAction, const EDirection direction);
+std::vector <Tile*> returnTilesFromActionWithCharactersOnThem(const CombatManager& combatManager, const Grid& grid, const Tile& refTile, const Action& curAction, const EDirection direction);
 
-Tile* returnTileFromAttackWithLowestHealthPlayer(const CombatManager& combatManager, const Grid& grid, const Tile* const pReferenceTile, const Action& curAttack, const EDirection direction);
+Tile* returnTileFromAttackWithLowestHealthPlayer(const CombatManager& combatManager, const Grid& grid, const Tile& refTile, const Action& curAttack, const EDirection direction);
 
-CombatCharacter* getClosestCharacterType(const CombatManager& combatManager, const Tile* const pReferenceTile, const ECombatCharacterType characterType, float& outDist);
+CombatCharacter* getClosestCharacterType(const CombatManager& combatManager, const Tile& refTile, const ECombatCharacterType characterType, float& outDist);
 
 Tile* tileShortestDistanceAway(const std::vector<Tile*>& vpMoveTiles, const CombatCharacter& curEnemy);
 
@@ -75,9 +75,9 @@ bool onSafeTile(const std::vector<CombatCharacter*> pAllCharacters, const Combat
 std::vector <Tile*> returnTilesWithoutCharacters(const CombatManager& pCombatManager, const std::vector <Tile*>& vpListOfTiles);
 
 // tile needs to be at least rangeFromPack away from packMembers
-bool encirclingTile(const std::vector<CombatCharacter*> vpPackMembers, const float rangeFromPack, const Tile* const pTile);
+bool encirclingTile(const std::vector<CombatCharacter*> vpPackMembers, const float rangeFromPack, const Tile& tile);
 
-std::string getCharacterChangesString(const CombatManager& combatManager, const std::vector<CombatCharacter>& vpreTickCharacters);
+std::string getCharacterChangesString(const CombatManager& combatManager, const std::vector<CombatCharacter>& vPreTickCharacters);
 
 
 

@@ -371,7 +371,7 @@ Tile* MiniGameEnemyMoveCharacter::getPactTacticsTile(const std::vector <Tile*>& 
 	const CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 	const CombatCharacter& curEnemy = *mData.getCharacter();
 	float outDist;
-	const CombatCharacter* pPlayerTarget = getClosestCharacterType(combatManager, curEnemy.mCombatMovementManager.getCurTile(), ECombatCharacterType_PLAYER, outDist);
+	const CombatCharacter* pPlayerTarget = getClosestCharacterType(combatManager, *curEnemy.mCombatMovementManager.getCurTile(), ECombatCharacterType_PLAYER, outDist);
 	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Targeting " + (pPlayerTarget == nullptr ? " NULL " : pPlayerTarget->mName) + " who is " + floatToString(outDist) + " away"));
 	SDL_assert(pPlayerTarget != nullptr);
 	if (pPlayerTarget == nullptr) { return moveCloserToCharacterType(vpAllPossibleMoveTiles, ECombatCharacterType_PLAYER); }
@@ -437,7 +437,7 @@ Tile* MiniGameEnemyMoveCharacter::getMostDamageTile(const std::vector <Tile*>& v
 	{
 		for (Tile* pMoveTile : vpAllPossibleMoveTiles)
 		{
-			std::vector<Tile*> vpPlayerTiles = returnTilesFromActionWithCharactersOnThem(combatManager, grid, pMoveTile, *pAction, EDirection_ALL);
+			std::vector<Tile*> vpPlayerTiles = returnTilesFromActionWithCharactersOnThem(combatManager, grid, *pMoveTile, *pAction, EDirection_ALL);
 			const int curNumCharactersCanAttack = (int)vpPlayerTiles.size();
 			if (curNumCharactersCanAttack > maxNumberOfCharactersCanAttack)
 			{
@@ -591,7 +591,7 @@ Tile* MiniGameEnemyMoveCharacter::getBestEncircleTile(const std::vector<Tile*>& 
 	std::vector<Tile*> vpSpacedCircleTiles;
 	for (Tile* pTile : vpCircleTiles)
 	{
-		if (encirclingTile(vpPackMembers, mIdealRangeFromPack, pTile))
+		if (encirclingTile(vpPackMembers, mIdealRangeFromPack, *pTile))
 		{
 			vpSpacedCircleTiles.push_back(pTile);
 		}
@@ -676,12 +676,12 @@ bool MiniGameEnemyTakeAction::shouldAttack()
 		{
 		case ECombatNumTilesRange_ALL:
 			curBestDirection = EDirection_ALL;
-			vpTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
+			vpTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
 			break;
 		case ECombatNumTilesRange_DIRECTION:
 			for (int i = 0; i < 4; i++)
 			{
-				const std::vector <Tile*> vpCurDirectionalTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, (EDirection)i);
+				const std::vector <Tile*> vpCurDirectionalTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, (EDirection)i);
 				if (vpCurDirectionalTilesToAttackWithCharacters.size() > vpTilesToAttackWithCharacters.size())
 				{
 					vpTilesToAttackWithCharacters = vpCurDirectionalTilesToAttackWithCharacters;
@@ -691,7 +691,7 @@ bool MiniGameEnemyTakeAction::shouldAttack()
 			break;
 		case ECombatNumTilesRange_ONE:
 			curBestDirection = EDirection_ALL;
-			pTile = returnTileFromAttackWithLowestHealthPlayer(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
+			pTile = returnTileFromAttackWithLowestHealthPlayer(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
 			if (pTile != nullptr)
 			{
 				vpTilesToAttackWithCharacters = { pTile };
@@ -751,12 +751,12 @@ bool MiniGameEnemyTakeAction::shouldSupport()
 		{
 		case ECombatNumTilesRange_ALL:
 			curBestDirection = EDirection_ALL;
-			vpTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
+			vpTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
 			break;
 		case ECombatNumTilesRange_DIRECTION:
 			for (int i = 0; i < 4; i++)
 			{
-				const std::vector <Tile*> vpCurDirectionalTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, (EDirection)i);
+				const std::vector <Tile*> vpCurDirectionalTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, (EDirection)i);
 				if (vpCurDirectionalTilesToAttackWithCharacters.size() > vpTilesToAttackWithCharacters.size())
 				{
 					vpTilesToAttackWithCharacters = vpCurDirectionalTilesToAttackWithCharacters;
@@ -766,7 +766,7 @@ bool MiniGameEnemyTakeAction::shouldSupport()
 			break;
 		case ECombatNumTilesRange_ONE:
 			curBestDirection = EDirection_ALL;
-			pTile = returnTileFromAttackWithLowestHealthPlayer(combatManager, grid, mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
+			pTile = returnTileFromAttackWithLowestHealthPlayer(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
 			if (pTile != nullptr)
 			{
 				vpTilesToAttackWithCharacters = { pTile };
