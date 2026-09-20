@@ -28,10 +28,12 @@ public:
 
     void useInput(const EMiniGameState curStateEnum, const ScreenObject& screenObject);
 
-private:
+protected:
     void highlightTile(const Vect2& pos);
 
     virtual void selectTile(const Vect2& pos) { ; }
+
+    void setUpForBufferState();
 };
 
 
@@ -165,7 +167,7 @@ private:
     Tile* getMostSupportiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles) const;
 
 
-    Tile* getMostDamageTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, ECombatActionCategoryType actionType, const bool melee) const;
+    Tile* getMostDamageTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatActionCategoryType actionType, const bool melee) const;
 
     Tile* moveCloserToCharacterType(const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatCharacterType targetCharacterType) const;
 

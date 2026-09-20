@@ -257,7 +257,7 @@ void MiniGameStateManager::colorTile(Tile& tile, const EMiniGameStateAction tile
 	tile.setCurColor(updatedColor);
 }
 
-void MiniGameStateManager::updateCurState(EMiniGameState state)
+void MiniGameStateManager::updateCurState(const EMiniGameState state)
 {
 	mData.mCurStateEnum = state;
 	mpCurState = mvpStates[state];

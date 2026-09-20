@@ -63,9 +63,9 @@ void CombatMovementManager::setCurTile(Tile* pTileInput)
 
 std::vector<Action>& CombatMovementManager::getActions() { return mvActions; }
 
-Action& CombatMovementManager::getActionRef(int index) { return mvActions[index]; }
+Action& CombatMovementManager::getActionRef(const int index) { return mvActions[index]; }
 
-Action CombatMovementManager::getActionCopy(int index) const { return mvActions[index]; }
+Action CombatMovementManager::getActionCopy(const int index) const { return mvActions[index]; }
 
 std::vector<Action*>& CombatMovementManager::getAttacks() { return mvpAttacks; }
 

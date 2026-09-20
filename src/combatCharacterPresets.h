@@ -40,7 +40,7 @@ struct CombatCharacterPreset
     int mMaxWidth  = 30;
     int mMaxHeight = 75;
 
-    CombatCharacterPreset(Pattern movePattern);
+    CombatCharacterPreset(const Pattern& movePattern);
 };
 
 

@@ -35,9 +35,9 @@ public:
 
     std::vector<Action>& getActions();
 
-    Action& getActionRef(int index);
+    Action& getActionRef(const int index);
 
-    Action getActionCopy(int index) const;
+    Action getActionCopy(const int index) const;
 
     std::vector<Action*>& getAttacks();
 

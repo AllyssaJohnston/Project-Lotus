@@ -35,7 +35,7 @@ public:
 
     void printCharacters(const ScreenObject& screenObject);
 
-    void updateCurState(EMiniGameState state);
+    void updateCurState(const EMiniGameState state);
 
 private:
     bool mSetUp = false;

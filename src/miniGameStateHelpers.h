@@ -82,7 +82,7 @@ std::string getCharacterChangesString(const CombatManager& combatManager, const 
 
 
 
-void setUpForBufferState(CombatManager& combatManager, MiniGameStateData& data);
+
 
 EMiniGameState getPostBufferState(const CombatCharacter& character);
 

@@ -346,25 +346,6 @@ std::string getCharacterChangesString(const CombatManager& combatManager, const 
 }
 
 
-void setUpForBufferState(CombatManager& combatManager, MiniGameStateData& data)
-{
-	combatManager.postTick();
-	const int oldIndex = data.getCharacterIndex();
-	int index = -1;
-	CombatCharacter* pNextCharacter = combatManager.returnNextAliveCharacter(*data.getCharacter(), index);
-	data.setCharacter(pNextCharacter, index);
-	if (index < oldIndex)
-	{
-		// wrapped back around to the start, ended a round
-		combatManager.endRound();
-	}
-
-	data.mPostBufferGameState	= getPostBufferState(*pNextCharacter);
-	data.mNextMiniGameState		= EMiniGameState_BUFFER;
-	data.mvpTilesToAttack.clear();
-	data.mTicks = 0;
-}
-
 EMiniGameState getPostBufferState(const CombatCharacter& character)
 {
 	if (character.getStuns() > 0)

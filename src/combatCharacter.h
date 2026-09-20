@@ -139,7 +139,7 @@ public:
     void stun(int numTurnsStunned);
 
 
-    void revertToState(CombatCharacter& prevState);
+    void revertToState(const CombatCharacter& prevState);
 
 private:
     void updateAmAlive();

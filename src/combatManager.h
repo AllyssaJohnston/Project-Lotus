@@ -30,17 +30,17 @@ public:
     void endRound();
 
     // for undo
-    void setRound(int round);
+    void setRound(const int round);
 
     // gets called each character switch
     void postTick();
 
-    void addCharacter(int roundNum, CombatCharacter* pCharacter);
+    void addCharacter(const int roundNum, CombatCharacter* pCharacter);
 
     void createCurAliveCharacterList();
 
     std::vector <CombatCharacter*> getAllCharacters() const;
-    CombatCharacter* getFromAllCharacters(int index) const;
+    CombatCharacter* getFromAllCharacters(const int index) const;
     std::vector <CombatCharacter*> getCurAliveCharacters() const;
 
     std::vector <CombatCharacter*> getAllPlayers() const;
@@ -50,8 +50,8 @@ public:
     std::vector <CombatCharacter*> getCurAliveEnemies() const;
     std::vector <CombatCharacter*> getGhostEnemies() const;
 
-    CombatCharacter* returnNextAliveCharacter(CombatCharacter& curCharacter);
-    CombatCharacter* returnNextAliveCharacter(CombatCharacter& curCharacter, int& outIndex);
+    CombatCharacter* returnNextAliveCharacter(const CombatCharacter& curCharacter);
+    CombatCharacter* returnNextAliveCharacter(const CombatCharacter& curCharacter, int& outIndex);
 
     int getCharacterIndex(const CombatCharacter& givenCharacter) const;
 

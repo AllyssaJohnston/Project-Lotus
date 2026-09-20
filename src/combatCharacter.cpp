@@ -267,7 +267,7 @@ void CombatCharacter::stun(const int numTurnsStunned)
     mTurnsToPass = std::min(mTurnsToPass, mMaxTurnsToPass);
 }
 
-void CombatCharacter::revertToState(CombatCharacter& prevState)
+void CombatCharacter::revertToState(const CombatCharacter& prevState)
 {
     mStarted                    = prevState.mStarted;
     mAmAlive                    = prevState.mAmAlive;

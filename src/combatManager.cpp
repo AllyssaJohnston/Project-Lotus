@@ -25,7 +25,7 @@ void CombatManager::endRound()
     }
 }
 
-void CombatManager::setRound(int round) 
+void CombatManager::setRound(const int round) 
 {
     mRounds = round;
     createCurAliveCharacterList();
@@ -44,7 +44,7 @@ void CombatManager::postTick()
     }
 }
 
-void CombatManager::addCharacter(int roundNum, CombatCharacter* pCharacter)
+void CombatManager::addCharacter(const int roundNum, CombatCharacter* pCharacter)
 {
     mpAllCombatCharacters.push_back(pCharacter);
     mpCharactersToSpawnInRound[roundNum].push_back(pCharacter);
@@ -94,7 +94,7 @@ void CombatManager::createCurAliveCharacterList()
 
 std::vector <CombatCharacter*> CombatManager::getAllCharacters() const { return mpAllCombatCharacters; }
 
-CombatCharacter* CombatManager::getFromAllCharacters(int index) const { return mpAllCombatCharacters[index]; }
+CombatCharacter* CombatManager::getFromAllCharacters(const int index) const { return mpAllCombatCharacters[index]; }
 
 std::vector <CombatCharacter*> CombatManager::getCurAliveCharacters() const { return mpCurAliveCombatCharacters; }
 
@@ -152,7 +152,7 @@ std::vector <CombatCharacter*> CombatManager::getAllEnemies() const
 
 std::vector <CombatCharacter*> CombatManager::getGhostEnemies() const { return mpCharctersSpawningNextRound; }
 
-CombatCharacter* CombatManager::returnNextAliveCharacter(CombatCharacter& curCharacter)
+CombatCharacter* CombatManager::returnNextAliveCharacter(const CombatCharacter& curCharacter)
 {
     int i = -1;
     return returnNextAliveCharacter(curCharacter, i);
@@ -160,7 +160,7 @@ CombatCharacter* CombatManager::returnNextAliveCharacter(CombatCharacter& curCha
 
 // out all index is the index of the new character im the all character list
 // find the next alive character, preticking and posticking characters as neccessary
-CombatCharacter* CombatManager::returnNextAliveCharacter(CombatCharacter& curCharacter, int& outAllIndex)
+CombatCharacter* CombatManager::returnNextAliveCharacter(const CombatCharacter& curCharacter, int& outAllIndex)
 {
     if ((int)getCurAliveCharacters().size() == 0)
     {

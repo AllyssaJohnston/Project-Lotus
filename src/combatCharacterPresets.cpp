@@ -1,6 +1,6 @@
 #include "combatCharacterPresets.h"
 
-CombatCharacterPreset::CombatCharacterPreset(Pattern movePattern) : mMovePattern(movePattern) { ; }
+CombatCharacterPreset::CombatCharacterPreset(const Pattern& movePattern) : mMovePattern(movePattern) { ; }
 
 // LOTUS
 LotusCombatPreset::LotusCombatPreset() : CombatCharacterPreset(Pattern(ECombatActionGridPattern_CROSS, 2, 0))

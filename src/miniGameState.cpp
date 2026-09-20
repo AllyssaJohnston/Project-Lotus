@@ -40,6 +40,27 @@ void MiniGameState::highlightTile(const Vect2& pos)
 	pMouseTile = nullptr;
 }
 
+void MiniGameState::setUpForBufferState()
+{
+	CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
+	combatManager.postTick();
+	const int oldIndex = mData.getCharacterIndex();
+	int index = -1;
+	CombatCharacter* pNextCharacter = combatManager.returnNextAliveCharacter(*mData.getCharacter(), index);
+	mData.setCharacter(pNextCharacter, index);
+	if (index < oldIndex)
+	{
+		// wrapped back around to the start, ended a round
+		combatManager.endRound();
+	}
+
+	mData.mPostBufferGameState = getPostBufferState(*pNextCharacter);
+	mData.mNextMiniGameState = EMiniGameState_BUFFER;
+	mData.mvpTilesToAttack.clear();
+	mData.mTicks = 0;
+}
+
+
 
 MiniGamePlayerWaitForMoveInput::MiniGamePlayerWaitForMoveInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, levelManager){;}
 
@@ -95,7 +116,7 @@ void MiniGamePlayerWaitForActionInput::postTick(const EMiniGameState nextStateEn
 {
 	if (nextStateEnum == EMiniGameState_BUFFER)
 	{
-		setUpForBufferState(mWorldData.getStage()->mCombatManager, mData);
+		setUpForBufferState();
 	}
 	mData.mNextMiniGameState = nextStateEnum;
 }
@@ -213,7 +234,7 @@ void MiniGamePlayerCompleteActionAttack::attackTiles()
 
 void MiniGamePlayerCompleteActionAttack::postTick()
 {
-	setUpForBufferState(mWorldData.getStage()->mCombatManager, mData);
+	setUpForBufferState();
 	mData.mActionPlan = EMiniGameStateAction_ATTACK;
 }
 
@@ -228,7 +249,7 @@ void MiniGamePlayerCompleteActionDefend::tick()
 
 void MiniGamePlayerCompleteActionDefend::postTick()
 {
-	setUpForBufferState(mWorldData.getStage()->mCombatManager, mData);
+	setUpForBufferState();
 	mData.mActionPlan = EMiniGameStateAction_DEFEND;
 }
 
@@ -244,7 +265,7 @@ void MiniGamePlayerCompleteActionHeal::tick()
 
 void MiniGamePlayerCompleteActionHeal::postTick()
 {
-	setUpForBufferState(mWorldData.getStage()->mCombatManager, mData);
+	setUpForBufferState();
 	mData.mActionPlan = EMiniGameStateAction_HEAL;
 }
 
@@ -898,7 +919,7 @@ void MiniGameEnemyTakeAction::postTick()
 {
 	mData.mpTileLastMovedTo = nullptr;
 	mData.getCharacter()->mCombatMovementManager.cycleActionBehavior();
-	setUpForBufferState(mWorldData.getStage()->mCombatManager, mData);
+	setUpForBufferState();
 }
 
 
@@ -917,7 +938,7 @@ void MiniGameCharacterStunned::tick()
 	}
 }
 
-void MiniGameCharacterStunned::postTick() { setUpForBufferState(mWorldData.getStage()->mCombatManager, mData); }
+void MiniGameCharacterStunned::postTick() { setUpForBufferState(); }
 
 
 
