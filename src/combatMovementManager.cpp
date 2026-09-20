@@ -1,7 +1,7 @@
 #include "combatMovementManager.h"
 
-CombatMovementManager::CombatMovementManager(Tile& startingTile, const CombatCharacterPreset& preset) : mType(preset.mMoveType), 
-        mNum(preset.mMoveNum), mOut(preset.mMoveOut), mStartingTile(startingTile), mpCurTile(&startingTile), mvActions(preset.mvActions), mvOrgAttackBehaviors(preset.mvActionBehaviors)
+CombatMovementManager::CombatMovementManager(Tile& startingTile, const CombatCharacterPreset& preset) : 
+        mMovePattern(preset.mMovePattern), mStartingTile(startingTile), mpCurTile(&startingTile), mvActions(preset.mvActions), mvOrgAttackBehaviors(preset.mvActionBehaviors)
 { 
     for (const EActionBehavior& behavior : preset.mvActionBehaviors)
     {
@@ -73,11 +73,7 @@ std::vector<Action*>& CombatMovementManager::getSupports() { return mvpSupports;
 
 Tile* CombatMovementManager::getCurTile() const { return mpCurTile; }
 
-ECombatActionGridPattern CombatMovementManager::getMoveType() const { return mType; }
-
-int CombatMovementManager::getMoveNum() const { return mNum; }
-
-int CombatMovementManager::getMoveOut() const { return mOut; }
+Pattern CombatMovementManager::getMovePattern() const { return mMovePattern; }
 
 EActionBehavior CombatMovementManager::getCurActionBehavior() const { return mvAttackBehaviors.empty() ? EActionBehavior_INVALID : mvAttackBehaviors.front(); }
 

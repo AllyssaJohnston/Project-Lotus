@@ -21,9 +21,7 @@ struct SpecialEffect
 class Action
 {
 public:
-    ECombatActionGridPattern                mPatternType                    = ECombatActionGridPattern_INVALID;
-    int                                     mNum                            = -1;
-    int                                     mOut                            = -1;
+    Pattern                                 mPattern;
     ECombatActionCategoryType               mCategory                       = ECombatActionCategoryType_INVALID;
     ECombatCharacterType                    mActionTargetType               = ECombatCharacterType_INVALID;
     ECombatActionTargetAlive                mActionTargetAlive              = ECombatActionTargetAlive_ALIVE;
@@ -49,11 +47,9 @@ private:
 
     
 public:
-    Action(const ECombatActionGridPattern type, ECombatCharacterType targetType, const int num, const int out, const ECombatActionCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name, const std::string description);
-    Action(const ECombatActionGridPattern type, ECombatCharacterType targetType, const int num, const int out, const ECombatActionCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name);
-    Action(const ECombatActionGridPattern type, ECombatCharacterType targetType, const ECombatActionCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name, const std::string description);
-    Action(const ECombatActionGridPattern type, ECombatCharacterType targetType, const ECombatActionCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name);
-
+    Action(const Pattern& pattern, ECombatCharacterType targetType, const ECombatActionCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name, const std::string description);
+    Action(const Pattern& pattern, ECombatCharacterType targetType, const ECombatActionCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name);
+    
     int getConsecUses() const;
 
     bool canUse() const;

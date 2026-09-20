@@ -59,7 +59,7 @@ void MiniGamePlayerWaitForMoveInput::moveToTile(Tile& givenTile)
 {
 	const Grid& grid = mWorldData.getStage()->mGrid;
 	const CombatMovementManager& movementManager = mData.getCharacter()->mCombatMovementManager;
-	if (grid.withinPattern(*movementManager.getCurTile(), givenTile, movementManager.getMoveType(), movementManager.getMoveNum(), movementManager.getMoveOut(), EDirection_ALL) && !mWorldData.getStage()->mCombatManager.isCharacterOnTile(givenTile) && isPlayableTile(givenTile))
+	if (grid.withinPattern(*movementManager.getCurTile(), givenTile, movementManager.getMovePattern(), EDirection_ALL) && !mWorldData.getStage()->mCombatManager.isCharacterOnTile(givenTile) && isPlayableTile(givenTile))
 	{
 		postTick(givenTile);
 	}
@@ -117,7 +117,7 @@ void MiniGamePlayerWaitForAttackOptionInput::postTick(Action& attack)
 		mData.mNextMiniGameState = EMiniGameState_PLAYER_WAIT_FOR_ATTACK_DIRECTION_INPUT;
 		break;
 	case ECombatNumTilesRange_ONE:
-		if (attack.mPatternType == ECombatActionGridPattern_WHOLE_GRID)
+		if (attack.mPattern.mPatternType == ECombatActionGridPattern_WHOLE_GRID)
 		{
 			mData.mNextMiniGameState = EMiniGameState_PLAYER_WAIT_FOR_ATTACK_CHARACTER_INPUT;
 			mData.mTargetCharacterType = mData.mpCurAttack->mActionTargetType;
@@ -148,7 +148,7 @@ void MiniGamePlayerWaitForAttackTileInput::selectTile(const Vect2& pos)
 	Grid& grid = mWorldData.getStage()->mGrid;
 	Tile* pMouseTile = grid.useMouseInput(pos.getX(), pos.getY());
 	CombatMovementManager& movementManager = mData.getCharacter()->mCombatMovementManager;
-	if (pMouseTile != nullptr && grid.withinPattern(*movementManager.getCurTile(), *pMouseTile, mData.mpCurAttack->mPatternType, mData.mpCurAttack->mNum, mData.mpCurAttack->mOut, mData.mCurAttackDirection))
+	if (pMouseTile != nullptr && grid.withinPattern(*movementManager.getCurTile(), *pMouseTile, mData.mpCurAttack->mPattern, mData.mCurAttackDirection))
 	{
 		pMouseTile->setMode(ECombatTileMode_SELECTED);
 		mData.mvpTilesToAttack = { pMouseTile };
@@ -204,7 +204,7 @@ void MiniGamePlayerCompleteActionAttack::attackTiles()
 		}
 		else
 		{
-			vpTilesToAttack = grid.getPatternTiles(*movementManager.getCurTile(), mData.mpCurAttack->mPatternType, mData.mpCurAttack->mNum, mData.mpCurAttack->mOut, mData.mCurAttackDirection);
+			vpTilesToAttack = grid.getPatternTiles(*movementManager.getCurTile(), mData.mpCurAttack->mPattern, mData.mCurAttackDirection);
 		}
 		combatManager.attackMultipleTiles(*mData.getCharacter(), vpTilesToAttack, *mData.mpCurAttack);
 	}
@@ -540,7 +540,7 @@ float MiniGameEnemyMoveCharacter::getMaxActionDist() const
 	{
 		if (action.canUse())
 		{
-			float actionRange = action.mPatternType == ECombatActionGridPattern_WHOLE_GRID ? 0.0f : (float)action.mNum + (float)action.mOut;
+			float actionRange = action.mPattern.mPatternType == ECombatActionGridPattern_WHOLE_GRID ? FLT_MAX : (float)action.mPattern.mPatternSize + (float)action.mPattern.mPatternOut;
 			maxActionRange = std::max(maxActionRange, actionRange);
 		}
 	}

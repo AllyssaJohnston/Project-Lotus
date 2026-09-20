@@ -45,7 +45,7 @@ std::vector <Tile*> getPlayableMoveTiles(const CombatCharacter& curCharacter, co
 {
 	const CombatMovementManager& movementManager = curCharacter.mCombatMovementManager;
 	std::vector <Tile*> vpAllPossibleMoveTiles;
-	for (Tile* pMoveTile : grid.getPatternTiles(*movementManager.getCurTile(), movementManager.getMoveType(), movementManager.getMoveNum(), movementManager.getMoveOut(), EDirection_ALL))
+	for (Tile* pMoveTile : grid.getPatternTiles(*movementManager.getCurTile(), movementManager.getMovePattern(), EDirection_ALL))
 	{
 		if (isPlayableTile(*pMoveTile) && !combatManager.isCharacterOnTile(*pMoveTile))
 		{
@@ -63,7 +63,7 @@ std::vector <Tile*> returnTilesFromActionWithCharactersOnThem(const CombatManage
 		return vpTilesWithCharacters;
 	}
 
-	if (curAction.mPatternType == ECombatActionGridPattern_WHOLE_GRID)
+	if (curAction.mPattern.mPatternType == ECombatActionGridPattern_WHOLE_GRID)
 	{
 		// just return the tiles with correct character type
 		for (const CombatCharacter* pCurCharacterToTest : combatManager.getCurAliveCharacters())
@@ -76,7 +76,7 @@ std::vector <Tile*> returnTilesFromActionWithCharactersOnThem(const CombatManage
 	}
 	else
 	{
-		std::vector<Tile*> vpActionTiles = grid.getPatternTiles(*pReferenceTile, curAction.mPatternType, curAction.mNum, curAction.mOut, direction);
+		std::vector<Tile*> vpActionTiles = grid.getPatternTiles(*pReferenceTile, curAction.mPattern, direction);
 		for (const CombatCharacter* pCurCharacterToTest : combatManager.getCurAliveCharacters())
 		{
 			if (pCurCharacterToTest->mType == curAction.mActionTargetType && std::find(vpActionTiles.begin(), vpActionTiles.end(), pCurCharacterToTest->mCombatMovementManager.getCurTile()) != vpActionTiles.end())
@@ -98,11 +98,11 @@ Tile* returnTileFromAttackWithLowestHealthPlayer(const CombatManager& combatMana
 	// get lowest health player in range of action tiles
 	std::vector<CombatCharacter*> vpPlayersByHealth = combatManager.getCurAlivePlayers();
 	std::sort(vpPlayersByHealth.begin(), vpPlayersByHealth.end(), SortCharacterByHealth());
-	if (curAction.mPatternType == ECombatActionGridPattern_WHOLE_GRID)
+	if (curAction.mPattern.mPatternType == ECombatActionGridPattern_WHOLE_GRID)
 	{
 		return (vpPlayersByHealth.size() > 0) ? vpPlayersByHealth[0]->mCombatMovementManager.getCurTile() : nullptr;
 	}
-	std::vector<Tile*> vpActionTiles = grid.getPatternTiles(*pReferenceTile, curAction.mPatternType, curAction.mNum, curAction.mOut, direction);
+	std::vector<Tile*> vpActionTiles = grid.getPatternTiles(*pReferenceTile, curAction.mPattern, direction);
 	for (CombatCharacter* pCurPlayerToTest : vpPlayersByHealth)
 	{
 		if (pCurPlayerToTest->mType == curAction.mActionTargetType && std::find(vpActionTiles.begin(), vpActionTiles.end(), pCurPlayerToTest->mCombatMovementManager.getCurTile()) != vpActionTiles.end())
@@ -159,7 +159,7 @@ bool onSafeTile(const std::vector<CombatCharacter*> pAllCharacters, const Combat
 			for (const Action& attack : pCharacter->mCombatMovementManager.getActions())
 			{
 				if (attack.mCurCooldown == 0 && characterTypeFit(attack.mActionTargetType, attack.mActionTargetAlive, curCharacter.mType, true) && attack.mDamagePercent > 0 &&
-					grid.withinPattern(*pCharacter->mCombatMovementManager.getCurTile(), tileToTest, attack.mPatternType, attack.mNum, attack.mOut, EDirection_ALL))
+					grid.withinPattern(*pCharacter->mCombatMovementManager.getCurTile(), tileToTest, attack.mPattern, EDirection_ALL))
 				{
 					// in attack range
 					return false;

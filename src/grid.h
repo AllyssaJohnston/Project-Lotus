@@ -25,7 +25,7 @@ private:
 
     std::vector <Tile*> mvpTiles; // the actual 'grid' of tiles
 
-    // for each pattern, direction, numTiles, numOut and reference tile, there is a list of tiles
+    // for each pattern, direction, and reference tile, there is a list of tiles
     const int mMaxNumConsidered = 5;
     const int mMaxOutConsidered = 3;
     std::map <PatternLookup, std::vector<Tile*>> mvTilePatternLookup;
@@ -59,9 +59,9 @@ public:
 
     EGridState isSetUp() const;
 
-    bool withinPattern(const Tile& refTile, const Tile& givenTile, const ECombatActionGridPattern patternType, const int num, const int out, const EDirection direction) const;
+    bool withinPattern(const Tile& refTile, const Tile& givenTile, const Pattern& pattern, const EDirection direction) const;
 
-    std::vector <Tile*> getPatternTiles(const Tile& refTile, const ECombatActionGridPattern patternType, const int num, const int out, const EDirection direction) const;
+    std::vector <Tile*> getPatternTiles(const Tile& refTile, const Pattern& pattern, const EDirection direction) const;
 
 private:
     int getIndex(const int row, const int col) const;
@@ -70,11 +70,11 @@ private:
 
     void resetAllTilesModes(const ECombatTileMode tileMode);
 
-    void setPatternTiles(const Tile& givenTile, const ECombatActionGridPattern patternType, const int num, const int out, const EDirection direction);
+    void setPatternTiles(const Tile& givenTile, const Pattern& pattern, const EDirection direction);
 
-    void setSquareTiles(const Tile& centerTile, const int startOut, const int numOut, const EDirection directions);
+    void setSquareTiles(const Tile& centerTile, const Pattern& pattern, const EDirection directions);
 
-    void setCrossTiles(const Tile& centerTile, const int startOut, const int numOut, const EDirection directions);
+    void setCrossTiles(const Tile& centerTile, const Pattern& pattern, const EDirection directions);
 
-    void setCheckerboardTiles(const Tile& centerTile, const int startOut, const int numOut, const EDirection directions);
+    void setCheckerboardTiles(const Tile& centerTile, const Pattern& pattern, const EDirection directions);
 };

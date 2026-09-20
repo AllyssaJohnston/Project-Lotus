@@ -358,7 +358,7 @@ std::string MenuDataController::updateCharacterStatBoxCurTextBoxMessage(const Te
 	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_SPECIAL_EFFECTS_AND_NOTES:	return getSpecialEffectAndNotes(*pCharacterAction);
 
 	case EUIBoxValueToDisplay_CHARACTER_CUR_ATTACK_NAME:	return (mMiniGameStateManagerData.mStateData.mpCurAttack == nullptr) ? "null" : mMiniGameStateManagerData.mStateData.mpCurAttack->mName;
-	case EUIBoxValueToDisplay_CHARACTER_MOVE_TYPE:			return returnDescriptionOfGridPattern(pCharacter->mCombatMovementManager.getMoveType(), pCharacter->mCombatMovementManager.getMoveNum(), pCharacter->mCombatMovementManager.getMoveOut());
+	case EUIBoxValueToDisplay_CHARACTER_MOVE_TYPE:			return returnDescriptionOfGridPattern(pCharacter->mCombatMovementManager.getMovePattern());
 	case EUIBoxValueToDisplay_INVALID:						return textBox.mMessage;
 	default: SDL_assert(false); break;
 	}

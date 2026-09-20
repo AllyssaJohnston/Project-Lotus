@@ -605,7 +605,7 @@ void createMiniGameCharacterAttackPanel(MenuManager& menuManager, const ScreenOb
 				pBulletAndAttackDetails->mvpSubElems.push_back(pAttackDetailBlock);
 
 				pAttackBlock->mvpSubElems.push_back(pBulletAndAttackDetails);
-				createBlockDiagram(curAttack, countCharacter, countAttack, pMiniGameMenuPage, pAttackBlock, vWhenToShow, menuManager, true);
+				createBlockDiagram(curAttack.mPattern, curAttack.mCategory, countCharacter, countAttack, pMiniGameMenuPage, pAttackBlock, vWhenToShow, menuManager, true);
 
 				pAttackDetailBlock = nullptr;
 				pBulletAndAttackDetails = nullptr;
@@ -634,9 +634,7 @@ void createMiniGameCharacterAttackPanel(MenuManager& menuManager, const ScreenOb
 }
 
 // for attack/ move diagrams
-void createBlockDiagram(const Action& attack, const int characterIndex, const int attackNum, MenuPage* pPage, UIBlock* pBlock, const std::vector<EMiniGameState>& vWhenToShow, MenuManager& menuManager, const bool playerBlock)
-		{ createBlockDiagram(attack.mNum, attack.mOut, attack.mPatternType, attack.mCategory, characterIndex, attackNum, pPage, pBlock, vWhenToShow, menuManager, playerBlock); }
-void createBlockDiagram(int num, int out, const ECombatActionGridPattern type, ECombatActionCategoryType category, const int characterIndex, const int attackNum, MenuPage* pPage, UIBlock* pBlock, const std::vector<EMiniGameState>& vWhenToShow, MenuManager& menuManager, const bool playerBlock)
+void createBlockDiagram(const Pattern& pattern, ECombatActionCategoryType category, const int characterIndex, const int attackNum, MenuPage* pPage, UIBlock* pBlock, const std::vector<EMiniGameState>& vWhenToShow, MenuManager& menuManager, const bool playerBlock)
 {
 	const SDL_Color& clear = StyleManager::clear;
 	const bool fill = true;
@@ -645,7 +643,7 @@ void createBlockDiagram(int num, int out, const ECombatActionGridPattern type, E
 	const bool showDuringAllChars = !playerBlock;
 	const EUIBoxType uiPreset = playerBlock ? EUIBoxType_MINI_GAME_PLAYER_ATTACK_BOX : EUIBoxType_MINI_GAME_CHARACTER_ATTACK_BOX;
 	UIBlock* pDiagramBlock = nullptr;
-	if (type == ECombatActionGridPattern_WHOLE_GRID)
+	if (pattern.mPatternType == ECombatActionGridPattern_WHOLE_GRID)
 	{
 		const int fontSize = playerBlock ? StyleManager::detailText : 10;
 		pDiagramBlock = new UIBlock(maxBlockWidth, maxBlockHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 1, !fill, !fill, Edges(0, 9, 5, 0), 0, clear, "block diagram");
@@ -655,7 +653,9 @@ void createBlockDiagram(int num, int out, const ECombatActionGridPattern type, E
 	{
 		int blockSize = 12;
 		int spacing = 5;
-		const int size = 2 * (num + out) + 1;
+		const int size = 2 * (pattern.mPatternSize + pattern.mPatternOut) + 1;
+		const int num = pattern.mPatternSize;
+		const int out = pattern.mPatternOut;
 
 		int leftBlockMargin = 20;
 		if (!playerBlock)
@@ -667,7 +667,7 @@ void createBlockDiagram(int num, int out, const ECombatActionGridPattern type, E
 		}
 		const int maxWidth = (2 * num + 1) * (blockSize + spacing);
 		const int maxHeight = maxWidth;
-
+		
 		
 		pDiagramBlock = new UIBlock(maxBlockWidth, maxBlockHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, true, size, !fill, !fill, Edges(0, 9, leftBlockMargin, 0), 0, clear, "block diagram");
 		for (int i = 0; i < size; i++)
@@ -676,7 +676,7 @@ void createBlockDiagram(int num, int out, const ECombatActionGridPattern type, E
 			{
 				EShapeBoxClass curShape = EShapeBoxClass_RECT;
 				SDL_Color curColor = StyleManager::white;
-				switch (type)
+				switch (pattern.mPatternType)
 				{
 				case ECombatActionGridPattern_SQUARE:
 				case ECombatActionGridPattern_WHOLE_GRID:
@@ -800,7 +800,7 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 			pMiniGameMenuPage->addBox(new TextBox(StandardTextBoxPreset("Move Style:"), ETextBoxFunction_NO_FUNCTION,			 UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, boxAfterBulletWidth, moveHeight,	Edges()), vFont, TextBoxSizeInfo(h2Text), accColors), false, pMoveBulletBlock);
 			pMoveBlock->mvpSubElems.push_back(pMoveBulletBlock);
 			pMoveBulletBlock = nullptr;
-			createBlockDiagram(character.mCombatMovementManager.getMoveNum(), character.mCombatMovementManager.getMoveOut(), character.mCombatMovementManager.getMoveType(), ECombatActionCategoryType_INVALID, countCharacter, -1, pMiniGameMenuPage, pMoveBlock, vAllMiniStates, menuManager, false);
+			createBlockDiagram(character.mCombatMovementManager.getMovePattern(), ECombatActionCategoryType_INVALID, countCharacter, -1, pMiniGameMenuPage, pMoveBlock, vAllMiniStates, menuManager, false);
 			pBodyBlock->mvpSubElems.push_back(pMoveBlock);
 			pMoveBlock = nullptr;
 
@@ -830,7 +830,7 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 				pBulletAndAttackDetails->mvpSubElems.push_back(pAttackDetailBlock);
 
 				pAttackBlock->mvpSubElems.push_back(pBulletAndAttackDetails);
-				createBlockDiagram(curAttack, countCharacter, countAttack, pMiniGameMenuPage, pAttackBlock, vAllMiniStates, menuManager, false);
+				createBlockDiagram(curAttack.mPattern, curAttack.mCategory, countCharacter, countAttack, pMiniGameMenuPage, pAttackBlock, vAllMiniStates, menuManager, false);
 				
 				pAttackDetailBlock = nullptr;
 				pBulletAndAttackDetails = nullptr;

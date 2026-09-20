@@ -15,9 +15,7 @@ private:
     std::vector<Action*>            mvpSupports;    // actions wtih support type
     std::vector<EActionBehavior>    mvOrgAttackBehaviors;
     std::queue<EActionBehavior>     mvAttackBehaviors;
-    ECombatActionGridPattern        mType = ECombatActionGridPattern_INVALID;
-    int                             mNum; // number of tiles in attack range
-    int                             mOut; // gap of tiles, from character, attack range starts
+    Pattern                         mMovePattern;
 
     Tile& mStartingTile;
     Tile* mpCurTile;
@@ -47,11 +45,7 @@ public:
 
     Tile* getCurTile() const;
 
-    ECombatActionGridPattern getMoveType() const;
-
-    int getMoveNum() const;
-
-    int getMoveOut() const;
+    Pattern getMovePattern() const;
 
     EActionBehavior getCurActionBehavior() const;
 

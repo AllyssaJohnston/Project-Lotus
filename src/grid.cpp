@@ -72,43 +72,45 @@ void Grid::createPatternLookup(const std::set<Pattern>& vPatterns)
     }
     SDL_assert(mSetupState == EGridState_TILES_CREATED);
     mvTilePatternLookup.clear();
-    for (Tile* pTile : mvpTiles)
+    for (const Tile* pTile : mvpTiles)
     {
-        setPatternTiles(*pTile, ECombatActionGridPattern_WHOLE_GRID, 0, 0, EDirection_ALL);
+        setPatternTiles(*pTile, Pattern(ECombatActionGridPattern_WHOLE_GRID, 0, 0), EDirection_ALL);
         for (const Pattern& pattern : vPatterns)
         {
             if (pattern.mPatternType == ECombatActionGridPattern_WHOLE_GRID)
             {
                 continue;
             }
-            setPatternTiles(*pTile, ECombatActionGridPattern(pattern.mPatternType), pattern.mPatternSize, pattern.mPatternOut, EDirection_ALL);
-            setPatternTiles(*pTile, ECombatActionGridPattern(pattern.mPatternType), pattern.mPatternSize, pattern.mPatternOut, EDirection_LEFT);
-            setPatternTiles(*pTile, ECombatActionGridPattern(pattern.mPatternType), pattern.mPatternSize, pattern.mPatternOut, EDirection_RIGHT);
-            setPatternTiles(*pTile, ECombatActionGridPattern(pattern.mPatternType), pattern.mPatternSize, pattern.mPatternOut, EDirection_UP);
-            setPatternTiles(*pTile, ECombatActionGridPattern(pattern.mPatternType), pattern.mPatternSize, pattern.mPatternOut, EDirection_DOWN);
+            setPatternTiles(*pTile, pattern, EDirection_ALL);
+            setPatternTiles(*pTile, pattern, EDirection_LEFT);
+            setPatternTiles(*pTile, pattern, EDirection_RIGHT);
+            setPatternTiles(*pTile, pattern, EDirection_UP);
+            setPatternTiles(*pTile, pattern, EDirection_DOWN);
         }
     }
     mSetupState = EGridState_SETUP_COMPLETE;
 }
 
-void Grid::setPatternTiles(const Tile& refTile, const ECombatActionGridPattern patternType, const int num, const int out, const EDirection direction)
+void Grid::setPatternTiles(const Tile& refTile, const Pattern& pattern, const EDirection direction)
 {
-    switch (patternType)
+    switch (pattern.mPatternType)
     {
-    case ECombatActionGridPattern_CROSS:        setCrossTiles(refTile, out, num, direction);                                               break;
-    case ECombatActionGridPattern_SQUARE:       setSquareTiles(refTile, out, num, direction);                                              break;
-    case ECombatActionGridPattern_CHECKERBOARD: setCheckerboardTiles(refTile, out, num, direction);                                        break;
-    case ECombatActionGridPattern_WHOLE_GRID:   mvTilePatternLookup[PatternLookup(refTile, patternType, EDirection_ALL, 0, 0)] = mvpTiles; break;
+    case ECombatActionGridPattern_CROSS:        setCrossTiles(          refTile, pattern, direction); break;
+    case ECombatActionGridPattern_SQUARE:       setSquareTiles(         refTile, pattern, direction); break;
+    case ECombatActionGridPattern_CHECKERBOARD: setCheckerboardTiles(   refTile, pattern, direction); break;
+    case ECombatActionGridPattern_WHOLE_GRID:   mvTilePatternLookup[PatternLookup(refTile, pattern, EDirection_ALL)] = mvpTiles;        break;
     default:
         SDL_assert(false);
         break;
     }
 }
 
-void Grid::setSquareTiles(const Tile& centerTile, const int startOut, const int squareSize, const EDirection direction)
+void Grid::setSquareTiles(const Tile& centerTile, const Pattern& pattern, const EDirection direction)
 {
     std::vector <Tile*> vpTileList;
     // assume direction is all
+    const int startOut = pattern.mPatternOut;
+    const int squareSize = pattern.mPatternSize;
     int rowStart = -squareSize - startOut;
     int rowEnd = squareSize + startOut;
     int colStart = -squareSize - startOut;
@@ -146,14 +148,16 @@ void Grid::setSquareTiles(const Tile& centerTile, const int startOut, const int 
             }
         }
     }
-    mvTilePatternLookup[PatternLookup(centerTile, ECombatActionGridPattern_SQUARE, direction, squareSize, startOut)] = vpTileList;
+    mvTilePatternLookup[PatternLookup(centerTile, pattern, direction)] = vpTileList;
 }
 
-void Grid::setCrossTiles(const Tile& centerTile, const int startOut, const int squareSize, const EDirection direction)
+void Grid::setCrossTiles(const Tile& centerTile, const Pattern& pattern, const EDirection direction)
 {
     const int& curRow = centerTile.mRow;
     const int& curCol = centerTile.mCol;
     std::vector <Tile*> vpTileList;
+    const int startOut = pattern.mPatternOut;
+    const int squareSize = pattern.mPatternSize;
 
     if (direction == EDirection_UP || direction == EDirection_ALL)
     {
@@ -199,14 +203,17 @@ void Grid::setCrossTiles(const Tile& centerTile, const int startOut, const int s
             }
         }
     }
-    mvTilePatternLookup[PatternLookup(centerTile, ECombatActionGridPattern_CROSS, direction, squareSize, startOut)] = vpTileList;
+    mvTilePatternLookup[PatternLookup(centerTile, pattern, direction)] = vpTileList;
 }
 
-void Grid::setCheckerboardTiles(const Tile& centerTile, const int startOut, const int squareSize, const EDirection direction)
+void Grid::setCheckerboardTiles(const Tile& centerTile, const Pattern& pattern, const EDirection direction)
 {
     const int& curRow = centerTile.mRow;
     const int& curCol = centerTile.mCol;
     std::vector <Tile*> vpTileList;
+
+    const int startOut = pattern.mPatternOut;
+    const int squareSize = pattern.mPatternSize;
 
     int rowStart = -squareSize;
     int rowEnd = squareSize;
@@ -244,22 +251,19 @@ void Grid::setCheckerboardTiles(const Tile& centerTile, const int startOut, cons
             }
         }
     }
-    mvTilePatternLookup[PatternLookup(centerTile, ECombatActionGridPattern_CHECKERBOARD, direction, squareSize, startOut)] = vpTileList;
+    mvTilePatternLookup[PatternLookup(centerTile, pattern, direction)] = vpTileList;
 }
 
-bool Grid::withinPattern(const Tile& refTile, const Tile& givenTile, const ECombatActionGridPattern patternType, const int num, const int out, const EDirection direction) const
+bool Grid::withinPattern(const Tile& refTile, const Tile& givenTile, const Pattern& pattern, const EDirection direction) const
 {
-    std::map<PatternLookup, std::vector<Tile*>>::const_iterator patternIt = mvTilePatternLookup.find(PatternLookup(refTile, patternType, direction, num, out));
+    std::map<PatternLookup, std::vector<Tile*>>::const_iterator patternIt = mvTilePatternLookup.find(PatternLookup(refTile, pattern, direction));
     SDL_assert(patternIt != mvTilePatternLookup.end());
     const std::vector<Tile*>& vpTiles = patternIt->second;
     std::vector<Tile*>::const_iterator tileIt = std::find(vpTiles.cbegin(), vpTiles.cend(), &givenTile);
     return tileIt != vpTiles.end(); // when tile iter is not at the end, tile has been found
 }
 
-std::vector <Tile*> Grid::getPatternTiles(const Tile& refTile, const ECombatActionGridPattern patternType, const int num, const int out, const EDirection direction) const
-{
-    return mvTilePatternLookup.find(PatternLookup(refTile, patternType, direction, num, out))->second;
-}
+std::vector <Tile*> Grid::getPatternTiles(const Tile& refTile, const Pattern& pattern, const EDirection direction) const { return mvTilePatternLookup.find(PatternLookup(refTile, pattern, direction))->second; }
 
 void Grid::resetTileColors()
 {
@@ -284,7 +288,7 @@ bool Grid::isLegalCoords(const int row, const int col) const { return (row >= 0 
 
 void Grid::printGrid(const ScreenObject& screen) const
 {
-    for (Tile* pCurTile : mvpTiles)
+    for (const Tile* pCurTile : mvpTiles)
     {
         drawRect(pCurTile->mHitbox, pCurTile->mCurColor, screen);
     }

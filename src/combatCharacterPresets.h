@@ -27,14 +27,12 @@ struct CombatCharacterPreset
     std::vector <Action> mvActions;
     std::vector<EActionBehavior> mvActionBehaviors;
 
-    ECombatActionGridPattern mMoveType  = ECombatActionGridPattern_INVALID;
-    int                      mMoveNum   = 1;
-    int                      mMoveOut   = 0;
+    Pattern mMovePattern;
 
-    int mAttackDamage                   = -1;
-    int mHealAmount                     = 0;
-    int mHealthCapacity                 = -1;
-    int mDefenseCapacity                = -1;
+    int mAttackDamage    = -1;
+    int mHealAmount      = 0;
+    int mHealthCapacity  = -1;
+    int mDefenseCapacity = -1;
 
     std::string mModelFileName;
     std::string mIconFileName;
@@ -42,7 +40,7 @@ struct CombatCharacterPreset
     int mMaxWidth  = 30;
     int mMaxHeight = 75;
 
-    void setMove(const ECombatActionGridPattern type, const int num, const int out);
+    CombatCharacterPreset(Pattern movePattern);
 };
 
 

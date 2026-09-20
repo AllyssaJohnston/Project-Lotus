@@ -206,7 +206,7 @@ void MiniGameStateManager::updateTileColors()
 	case EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT:
 	case EMiniGameState_ENEMY_MOVE_CHARACTER:
 		tileType = EMiniGameStateAction_MOVE;
-		vpTileList = grid.getPatternTiles(*movementManager.getCurTile(), movementManager.getMoveType(), movementManager.getMoveNum(), movementManager.getMoveOut(), EDirection_ALL);
+		vpTileList = grid.getPatternTiles(*movementManager.getCurTile(), movementManager.getMovePattern(), EDirection_ALL);
 		break;
 	case EMiniGameState_PLAYER_WAIT_FOR_ATTACK_TILE_INPUT:
 	case EMiniGameState_PLAYER_COMPLETE_ACTION_ATTACK:
@@ -215,7 +215,7 @@ void MiniGameStateManager::updateTileColors()
 		if (mData.mStateData.mpCurAttack != nullptr)
 		{
 			attackDirection = (mData.mStateData.mpCurAttack->mNumTilesAffected == ECombatNumTilesRange_DIRECTION and mData.mStateData.mCurAttackDirection != EDirection_NONE and mData.mStateData.mCurAttackDirection != EDirection_INVALID) ? mData.mStateData.mCurAttackDirection : EDirection_ALL;
-			vpTileList = grid.getPatternTiles(*movementManager.getCurTile(), pAttack->mPatternType, pAttack->mNum, pAttack->mOut, attackDirection);
+			vpTileList = grid.getPatternTiles(*movementManager.getCurTile(), pAttack->mPattern, attackDirection);
 		}
 		break;
 	default:

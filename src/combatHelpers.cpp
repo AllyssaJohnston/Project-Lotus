@@ -16,10 +16,10 @@ bool characterTypeFit(const ECombatCharacterType targetType, const ECombatAction
 	return false;
 }
 
-std::string returnDescriptionOfGridPattern(const ECombatActionGridPattern moveAttackType, const int num, const int out)
+std::string returnDescriptionOfGridPattern(const Pattern& pattern)
 {
 	std::string type;
-	switch (moveAttackType)
+	switch (pattern.mPatternType)
 	{
 	case ECombatActionGridPattern_SQUARE:		type = "SQUARE";		break;
 	case ECombatActionGridPattern_CROSS:		type = "CROSS";			break;
@@ -28,11 +28,11 @@ std::string returnDescriptionOfGridPattern(const ECombatActionGridPattern moveAt
 	default: SDL_assert(false); break;
 	}
 	
-	if (out == 0)
+	if (pattern.mPatternOut == 0)
 	{
-		return type + " " + std::to_string(num);
+		return type + " " + std::to_string(pattern.mPatternSize);
 	}
-	return type + " " + std::to_string(num) + ", " + std::to_string(out);
+	return type + " " + std::to_string(pattern.mPatternSize) + ", " + std::to_string(pattern.mPatternOut);
 }
 
 std::string returnDescriptionCharacterAction(const ECombatNumTilesRange numTiles, const ECombatCharacterType targetType)
@@ -76,7 +76,9 @@ Pattern::Pattern(const ECombatActionGridPattern patternType, const int patternSi
 	mPatternSize(patternType == ECombatActionGridPattern_WHOLE_GRID ? 0 : patternSize),
 	mPatternOut(patternType == ECombatActionGridPattern_WHOLE_GRID ? 0 : patternOut) { ; }
 
-bool Pattern::operator== (const Pattern& other) const { return mPatternType == other.mPatternType && mPatternSize == other.mPatternSize && mPatternOut == other.mPatternOut; }
+bool Pattern::operator== (const Pattern& other) const { 
+	return mPatternType == other.mPatternType && mPatternSize == other.mPatternSize && mPatternOut == other.mPatternOut; 
+}
 
 bool Pattern::operator!= (const Pattern& other) const { return !(*this == other); }
 

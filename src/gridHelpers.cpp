@@ -1,20 +1,9 @@
 #include "gridHelpers.h"
 
-PatternLookup::PatternLookup(const Tile& refTile, const ECombatActionGridPattern patternType, const EDirection direction, const int patternSize, const int patternOut)
-    : mRefTile(refTile), mPatternType(patternType),
-    mDirection(patternType == ECombatActionGridPattern_WHOLE_GRID ? EDirection_ALL : direction),
-    mPatternSize(patternType == ECombatActionGridPattern_WHOLE_GRID ? 0 : patternSize),
-    mPatternOut(patternType == ECombatActionGridPattern_WHOLE_GRID ? 0 : patternOut) {
-    ;
-}
+PatternLookup::PatternLookup(const Tile& refTile, const Pattern& pattern, const EDirection direction) : mRefTile(refTile), mPattern(pattern), 
+        mDirection(pattern.mPatternType == ECombatActionGridPattern_WHOLE_GRID ? EDirection_ALL : direction) { ; }
 
-bool PatternLookup::operator== (const PatternLookup& other) const
-{
-    return &mRefTile == &other.mRefTile && mPatternType == other.mPatternType
-        && mPatternSize == other.mPatternSize
-        && mPatternOut == other.mPatternOut
-        && mDirection == other.mDirection;
-}
+bool PatternLookup::operator== (const PatternLookup& other) const { return &mRefTile == &other.mRefTile && mPattern == other.mPattern && mDirection == other.mDirection;  }
 
 bool PatternLookup::operator!= (const PatternLookup& other) const { return !(*this == other); }
 
@@ -24,19 +13,11 @@ bool PatternLookup::operator< (const PatternLookup& other) const
     {
         if (mRefTile.mCol == other.mRefTile.mCol)
         {
-            if (mPatternType == other.mPatternType)
+            if (mPattern == other.mPattern)
             {
-                if (mDirection == other.mDirection)
-                {
-                    if (mPatternSize == other.mPatternSize)
-                    {
-                        return mPatternOut < other.mPatternOut;
-                    }
-                    return mPatternSize < other.mPatternSize;
-                }
                 return mDirection < other.mDirection;
             }
-            return mPatternType < other.mPatternType;
+            return mPattern < other.mPattern;
         }
         return mRefTile.mCol < other.mRefTile.mCol;
     }
