@@ -300,6 +300,9 @@
     <ClInclude Include="src\gridHelpers.h">
       <Filter>Header Files\MiniGame</Filter>
     </ClInclude>
+    <ClInclude Include="src\combatCharacterHelpers.h">
+      <Filter>Header Files\MiniGame\Character</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\movementManager.cpp">
@@ -523,6 +526,9 @@
     </ClCompile>
     <ClCompile Include="src\gridHelpers.cpp">
       <Filter>Source Files\MiniGame</Filter>
+    </ClCompile>
+    <ClCompile Include="src\combatCharacterHelpers.cpp">
+      <Filter>Source Files\MiniGame\Character</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

@@ -20,8 +20,7 @@ public:
     ImageObject mModel = ImageObject();
 
 private:
-    bool mStarted = false;
-    bool mAmAlive = true;
+    ECombatCharacterState mState = ECombatCharacterState_NOT_STARTED;
 
     int mStandardAttackDamage = -1;
     std::vector<std::pair<float, int>> mvAttackDamageModifiers;     // multiplier amount, num turns
@@ -46,6 +45,8 @@ private:
     int mMaxTurnsToPass = 3;
 
     bool mWasAttackedInTurn = false;
+
+    CharacterSnapshot mCurCharacterSnapshot;
 public:
 
     CombatCharacter(Tile& curTile, const CombatCharacterPreset& preset);
@@ -54,14 +55,13 @@ public:
 
     void start();
 
-    void preTick() { ; }
+    void preTick();
 
     void postTick();
 
     void postTickRound();
 
     void resetStats();
-
 
     bool isStarted() const;
 
@@ -138,14 +138,22 @@ public:
 
     void stun(int numTurnsStunned);
 
+    void tickStuns();
+
+
+    void resetSnapshot();
+
+    CharacterSnapshot getSnapshot() const;
 
     void revertToState(const CombatCharacter& prevState);
+    void revertToState(const CharacterSnapshot& prevState);
 
 private:
     void updateAmAlive();
 
-    void updateModifiers(std::vector<std::pair<float, int>>& vModifierlist);
-    void updateModifiers(std::vector<std::pair<int, int>>& vModifierlist);
+    void updateAllModifiers();
+    void updateModifiers(std::vector<std::pair<float, int>>& vModifierlist, std::vector<float>& snapshotList);
+    void updateModifiers(std::vector<std::pair<int, int>>& vModifierlist, std::vector<int>& snapshotList);
 };
 
 struct SortCharacterByTileRow { bool operator()(const CombatCharacter* const pChar1, const CombatCharacter* const pChar2) const; };

@@ -65,7 +65,7 @@ void CombatManager::createCurAliveCharacterList()
     {
         for (CombatCharacter* pCharacter : mpCharactersToSpawnInRound[i])
         {
-            if (pCharacter->isAlive())
+            if (!pCharacter->isStarted())
             {
                 if (isCharacterOnTile(*pCharacter->mCombatMovementManager.getCurTile()) || done)
                 {
@@ -343,6 +343,20 @@ std::vector<CombatCharacter> CombatManager::createCombatCharacterSnapShots()
     return vSnapShots;
 }
 
+std::vector<FullCharacterSnapshot> CombatManager::createCombatCharacterSnapShots2()
+{
+    std::vector<FullCharacterSnapshot> vSnapShots;
+    for (CombatCharacter* pCharacter : mpAllCombatCharacters)
+    {
+        FullCharacterSnapshot snapshot;
+        snapshot.mCharacterSnapshot       = pCharacter->getSnapshot();
+        snapshot.mMovementManagerSnapshot = pCharacter->mCombatMovementManager.getSnapshot();
+        vSnapShots.push_back(snapshot);
+    }
+    return vSnapShots;
+}
+
+
 
 bool CombatManager::isCharacterOnTile(const Tile& tile) const
 {
@@ -372,7 +386,7 @@ CombatCharacter* CombatManager::returnMouseCharacter(const Hitbox& mouseHitbox, 
 }
 
 
-int CombatManager::getRoundNum() { return mRounds; }
+int CombatManager::getRoundNum() const { return mRounds; }
 
 GameOverStats CombatManager::getGameOverStats() const
 {
@@ -418,4 +432,12 @@ void CombatManager::resetStats()
         pCharacter->resetStats();
     }
     createCurAliveCharacterList();
+}
+
+void CombatManager::resetAllSnapshots()
+{
+    for (CombatCharacter* pCharacter : mpAllCombatCharacters)
+    {
+        pCharacter->resetSnapshot();
+    }
 }

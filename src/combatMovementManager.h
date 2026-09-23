@@ -4,6 +4,7 @@
 #include "combatAttack.h"
 #include "combatHelpers.h"
 #include "combatCharacterPresets.h"
+#include "combatCharacterHelpers.h"
 #include "tile.h"
 #include "tileHelpers.h"
 
@@ -13,12 +14,15 @@ private:
     std::vector<Action>             mvActions;
     std::vector<Action*>            mvpAttacks;     // actions with attack type
     std::vector<Action*>            mvpSupports;    // actions wtih support type
+    int                             mNumActions;
     std::vector<EActionBehavior>    mvOrgAttackBehaviors;
     std::queue<EActionBehavior>     mvAttackBehaviors;
     Pattern                         mMovePattern;
 
     Tile& mStartingTile;
     Tile* mpCurTile;
+
+    CombatMovementManagerSnapshot mCurSnapshot;
 
 public:
     Hitbox mHitbox;
@@ -43,6 +47,8 @@ public:
 
     std::vector<Action*>& getSupports();
 
+    int getNumActions() const;
+
     Tile* getCurTile() const;
 
     Pattern getMovePattern() const;
@@ -52,6 +58,10 @@ public:
     EActionBehavior cycleActionBehavior();
 
     int getNumActionBehaviors() const;
+
+    void resetSnapshot();
+
+    CombatMovementManagerSnapshot getSnapshot() const;
 
     void revertToState(const CombatMovementManager& prev);
 };

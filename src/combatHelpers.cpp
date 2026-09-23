@@ -2,6 +2,9 @@
 
 std::string createTileName(const int row, const int col) { return std::to_string(row) + " " + std::to_string(col); }
 
+
+
+
 bool characterTypeFit(const ECombatCharacterType targetType, const ECombatActionTargetAlive targetAlive, const ECombatCharacterType givenCharacterType, const bool givenCharacterAlive)
 {
 	if (targetType == ECombatCharacterType_CHARACTER || targetType == givenCharacterType)

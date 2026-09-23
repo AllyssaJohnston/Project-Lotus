@@ -52,6 +52,7 @@ void MiniGameStateManager::start()
 		mData.msPreviousStateDatas.top().second.~MiniGameStateData();
 		mData.msPreviousStateDatas.pop();
 		mData.msvPreTickCharacters.pop();
+		mData.msvPreTickCharacters2.pop();
 	}
 	mData.mStateData.mDebugLine = " ";
 	mSetUp = true;
@@ -66,6 +67,7 @@ void MiniGameStateManager::preTick()
 	{
 		// changed state
 		mData.msvPreTickCharacters.push(combatManager.createCombatCharacterSnapShots());
+		mData.msvPreTickCharacters2.push(combatManager.createCombatCharacterSnapShots2());
 		mData.msPreviousStateDatas.push(std::pair<EMiniGameState, MiniGameStateData>(mData.mCurStateEnum, mData.mStateData));
 		mData.msRoundNum.push(combatManager.getRoundNum());
 	}
@@ -96,6 +98,7 @@ void MiniGameStateManager::postTick()
 		if (mData.mCurStateEnum != mData.mStateData.mNextMiniGameState && mData.mStateData.mNextMiniGameState != EMiniGameState_EXIT)
 		{
 			createDebugLog();
+			mWorldData.getStage()->mCombatManager.resetAllSnapshots();
 		}
 
 		mData.mCurStateEnum = mData.mStateData.mNextMiniGameState;
@@ -112,6 +115,7 @@ void MiniGameStateManager::undo()
 	}
 	mData.msPreviousStateDatas.pop();
 	mData.msvPreTickCharacters.pop();
+	mData.msvPreTickCharacters2.pop();
 
 	while (!mData.msPreviousStateDatas.empty() && (!isWaitForInput(mData.mCurStateEnum) || !doneOnce))
 	{
@@ -128,6 +132,7 @@ void MiniGameStateManager::undo()
 			combatManager.getFromAllCharacters(i)->revertToState(vPreTickCharacters[i]);
 		}
 		mData.msvPreTickCharacters.pop();
+		mData.msvPreTickCharacters2.pop();
 		mData.mTicksSinceUndo++;
 		combatManager.setRound(mData.msRoundNum.top());
 		mData.msRoundNum.pop();
@@ -340,6 +345,8 @@ void MiniGameStateManager::createDebugLog()
 	}
 
 	const std::string characterChanges = getCharacterChangesString(mWorldData.getStage()->mCombatManager, mData.msvPreTickCharacters.top());
+	const std::string characterChanges2 = getCharacterChangesString2(mWorldData.getStage()->mCombatManager);
+	SDL_assert(characterChanges == characterChanges2);
 	if (line != "" && characterChanges != "")
 	{
 		line += ". " + characterChanges;

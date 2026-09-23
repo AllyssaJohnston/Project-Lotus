@@ -38,5 +38,6 @@ void Action::postTick()
 void Action::revertToState(const Action& prev)
 {
     mCurCooldown = prev.mCurCooldown;
+    mUses = prev.mUses;
     mCurConsecUses = prev.getConsecUses();
 }

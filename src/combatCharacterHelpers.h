@@ -1,0 +1,72 @@
+#pragma once
+#include <vector>
+#include "tile.h"
+
+struct CharacterSnapshot
+{
+    ECombatCharacterState mState = ECombatCharacterState_NOT_STARTED;
+    bool mSpawned = false;
+    bool mDied = false;
+    bool mRevived = false;
+
+    int mHealthChange = 0;
+    int mDefenseChange = 0;
+    int mStunChange = 0;
+
+    int mBaseAttackDamageChange = 0;
+    int mBaseHealthCapacityChange = 0;
+    int mBaseDefenseCapacityChange = 0;
+
+    std::vector<std::pair<float, int>>  mvAddedAttackDamageModifiers;
+    std::vector<std::pair<int, int>>    mvAddedHealthModifiers;
+    std::vector<std::pair<float, int>>  mvAddedHealthCapacityModifiers;
+    std::vector<std::pair<float, int>>  mvAddedDefenseCapacityModifiers; 
+
+    std::vector<float>  mvRemovedAttackDamageModifiers;
+    std::vector<int>    mvRemovedHealthModifiers;
+    std::vector<float>  mvRemovedHealthCapacityModifiers;
+    std::vector<float>  mvRemovedDefenseCapacityModifiers;
+
+    int mRageChange = 0;
+    bool mEnrageChange = false;
+
+    bool didHealthModifierChange() const;
+
+    bool didAttackDamageModifierChange() const;
+
+    bool didHealthCapacityModifierChange() const;
+
+    bool didDefenseCapacityModifierChange() const;
+
+    int getAttackDamageModifierChange(const int standardAttackDamage) const;
+
+    int getHealthCapacityModifierChange(const int healthCapacity) const;
+
+    int getDefenseCapacityModifierChange(const int defenseCapacity) const;
+};
+
+struct ActionSnapshot
+{
+    bool mUsed = false;
+    int mCurCooldown = 0;
+};
+
+struct CombatMovementManagerSnapshot
+{
+    std::vector <ActionSnapshot> mActionSnapshots;
+    int mActionBehaviorIndex = 0;
+    bool mMovedTiles = false;
+    Tile* mpCurTile = nullptr;
+
+    CombatMovementManagerSnapshot() { ; }
+
+    CombatMovementManagerSnapshot(const int numActions);
+};
+
+struct FullCharacterSnapshot
+{
+    CharacterSnapshot mCharacterSnapshot;
+    CombatMovementManagerSnapshot mMovementManagerSnapshot;
+};
+
+

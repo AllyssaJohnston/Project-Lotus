@@ -85,6 +85,15 @@ enum ECombatActionTargetAlive
     ECombatActionTargetAlive_MAX
 };
 
+enum ECombatCharacterState
+{
+    ECombatCharacterState_INVALID = -1,
+    ECombatCharacterState_NOT_STARTED,
+    ECombatCharacterState_ALIVE,
+    ECombatCharacterState_DEAD,
+    ECombatCharacterState_MAX
+};
+
 // tile properties
 enum ECombatTileType
 {
@@ -138,6 +147,9 @@ struct Pattern
 
     bool operator< (const Pattern& other) const;
 };
+
+
+
 
 bool characterTypeFit(const ECombatCharacterType targetType, const ECombatActionTargetAlive targetAlive, const ECombatCharacterType givenCharacterType, const bool givenCharacterAlive);
 

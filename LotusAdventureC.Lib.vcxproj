@@ -29,6 +29,7 @@
   <ItemGroup>
     <ClInclude Include="src\animationManager.h" />
     <ClInclude Include="src\combatAttackPresets.h" />
+    <ClInclude Include="src\combatCharacterHelpers.h" />
     <ClInclude Include="src\entityPresets.h" />
     <ClInclude Include="src\collectible.h" />
     <ClInclude Include="src\collectiblePresets.h" />
@@ -114,6 +115,7 @@
     <ClCompile Include="src\combatAttackHelpers.cpp" />
     <ClCompile Include="src\combatAttackPresets.cpp" />
     <ClCompile Include="src\combatCharacter.cpp" />
+    <ClCompile Include="src\combatCharacterHelpers.cpp" />
     <ClCompile Include="src\combatCharacterPresets.cpp" />
     <ClCompile Include="src\combatManager.cpp" />
     <ClCompile Include="src\combatHelpers.cpp" />

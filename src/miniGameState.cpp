@@ -54,7 +54,7 @@ void MiniGameState::setUpForBufferState()
 		combatManager.endRound();
 	}
 
-	mData.mPostBufferGameState = getPostBufferState(*pNextCharacter);
+	mData.mPostBufferGameState = pNextCharacter == nullptr ? EMiniGameState_INVALID : getPostBufferState(*pNextCharacter);
 	mData.mNextMiniGameState = EMiniGameState_BUFFER;
 	mData.mvpTilesToAttack.clear();
 	mData.mTicks = 0;

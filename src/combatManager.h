@@ -63,19 +63,23 @@ public:
 
 
     std::vector<CombatCharacter> createCombatCharacterSnapShots();
+
+    std::vector<FullCharacterSnapshot> createCombatCharacterSnapShots2();
     
     
     bool isCharacterOnTile(const Tile& tile) const;
 
     CombatCharacter* returnMouseCharacter(const Hitbox& mouseHitbox, int& outIndex);
 
-    int getRoundNum();
+    int getRoundNum() const;
 
     GameOverStats getGameOverStats() const;
 
     std::set<Pattern> getPatternsInPlay() const;
 
     void resetStats();
+
+    void resetAllSnapshots();
 
 private:
     void attackInternal(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Action& attack);

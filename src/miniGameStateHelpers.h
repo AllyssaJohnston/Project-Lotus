@@ -56,6 +56,7 @@ struct MiniGameStateManagerData
     MiniGameStateData   mStateData = MiniGameStateData();
     std::stack<std::pair<EMiniGameState, MiniGameStateData>> msPreviousStateDatas;
     std::stack<std::vector<CombatCharacter>> msvPreTickCharacters;
+    std::stack<std::vector<FullCharacterSnapshot>> msvPreTickCharacters2;
     std::stack<int>                          msRoundNum;
     int mTicksSinceUndo = 0;
 };
@@ -78,6 +79,8 @@ std::vector <Tile*> returnTilesWithoutCharacters(const CombatManager& pCombatMan
 bool encirclingTile(const std::vector<CombatCharacter*> vpPackMembers, const float rangeFromPack, const Tile& tile);
 
 std::string getCharacterChangesString(const CombatManager& combatManager, const std::vector<CombatCharacter>& vPreTickCharacters);
+
+std::string getCharacterChangesString2(const CombatManager& combatManager);
 
 
 
