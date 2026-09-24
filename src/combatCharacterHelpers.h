@@ -30,6 +30,8 @@ struct CharacterSnapshot
     int mRageChange = 0;
     bool mEnrageChange = false;
 
+    bool mWasAttackedInTurn = false;
+
     bool didHealthModifierChange() const;
 
     bool didAttackDamageModifierChange() const;
@@ -47,26 +49,21 @@ struct CharacterSnapshot
 
 struct ActionSnapshot
 {
-    bool mUsed = false;
-    int mCurCooldown = 0;
+    int mCooldownChange = 0;
+    int mUsesChange = 0;
+    int mConsecUsesChange = 0;
 };
 
 struct CombatMovementManagerSnapshot
 {
-    std::vector <ActionSnapshot> mActionSnapshots;
-    int mActionBehaviorIndex = 0;
+    bool mTickedActionBehaviors = false;
     bool mMovedTiles = false;
     Tile* mpCurTile = nullptr;
-
-    CombatMovementManagerSnapshot() { ; }
-
-    CombatMovementManagerSnapshot(const int numActions);
 };
 
 struct FullCharacterSnapshot
 {
     CharacterSnapshot mCharacterSnapshot;
     CombatMovementManagerSnapshot mMovementManagerSnapshot;
+    std::vector<ActionSnapshot> mvActionSnapshots;
 };
-
-

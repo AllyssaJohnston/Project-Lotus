@@ -683,9 +683,9 @@ bool MiniGameEnemyTakeAction::shouldAttack()
 
 	// figure out if enemy can attack any characters
 	// choose the attack with the highest damage output
-	for (Action& attack : mData.getCharacter()->mCombatMovementManager.getActions())
+	for (Action* pAttack : mData.getCharacter()->mCombatMovementManager.getAttacks())
 	{
-		if (!attack.canUse())
+		if (!pAttack->canUse())
 		{
 			continue;
 		}
@@ -693,16 +693,16 @@ bool MiniGameEnemyTakeAction::shouldAttack()
 		std::vector <Tile*> vpTilesToAttackWithCharacters;
 		EDirection curBestDirection = EDirection_INVALID;
 		
-		switch (attack.mNumTilesAffected)
+		switch (pAttack->mNumTilesAffected)
 		{
 		case ECombatNumTilesRange_ALL:
 			curBestDirection = EDirection_ALL;
-			vpTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
+			vpTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), *pAttack, EDirection_ALL);
 			break;
 		case ECombatNumTilesRange_DIRECTION:
 			for (int i = 0; i < 4; i++)
 			{
-				const std::vector <Tile*> vpCurDirectionalTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, (EDirection)i);
+				const std::vector <Tile*> vpCurDirectionalTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), *pAttack, (EDirection)i);
 				if (vpCurDirectionalTilesToAttackWithCharacters.size() > vpTilesToAttackWithCharacters.size())
 				{
 					vpTilesToAttackWithCharacters = vpCurDirectionalTilesToAttackWithCharacters;
@@ -712,7 +712,7 @@ bool MiniGameEnemyTakeAction::shouldAttack()
 			break;
 		case ECombatNumTilesRange_ONE:
 			curBestDirection = EDirection_ALL;
-			pTile = returnTileFromAttackWithLowestHealthPlayer(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
+			pTile = returnTileFromAttackWithLowestHealthPlayer(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), *pAttack, EDirection_ALL);
 			if (pTile != nullptr)
 			{
 				vpTilesToAttackWithCharacters = { pTile };
@@ -723,12 +723,12 @@ bool MiniGameEnemyTakeAction::shouldAttack()
 			SDL_assert(false);
 		}
 
-		const float damageOutput = (int)vpTilesToAttackWithCharacters.size() * getDamageOutput(attack, mData.getCharacter()->getCurDamage());
-		if (damageOutput > maxDamageOutput && ((int)vpTilesToAttackWithCharacters.size() != 0) && !(attack.mCategory == ECombatActionCategoryType_ATTACK && ((int)damageOutput) == 0))
+		const float damageOutput = (int)vpTilesToAttackWithCharacters.size() * getDamageOutput(*pAttack, mData.getCharacter()->getCurDamage());
+		if (damageOutput > maxDamageOutput && ((int)vpTilesToAttackWithCharacters.size() != 0) && !(pAttack->mCategory == ECombatActionCategoryType_ATTACK && ((int)damageOutput) == 0))
 		{
 			maxDamageOutput		= damageOutput;
 			vpBestTilesToAttack = vpTilesToAttackWithCharacters;
-			pBestAttack			= &attack;
+			pBestAttack			= pAttack;
 			attackDir			= curBestDirection;
 		}
 		vpTilesToAttackWithCharacters.clear();
@@ -756,11 +756,11 @@ bool MiniGameEnemyTakeAction::shouldSupport()
 	std::vector<Tile*> vpBestTilesToAttack;
 	EDirection attackDir = EDirection_NONE;
 	float maxDamageOutput = 0.0f;
-	// figure out if enemy can attack any characters
-	// choose the attack with the highest damage output
-	for (Action& attack : mData.getCharacter()->mCombatMovementManager.getActions())
+	// figure out if enemy can support any characters
+	// choose the support with the highest number of characters to support
+	for (Action* pSupport : mData.getCharacter()->mCombatMovementManager.getSupports())
 	{
-		if (!attack.canUse() || attack.mCategory != ECombatActionCategoryType_SUPPORT)
+		if (!pSupport->canUse())
 		{
 			continue;
 		}
@@ -768,16 +768,16 @@ bool MiniGameEnemyTakeAction::shouldSupport()
 		std::vector <Tile*> vpTilesToAttackWithCharacters;
 		EDirection curBestDirection = EDirection_INVALID;
 
-		switch (attack.mNumTilesAffected)
+		switch (pSupport->mNumTilesAffected)
 		{
 		case ECombatNumTilesRange_ALL:
 			curBestDirection = EDirection_ALL;
-			vpTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
+			vpTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), *pSupport, EDirection_ALL);
 			break;
 		case ECombatNumTilesRange_DIRECTION:
 			for (int i = 0; i < 4; i++)
 			{
-				const std::vector <Tile*> vpCurDirectionalTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, (EDirection)i);
+				const std::vector <Tile*> vpCurDirectionalTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), *pSupport, (EDirection)i);
 				if (vpCurDirectionalTilesToAttackWithCharacters.size() > vpTilesToAttackWithCharacters.size())
 				{
 					vpTilesToAttackWithCharacters = vpCurDirectionalTilesToAttackWithCharacters;
@@ -787,7 +787,7 @@ bool MiniGameEnemyTakeAction::shouldSupport()
 			break;
 		case ECombatNumTilesRange_ONE:
 			curBestDirection = EDirection_ALL;
-			pTile = returnTileFromAttackWithLowestHealthPlayer(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), attack, EDirection_ALL);
+			pTile = returnTileFromAttackWithLowestHealthPlayer(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), *pSupport, EDirection_ALL);
 			if (pTile != nullptr)
 			{
 				vpTilesToAttackWithCharacters = { pTile };
@@ -798,19 +798,17 @@ bool MiniGameEnemyTakeAction::shouldSupport()
 			SDL_assert(false);
 		}
 
-		const float damageOutput = (int)vpTilesToAttackWithCharacters.size() * getDamageOutput(attack, mData.getCharacter()->getCurDamage());
-		if (damageOutput > maxDamageOutput && ((int)vpTilesToAttackWithCharacters.size() != 0))
+		if (((int)vpTilesToAttackWithCharacters.size() > (int)vpBestTilesToAttack.size()))
 		{
-			maxDamageOutput = damageOutput;
 			vpBestTilesToAttack = vpTilesToAttackWithCharacters;
-			pBestAttack = &attack;
+			pBestAttack = pSupport;
 			attackDir = curBestDirection;
 		}
 		vpTilesToAttackWithCharacters.clear();
 	}
 
 
-	if (vpBestTilesToAttack.size() == 0)
+	if ((int)vpBestTilesToAttack.size() == 0)
 	{
 		return false;
 	}

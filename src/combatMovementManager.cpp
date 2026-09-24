@@ -1,12 +1,12 @@
 #include "combatMovementManager.h"
 
 CombatMovementManager::CombatMovementManager(Tile& startingTile, const CombatCharacterPreset& preset) : 
-        mMovePattern(preset.mMovePattern), mStartingTile(startingTile), mpCurTile(&startingTile), mvActions(preset.mvActions), mvOrgAttackBehaviors(preset.mvActionBehaviors), mCurSnapshot((int)preset.mvActions.size())
+        mMovePattern(preset.mMovePattern), mStartingTile(startingTile), mpCurTile(&startingTile), mvActions(preset.mvActions), mvOrgAttackBehaviors(preset.mvActionBehaviors)
 { 
     mNumActions = (int)mvActions.size();
     for (const EActionBehavior& behavior : preset.mvActionBehaviors)
     {
-        mvAttackBehaviors.push(behavior);
+        mvAttackBehaviors.push_back(behavior);
     }
 
     for (Action& action : mvActions)
@@ -34,8 +34,6 @@ void CombatMovementManager::CombatMovementManager::postTick()
 {
     for (int i = 0; i < mNumActions; i++)
     {
-        mCurSnapshot.mActionSnapshots[i].mUsed = mCurSnapshot.mActionSnapshots[i].mUsed || (mvActions[i].getConsecUses() > 0);
-        mCurSnapshot.mActionSnapshots[i].mCurCooldown = mvActions[i].mCurCooldown;
         mvActions[i].postTick();
     }
 }
@@ -45,26 +43,21 @@ void CombatMovementManager::resetStats()
     setCurTile(&mStartingTile);
     for (Action& attack : mvActions)
     {
-        attack.mCurCooldown = 0;
+        attack.resetStats();
     }
-    while (!mvAttackBehaviors.empty())
-    {
-        mvAttackBehaviors.pop();
-    }
+    mvAttackBehaviors.clear();
     for (const EActionBehavior& behavior : mvOrgAttackBehaviors)
     {
-        mvAttackBehaviors.push(behavior);
+        mvAttackBehaviors.push_back(behavior);
     }
+    resetSnapshot();
 }
 
 void CombatMovementManager::setCurTile(Tile* pTileInput)  
 { 
-    if (mpCurTile != pTileInput)
-    {
-        mpCurTile = pTileInput;
-        mCurSnapshot.mpCurTile = mpCurTile;
-        mCurSnapshot.mMovedTiles = true;
-    }
+    mpCurTile = pTileInput;
+    mCurSnapshot.mpCurTile = mpCurTile;
+    mCurSnapshot.mMovedTiles = true;
     mHitbox.setCenter(mpCurTile->mHitbox.getCenter());
     mHitbox.setTopLeftY(mpCurTile->mHitbox.getBottomRight().getY() - mHitbox.getHeight());
 }
@@ -87,27 +80,37 @@ Pattern CombatMovementManager::getMovePattern() const { return mMovePattern; }
 
 EActionBehavior CombatMovementManager::getCurActionBehavior() const { return mvAttackBehaviors.empty() ? EActionBehavior_INVALID : mvAttackBehaviors.front(); }
 
-EActionBehavior CombatMovementManager::cycleActionBehavior() 
+void CombatMovementManager::cycleActionBehavior() 
 {
     EActionBehavior& curBehavior = mvAttackBehaviors.front();
-    mvAttackBehaviors.pop();
-    mvAttackBehaviors.push(curBehavior);
-    mCurSnapshot.mActionBehaviorIndex++;
-    return curBehavior;
+    mvAttackBehaviors.pop_front();
+    mvAttackBehaviors.push_back(curBehavior);
+    mCurSnapshot.mTickedActionBehaviors = true;
 }
 
 int CombatMovementManager::getNumActionBehaviors() const { return (int)mvAttackBehaviors.size(); }
 
-void CombatMovementManager::resetSnapshot() { mCurSnapshot = CombatMovementManagerSnapshot(mNumActions); }
+void CombatMovementManager::resetSnapshot() 
+{ 
+    mCurSnapshot = CombatMovementManagerSnapshot(); 
+    mCurSnapshot.mpCurTile = mpCurTile;
+    for (Action& action : mvActions)
+    {
+        action.resetSnapshot();
+    }
+}
 
 CombatMovementManagerSnapshot CombatMovementManager::getSnapshot() const { return mCurSnapshot; }
 
-void CombatMovementManager::revertToState(const CombatMovementManager& prev)
+
+void CombatMovementManager::revertToState(const CombatMovementManagerSnapshot& prev)
 {
-    setCurTile(prev.getCurTile());
-    mvAttackBehaviors = prev.mvAttackBehaviors;
-    for (int attackCount = 0; attackCount < (int)mvActions.size(); attackCount++)
+    setCurTile(prev.mpCurTile);
+    if (mvAttackBehaviors.size() > 0 && prev.mTickedActionBehaviors)
     {
-        mvActions[attackCount].revertToState(prev.getActionCopy(attackCount));
+        EActionBehavior& curBehavior = mvAttackBehaviors.back();
+        mvAttackBehaviors.pop_back();
+        mvAttackBehaviors.push_front(curBehavior);
     }
+    resetSnapshot();
 }

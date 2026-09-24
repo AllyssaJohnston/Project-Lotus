@@ -5,6 +5,7 @@
 
 #include "combatHelpers.h"
 #include "combatAttackPresets.h"
+#include "combatCharacterHelpers.h"
 
 struct SpecialEffect
 {
@@ -45,7 +46,8 @@ private:
     int                                     mUses                           = 0;
     int                                     mCurConsecUses                  = 0;
 
-    
+    ActionSnapshot                          mSnapshot;
+
 public:
     Action(const Pattern& pattern, const ECombatCharacterType targetType, const ECombatActionCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name, const std::string description);
     Action(const Pattern& pattern, const ECombatCharacterType targetType, const ECombatActionCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name);
@@ -58,5 +60,18 @@ public:
 
     void postTick();
 
-    void revertToState(const Action& prev);
+    void resetStats();
+
+    ActionSnapshot getSnapshot() const;
+
+    void resetSnapshot();
+
+    void revertToState(const ActionSnapshot& prev);
+
+private:
+    void setCooldown(const int cooldown);
+
+    void setUses(const int uses);
+
+    void setConsecUses(const int consecUses);
 };

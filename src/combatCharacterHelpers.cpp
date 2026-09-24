@@ -1,10 +1,5 @@
 #include "combatCharacterHelpers.h"
 
-CombatMovementManagerSnapshot::CombatMovementManagerSnapshot(const int numActions)
-{
-	mActionSnapshots = std::vector<ActionSnapshot>(numActions);
-}
-
 bool CharacterSnapshot::didHealthModifierChange() const { return (int)mvAddedHealthModifiers.size() > 0 || (int)mvRemovedHealthModifiers.size() > 0; }
 
 bool CharacterSnapshot::didAttackDamageModifierChange() const { return (int)mvAddedAttackDamageModifiers.size() > 0 || (int)mvRemovedAttackDamageModifiers.size() > 0; }

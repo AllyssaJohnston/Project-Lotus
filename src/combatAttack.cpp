@@ -17,9 +17,9 @@ bool Action::canUse() const { return mCurCooldown == 0 && (mLimit == -1 || mUses
 void Action::use()
 {
     mUsed = true;
-    mCurCooldown = mCooldownAmount;  
-    mUses++;
-    mCurConsecUses++;
+    setCooldown(mCooldownAmount);
+    setUses(mUses + 1);
+    setConsecUses(mCurConsecUses + 1);
 }
 
 void Action::postTick()
@@ -30,14 +30,48 @@ void Action::postTick()
     }
     else
     {
-        mCurConsecUses = 0;
-        mCurCooldown = std::max(0, mCurCooldown - 1); // dec cooldown
+        setConsecUses(0);
+        setCooldown(mCurCooldown - 1);
     }
 }
 
-void Action::revertToState(const Action& prev)
+void Action::resetStats()
 {
-    mCurCooldown = prev.mCurCooldown;
-    mUses = prev.mUses;
-    mCurConsecUses = prev.getConsecUses();
+    setCooldown(mCooldownAmount);
+    setConsecUses(0);
+    setUses(0);
+    resetSnapshot();
+}
+
+ActionSnapshot Action::getSnapshot() const { return mSnapshot; }
+
+void Action::resetSnapshot() { mSnapshot = ActionSnapshot(); }
+
+void Action::revertToState(const ActionSnapshot& prev)
+{
+    setCooldown(mCurCooldown - prev.mCooldownChange);
+    setConsecUses(mCurConsecUses - prev.mConsecUsesChange);
+    setUses(mUses - prev.mUsesChange);
+    mUsed = prev.mUsesChange > 0;
+}
+
+void Action::setCooldown(const int cooldown)
+{
+    int prevCooldown = mCurCooldown;
+    mCurCooldown = std::min(std::max(cooldown, 0), mCooldownAmount);
+    mSnapshot.mCooldownChange = mCurCooldown - prevCooldown;
+}
+
+void Action::setUses(const int uses)
+{
+    int prevUses = mUses;
+    mUses = std::max(uses, 0);
+    mSnapshot.mUsesChange = mUses - prevUses;
+}
+
+void Action::setConsecUses(const int consecUses)
+{
+    int prevUses = mCurConsecUses;
+    mCurConsecUses = std::max(consecUses, 0);
+    mSnapshot.mConsecUsesChange = mCurConsecUses - prevUses;
 }

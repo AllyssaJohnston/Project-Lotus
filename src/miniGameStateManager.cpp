@@ -70,6 +70,7 @@ void MiniGameStateManager::preTick()
 		mData.msvPreTickCharacters2.push(combatManager.createCombatCharacterSnapShots2());
 		mData.msPreviousStateDatas.push(std::pair<EMiniGameState, MiniGameStateData>(mData.mCurStateEnum, mData.mStateData));
 		mData.msRoundNum.push(combatManager.getRoundNum());
+		mWorldData.getStage()->mCombatManager.resetAllSnapshots();
 	}
 	mData.mLastFrameStateEnum = mData.mCurStateEnum;
 
@@ -98,7 +99,6 @@ void MiniGameStateManager::postTick()
 		if (mData.mCurStateEnum != mData.mStateData.mNextMiniGameState && mData.mStateData.mNextMiniGameState != EMiniGameState_EXIT)
 		{
 			createDebugLog();
-			mWorldData.getStage()->mCombatManager.resetAllSnapshots();
 		}
 
 		mData.mCurStateEnum = mData.mStateData.mNextMiniGameState;
@@ -125,15 +125,23 @@ void MiniGameStateManager::undo()
 		mData.msPreviousStateDatas.pop();
 		mData.mLastFrameStateEnum = mData.msPreviousStateDatas.empty() ? EMiniGameState_INVALID : mData.msPreviousStateDatas.top().first;
 
-		std::vector<CombatCharacter>& vPreTickCharacters = mData.msvPreTickCharacters.top();
+		std::vector<FullCharacterSnapshot>& vLastFrameCharacters = mData.msvPreTickCharacters2.top();
 		CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 		for (int i = 0; i < (int)combatManager.getAllCharacters().size(); i++)
 		{
-			combatManager.getFromAllCharacters(i)->revertToState(vPreTickCharacters[i]);
+			const FullCharacterSnapshot& characterSnapshot = vLastFrameCharacters[i];
+			CombatCharacter* pCharacter = combatManager.getFromAllCharacters(i);
+			
+			for (int actionCount = 0; actionCount < (int)pCharacter->mCombatMovementManager.getNumActions(); actionCount++)
+			{
+				Action& action = pCharacter->mCombatMovementManager.getActionRef(actionCount);
+				action.revertToState(characterSnapshot.mvActionSnapshots[actionCount]);
+			}
+			pCharacter->mCombatMovementManager.revertToState(characterSnapshot.mMovementManagerSnapshot);
+			pCharacter->revertToState(characterSnapshot.mCharacterSnapshot);
 		}
 		mData.msvPreTickCharacters.pop();
 		mData.msvPreTickCharacters2.pop();
-		mData.mTicksSinceUndo++;
 		combatManager.setRound(mData.msRoundNum.top());
 		mData.msRoundNum.pop();
 	}
@@ -281,16 +289,11 @@ void MiniGameStateManager::createDebugLog()
 	const MiniGameStateData& preTickStateData = mData.msPreviousStateDatas.top().second;
 	// current state data is post tick
 	std::string line;
-	std::string intro = preTickStateData.getCharacter()->mName;
-	if (DEBUG && preTickStateData.getCharacter()->mType == ECombatCharacterType_ENEMY)
-	{
-		intro += ", acting " + getActionBehaviorString(preTickStateData.getCharacter()->mCombatMovementManager.getCurActionBehavior()) + ",";
-	}
 
 	switch (mData.mCurStateEnum)
 	{
 	case EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT:
-		line = mData.mStateData.getCharacter()->mName + " moved to " + std::to_string(mData.mStateData.mpTileToMoveTo->mRow) + ", " + std::to_string(mData.mStateData.mpTileToMoveTo->mCol);
+		line = mData.mStateData.getCharacter()->mName + " moved to " + std::to_string(mData.mStateData.mpTileToMoveTo->mRow) + ", " + std::to_string(mData.mStateData.mpTileToMoveTo->mCol) + ".";
 		break;
 
 	case EMiniGameState_PLAYER_COMPLETE_ACTION_ATTACK:
@@ -298,28 +301,22 @@ void MiniGameStateManager::createDebugLog()
 		switch (mData.mStateData.mActionPlan)
 		{
 		case EMiniGameStateAction_ATTACK:
-			line = intro + " choose to " + mData.mStateData.mpCurAttack->mName
+			line = preTickStateData.getCharacter()->mName + " choose to " + mData.mStateData.mpCurAttack->mName
 					+ (mData.mStateData.mpCurAttack->mNumTilesAffected == ECombatNumTilesRange_DIRECTION ? (" " + directionToString(mData.mStateData.mCurAttackDirection)) : "") 
 					+ (mData.mStateData.mpCurAttack->mCurCooldown != 0 ? (". " + mData.mStateData.mpCurAttack->mName + " is now on " + std::to_string(mData.mStateData.mpCurAttack->mCurCooldown) + " turn cooldown") : "");
 			if (DEBUG && mData.mStateData.mpCurAttack->getConsecUses() > 1)
 			{
-				line += " consec " + std::to_string(mData.mStateData.mpCurAttack->getConsecUses()) + " times";
+				line += " consec " + std::to_string(mData.mStateData.mpCurAttack->getConsecUses()) + " times.";
 			}
 			break;
 		case EMiniGameStateAction_DEFEND:
-			if (DEBUG)
-			{
-				line = intro + " choose to defend.";
-			}
+			line = preTickStateData.getCharacter()->mName + " choose to defend.";
 			break;
 		case EMiniGameStateAction_HEAL:
-			if (DEBUG)
-			{
-				line = intro + " choose to heal.";
-			}
+			line = preTickStateData.getCharacter()->mName + " choose to heal.";
 			break;
 		case EMiniGameStateAction_PASS:
-			line = intro + " choose to pass.";
+			line = preTickStateData.getCharacter()->mName + " choose to pass.";
 			break;
 		default:
 			break;
@@ -334,12 +331,12 @@ void MiniGameStateManager::createDebugLog()
 		break;
 
 	case EMiniGameState_ENEMY_MOVE_CHARACTER:
-		line = mData.mStateData.getCharacter()->mName + " moved to " + std::to_string(mData.mStateData.mpTileLastMovedTo->mRow) + ", " + std::to_string(mData.mStateData.mpTileLastMovedTo->mCol);
+		line = mData.mStateData.getCharacter()->mName + " moved to " + std::to_string(mData.mStateData.mpTileLastMovedTo->mRow) + ", " + std::to_string(mData.mStateData.mpTileLastMovedTo->mCol) + ".";
 		break;
 	case EMiniGameState_BUFFER:
 		if (mData.mStateData.mNextMiniGameState == EMiniGameState_CHARACTER_STUNNED)
 		{
-			line = preTickStateData.getCharacter()->mName + " is stunned";
+			line = preTickStateData.getCharacter()->mName + " is stunned.";
 		}
 		break;
 	}

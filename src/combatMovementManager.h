@@ -16,7 +16,7 @@ private:
     std::vector<Action*>            mvpSupports;    // actions wtih support type
     int                             mNumActions;
     std::vector<EActionBehavior>    mvOrgAttackBehaviors;
-    std::queue<EActionBehavior>     mvAttackBehaviors;
+    std::deque<EActionBehavior>     mvAttackBehaviors;
     Pattern                         mMovePattern;
 
     Tile& mStartingTile;
@@ -55,7 +55,7 @@ public:
 
     EActionBehavior getCurActionBehavior() const;
 
-    EActionBehavior cycleActionBehavior();
+    void cycleActionBehavior();
 
     int getNumActionBehaviors() const;
 
@@ -63,5 +63,5 @@ public:
 
     CombatMovementManagerSnapshot getSnapshot() const;
 
-    void revertToState(const CombatMovementManager& prev);
+    void revertToState(const CombatMovementManagerSnapshot& prev);
 };

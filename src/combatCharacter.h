@@ -138,19 +138,27 @@ public:
 
     void stun(int numTurnsStunned);
 
-    void tickStuns();
-
 
     void resetSnapshot();
 
     CharacterSnapshot getSnapshot() const;
 
-    void revertToState(const CombatCharacter& prevState);
     void revertToState(const CharacterSnapshot& prevState);
 
 private:
     void updateAmAlive();
 
+    // setters that update the snapshot correctly
+    void setState(const ECombatCharacterState state); // does not update mSpawned, mDied
+
+    void setDefense(const int defense);
+
+    void setHealth(const int health);
+
+    void setStuns(const int stuns);
+
+    void setRage(const int rage);
+    
     void updateAllModifiers();
     void updateModifiers(std::vector<std::pair<float, int>>& vModifierlist, std::vector<float>& snapshotList);
     void updateModifiers(std::vector<std::pair<int, int>>& vModifierlist, std::vector<int>& snapshotList);

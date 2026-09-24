@@ -65,7 +65,7 @@ void CombatManager::createCurAliveCharacterList()
     {
         for (CombatCharacter* pCharacter : mpCharactersToSpawnInRound[i])
         {
-            if (!pCharacter->isStarted())
+            if (!pCharacter->isStarted() || pCharacter->isAlive())
             {
                 if (isCharacterOnTile(*pCharacter->mCombatMovementManager.getCurTile()) || done)
                 {
@@ -351,6 +351,10 @@ std::vector<FullCharacterSnapshot> CombatManager::createCombatCharacterSnapShots
         FullCharacterSnapshot snapshot;
         snapshot.mCharacterSnapshot       = pCharacter->getSnapshot();
         snapshot.mMovementManagerSnapshot = pCharacter->mCombatMovementManager.getSnapshot();
+        for (Action& action : pCharacter->mCombatMovementManager.getActions())
+        {
+            snapshot.mvActionSnapshots.push_back(action.getSnapshot());
+        }
         vSnapShots.push_back(snapshot);
     }
     return vSnapShots;
