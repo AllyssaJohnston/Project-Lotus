@@ -208,6 +208,8 @@ std::vector<std::string> tokenize(const std::string input, const std::string del
 
 std::vector<std::string> tokenizeByStringLength(const std::string input, int lineLength);
 
+void trim(std::string& orgString);
+
 float degreesToImageRotationDegrees(int startingImageRotation, int degrees);
 
 template <typename T>

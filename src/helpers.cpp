@@ -39,7 +39,12 @@ std::vector<std::string> tokenizeByStringLength(const std::string input, int lin
 	for (int i = 0; i < vTokens.size(); i++)
 	{
 		SDL_assert(0 != i or (vTokens[0].length() <= lineLength));  // is max width is too small?
-		if (curLine.length() + vTokens[i].length() + 1 < lineLength)
+		if (vTokens[i] == "\n")
+		{
+			lines.push_back(curLine);
+			curLine = "";
+		}
+		else if (curLine.length() + vTokens[i].length() + 1 < lineLength)
 		{
 			curLine += " " + vTokens[i];
 		}
@@ -51,6 +56,19 @@ std::vector<std::string> tokenizeByStringLength(const std::string input, int lin
 	}
 	lines.push_back(curLine);
 	return lines;
+}
+
+void trim(std::string& orgString)
+{
+	const std::string space = " ";
+	size_t startPos = orgString.find_first_not_of(space);
+	if (startPos == std::string::npos)
+	{
+		orgString = "";
+		return;
+	}
+	size_t endPos = orgString.find_last_not_of(space);
+	orgString = orgString.substr(startPos, endPos - startPos + 1);
 }
 
 float degreesToImageRotationDegrees(int startingImageRotation, int degrees)

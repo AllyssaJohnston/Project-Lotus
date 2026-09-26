@@ -88,10 +88,10 @@ struct KeyboardData
 	int 	        mKeyStateRepeat[(int)EKeyboardInput_MAX];
 	std::string		mCurKeysString;
 
-	std::chrono::time_point<std::chrono::steady_clock>				mStartMouseScrollTime;
-	std::chrono::time_point<std::chrono::steady_clock>				mLastMouseScrollTime;
-	float															mMouseScroll;
-	float															mLastMouseScroll;
+	std::chrono::time_point<std::chrono::steady_clock>				mStartMouseScrollTime = std::chrono::high_resolution_clock::now();
+	std::chrono::time_point<std::chrono::steady_clock>				mLastMouseScrollTime = std::chrono::high_resolution_clock::now();
+	float															mMouseScroll = 0;
+	float															mLastMouseScroll = 0;
 	
 	void setMouseWheelInput(SDL_Event mouseWheelEvent);
 

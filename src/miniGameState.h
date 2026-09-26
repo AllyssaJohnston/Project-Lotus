@@ -158,20 +158,20 @@ private:
     void supportiveMove(const std::vector <Tile*>& vpAllPossibleMoveTiles);
 
 
-    Tile* getMostAggressiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const bool melee) const;
+    Tile* getMostAggressiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const bool melee);
 
-    Tile* getMostDefensiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const bool melee) const;
+    Tile* getMostDefensiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const bool melee);
 
-    Tile* getPactTacticsTile(const std::vector <Tile*>& vpAllPossibleMoveTiles) const;
+    Tile* getPactTacticsTile(const std::vector <Tile*>& vpAllPossibleMoveTiles);
 
-    Tile* getMostSupportiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles) const;
+    Tile* getMostSupportiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles);
 
 
-    Tile* getMostDamageTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatActionCategoryType actionType, const bool melee) const;
+    Tile* getMostDamageTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatActionCategoryType actionType, const bool melee);
 
-    Tile* moveCloserToCharacterType(const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatCharacterType targetCharacterType) const;
+    Tile* moveCloserToCharacterType(const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatCharacterType targetCharacterType);
 
-    Tile* moveAwayFromCharacterType(const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatCharacterType targetCharacterType) const;
+    Tile* moveAwayFromCharacterType(const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatCharacterType targetCharacterType);
 
     float getMaxActionDist() const;
 

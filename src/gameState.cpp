@@ -74,7 +74,7 @@ void GameState::useInput(GameStateManagerData& gameStateManagerData)
 			}
 		}
 	}
-	mMenuManager.mpCurMenuPage->scroll(mKeyboardData.mMouseScroll, std::chrono::duration_cast<std::chrono::nanoseconds>(mKeyboardData.mStartMouseScrollTime - mKeyboardData.mLastMouseScrollTime));
+	mMenuManager.mpCurMenuPage->scroll(mKeyboardData.mMouseScroll, std::chrono::duration_cast<std::chrono::nanoseconds>(mKeyboardData.mLastMouseScrollTime - mKeyboardData.mStartMouseScrollTime));
 }
 
 void GameState::useMouseCursor()

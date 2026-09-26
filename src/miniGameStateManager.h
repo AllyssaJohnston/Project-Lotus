@@ -45,4 +45,8 @@ private:
     void colorTile(Tile& tile, const EMiniGameStateAction tileType);
 
     void createDebugLog();
+
+    std::string getCharacterChangesString();
+
+    std::string getCharacterChangesString2();
 };

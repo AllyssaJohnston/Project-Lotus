@@ -349,11 +349,11 @@ void UIBlock::updateBlocks()
 
 	if (mPositionAlignH == EUIPositionAlign_CENTER)
 	{
-		x -= mHitbox.getWidth() / 2;
+		x -= mCropBox.getWidth() / 2;
 	}
 	if (mPositionAlignV == EUIPositionAlign_CENTER)
 	{
-		y -= mHitbox.getHeight() / 2;
+		y -= mCropBox.getHeight() / 2;
 	}
 
 	switch (mGrowthDirectionHorizontal)
@@ -362,7 +362,7 @@ void UIBlock::updateBlocks()
 		x += mMargins.mLeft;
 		break;
 	case EDirection_LEFT:
-		x -= mHitbox.getWidth() + mMargins.mRight;
+		x -= mCropBox.getWidth() + mMargins.mRight;
 		break;
 	default:
 		SDL_assert(false);
@@ -375,7 +375,7 @@ void UIBlock::updateBlocks()
 		y += mMargins.mTop;
 		break;
 	case EDirection_UP:
-		y -= mHitbox.getHeight() + mMargins.mBottom;
+		y -= mCropBox.getHeight() + mMargins.mBottom;
 		break;
 	default:
 		SDL_assert(false);
@@ -556,7 +556,7 @@ void UIScrollBlock::adjustBlocksWidthHeight()
 	}
 	if (oldHitboxHeight != mHitbox.getHeight() && mScrollAnchor == EDirection_DOWN)
 	{
-		mYOffset = mHitbox.getHeight();
+		mYOffset = mHitbox.getHeight() - mCropBox.getHeight();
 	}
 }
 
@@ -568,9 +568,14 @@ void UIScrollBlock::scroll(const float scrollInput, std::chrono::nanoseconds dur
 	}
 	int sign = scrollInput > 0 ? 1 : -1;
 	int roundedScrollAmount = abs((int)(scrollInput * mScrollMultiplier * duration.count()));
-	roundedScrollAmount = std::min(roundedScrollAmount, 50);
+	roundedScrollAmount = std::max(std::min(roundedScrollAmount, 50), 1);
 
-	int scrollAmount = roundedScrollAmount * sign; //(int)((roundedScrollAmount - mYOffset) * mScrollLerp) * sign;
+	if (duration.count() > 0)
+	{
+		int x = 0;
+	}
+
+	int scrollAmount = roundedScrollAmount * sign;
 	mYOffset += scrollAmount;
 	mYOffset = std::min(std::max(0, mYOffset), mHitbox.getHeight() - mCropBox.getHeight());
 	mScrolledThisFrame = true;
