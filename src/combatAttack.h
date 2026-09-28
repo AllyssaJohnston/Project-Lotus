@@ -57,6 +57,8 @@ public:
     bool canUse() const;
 
     void use();
+    
+    void resetCooldown();
 
     void postTick();
 

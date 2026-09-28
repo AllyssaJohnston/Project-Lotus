@@ -22,6 +22,8 @@ void Action::use()
     setConsecUses(mCurConsecUses + 1);
 }
 
+void Action::resetCooldown() { setCooldown(0); }
+
 void Action::postTick()
 {
     if (mUsed)
@@ -59,19 +61,19 @@ void Action::setCooldown(const int cooldown)
 {
     int prevCooldown = mCurCooldown;
     mCurCooldown = std::min(std::max(cooldown, 0), mCooldownAmount);
-    mSnapshot.mCooldownChange = mCurCooldown - prevCooldown;
+    mSnapshot.mCooldownChange += mCurCooldown - prevCooldown;
 }
 
 void Action::setUses(const int uses)
 {
     int prevUses = mUses;
     mUses = std::max(uses, 0);
-    mSnapshot.mUsesChange = mUses - prevUses;
+    mSnapshot.mUsesChange += mUses - prevUses;
 }
 
 void Action::setConsecUses(const int consecUses)
 {
     int prevUses = mCurConsecUses;
     mCurConsecUses = std::max(consecUses, 0);
-    mSnapshot.mConsecUsesChange = mCurConsecUses - prevUses;
+    mSnapshot.mConsecUsesChange += mCurConsecUses - prevUses;
 }

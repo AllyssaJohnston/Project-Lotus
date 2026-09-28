@@ -324,7 +324,7 @@ void CombatCharacter::revertToState(const CharacterSnapshot& prevState)
         SDL_assert(it != mvHealthCapacityModifiers.end());
         mvHealthCapacityModifiers.erase(it);
     }
-    for (float modifier : prevState.mvRemovedAttackDamageModifiers)
+    for (float modifier : prevState.mvRemovedHealthCapacityModifiers)
     {
         mvHealthCapacityModifiers.push_back(std::make_pair(modifier, 1));
     }
@@ -341,7 +341,7 @@ void CombatCharacter::revertToState(const CharacterSnapshot& prevState)
         SDL_assert(it != mvDefenseCapacityModifiers.end());
         mvDefenseCapacityModifiers.erase(it);
     }
-    for (float modifier : prevState.mvRemovedAttackDamageModifiers)
+    for (float modifier : prevState.mvRemovedDefenseCapacityModifiers)
     {
         mvDefenseCapacityModifiers.push_back(std::make_pair(modifier, 1));
     }
@@ -428,6 +428,20 @@ void CombatCharacter::setRage(const int rage)
     bool prevEnraged = mEnraged;
     mEnraged = mCurRage == mRageCapacity;
     mCurCharacterSnapshot.mEnrageChange = prevEnraged != mEnraged;
+    if (!prevEnraged && mEnraged)
+    {
+        enrage();
+    }
+}
+
+void CombatCharacter::enrage()
+{
+    setRage(mRageCapacity);
+    addDamageModifier(1.1f, INT_MAX);
+    for (Action& action : mCombatMovementManager.getActions())
+    {
+        action.resetCooldown();
+    }
 }
 
 // lower rows first

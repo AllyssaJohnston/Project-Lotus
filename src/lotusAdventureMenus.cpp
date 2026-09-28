@@ -276,7 +276,7 @@ void createMiniGameMenu(MenuManager& menuManager, const ScreenObject& screen,  M
 	pMiniGameMenuPage->addBox(new TextBox(MiniGamePlayerBoxPreset(EUIBoxValueToDisplay_CHARACTER_NAME, vWhenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, panelWidth, panelHeadingHeight / 2 - 20, Edges(18, 8, 0, 0)), vHeadingFont, TextBoxSizeInfo(characterNameText), black), false, characterOptionsHeadingBlock);
 
 	// undo
-	pMiniGameMenuPage->addBox(new TextBox(StandardTextBoxPreset("UNDO"), ETextBoxFunction_MINI_GAME_UNDO_BOX, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_CENTER, Hitbox(CoordsX1Y1WidthHeight(1250, 377, 150, 50)), Edges()), vFont, TextBoxSizeInfo(optionText, optionText + 5, 2), optionBox), true);
+	pMiniGameMenuPage->addBox(new TextBox(StandardTextBoxPreset("UNDO"), ETextBoxFunction_MINI_GAME_UNDO_BOX, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_CENTER, Hitbox(CoordsX1Y1WidthHeight(1430, 377, 150, 50)), Edges()), vFont, TextBoxSizeInfo(optionText, optionText + 5, 2), optionBox), true);
 
 	const int boxAfterBulletWidth = panelWidth - bullet - 15;
 	const UIPositionInfo headingPosInfo = UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, panelWidth, panelHeadingHeight / 2 - 15, Edges(0, 10, 0, 0));
@@ -363,7 +363,7 @@ void createMiniGameMenu(MenuManager& menuManager, const ScreenObject& screen,  M
 	pMiniGameMenuPage->addBox(new TextBox(MiniGameBoxPreset(" ", vWhenToShow), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT,		EUIPositionAlign_CENTER,	panelWidth, panelBodyHeight,	Edges(10, 0, 0, 0)), vFont, TextBoxSizeInfo(optionText),	white),		false, pCharacterOptionsDetailsBlock);
 
 	// LOG
-	UIScrollBlock* pDebugStatLine = new UIScrollBlock(Hitbox(CoordsX1Y1WidthHeight(0, levelChunkHeight, levelChunkWidth, 50)), EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_UP, EDirection_DOWN, true, 1, !fill, !fill, Edges(0, 15, 20, 0), 0, highlightPanelColor, "log line");
+	UIScrollBlock* pDebugStatLine = new UIScrollBlock(Hitbox(CoordsX1Y1WidthHeight(0, levelChunkHeight, levelChunkWidth - 40, 50)), EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_UP, EDirection_DOWN, true, 1, fill, !fill, Edges(0, 15, 20, 0), 0, highlightPanelColor, "log line");
 	pMiniGameMenuPage->addBox(new TextBox(MiniGameStatBoxPreset(EUIBoxValueToDisplay_MINI_GAME_DEBUG_LINE), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, levelChunkWidth - 15, levelChunkHeight - 15, Edges()), vFont, TextBoxSizeInfo(detailText , detailText), darkPink), false, pDebugStatLine);
 	pMiniGameMenuPage->addBlock(pDebugStatLine);
 	pDebugStatLine = nullptr;

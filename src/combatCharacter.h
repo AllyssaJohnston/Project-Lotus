@@ -158,6 +158,8 @@ private:
     void setStuns(const int stuns);
 
     void setRage(const int rage);
+
+    void enrage();
     
     void updateAllModifiers();
     void updateModifiers(std::vector<std::pair<float, int>>& vModifierlist, std::vector<float>& snapshotList);
