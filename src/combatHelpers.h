@@ -26,6 +26,7 @@ enum ECombatActionGridPattern
     ECombatActionGridPattern_SQUARE,
     ECombatActionGridPattern_CROSS,
     ECombatActionGridPattern_CHECKERBOARD,
+    ECombatActionGridPattern_CIRCLE,
     ECombatActionGridPattern_WHOLE_GRID,
     ECombatActionGridPattern_MAX
 };

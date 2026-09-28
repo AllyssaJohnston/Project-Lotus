@@ -361,21 +361,13 @@ Tile* MiniGameEnemyMoveCharacter::getMostDefensiveTile(const std::vector <Tile*>
 	if ((int)pBestTilesToMoveTo.size() == 0)
 	{
 		// no safe tiles
-		if (melee)
-		{
-			pBestTileToMoveTo = moveCloserToCharacterType(vpAllPossibleMoveTiles, ECombatCharacterType_PLAYER);
-			LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("No defensive tile, moving closer to players via " + pBestTileToMoveTo->mName));
-		}
-		else
-		{
-			pBestTileToMoveTo = moveAwayFromCharacterType(vpAllPossibleMoveTiles, ECombatCharacterType_PLAYER);
-			LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("No defensive tile, moved further from to players via " + pBestTileToMoveTo->mName));
-		}
+		pBestTileToMoveTo = getBestMoveTowardsCharacterType(vpAllPossibleMoveTiles, ECombatCharacterType_PLAYER, melee);
+		LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("No defensive tile, moving " + std::string(melee ? "closer" : "further") + " to players via " + pBestTileToMoveTo->mName));
 	}
 	else
 	{
 		// safe tile
-		pBestTileToMoveTo = melee ? moveCloserToCharacterType(pBestTilesToMoveTo, ECombatCharacterType_PLAYER) : moveAwayFromCharacterType(pBestTilesToMoveTo, ECombatCharacterType_PLAYER);
+		pBestTileToMoveTo = getBestMoveTowardsCharacterType(pBestTilesToMoveTo, ECombatCharacterType_PLAYER, melee);
 		LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Most defensive tile: " + pBestTileToMoveTo->mName));
 	}
 	return pBestTileToMoveTo;
@@ -387,18 +379,18 @@ Tile* MiniGameEnemyMoveCharacter::getPactTacticsTile(const std::vector <Tile*>& 
 	// best best player to encircle
 	const CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 	const CombatCharacter& curEnemy = *mData.getCharacter();
-	float outDist;
+	float outDist = 0;
 	const CombatCharacter* pPlayerTarget = getClosestCharacterType(combatManager, *curEnemy.mCombatMovementManager.getCurTile(), ECombatCharacterType_PLAYER, outDist);
 	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Targeting " + (pPlayerTarget == nullptr ? " NULL " : pPlayerTarget->mName) + " who is " + floatToString(outDist) + " away"));
 	SDL_assert(pPlayerTarget != nullptr);
-	if (pPlayerTarget == nullptr) { return moveCloserToCharacterType(vpAllPossibleMoveTiles, ECombatCharacterType_PLAYER); }
+	if (pPlayerTarget == nullptr) { return getBestMoveTowardsCharacterType(vpAllPossibleMoveTiles, ECombatCharacterType_PLAYER, true); }
 
 	// get tiles circling the player
 	const std::vector<Tile*> vpCircleTiles = returnEncirclingTiles(*pPlayerTarget, vpAllPossibleMoveTiles);
 	if ((int)vpCircleTiles.size() == 0)
 	{
 		LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, "No encircling tiles");
-		return moveCloserToCharacterType(vpAllPossibleMoveTiles, ECombatCharacterType_PLAYER);
+		return getBestMoveTowardsCharacterType(vpAllPossibleMoveTiles, ECombatCharacterType_PLAYER, true);
 	}
 	else
 	{
@@ -425,11 +417,11 @@ Tile* MiniGameEnemyMoveCharacter::getPactTacticsTile(const std::vector <Tile*>& 
 	{
 		// no encircling tiles within pack range, move away from enemies to build space
 		LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, "No encircling tile spaced from pack.");
-		return moveAwayFromCharacterType(vpCircleTiles,  ECombatCharacterType_ENEMY);
+		return getBestMoveTowardsCharacterType(vpCircleTiles,  ECombatCharacterType_ENEMY, false);
 	}
 
 	// found a good encircling tile
-	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found " + (pBestTile == nullptr ? " null " : pBestTile->mName)));
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Most Pact tactics tile: " + (pBestTile == nullptr ? " null " : pBestTile->mName)));
 	return pBestTile;
 }
 
@@ -455,8 +447,8 @@ Tile* MiniGameEnemyMoveCharacter::getMostDamageTile(const std::vector <Tile*>& v
 	{
 		for (Tile* pMoveTile : vpAllPossibleMoveTiles)
 		{
-			std::vector<Tile*> vpPlayerTiles = returnTilesFromActionWithCharactersOnThem(combatManager, grid, *pMoveTile, *pAction, EDirection_ALL);
-			const int curNumCharactersCanAttack = (int)vpPlayerTiles.size();
+			// all action tiles with correct character type within vision range
+			const int curNumCharactersCanAttack = (int)returnTilesFromActionWithCharactersOnThem(combatManager, grid, *pMoveTile, *curEnemy.mCombatMovementManager.getCurTile(), *pAction, EDirection_ALL, curEnemy.mCombatMovementManager.getVisionPattern()).size();
 			if (curNumCharactersCanAttack > maxNumberOfCharactersCanAttack)
 			{
 				// can attack more things
@@ -473,81 +465,63 @@ Tile* MiniGameEnemyMoveCharacter::getMostDamageTile(const std::vector <Tile*>& v
 	}
 	mData.mNumReachableCharacters = maxNumberOfCharactersCanAttack;
 	// move closer/ further to players
-	return melee ? moveCloserToCharacterType(pBestMoveTiles, ECombatCharacterType_PLAYER) : moveAwayFromCharacterType(pBestMoveTiles, ECombatCharacterType_PLAYER);
+	return getBestMoveTowardsCharacterType(pBestMoveTiles, ECombatCharacterType_PLAYER, melee);
 }
 
-// attempt to move closer to the given character type by
-// moving closest to the closest character of the given character type
+// if moveCloser, attempt to move closer to the given character type by
+// moving closest to the closest character of the given character type within vision range
+// if !moveCloser, attempt to further away from the given character type by
+// moving further away from closest character of the given character type
 // if no move is possible, return the enemy's current tile
-Tile* MiniGameEnemyMoveCharacter::moveCloserToCharacterType(const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatCharacterType targetCharacterType)
+// if no character is visible, pick the first movement tile
+Tile* MiniGameEnemyMoveCharacter::getBestMoveTowardsCharacterType(const std::vector <Tile*>& vpValidMoveTiles, const ECombatCharacterType targetCharacterType, const bool moveCloser)
 {
+	const Grid& grid = mWorldData.getStage()->mGrid;
 	const CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 	const CombatCharacter& curEnemy = *mData.getCharacter();
+	const CombatMovementManager& movementManager = curEnemy.mCombatMovementManager;
+	if (vpValidMoveTiles.size() == 0)
+	{
+		LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("No movement tiles, staying at " + movementManager.getCurTile()->mName));
+		return movementManager.getCurTile();
+	}
+	
 	float minDistanceFromCharacterType = FLT_MAX;
-	Tile* pCurTileToMoveTo = curEnemy.mCombatMovementManager.getCurTile();
+	Tile* pCurTileToMoveTo = nullptr;
 	for (CombatCharacter* pCurCharacter : targetCharacterType == ECombatCharacterType_PLAYER ? combatManager.getCurAlivePlayers() : combatManager.getCurAliveEnemies())
 	{
 		if (pCurCharacter == &curEnemy) 
 		{
 			continue;
 		}
-		const float curDistanceFromCharacterType = getDistanceBetweenTiles(*curEnemy.mCombatMovementManager.getCurTile(), *pCurCharacter->mCombatMovementManager.getCurTile());
+		if (!grid.withinPattern(*movementManager.getCurTile(), *pCurCharacter->mCombatMovementManager.getCurTile(), movementManager.getVisionPattern(), EDirection_ALL))
+		{
+			LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found character " + pCurCharacter->mName + " that is not in vision range"));
+			continue;
+		}
+		const float curDistanceFromCharacterType = getDistanceBetweenTiles(*movementManager.getCurTile(), *pCurCharacter->mCombatMovementManager.getCurTile());
 		if (curDistanceFromCharacterType <= minDistanceFromCharacterType)
 		{
 			mData.mpTargetCharacter = pCurCharacter;
 			LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found target " + pCurCharacter->mName + " that is " + floatToString(curDistanceFromCharacterType) + " away"));
 			minDistanceFromCharacterType = curDistanceFromCharacterType;
-			float minTileDistanceFromPlayer = FLT_MAX;
-			for (Tile* pCurTile : vpAllPossibleMoveTiles)
+			float bestDistanceFromCharacterType = moveCloser ? FLT_MAX : 0;
+			for (Tile* pCurTile : vpValidMoveTiles)
 			{
-				const float tileDistanceFromPlayer = getDistanceBetweenTiles(*pCurTile, *pCurCharacter->mCombatMovementManager.getCurTile());
-				if (tileDistanceFromPlayer < minTileDistanceFromPlayer)
+				const float curDistanceFromCharacterType = getDistanceBetweenTiles(*pCurTile, *pCurCharacter->mCombatMovementManager.getCurTile());
+				if ((moveCloser && curDistanceFromCharacterType < bestDistanceFromCharacterType) || (!moveCloser && curDistanceFromCharacterType > bestDistanceFromCharacterType))
 				{
-					LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found tile " + pCurTile->mName + " that is " + floatToString(tileDistanceFromPlayer) + " away from targets"));
-					minTileDistanceFromPlayer = tileDistanceFromPlayer;
+					LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found tile " + pCurTile->mName + " that is " + floatToString(curDistanceFromCharacterType) + " away from targets"));
+					bestDistanceFromCharacterType = curDistanceFromCharacterType;
 					pCurTileToMoveTo = pCurTile;
 				}
 			}
 		}
 	}
-	return pCurTileToMoveTo;
-}
-
-// attempt to further away from the given character type by
-// moving further away from closest character of the given character type
-// if no move is possible, return the enemy's current tile
-Tile* MiniGameEnemyMoveCharacter::moveAwayFromCharacterType(const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatCharacterType targetCharacterType)
-{
-	const CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
-	const CombatCharacter& curEnemy = *mData.getCharacter();
-	float minDistanceFromCharacterType = FLT_MAX;
-	Tile* pCurTileToMoveTo = curEnemy.mCombatMovementManager.getCurTile();
-	const std::vector<CombatCharacter*> vpCharacters = targetCharacterType == ECombatCharacterType_PLAYER ? combatManager.getCurAlivePlayers() : combatManager.getCurAliveEnemies();
-	for (CombatCharacter* pCurCharacter : vpCharacters)
+	if (pCurTileToMoveTo == nullptr)
 	{
-		if (pCurCharacter == &curEnemy)
-		{
-			continue;
-		}
-		const float curDistanceFromCharacterType = getDistanceBetweenTiles(*curEnemy.mCombatMovementManager.getCurTile(), *pCurCharacter->mCombatMovementManager.getCurTile());
-		if (curDistanceFromCharacterType <= minDistanceFromCharacterType)
-		{
-			// closer character
-			mData.mpTargetCharacter = pCurCharacter;
-			LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found target " + pCurCharacter->mName + " that is " + floatToString(curDistanceFromCharacterType) + " away"));
-			minDistanceFromCharacterType = curDistanceFromCharacterType;
-			float maxTileDistanceFromCharacterType = 0;
-			for (Tile* pCurTile : vpAllPossibleMoveTiles)
-			{
-				const float tileDistanceFromCharacterType = getDistanceBetweenTiles(*pCurTile, *pCurCharacter->mCombatMovementManager.getCurTile());
-				if (tileDistanceFromCharacterType > maxTileDistanceFromCharacterType)
-				{
-					maxTileDistanceFromCharacterType = tileDistanceFromCharacterType;
-					LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found tile " + pCurTile->mName + " that is " + floatToString(tileDistanceFromCharacterType) + " away from targets"));
-					pCurTileToMoveTo = pCurTile;
-				}
-			}
-		}
+		LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("No tile " + std::string(moveCloser ? "closer" : "further") + " from given character type so moving to first move tile " + vpValidMoveTiles[0]->mName));
+		return vpValidMoveTiles[0];
 	}
 	return pCurTileToMoveTo;
 }
@@ -676,6 +650,7 @@ bool MiniGameEnemyTakeAction::shouldAttack()
 {
 	const CombatManager& combatManager	= mWorldData.getStage()->mCombatManager;
 	const Grid& grid					= mWorldData.getStage()->mGrid;
+	CombatMovementManager& movementManager = mData.getCharacter()->mCombatMovementManager;
 	Action* pBestAttack					= nullptr;
 	std::vector<Tile*> vpBestTilesToAttack;
 	float maxDamageOutput	= -1.0f;
@@ -683,45 +658,14 @@ bool MiniGameEnemyTakeAction::shouldAttack()
 
 	// figure out if enemy can attack any characters
 	// choose the attack with the highest damage output
-	for (Action* pAttack : mData.getCharacter()->mCombatMovementManager.getAttacks())
+	for (Action* pAttack : movementManager.getAttacks())
 	{
 		if (!pAttack->canUse())
 		{
 			continue;
 		}
-		Tile* pTile = nullptr;
-		std::vector <Tile*> vpTilesToAttackWithCharacters;
 		EDirection curBestDirection = EDirection_INVALID;
-		
-		switch (pAttack->mNumTilesAffected)
-		{
-		case ECombatNumTilesRange_ALL:
-			curBestDirection = EDirection_ALL;
-			vpTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), *pAttack, EDirection_ALL);
-			break;
-		case ECombatNumTilesRange_DIRECTION:
-			for (int i = 0; i < 4; i++)
-			{
-				const std::vector <Tile*> vpCurDirectionalTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), *pAttack, (EDirection)i);
-				if (vpCurDirectionalTilesToAttackWithCharacters.size() > vpTilesToAttackWithCharacters.size())
-				{
-					vpTilesToAttackWithCharacters = vpCurDirectionalTilesToAttackWithCharacters;
-					curBestDirection = (EDirection)i;
-				}
-			}
-			break;
-		case ECombatNumTilesRange_ONE:
-			curBestDirection = EDirection_ALL;
-			pTile = returnTileFromAttackWithLowestHealthPlayer(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), *pAttack, EDirection_ALL);
-			if (pTile != nullptr)
-			{
-				vpTilesToAttackWithCharacters = { pTile };
-			}
-			pTile = nullptr;
-			break;
-		default:
-			SDL_assert(false);
-		}
+		std::vector <Tile*> vpTilesToAttackWithCharacters = getActionTiles(combatManager, grid, *movementManager.getCurTile(), *pAttack, curBestDirection, movementManager.getVisionPattern());
 
 		const float damageOutput = (int)vpTilesToAttackWithCharacters.size() * getDamageOutput(*pAttack, mData.getCharacter()->getCurDamage());
 		if (damageOutput > maxDamageOutput && ((int)vpTilesToAttackWithCharacters.size() != 0) && !(pAttack->mCategory == ECombatActionCategoryType_ATTACK && ((int)damageOutput) == 0))
@@ -752,6 +696,7 @@ bool MiniGameEnemyTakeAction::shouldSupport()
 {
 	const CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 	const Grid& grid = mWorldData.getStage()->mGrid;
+	CombatMovementManager& movementManager = mData.getCharacter()->mCombatMovementManager;
 	Action* pBestAttack = nullptr;
 	std::vector<Tile*> vpBestTilesToAttack;
 	EDirection attackDir = EDirection_NONE;
@@ -764,41 +709,10 @@ bool MiniGameEnemyTakeAction::shouldSupport()
 		{
 			continue;
 		}
-		Tile* pTile = nullptr;
-		std::vector <Tile*> vpTilesToAttackWithCharacters;
 		EDirection curBestDirection = EDirection_INVALID;
+		std::vector <Tile*> vpTilesToAttackWithCharacters = getActionTiles(combatManager, grid, *movementManager.getCurTile(), *pSupport, curBestDirection, movementManager.getVisionPattern());
 
-		switch (pSupport->mNumTilesAffected)
-		{
-		case ECombatNumTilesRange_ALL:
-			curBestDirection = EDirection_ALL;
-			vpTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), *pSupport, EDirection_ALL);
-			break;
-		case ECombatNumTilesRange_DIRECTION:
-			for (int i = 0; i < 4; i++)
-			{
-				const std::vector <Tile*> vpCurDirectionalTilesToAttackWithCharacters = returnTilesFromActionWithCharactersOnThem(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), *pSupport, (EDirection)i);
-				if (vpCurDirectionalTilesToAttackWithCharacters.size() > vpTilesToAttackWithCharacters.size())
-				{
-					vpTilesToAttackWithCharacters = vpCurDirectionalTilesToAttackWithCharacters;
-					curBestDirection = (EDirection)i;
-				}
-			}
-			break;
-		case ECombatNumTilesRange_ONE:
-			curBestDirection = EDirection_ALL;
-			pTile = returnTileFromAttackWithLowestHealthPlayer(combatManager, grid, *mData.getCharacter()->mCombatMovementManager.getCurTile(), *pSupport, EDirection_ALL);
-			if (pTile != nullptr)
-			{
-				vpTilesToAttackWithCharacters = { pTile };
-			}
-			pTile = nullptr;
-			break;
-		default:
-			SDL_assert(false);
-		}
-
-		if (((int)vpTilesToAttackWithCharacters.size() > (int)vpBestTilesToAttack.size()))
+		if ((vpTilesToAttackWithCharacters.size() > vpBestTilesToAttack.size()))
 		{
 			vpBestTilesToAttack = vpTilesToAttackWithCharacters;
 			pBestAttack = pSupport;

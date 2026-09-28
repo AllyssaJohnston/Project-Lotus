@@ -98,6 +98,7 @@ void Grid::setPatternTiles(const Tile& refTile, const Pattern& pattern, const ED
     case ECombatActionGridPattern_CROSS:        setCrossTiles(          refTile, pattern, direction); break;
     case ECombatActionGridPattern_SQUARE:       setSquareTiles(         refTile, pattern, direction); break;
     case ECombatActionGridPattern_CHECKERBOARD: setCheckerboardTiles(   refTile, pattern, direction); break;
+    case ECombatActionGridPattern_CIRCLE:       setCircleTiles(         refTile, pattern, direction); break;
     case ECombatActionGridPattern_WHOLE_GRID:   mvTilePatternLookup[PatternLookup(refTile, pattern, EDirection_ALL)] = mvpTiles;        break;
     default:
         SDL_assert(false);
@@ -254,8 +255,60 @@ void Grid::setCheckerboardTiles(const Tile& centerTile, const Pattern& pattern, 
     mvTilePatternLookup[PatternLookup(centerTile, pattern, direction)] = vpTileList;
 }
 
+void Grid::setCircleTiles(const Tile& centerTile, const Pattern& pattern, const EDirection direction)
+{
+    std::vector <Tile*> vpTileList;
+    // assume direction is all
+    const int startOut = pattern.mPatternOut;
+    const int circleSize = pattern.mPatternSize;
+    int rowStart = -circleSize - startOut;
+    int rowEnd = circleSize + startOut;
+    int colStart = -circleSize - startOut;
+    int colEnd = circleSize + startOut;
+
+    // narrow down if needed
+    switch (direction)
+    {
+    case EDirection_LEFT:
+        colEnd = startOut - 1;
+        break;
+    case EDirection_RIGHT:
+        colStart = startOut + 1;
+        break;
+    case EDirection_UP:
+        rowEnd = startOut - 1;
+        break;
+    case EDirection_DOWN:
+        rowStart = startOut + 1;
+        break;
+    }
+
+    for (int rowI = rowStart; rowI <= rowEnd; rowI++)
+    {
+        for (int colI = colStart; colI <= colEnd; colI++)
+        {
+            if (std::abs(rowI) <= startOut && std::abs(colI) <= startOut)
+            {
+                continue;
+            }
+            Tile* pTile = findTile(rowI + centerTile.mRow, colI + centerTile.mCol);
+            if (pTile == nullptr || getDistanceBetweenTiles(*pTile, centerTile) > circleSize)
+            {
+                continue;
+            }
+            vpTileList.push_back(pTile);
+        }
+    }
+    mvTilePatternLookup[PatternLookup(centerTile, pattern, direction)] = vpTileList;
+}
+
+
 bool Grid::withinPattern(const Tile& refTile, const Tile& givenTile, const Pattern& pattern, const EDirection direction) const
 {
+    if (pattern.mPatternType == ECombatActionGridPattern_WHOLE_GRID)
+    {
+        return true;
+    }
     std::map<PatternLookup, std::vector<Tile*>>::const_iterator patternIt = mvTilePatternLookup.find(PatternLookup(refTile, pattern, direction));
     SDL_assert(patternIt != mvTilePatternLookup.end());
     const std::vector<Tile*>& vpTiles = patternIt->second;

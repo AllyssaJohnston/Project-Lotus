@@ -1,7 +1,7 @@
 #include "combatMovementManager.h"
 
 CombatMovementManager::CombatMovementManager(Tile& startingTile, const CombatCharacterPreset& preset) : 
-        mMovePattern(preset.mMovePattern), mStartingTile(startingTile), mpCurTile(&startingTile), mvActions(preset.mvActions), mvOrgAttackBehaviors(preset.mvActionBehaviors)
+        mMovePattern(preset.mMovePattern), mVisionPattern(Pattern(ECombatActionGridPattern_CIRCLE, preset.mVisionRadius, 0)), mStartingTile(startingTile), mpCurTile(&startingTile), mvActions(preset.mvActions), mvOrgAttackBehaviors(preset.mvActionBehaviors)
 { 
     mNumActions = (int)mvActions.size();
     for (const EActionBehavior& behavior : preset.mvActionBehaviors)
@@ -77,6 +77,8 @@ int CombatMovementManager::getNumActions() const { return mNumActions; }
 Tile* CombatMovementManager::getCurTile() const { return mpCurTile; }
 
 Pattern CombatMovementManager::getMovePattern() const { return mMovePattern; }
+
+Pattern CombatMovementManager::getVisionPattern() const { return mVisionPattern; }
 
 EActionBehavior CombatMovementManager::getCurActionBehavior() const { return mvAttackBehaviors.empty() ? EActionBehavior_INVALID : mvAttackBehaviors.front(); }
 

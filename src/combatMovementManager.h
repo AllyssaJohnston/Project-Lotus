@@ -18,6 +18,7 @@ private:
     std::vector<EActionBehavior>    mvOrgAttackBehaviors;
     std::deque<EActionBehavior>     mvAttackBehaviors;
     Pattern                         mMovePattern;
+    Pattern                         mVisionPattern;
 
     Tile& mStartingTile;
     Tile* mpCurTile;
@@ -52,6 +53,8 @@ public:
     Tile* getCurTile() const;
 
     Pattern getMovePattern() const;
+
+    Pattern getVisionPattern() const;
 
     EActionBehavior getCurActionBehavior() const;
 

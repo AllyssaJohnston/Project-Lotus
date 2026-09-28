@@ -2,9 +2,6 @@
 
 std::string createTileName(const int row, const int col) { return std::to_string(row) + " " + std::to_string(col); }
 
-
-
-
 bool characterTypeFit(const ECombatCharacterType targetType, const ECombatActionTargetAlive targetAlive, const ECombatCharacterType givenCharacterType, const bool givenCharacterAlive)
 {
 	if (targetType == ECombatCharacterType_CHARACTER || targetType == givenCharacterType)
@@ -27,6 +24,7 @@ std::string returnDescriptionOfGridPattern(const Pattern& pattern)
 	case ECombatActionGridPattern_SQUARE:		type = "SQUARE";		break;
 	case ECombatActionGridPattern_CROSS:		type = "CROSS";			break;
 	case ECombatActionGridPattern_CHECKERBOARD: type = "CHECKERBOARD";	break;
+	case ECombatActionGridPattern_CIRCLE:		type = "CIRCLE";		break;
 	case ECombatActionGridPattern_WHOLE_GRID: return "WHOLE GRID";
 	default: SDL_assert(false); break;
 	}

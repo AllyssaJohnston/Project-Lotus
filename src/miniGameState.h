@@ -169,9 +169,7 @@ private:
 
     Tile* getMostDamageTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatActionCategoryType actionType, const bool melee);
 
-    Tile* moveCloserToCharacterType(const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatCharacterType targetCharacterType);
-
-    Tile* moveAwayFromCharacterType(const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatCharacterType targetCharacterType);
+    Tile* getBestMoveTowardsCharacterType(const std::vector <Tile*>& vpValidMoveTiles, const ECombatCharacterType targetCharacterType, const bool moveCloser);
 
     float getMaxActionDist() const;
 
@@ -222,6 +220,8 @@ private:
     bool shouldDefend();
 
     bool shouldHeal();
+
+    
 
     void performAction();
 

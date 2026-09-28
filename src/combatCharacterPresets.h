@@ -28,6 +28,7 @@ struct CombatCharacterPreset
     std::vector<EActionBehavior> mvActionBehaviors;
 
     Pattern mMovePattern;
+    int mVisionRadius = 6;
 
     int mAttackDamage    = -1;
     int mHealAmount      = 0;

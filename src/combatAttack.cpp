@@ -39,7 +39,7 @@ void Action::postTick()
 
 void Action::resetStats()
 {
-    setCooldown(mCooldownAmount);
+    setCooldown(0);
     setConsecUses(0);
     setUses(0);
     resetSnapshot();

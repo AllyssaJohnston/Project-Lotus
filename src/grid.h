@@ -77,4 +77,6 @@ private:
     void setCrossTiles(const Tile& centerTile, const Pattern& pattern, const EDirection directions);
 
     void setCheckerboardTiles(const Tile& centerTile, const Pattern& pattern, const EDirection directions);
+
+    void setCircleTiles(const Tile& centerTile, const Pattern& pattern, const EDirection direction);
 };
