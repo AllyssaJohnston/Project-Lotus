@@ -2,21 +2,21 @@
 
 MiniGameStateManager::MiniGameStateManager(KeyboardData& keyboardData, MiniGameWorldData& miniGameWorldData, LevelManager& levelManager) : mWorldData(miniGameWorldData)
 {
-	mvpStates = { new MiniGamePlayerWaitForMoveInput(keyboardData, mData.mStateData, mWorldData, levelManager),
-				new MiniGamePlayerMoveCharacter(keyboardData, mData.mStateData, mWorldData, levelManager),
-				new MiniGamePlayerWaitForActionInput(keyboardData, mData.mStateData, mWorldData, levelManager),
-				new MiniGamePlayerWaitForAttackOptionInput(keyboardData, mData.mStateData, mWorldData, levelManager),
-				new MiniGamePlayerWaitForAttackDirectionInput(keyboardData, mData.mStateData, mWorldData, levelManager),
-				new MiniGamePlayerWaitForAttackTileInput(keyboardData, mData.mStateData, mWorldData, levelManager),
-				new MiniGamePlayerWaitForAttackCharacterInput(keyboardData, mData.mStateData, mWorldData, levelManager),
-				new MiniGamePlayerCompleteActionAttack(keyboardData, mData.mStateData, mWorldData, levelManager),
-				new MiniGamePlayerCompleteActionDefend(keyboardData, mData.mStateData, mWorldData, levelManager),
-				new MiniGamePlayerCompleteActionHeal(keyboardData, mData.mStateData, mWorldData, levelManager),
-				new MiniGameEnemyMoveCharacter(keyboardData, mData.mStateData, mWorldData, levelManager),
-				new MiniGameEnemyTakeAction(keyboardData, mData.mStateData, mWorldData, levelManager),
-				new MiniGameCharacterStunned(keyboardData, mData.mStateData, mWorldData, levelManager),
-				new MiniGameBuffer(keyboardData, mData.mStateData, mWorldData, levelManager),
-				new MiniGameExit(keyboardData, mData.mStateData, mWorldData, levelManager)
+	mvpStates = { new MiniGamePlayerWaitForMoveInput(keyboardData, mData.mStateData, mWorldData, mMouseObjects, levelManager),
+				new MiniGamePlayerMoveCharacter(keyboardData, mData.mStateData, mWorldData, mMouseObjects,levelManager),
+				new MiniGamePlayerWaitForActionInput(keyboardData, mData.mStateData, mWorldData,  mMouseObjects,levelManager),
+				new MiniGamePlayerWaitForAttackOptionInput(keyboardData, mData.mStateData, mWorldData, mMouseObjects, levelManager),
+				new MiniGamePlayerWaitForAttackDirectionInput(keyboardData, mData.mStateData, mWorldData, mMouseObjects, levelManager),
+				new MiniGamePlayerWaitForAttackTileInput(keyboardData, mData.mStateData, mWorldData, mMouseObjects, levelManager),
+				new MiniGamePlayerWaitForAttackCharacterInput(keyboardData, mData.mStateData, mWorldData, mMouseObjects, levelManager),
+				new MiniGamePlayerCompleteActionAttack(keyboardData, mData.mStateData, mWorldData, mMouseObjects, levelManager),
+				new MiniGamePlayerCompleteActionDefend(keyboardData, mData.mStateData, mWorldData, mMouseObjects, levelManager),
+				new MiniGamePlayerCompleteActionHeal(keyboardData, mData.mStateData, mWorldData, mMouseObjects, levelManager),
+				new MiniGameEnemyMoveCharacter(keyboardData, mData.mStateData, mWorldData, mMouseObjects, levelManager),
+				new MiniGameEnemyTakeAction(keyboardData, mData.mStateData, mWorldData, mMouseObjects, levelManager),
+				new MiniGameCharacterStunned(keyboardData, mData.mStateData, mWorldData, mMouseObjects, levelManager),
+				new MiniGameBuffer(keyboardData, mData.mStateData, mWorldData, mMouseObjects, levelManager),
+				new MiniGameExit(keyboardData, mData.mStateData, mWorldData, mMouseObjects, levelManager)
 	};
 	mData.mCurStateEnum = EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT;
 
@@ -186,6 +186,7 @@ void MiniGameStateManager::printCharacters(const ScreenObject& screenObject)
 void MiniGameStateManager::updateTileColors()
 {
 	Grid& grid = mWorldData.getStage()->mGrid;
+	CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 	bool colorWholeGrid = false;
 
 	// figure out if SELECTED OR HIGHLIGHTED
@@ -213,6 +214,7 @@ void MiniGameStateManager::updateTileColors()
 	const Action* pAttack = mData.mStateData.mpCurAttack;
 	EDirection attackDirection = EDirection_ALL;
 	EMiniGameStateAction tileType = EMiniGameStateAction_INVALID;
+	SDL_Color otherColor = StyleManager::sunYellow;
 	std::vector <Tile*> vpTileList;
 	switch (mData.mCurStateEnum)
 	{
@@ -225,6 +227,7 @@ void MiniGameStateManager::updateTileColors()
 	case EMiniGameState_PLAYER_COMPLETE_ACTION_ATTACK:
 	case EMiniGameState_ENEMY_TAKE_ACTION:
 		tileType = EMiniGameStateAction_ATTACK;
+		otherColor = StyleManager::red;
 		if (mData.mStateData.mpCurAttack != nullptr)
 		{
 			attackDirection = (mData.mStateData.mpCurAttack->mNumTilesAffected == ECombatNumTilesRange_DIRECTION and mData.mStateData.mCurAttackDirection != EDirection_NONE and mData.mStateData.mCurAttackDirection != EDirection_INVALID) ? mData.mStateData.mCurAttackDirection : EDirection_ALL;
@@ -237,37 +240,27 @@ void MiniGameStateManager::updateTileColors()
 
 	for (Tile* pTile : vpTileList)
 	{
-		if (isPlayableTile(*pTile))
+		if (isPlayableTile(*pTile) && (tileType != EMiniGameStateAction_MOVE || tileType == EMiniGameStateAction_MOVE && !combatManager.isCharacterOnTile(*pTile)))
 		{
-			colorTile(*pTile, tileType);
+			pTile->setCurColor(blendColors(&pTile->mCurColor, &otherColor, .25f));
 		}
 	}
-}
+	pAttack = nullptr;
 
-void MiniGameStateManager::colorTile(Tile& tile, const EMiniGameStateAction tileType)
-{
-	const CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
-	const SDL_Color& curColor = tile.mCurColor;
-	SDL_Color otherColor;
-	switch (tileType)
+	// SHOW HOVER CHARACTER's VISION RANGE
+	const CombatCharacter* pMouseCharacter = mMouseObjects.pMouseCharacter;
+	TimeInfo timeInfo = TimeInfo(mMouseObjects.mCharacterEnter);
+	if (pMouseCharacter != nullptr && timerDone(timeInfo.mDuration, .5f))
 	{
-	case EMiniGameStateAction_MOVE:
-		if (combatManager.isCharacterOnTile(tile))
+		otherColor = StyleManager::lightBlue;
+		vpTileList = grid.getPatternTiles(*pMouseCharacter->mCombatMovementManager.getCurTile(), pMouseCharacter->mCombatMovementManager.getVisionPattern(), EDirection_ALL);
+		for (Tile* pTile : vpTileList)
 		{
-			return;
+			pTile->setCurColor(blendColors(&pTile->mCurColor, &otherColor, .15f));
 		}
-		otherColor = StyleManager::sunYellow;
-		break;
-	case EMiniGameStateAction_ATTACK:
-		otherColor = StyleManager::red;
-		break;
-	default:
-		SDL_assert(false);
-		break;
 	}
-	const float alpha = .25f;
-	const SDL_Color updatedColor = blendColors(&curColor, &otherColor, alpha);
-	tile.setCurColor(updatedColor);
+	pMouseCharacter = nullptr;
+	vpTileList.clear();
 }
 
 void MiniGameStateManager::updateCurState(const EMiniGameState state)

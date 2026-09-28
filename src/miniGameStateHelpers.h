@@ -62,6 +62,13 @@ struct MiniGameStateManagerData
     int mTicksSinceUndo = 0;
 };
 
+struct MouseObjects
+{
+    Tile* pMouseTile = nullptr;
+    CombatCharacter* pMouseCharacter = nullptr; // what is currently under the mouse
+    std::chrono::time_point<std::chrono::steady_clock> mCharacterEnter = std::chrono::high_resolution_clock::now();
+};
+
 std::vector <Tile*> getPlayableMoveTiles(const CombatCharacter& curCharacter, const Grid& grid, const CombatManager& combatManager);
 
 std::vector<Tile*> getActionTiles(const CombatManager& combatManager, const Grid& grid, const Tile& refTile, const Action& action, EDirection& outDirection, const Pattern& visionPattern);

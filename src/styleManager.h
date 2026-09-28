@@ -12,6 +12,7 @@ struct StyleManager
 	const static SDL_Color pink;
 	const static SDL_Color lightYellow;
 	const static SDL_Color sunYellow;
+	const static SDL_Color lightBlue;
 	const static SDL_Color white;
 	const static SDL_Color oliveGreen;
 	const static SDL_Color red;

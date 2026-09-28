@@ -492,14 +492,23 @@ void GameStatePlayMiniGame::useMouseCursor()
 {
 	GameState::useMouseCursor();
 
-	// TODO clean up
+	Grid& grid = mMiniGameStateManager.mWorldData.getStage()->mGrid;
+	Tile* pMouseTile = grid.useMouseInput(mMouseHitbox.getCenter().getX(), mMouseHitbox.getCenter().getY());
+	mMiniGameStateManager.mMouseObjects.pMouseTile = pMouseTile;
+
 	CombatManager& combatManager = mMiniGameStateManager.mWorldData.getStage()->mCombatManager;
 	int outIndex = -1;
-	CombatCharacter* pCombatCharacter = combatManager.returnMouseCharacter(mMouseHitbox, outIndex);
-	Vect2 tooltipVect2 = Vect2();
-	if (pCombatCharacter != nullptr)
+	CombatCharacter* pMouseCharacter = combatManager.returnMouseCharacter(mMouseHitbox, outIndex);
+	if (pMouseCharacter != mMiniGameStateManager.mMouseObjects.pMouseCharacter)
 	{
-		tooltipVect2 = Vect2(pCombatCharacter->mCombatMovementManager.mHitbox.getBottomRight().getX(), pCombatCharacter->mCombatMovementManager.mHitbox.getTopLeft().getY());
+		mMiniGameStateManager.mMouseObjects.mCharacterEnter = std::chrono::high_resolution_clock::now(); // changed characters
+	}
+	mMiniGameStateManager.mMouseObjects.pMouseCharacter = pMouseCharacter;
+	
+	Vect2 tooltipVect2 = Vect2();
+	if (pMouseCharacter != nullptr)
+	{
+		tooltipVect2 = Vect2(pMouseCharacter->mCombatMovementManager.mHitbox.getBottomRight().getX(), pMouseCharacter->mCombatMovementManager.mHitbox.getTopLeft().getY());
 	}
 	mMenuManager.mpCurMenuPage->setToolTip(outIndex, tooltipVect2);
 }

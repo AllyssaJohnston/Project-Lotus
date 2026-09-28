@@ -1,8 +1,8 @@
 #include "miniGameState.h"
 #include "settingsManager.h"
 
-MiniGameState::MiniGameState(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager) 
-		: mKeyboardData(keyboardData), mData(data), mWorldData(worldData), mLevelManager(levelManager){}
+MiniGameState::MiniGameState(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, MouseObjects& mouseObjects, LevelManager& levelManager)
+		: mKeyboardData(keyboardData), mData(data), mWorldData(worldData), mMouseObjects(mouseObjects), mLevelManager(levelManager){}
 
 void MiniGameState::useInput(const EMiniGameState curStateEnum, const ScreenObject& screenObject) 
 {
@@ -12,32 +12,24 @@ void MiniGameState::useInput(const EMiniGameState curStateEnum, const ScreenObje
 		mLevelManager.mpNextLevelData = mWorldData.getNextLevelData();
 		return;
 	}
-
+	
 	if (curStateEnum == EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT or curStateEnum == EMiniGameState_PLAYER_WAIT_FOR_ATTACK_TILE_INPUT)
 	{
-		float x;
-		float y;
-		SDL_GetMouseState(&x, &y);
-		
-		Vect2 pos((int)(x / screenObject.mGameScreenToGameLevelChunkRatio), (int)(y / screenObject.mGameScreenToGameLevelChunkRatio));
-		
-		highlightTile(pos);
+		highlightTile(mMouseObjects.pMouseTile);
 		if (mKeyboardData.mKeyState[int(EKeyboardInput_MOUSE_LEFT)])
 		{
-			selectTile(pos);
+			selectTile(mMouseObjects.pMouseTile);
 		}
 	}
 };
 
-void MiniGameState::highlightTile(const Vect2& pos)
+void MiniGameState::highlightTile(Tile* pTile)
 {
-	Grid& grid = mWorldData.getStage()->mGrid;
-	Tile* pMouseTile = grid.useMouseInput(pos.getX(), pos.getY());
-	if (pMouseTile)
+	if (pTile != nullptr)
 	{
-		pMouseTile->setMode(ECombatTileMode_HIGHLIGHTED);
+		pTile->setMode(ECombatTileMode_HIGHLIGHTED);
 	}
-	pMouseTile = nullptr;
+	pTile = nullptr;
 }
 
 void MiniGameState::setUpForBufferState()
@@ -62,18 +54,16 @@ void MiniGameState::setUpForBufferState()
 
 
 
-MiniGamePlayerWaitForMoveInput::MiniGamePlayerWaitForMoveInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, levelManager){;}
+MiniGamePlayerWaitForMoveInput::MiniGamePlayerWaitForMoveInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, MouseObjects& mouseObjects, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, mouseObjects, levelManager){;}
 
-void MiniGamePlayerWaitForMoveInput::selectTile(const Vect2& pos)
+void MiniGamePlayerWaitForMoveInput::selectTile(Tile* pTile)
 {
-	Grid& grid = mWorldData.getStage()->mGrid;
-	Tile* pMouseTile = grid.useMouseInput(pos.getX(), pos.getY());
-	if (pMouseTile != nullptr && isPlayableTile(*pMouseTile))
+	if (pTile != nullptr && isPlayableTile(*pTile))
 	{
-		pMouseTile->setMode(ECombatTileMode_SELECTED);
-		moveToTile(*pMouseTile);	
+		pTile->setMode(ECombatTileMode_SELECTED);
+		moveToTile(*pTile);
 	}
-	pMouseTile = nullptr;
+	pTile = nullptr;
 }
 
 void MiniGamePlayerWaitForMoveInput::moveToTile(Tile& givenTile)
@@ -94,7 +84,7 @@ void MiniGamePlayerWaitForMoveInput::postTick(Tile& tileToMoveTo)
 }
 
 
-MiniGamePlayerMoveCharacter::MiniGamePlayerMoveCharacter(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, levelManager){;}
+MiniGamePlayerMoveCharacter::MiniGamePlayerMoveCharacter(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, MouseObjects& mouseObjects, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, mouseObjects, levelManager){;}
 
 void MiniGamePlayerMoveCharacter::tick()
 {
@@ -110,7 +100,7 @@ void MiniGamePlayerMoveCharacter::postTick()
 
 
 
-MiniGamePlayerWaitForActionInput::MiniGamePlayerWaitForActionInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, levelManager){;}
+MiniGamePlayerWaitForActionInput::MiniGamePlayerWaitForActionInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, MouseObjects& mouseObjects, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, mouseObjects, levelManager){;}
 
 void MiniGamePlayerWaitForActionInput::postTick(const EMiniGameState nextStateEnum)
 {
@@ -123,7 +113,7 @@ void MiniGamePlayerWaitForActionInput::postTick(const EMiniGameState nextStateEn
 
 
 
-MiniGamePlayerWaitForAttackOptionInput::MiniGamePlayerWaitForAttackOptionInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, levelManager){;}
+MiniGamePlayerWaitForAttackOptionInput::MiniGamePlayerWaitForAttackOptionInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, MouseObjects& mouseObjects, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, mouseObjects, levelManager){;}
 
 void MiniGamePlayerWaitForAttackOptionInput::postTick(Action& attack)
 {
@@ -153,7 +143,7 @@ void MiniGamePlayerWaitForAttackOptionInput::postTick(Action& attack)
 
 
 
-MiniGamePlayerWaitForAttackDirectionInput::MiniGamePlayerWaitForAttackDirectionInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, levelManager){;}
+MiniGamePlayerWaitForAttackDirectionInput::MiniGamePlayerWaitForAttackDirectionInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, MouseObjects& mouseObjects, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, mouseObjects, levelManager){;}
 
 void MiniGamePlayerWaitForAttackDirectionInput::postTick(const EDirection curAttackDirection)
 {
@@ -162,26 +152,25 @@ void MiniGamePlayerWaitForAttackDirectionInput::postTick(const EDirection curAtt
 }
 
 
-MiniGamePlayerWaitForAttackTileInput::MiniGamePlayerWaitForAttackTileInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, levelManager) { ; }
+MiniGamePlayerWaitForAttackTileInput::MiniGamePlayerWaitForAttackTileInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, MouseObjects& mouseObjects, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, mouseObjects, levelManager) { ; }
 
-void MiniGamePlayerWaitForAttackTileInput::selectTile(const Vect2& pos)
+void MiniGamePlayerWaitForAttackTileInput::selectTile(Tile* pTile)
 {
 	Grid& grid = mWorldData.getStage()->mGrid;
-	Tile* pMouseTile = grid.useMouseInput(pos.getX(), pos.getY());
 	CombatMovementManager& movementManager = mData.getCharacter()->mCombatMovementManager;
-	if (pMouseTile != nullptr && grid.withinPattern(*movementManager.getCurTile(), *pMouseTile, mData.mpCurAttack->mPattern, mData.mCurAttackDirection))
+	if (pTile != nullptr && grid.withinPattern(*movementManager.getCurTile(), *pTile, mData.mpCurAttack->mPattern, mData.mCurAttackDirection))
 	{
-		pMouseTile->setMode(ECombatTileMode_SELECTED);
-		mData.mvpTilesToAttack = { pMouseTile };
+		pTile->setMode(ECombatTileMode_SELECTED);
+		mData.mvpTilesToAttack = { pTile };
 		postTick();	
 	}
-	pMouseTile = nullptr;
+	pTile = nullptr;
 }
 
 void MiniGamePlayerWaitForAttackTileInput::postTick() { mData.mNextMiniGameState = EMiniGameState_PLAYER_COMPLETE_ACTION_ATTACK; }
 
 
-MiniGamePlayerWaitForAttackCharacterInput::MiniGamePlayerWaitForAttackCharacterInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, levelManager) { ; }
+MiniGamePlayerWaitForAttackCharacterInput::MiniGamePlayerWaitForAttackCharacterInput(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, MouseObjects& mouseObjects, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, mouseObjects, levelManager) { ; }
 
 void MiniGamePlayerWaitForAttackCharacterInput::postTick(CombatCharacter* pTarget)
 {
@@ -193,7 +182,7 @@ void MiniGamePlayerWaitForAttackCharacterInput::postTick(CombatCharacter* pTarge
 }
 
 
-MiniGamePlayerCompleteActionAttack::MiniGamePlayerCompleteActionAttack(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, levelManager){;}
+MiniGamePlayerCompleteActionAttack::MiniGamePlayerCompleteActionAttack(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, MouseObjects& mouseObjects, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, mouseObjects, levelManager){;}
 
 void MiniGamePlayerCompleteActionAttack::tick()
 {
@@ -239,7 +228,7 @@ void MiniGamePlayerCompleteActionAttack::postTick()
 }
 
 
-MiniGamePlayerCompleteActionDefend::MiniGamePlayerCompleteActionDefend(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, levelManager){;}
+MiniGamePlayerCompleteActionDefend::MiniGamePlayerCompleteActionDefend(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, MouseObjects& mouseObjects, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, mouseObjects, levelManager){;}
 
 void MiniGamePlayerCompleteActionDefend::tick()
 {
@@ -254,7 +243,7 @@ void MiniGamePlayerCompleteActionDefend::postTick()
 }
 
 
-MiniGamePlayerCompleteActionHeal::MiniGamePlayerCompleteActionHeal(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, levelManager) { ; }
+MiniGamePlayerCompleteActionHeal::MiniGamePlayerCompleteActionHeal(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, MouseObjects& mouseObjects, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, mouseObjects, levelManager) { ; }
 
 void MiniGamePlayerCompleteActionHeal::tick()
 {
@@ -272,7 +261,7 @@ void MiniGamePlayerCompleteActionHeal::postTick()
 
 
 
-MiniGameEnemyMoveCharacter::MiniGameEnemyMoveCharacter(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, levelManager){;}
+MiniGameEnemyMoveCharacter::MiniGameEnemyMoveCharacter(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, MouseObjects& mouseObjects, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, mouseObjects, levelManager){;}
 
 void MiniGameEnemyMoveCharacter::tick()
 {
@@ -605,7 +594,7 @@ void MiniGameEnemyMoveCharacter::postTick()
 
 
 
-MiniGameEnemyTakeAction:: MiniGameEnemyTakeAction(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, levelManager){;}
+MiniGameEnemyTakeAction:: MiniGameEnemyTakeAction(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, MouseObjects& mouseObjects, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, mouseObjects, levelManager){;}
 
 void MiniGameEnemyTakeAction::tick()
 {
@@ -836,7 +825,7 @@ void MiniGameEnemyTakeAction::postTick()
 
 
 
-MiniGameCharacterStunned::MiniGameCharacterStunned(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, levelManager) { ; }
+MiniGameCharacterStunned::MiniGameCharacterStunned(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, MouseObjects& mouseObjects, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, mouseObjects, levelManager) { ; }
 
 void MiniGameCharacterStunned::tick()
 {
@@ -855,7 +844,7 @@ void MiniGameCharacterStunned::postTick() { setUpForBufferState(); }
 
 
 
-MiniGameBuffer:: MiniGameBuffer(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, levelManager){;}
+MiniGameBuffer:: MiniGameBuffer(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, MouseObjects& mouseObjects, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, mouseObjects, levelManager){;}
 
 void MiniGameBuffer::tick()
 {
@@ -912,4 +901,4 @@ void MiniGameBuffer::postTick()
 	mData.mPostBufferGameState = EMiniGameState_INVALID;
 }
 
-MiniGameExit::MiniGameExit(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, levelManager) { ; }
+MiniGameExit::MiniGameExit(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, MouseObjects& mouseObjects, LevelManager& levelManager) : MiniGameState(keyboardData, data, worldData, mouseObjects, levelManager) { ; }

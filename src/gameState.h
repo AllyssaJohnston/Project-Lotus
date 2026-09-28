@@ -5,6 +5,7 @@
 #include "miniGameStateManager.h"
 #include "keyboard.h"
 #include "loggingManager.h"
+#include "miniGameStateHelpers.h"
 
 class GameState
 {

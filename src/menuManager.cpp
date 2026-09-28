@@ -1,7 +1,7 @@
 #include "menuManager.h"
 
 
-MenuManager::MenuManager(ScreenObject& screen, FontSizeChart& fontSizeChart )  : mScreen(screen), mFontSizeChart(fontSizeChart) { ; }
+MenuManager::MenuManager(ScreenObject& screen, FontSizeChart& fontSizeChart ) : mScreen(screen), mFontSizeChart(fontSizeChart) { ; }
 
 MenuManager::~MenuManager()
 {
