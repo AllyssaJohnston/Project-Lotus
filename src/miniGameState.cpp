@@ -80,40 +80,22 @@ void MiniGameState::postTickCharacter(CombatCharacter& character)
 		switch (character.mCombatMovementManager.getLastActionBehavior())
 		{
 		case EActionBehavior_AGGRESSIVE_MELEE:
-			if (shouldDerageAggressiveCharacter(character) || shouldDerageMeleeCharacter(character))
-			{
-				shouldDerage = true;
-			}
+			shouldDerage = shouldDerageAggressiveCharacter(character) || shouldDerageMeleeCharacter(character);
 			break;
 		case EActionBehavior_AGGRESSIVE_RANGED:
-			if (shouldDerageAggressiveCharacter(character) || shouldDerageRangedCharacter(character))
-			{
-				shouldDerage = true;
-			}
+			shouldDerage = shouldDerageAggressiveCharacter(character) || shouldDerageRangedCharacter(character);
 			break;
 		case EActionBehavior_DEFENSIVE_MELEE:
-			if (shouldDerageDefensiveCharacter(character) || shouldDerageMeleeCharacter(character))
-			{
-				shouldDerage = true;
-			}
+			shouldDerage = shouldDerageDefensiveCharacter(character) || shouldDerageMeleeCharacter(character);
 			break;
 		case EActionBehavior_DEFENSIVE_RANGED:
-			if (shouldDerageDefensiveCharacter(character) || shouldDerageRangedCharacter(character))
-			{
-				shouldDerage = true;
-			}
+			shouldDerage = shouldDerageDefensiveCharacter(character) || shouldDerageRangedCharacter(character);
 			break;
 		case EActionBehavior_PACT_TACTICS:
-			if (shouldDeragePackTacticsCharacter(character))
-			{
-				shouldDerage = true;
-			}
+			shouldDerage = shouldDeragePackTacticsCharacter(character);
 			break;
 		case EActionBehavior_SUPPORTIVE:
-			if (shouldDerageSupportiveCharacter(character))
-			{
-				shouldDerage = true;
-			}
+			shouldDerage = shouldDerageSupportiveCharacter(character);
 			break;
 		case EActionBehavior_INVALID:
 			break;

@@ -342,7 +342,7 @@ void MiniGameStateManager::createDebugLog()
 
 	const std::string characterChanges = getCharacterChangesString();
 	const std::string characterChanges2 = getCharacterChangesString2();
-	//SDL_assert(characterChanges == characterChanges2);
+	SDL_assert(characterChanges == characterChanges2);
 	if (line != "" && characterChanges2 != "")
 	{
 		line += " " + characterChanges2;
@@ -496,9 +496,13 @@ std::string MiniGameStateManager::getCharacterChangesString()
 		{
 			curLine += pCharacter->mName + " spawned with " + std::to_string(curHealth) + " health";
 		}
-		else if (!pCharacter->isAlive() && preTickCharacter.isAlive())
+		else if (pCharacter->isDead() && preTickCharacter.isAlive())
 		{
 			curLine += pCharacter->mName + " took " + std::to_string(prevHealth - curHealth) + " damage and died";
+		}
+		else if (pCharacter->isSurrendered() && preTickCharacter.isAlive())
+		{
+			curLine += pCharacter->mName + " fled";
 		}
 
 		if (curLine != "")

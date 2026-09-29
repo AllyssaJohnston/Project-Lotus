@@ -51,8 +51,6 @@ private:
 
     std::string getCharacterChangesString2();
 
-    void derageCharacter(CombatCharacter& character);
-
     bool shouldDerageAggressiveCharacter(CombatCharacter& character);
 
     bool shouldDerageDefensiveCharacter(CombatCharacter& character);

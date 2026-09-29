@@ -54,7 +54,7 @@ void Action::revertToState(const ActionSnapshot& prev)
     setCooldown(mCurCooldown - prev.mCooldownChange);
     setConsecUses(mCurConsecUses - prev.mConsecUsesChange);
     setUses(mUses - prev.mUsesChange);
-    mUsed = prev.mUsesChange > 0;
+    mUsed = prev.mUsesChange < 0;
 }
 
 void Action::setCooldown(const int cooldown)
