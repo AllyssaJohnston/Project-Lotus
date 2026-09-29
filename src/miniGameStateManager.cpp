@@ -249,9 +249,9 @@ void MiniGameStateManager::updateTileColors()
 	pAttack = nullptr;
 
 	// SHOW HOVER CHARACTER's VISION RANGE
-	const CombatCharacter* pMouseCharacter = mMouseObjects.pLastValidMouseCharacter;
+	const CombatCharacter* pMouseCharacter = mMouseObjects.mpLastValidMouseCharacter;
 	TimeInfo timeInfo = TimeInfo(mMouseObjects.mLastValidCharacterEnter);
-	if (pMouseCharacter != nullptr && timerDone(timeInfo.mDuration, .5f))
+	if (pMouseCharacter != nullptr && pMouseCharacter->mType == ECombatCharacterType_ENEMY && timerDone(timeInfo.mDuration, .5f))
 	{
 		otherColor = StyleManager::lightBlue;
 		vpTileList = grid.getPatternTiles(*pMouseCharacter->mCombatMovementManager.getCurTile(), pMouseCharacter->mCombatMovementManager.getVisionPattern(), EDirection_ALL);

@@ -64,11 +64,13 @@ struct MiniGameStateManagerData
 
 struct MouseObjects
 {
-    Tile* pMouseTile = nullptr;
-    CombatCharacter* pMouseCharacter = nullptr; // what is currently under the mouse
+    Tile* mpMouseTile = nullptr;
+    CombatCharacter* mpMouseCharacter = nullptr; // what is currently under the mouse
     std::chrono::time_point<std::chrono::steady_clock> mCharacterEnter = std::chrono::high_resolution_clock::now();
-    CombatCharacter* pLastValidMouseCharacter = nullptr; // last mouse character hovered over, even if mouse is not hovering over a character right now
+    CombatCharacter* mpLastValidMouseCharacter = nullptr; // last mouse character hovered over, even if mouse is not hovering over a character right now
     std::chrono::time_point<std::chrono::steady_clock> mLastValidCharacterEnter = std::chrono::high_resolution_clock::now();
+
+    ~MouseObjects();
 
     void reset();
 };

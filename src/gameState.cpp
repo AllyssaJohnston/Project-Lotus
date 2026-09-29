@@ -494,28 +494,28 @@ void GameStatePlayMiniGame::useMouseCursor()
 
 	Grid& grid = mMiniGameStateManager.mWorldData.getStage()->mGrid;
 	Tile* pMouseTile = grid.useMouseInput(mMouseHitbox.getCenter().getX(), mMouseHitbox.getCenter().getY());
-	mMiniGameStateManager.mMouseObjects.pMouseTile = pMouseTile;
+	mMiniGameStateManager.mMouseObjects.mpMouseTile = pMouseTile;
 
 	CombatManager& combatManager = mMiniGameStateManager.mWorldData.getStage()->mCombatManager;
 	int outIndex = -1;
 	CombatCharacter* pMouseCharacter = combatManager.returnMouseCharacter(mMouseHitbox, outIndex);
-	if (pMouseCharacter != mMiniGameStateManager.mMouseObjects.pMouseCharacter)
+	if (pMouseCharacter != mMiniGameStateManager.mMouseObjects.mpMouseCharacter)
 	{
 		mMiniGameStateManager.mMouseObjects.mCharacterEnter = std::chrono::high_resolution_clock::now(); // changed characters
 	}
-	mMiniGameStateManager.mMouseObjects.pMouseCharacter = pMouseCharacter;
+	mMiniGameStateManager.mMouseObjects.mpMouseCharacter = pMouseCharacter;
 	if (isPlayerState(mMiniGameStateManager.mData.mCurStateEnum) || (mMiniGameStateManager.mData.mCurStateEnum == EMiniGameState_BUFFER && isPlayerState(mMiniGameStateManager.mData.mStateData.mNextMiniGameState)))
 	{
 		TimeInfo timeInfo = TimeInfo(mMiniGameStateManager.mMouseObjects.mCharacterEnter);
-		if (pMouseCharacter != nullptr && pMouseCharacter != mMiniGameStateManager.mMouseObjects.pLastValidMouseCharacter && timerDone(timeInfo.mDuration, .25f))
+		if (pMouseCharacter != nullptr && pMouseCharacter != mMiniGameStateManager.mMouseObjects.mpLastValidMouseCharacter && timerDone(timeInfo.mDuration, .25f))
 		{
-			mMiniGameStateManager.mMouseObjects.pLastValidMouseCharacter = pMouseCharacter;
+			mMiniGameStateManager.mMouseObjects.mpLastValidMouseCharacter = pMouseCharacter;
 			mMiniGameStateManager.mMouseObjects.mLastValidCharacterEnter = mMiniGameStateManager.mMouseObjects.mCharacterEnter; // changed characters
 		}
 	}
 	else 
 	{
-		mMiniGameStateManager.mMouseObjects.pLastValidMouseCharacter = nullptr;
+		mMiniGameStateManager.mMouseObjects.mpLastValidMouseCharacter = nullptr;
 	}
 	
 	Vect2 tooltipVect2 = Vect2();

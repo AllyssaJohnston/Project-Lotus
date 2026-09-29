@@ -15,10 +15,10 @@ void MiniGameState::useInput(const EMiniGameState curStateEnum, const ScreenObje
 	
 	if (curStateEnum == EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT or curStateEnum == EMiniGameState_PLAYER_WAIT_FOR_ATTACK_TILE_INPUT)
 	{
-		highlightTile(mMouseObjects.pMouseTile);
+		highlightTile(mMouseObjects.mpMouseTile);
 		if (mKeyboardData.mKeyState[int(EKeyboardInput_MOUSE_LEFT)])
 		{
-			selectTile(mMouseObjects.pMouseTile);
+			selectTile(mMouseObjects.mpMouseTile);
 		}
 	}
 };
@@ -108,6 +108,8 @@ void MiniGameState::postTickCharacter(CombatCharacter& character)
 			{
 				shouldDerage = true;
 			}
+			break;
+		case EActionBehavior_INVALID:
 			break;
 		default:
 			SDL_assert(false);

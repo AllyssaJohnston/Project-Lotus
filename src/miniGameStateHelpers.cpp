@@ -41,11 +41,18 @@ void MiniGameStateData::reset()
 }
 
 
+MouseObjects::~MouseObjects()
+{
+	mpMouseTile = nullptr;
+	mpMouseCharacter = nullptr;
+	mpLastValidMouseCharacter = nullptr;
+}
+
 void MouseObjects::reset()
 {
-	pMouseTile = nullptr;
-	pMouseCharacter = nullptr;
-	pLastValidMouseCharacter = nullptr;
+	mpMouseTile = nullptr;
+	mpMouseCharacter = nullptr;
+	mpLastValidMouseCharacter = nullptr;
 	mCharacterEnter = std::chrono::high_resolution_clock::now();
 	mLastValidCharacterEnter = std::chrono::high_resolution_clock::now();
 }
