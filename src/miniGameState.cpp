@@ -43,6 +43,10 @@ void MiniGameState::setUpForBufferState()
 	if (index < oldIndex)
 	{
 		// wrapped back around to the start, ended a round
+		for (CombatCharacter* pCharacter : combatManager.getCurAliveCharacters())
+		{
+			postTickCharacter(*pCharacter);
+		}
 		combatManager.endRound();
 	}
 
@@ -50,6 +54,184 @@ void MiniGameState::setUpForBufferState()
 	mData.mNextMiniGameState = EMiniGameState_BUFFER;
 	mData.mvpTilesToAttack.clear();
 	mData.mTicks = 0;
+}
+
+void MiniGameState::postTickCharacter(CombatCharacter& character)
+{
+	if (!character.isAlive())
+	{
+		return;
+	}
+
+	int rage = 0;
+	if (character.wasAttacked())
+	{
+		rage = 1;
+	}
+	else
+	{
+		bool shouldDerage = false;
+		switch (character.mCombatMovementManager.getLastActionBehavior())
+		{
+		case EActionBehavior_AGGRESSIVE_MELEE:
+			if (shouldDerageAggressiveCharacter(character) || shouldDerageMeleeCharacter(character))
+			{
+				shouldDerage = true;
+			}
+			break;
+		case EActionBehavior_AGGRESSIVE_RANGED:
+			if (shouldDerageAggressiveCharacter(character) || shouldDerageRangedCharacter(character))
+			{
+				shouldDerage = true;
+			}
+			break;
+		case EActionBehavior_DEFENSIVE_MELEE:
+			if (shouldDerageDefensiveCharacter(character) || shouldDerageMeleeCharacter(character))
+			{
+				shouldDerage = true;
+			}
+			break;
+		case EActionBehavior_DEFENSIVE_RANGED:
+			if (shouldDerageDefensiveCharacter(character) || shouldDerageRangedCharacter(character))
+			{
+				shouldDerage = true;
+			}
+			break;
+		case EActionBehavior_PACT_TACTICS:
+			if (shouldDeragePackTacticsCharacter(character))
+			{
+				shouldDerage = true;
+			}
+			break;
+		case EActionBehavior_SUPPORTIVE:
+			if (shouldDerageSupportiveCharacter(character))
+			{
+				shouldDerage = true;
+			}
+			break;
+		default:
+			SDL_assert(false);
+			break;
+		}
+		if (shouldDerage)
+		{
+			rage = -1;
+		}
+	}
+	character.postTickRound(rage);
+}
+
+bool MiniGameState::shouldDerageAggressiveCharacter(CombatCharacter& character)
+{
+	// if no player attacked
+	for (CombatCharacter* pPlayer : mWorldData.getStage()->mCombatManager.getCurAlivePlayers())
+	{
+		if (pPlayer->didAttack())
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+bool MiniGameState::shouldDerageDefensiveCharacter(CombatCharacter& character)
+{
+	// if close to another enemy
+	for (CombatCharacter* pEnemy : mWorldData.getStage()->mCombatManager.getCurAliveEnemies())
+	{
+		if (pEnemy == &character)
+		{
+			continue;
+		}
+		if (getDistanceBetweenTiles(*character.mCombatMovementManager.getCurTile(), *pEnemy->mCombatMovementManager.getCurTile()) <= 3.0f)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+bool MiniGameState::shouldDerageMeleeCharacter(CombatCharacter& character)
+{
+	// if no players in vision range
+	for (const CombatCharacter* pCurCharacterToTest : mWorldData.getStage()->mCombatManager.getCurAlivePlayers())
+	{
+		const Tile& characterTile = *pCurCharacterToTest->mCombatMovementManager.getCurTile();
+		if (mWorldData.getStage()->mGrid.withinPattern(*character.mCombatMovementManager.getCurTile(), characterTile, character.mCombatMovementManager.getVisionPattern(), EDirection_ALL))
+		{
+			return false;
+		}
+	}
+	return true;
+}
+
+bool MiniGameState::shouldDerageRangedCharacter(CombatCharacter& character)
+{
+	// check all movement tiles
+	// if each movement brings you closer to a player
+	for (const CombatCharacter* pCurCharacter : mWorldData.getStage()->mCombatManager.getCurAlivePlayers())
+	{
+		if (pCurCharacter == &character)
+		{
+			continue;
+		}
+		const float curDistanceFromPlayer = getDistanceBetweenTiles(*character.mCombatMovementManager.getCurTile(), *pCurCharacter->mCombatMovementManager.getCurTile());
+		for (const Tile* pCurTile : mWorldData.getStage()->mGrid.getPatternTiles(*character.mCombatMovementManager.getCurTile(), character.mCombatMovementManager.getMovePattern(), EDirection_ALL))
+		{
+			const float curMoveDistanceFromPlayer = getDistanceBetweenTiles(*pCurTile, *pCurCharacter->mCombatMovementManager.getCurTile());
+			if (curMoveDistanceFromPlayer > curDistanceFromPlayer)
+			{
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+bool MiniGameState::shouldDeragePackTacticsCharacter(CombatCharacter& character)
+{
+	for (const CombatCharacter* pCurPlayer : mWorldData.getStage()->mCombatManager.getCurAlivePlayers())
+	{
+		const Tile& characterTile = *pCurPlayer->mCombatMovementManager.getCurTile();
+		if (mWorldData.getStage()->mGrid.withinPattern(*character.mCombatMovementManager.getCurTile(), characterTile, character.mCombatMovementManager.getVisionPattern(), EDirection_ALL))
+		{
+			for (const CombatCharacter* pOtherPlayer : mWorldData.getStage()->mCombatManager.getCurAlivePlayers())
+			{
+				const Tile& otherCharacterTile = *pOtherPlayer->mCombatMovementManager.getCurTile();
+				if (mWorldData.getStage()->mGrid.withinPattern(*character.mCombatMovementManager.getCurTile(), otherCharacterTile, character.mCombatMovementManager.getVisionPattern(), EDirection_ALL))
+				{
+					if (getDistanceBetweenTiles(characterTile, otherCharacterTile) > 4.0f)
+					{
+						return false;
+					}
+				}
+			}
+		}
+	}
+	return true;
+}
+
+bool MiniGameState::shouldDerageSupportiveCharacter(CombatCharacter& character)
+{
+	for (const CombatCharacter* pCurPlayer : mWorldData.getStage()->mCombatManager.getCurAlivePlayers())
+	{
+		const Tile& characterTile = *pCurPlayer->mCombatMovementManager.getCurTile();
+		if (mWorldData.getStage()->mGrid.withinPattern(*character.mCombatMovementManager.getCurTile(), characterTile, character.mCombatMovementManager.getVisionPattern(), EDirection_ALL))
+		{
+			for (const CombatCharacter* pOtherPlayer : mWorldData.getStage()->mCombatManager.getCurAlivePlayers())
+			{
+				const Tile& otherCharacterTile = *pOtherPlayer->mCombatMovementManager.getCurTile();
+				if (mWorldData.getStage()->mGrid.withinPattern(*character.mCombatMovementManager.getCurTile(), otherCharacterTile, character.mCombatMovementManager.getVisionPattern(), EDirection_ALL))
+				{
+					if (getDistanceBetweenTiles(characterTile, otherCharacterTile) > 2.0f)
+					{
+						return false;
+					}
+				}
+			}
+		}
+	}
+	return true;
 }
 
 

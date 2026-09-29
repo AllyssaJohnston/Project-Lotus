@@ -44,6 +44,7 @@ private:
     int mTurnsToPass = 0;
     int mMaxTurnsToPass = 3;
 
+    bool mAttackedThisTurn = false;
     bool mWasAttackedInTurn = false;
 
     CharacterSnapshot mCurCharacterSnapshot;
@@ -59,7 +60,7 @@ public:
 
     void postTick();
 
-    void postTickRound();
+    void postTickRound(int rageAmount);
 
     void resetStats();
 
@@ -118,6 +119,10 @@ public:
 
     float getRageRatio() const;
 
+    bool canDerage() const;
+
+    void derage(const int amount);
+
 
     int getCurDefense() const;
 
@@ -137,6 +142,13 @@ public:
     int getStuns() const;
 
     void stun(int numTurnsStunned);
+
+
+    void attack();
+
+    bool didAttack() const;
+
+    bool wasAttacked() const;
 
 
     void resetSnapshot();

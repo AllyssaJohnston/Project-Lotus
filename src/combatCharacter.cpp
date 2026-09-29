@@ -42,12 +42,20 @@ void CombatCharacter::postTick()
     }
 }
 
-void CombatCharacter::postTickRound()
+void CombatCharacter::postTickRound(int rageAmount)
 {
     if (mState == ECombatCharacterState_ALIVE)
     {
-        rage(mWasAttackedInTurn ? 1 : 0);
+        if (rageAmount >= 0)
+        {
+            rage(rageAmount);
+        }
+        else
+        {
+            derage(-1 * rageAmount);
+        }
         mWasAttackedInTurn = false;
+        mAttackedThisTurn = false;
     }
 }
 
@@ -230,6 +238,16 @@ bool CombatCharacter::getIsEnraged() const { return mEnraged; }
 
 float CombatCharacter::getRageRatio() const { return (float)mCurRage / (float)getCurRageCapacity(); }
 
+bool CombatCharacter::canDerage() const { return (!mWasAttackedInTurn && !mEnraged); }
+
+void CombatCharacter::derage(const int amount)
+{
+    if (canDerage())
+    {
+        setRage(mCurRage - amount);
+    }
+}
+
 
 int CombatCharacter::getCurDefense() const { return mCurDefense; }
 
@@ -276,6 +294,16 @@ int CombatCharacter::getStuns() const { return mTurnsToPass; }
 
 void CombatCharacter::stun(const int numTurnsStunned) { setStuns(mTurnsToPass + numTurnsStunned); }
 
+
+void CombatCharacter::attack()
+{
+    mAttackedThisTurn = true;
+    mCurCharacterSnapshot.mAttackedThisTurn = true;
+}
+
+bool CombatCharacter::didAttack() const { return mAttackedThisTurn; }
+
+bool CombatCharacter::wasAttacked() const { return mWasAttackedInTurn; }
 
 void CombatCharacter::resetSnapshot() 
 { 
@@ -348,6 +376,7 @@ void CombatCharacter::revertToState(const CharacterSnapshot& prevState)
 
     mTurnsToPass -= prevState.mStunChange;
 
+    mAttackedThisTurn = prevState.mAttackedThisTurn;
     mWasAttackedInTurn = prevState.mWasAttackedInTurn;
 
     resetSnapshot();

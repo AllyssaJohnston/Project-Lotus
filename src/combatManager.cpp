@@ -14,12 +14,8 @@ CombatManager::~CombatManager()
 
 void CombatManager::endRound()
 {
-    for (CombatCharacter* pCombatCharacter : mpCurAliveCombatCharacters)
-    {
-        pCombatCharacter->postTickRound();
-    }
     mRounds++;
-    if (mpCharctersSpawningNextRound.size() > 0 || mpCharactersToSpawnInRound[mRounds].size() > 0 || mpCharactersToSpawnInRound[mRounds + 1].size() > 0)
+    if ((int)mpCharctersSpawningNextRound.size() > 0 || (int)mpCharactersToSpawnInRound[mRounds].size() > 0 || (int)mpCharactersToSpawnInRound[mRounds + 1].size() > 0)
     {
         createCurAliveCharacterList();
     }
@@ -271,6 +267,10 @@ void CombatManager::attackInternal(CombatCharacter& attackingCharacter, CombatCh
         damageToTake -= int(attack.mDamageDropOff * distance);
         damageToTake = std::max(damageToTake, 0);
     }
+    if (damageToTake > 0)
+    {
+        attackingCharacter.attack();
+    }
     attackedCharacter.takeDamage(damageToTake);
 }
 
@@ -332,6 +332,8 @@ void CombatManager::genericSpecialEffect(CombatCharacter& attackingCharacter, co
         }
     }
 }
+
+
 
 // return copy of all characters
 std::vector<CombatCharacter> CombatManager::createCombatCharacterSnapShots()

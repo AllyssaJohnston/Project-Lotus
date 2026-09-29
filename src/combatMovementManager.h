@@ -56,6 +56,8 @@ public:
 
     Pattern getVisionPattern() const;
 
+    EActionBehavior getLastActionBehavior() const;
+
     EActionBehavior getCurActionBehavior() const;
 
     void cycleActionBehavior();

@@ -80,6 +80,8 @@ Pattern CombatMovementManager::getMovePattern() const { return mMovePattern; }
 
 Pattern CombatMovementManager::getVisionPattern() const { return mVisionPattern; }
 
+EActionBehavior CombatMovementManager::getLastActionBehavior() const { return mvAttackBehaviors.empty() ? EActionBehavior_INVALID : mvAttackBehaviors.back(); }
+
 EActionBehavior CombatMovementManager::getCurActionBehavior() const { return mvAttackBehaviors.empty() ? EActionBehavior_INVALID : mvAttackBehaviors.front(); }
 
 void CombatMovementManager::cycleActionBehavior() 

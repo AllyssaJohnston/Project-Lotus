@@ -89,4 +89,6 @@ private:
 
     // special effects that happen once, per the attack
     void genericSpecialEffect(CombatCharacter& attackingCharacter, const Action& attack);
+
+    
 };

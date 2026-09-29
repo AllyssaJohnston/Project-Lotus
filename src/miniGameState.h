@@ -35,6 +35,22 @@ protected:
     virtual void selectTile(Tile* pTile) { ; }
 
     void setUpForBufferState();
+
+private:
+
+    void postTickCharacter(CombatCharacter& character);
+
+    bool shouldDerageAggressiveCharacter(CombatCharacter& character);
+
+    bool shouldDerageDefensiveCharacter(CombatCharacter& character);
+
+    bool shouldDerageMeleeCharacter(CombatCharacter& character);
+
+    bool shouldDerageRangedCharacter(CombatCharacter& character);
+
+    bool shouldDeragePackTacticsCharacter(CombatCharacter& character);
+
+    bool shouldDerageSupportiveCharacter(CombatCharacter& character);
 };
 
 

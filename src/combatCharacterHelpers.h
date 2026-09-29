@@ -30,6 +30,7 @@ struct CharacterSnapshot
     int mRageChange = 0;
     bool mEnrageChange = false;
 
+    bool mAttackedThisTurn = false;
     bool mWasAttackedInTurn = false;
 
     bool didHealthModifierChange() const;
