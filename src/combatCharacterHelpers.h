@@ -47,6 +47,9 @@ struct CharacterSnapshot
     int getHealthCapacityModifierChange(const int healthCapacity) const;
 
     int getDefenseCapacityModifierChange(const int defenseCapacity) const;
+
+    bool operator==(const CharacterSnapshot& other) const;
+    bool operator!=(const CharacterSnapshot& other) const;
 };
 
 struct ActionSnapshot
@@ -54,6 +57,9 @@ struct ActionSnapshot
     int mCooldownChange = 0;
     int mUsesChange = 0;
     int mConsecUsesChange = 0;
+
+    bool operator==(const ActionSnapshot& other) const;
+    bool operator!=(const ActionSnapshot& other) const;
 };
 
 struct CombatMovementManagerSnapshot
@@ -61,6 +67,9 @@ struct CombatMovementManagerSnapshot
     bool mTickedActionBehaviors = false;
     bool mMovedTiles = false;
     Tile* mpCurTile = nullptr;
+
+    bool operator==(const CombatMovementManagerSnapshot& other) const;
+    bool operator!=(const CombatMovementManagerSnapshot& other) const;
 };
 
 struct FullCharacterSnapshot

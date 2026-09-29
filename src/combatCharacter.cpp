@@ -337,6 +337,16 @@ void CombatCharacter::resetSnapshot()
     mCombatMovementManager.resetSnapshot();
 }
 
+void CombatCharacter::resetSnapshot(bool spawned, bool died, bool surrendered, bool revived)
+{
+    resetSnapshot();
+    mCurCharacterSnapshot.mSpawned = spawned;
+    mCurCharacterSnapshot.mDied = died;
+    mCurCharacterSnapshot.mSurrendered = surrendered;
+    mCurCharacterSnapshot.mRevived = revived;
+}
+
+
 CharacterSnapshot CombatCharacter::getSnapshot() const { return mCurCharacterSnapshot; }
 
 void CombatCharacter::revertToState(const CharacterSnapshot& prevState)
@@ -404,8 +414,24 @@ void CombatCharacter::revertToState(const CharacterSnapshot& prevState)
     mAttackedThisTurn = prevState.mAttackedThisTurn;
     mWasAttackedInTurn = prevState.mWasAttackedInTurn;
 
-    resetSnapshot();
+    resetSnapshot(prevState.mSpawned, prevState.mDied, prevState.mSurrendered, prevState.mRevived);
 }
+
+bool CombatCharacter::operator==(const CombatCharacter& other) const
+{
+    return mName == other.mName && mCombatMovementManager == other.mCombatMovementManager && mState == other.mState
+        && mStandardAttackDamage == other.mStandardAttackDamage && hasSameContents(mvAttackDamageModifiers, other.mvAttackDamageModifiers)
+        && mHealAmount == other.mHealAmount && mCurHealth == other.mCurHealth && hasSameContents(mvHealthModifiers, other.mvHealthModifiers)
+        && mStandardHealthCapacity == other.mStandardHealthCapacity && hasSameContents(mvHealthCapacityModifiers, other.mvHealthCapacityModifiers)
+        && mCurRage == other.mCurRage && mRageCapacity == other.mRageCapacity && mEnraged == other.mEnraged
+        && mCurDefense == other.mCurDefense && mStandardDefenseCapacity == other.mStandardDefenseCapacity && hasSameContents(mvDefenseCapacityModifiers, other.mvDefenseCapacityModifiers)
+        && mTurnsToPass == other.mTurnsToPass
+        && mAttackedThisTurn == other.mAttackedThisTurn
+        && mWasAttackedInTurn == other.mWasAttackedInTurn
+        && mCurCharacterSnapshot == other.mCurCharacterSnapshot;
+}
+
+bool CombatCharacter::operator!=(const CombatCharacter& character) const { return !(*this == character); }
 
 
 void CombatCharacter::updateAllModifiers()

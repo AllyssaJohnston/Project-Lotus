@@ -57,6 +57,10 @@ void Action::revertToState(const ActionSnapshot& prev)
     mUsed = prev.mUsesChange < 0;
 }
 
+bool Action::operator==(const Action& other) const { return mCurCooldown == other.mCurCooldown && mUsed == other.mUsed && mUses == other.mUses && mCurConsecUses == other.mCurConsecUses && mSnapshot == other.mSnapshot; }
+
+bool Action::operator!=(const Action& other) const { return !(*this == other); }
+
 void Action::setCooldown(const int cooldown)
 {
     int prevCooldown = mCurCooldown;

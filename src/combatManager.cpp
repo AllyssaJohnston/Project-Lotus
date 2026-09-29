@@ -62,7 +62,7 @@ void CombatManager::createCurAliveCharacterList()
     {
         for (CombatCharacter* pCharacter : mpCharactersToSpawnInRound[i])
         {
-            if (!pCharacter->isStarted() || pCharacter->isAlive())
+            if (!pCharacter->isStarted())
             {
                 if (isCharacterOnTile(*pCharacter->mCombatMovementManager.getCurTile()) || done)
                 {
@@ -74,11 +74,15 @@ void CombatManager::createCurAliveCharacterList()
                     pCharacter->start();
                     mpCurAliveCombatCharacters.push_back(pCharacter);
                 }
+            }
+            else if (pCharacter->isAlive())
+            {
+                mpCurAliveCombatCharacters.push_back(pCharacter);
+            }
 
-                if (mpCurAliveCombatCharacters.size() == mMaxCharactersInPlay)
-                {
-                    done = true;
-                }
+            if (mpCurAliveCombatCharacters.size() == mMaxCharactersInPlay)
+            {
+                done = true;
             }
         }
     }
@@ -259,7 +263,7 @@ void CombatManager::attackInternal(CombatCharacter& attackingCharacter, CombatCh
         return;
     }
     int damageToTake = (int)getDamageOutput(attack, attackingCharacter.getCurDamage()); 
-    if (damageToTake > 0 && attack.mDamageDistanceDependent)
+    if (damageToTake > 0 && attack.mDamageDropOff > 0)
     {
         const Tile* pAttackingCharacterTile = attackingCharacter.mCombatMovementManager.getCurTile();
         const float distance = getDistanceBetweenTiles(*attackedCharacter.mCombatMovementManager.getCurTile(), *pAttackingCharacterTile);

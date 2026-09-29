@@ -4,6 +4,7 @@
 #include <map>
 #include <chrono>
 #include <SDL3/SDL.h>
+#include <algorithm>
 
 enum EDirection 
 {
@@ -245,3 +246,17 @@ struct TimeInfo
 };
 
 bool timerDone(const std::chrono::nanoseconds timePassed, const float timerSeconds);
+
+template <typename T>
+bool hasSameContents(const std::vector<T>& v1, const std::vector<T>& v2)
+{
+	if (v1.size() != v2.size())
+	{
+		return false;
+	}
+	std::vector<T> v1Copy = v1;
+	std::vector<T> v2Copy = v2;
+	std::sort(v1Copy.begin(), v1Copy.end());
+	std::sort(v2Copy.begin(), v2Copy.end());
+	return v1Copy == v2Copy;
+}

@@ -49,3 +49,29 @@ int CharacterSnapshot::getDefenseCapacityModifierChange(const int defenseCapacit
 	}
 	return (int)change;
 }
+
+
+bool CharacterSnapshot::operator==(const CharacterSnapshot& other) const
+{
+	return mState == other.mState && mSpawned == other.mSpawned && mDied == other.mDied && mRevived == other.mRevived && mSurrendered == other.mSurrendered
+		&& mHealthChange == other.mHealthChange && mDefenseChange == other.mDefenseChange && mStunChange == other.mStunChange
+		&& mBaseAttackDamageChange == other.mBaseAttackDamageChange && mBaseHealthCapacityChange == other.mBaseHealthCapacityChange && mBaseDefenseCapacityChange == other.mBaseDefenseCapacityChange
+		&& hasSameContents(mvAddedAttackDamageModifiers, other.mvAddedAttackDamageModifiers) && hasSameContents(mvAddedHealthModifiers, other.mvAddedHealthModifiers)
+		&& hasSameContents(mvAddedHealthCapacityModifiers, other.mvAddedHealthCapacityModifiers) && hasSameContents(mvAddedDefenseCapacityModifiers, other.mvAddedDefenseCapacityModifiers)
+		&& hasSameContents(mvRemovedAttackDamageModifiers, other.mvRemovedAttackDamageModifiers) && hasSameContents(mvRemovedHealthModifiers, other.mvRemovedHealthModifiers)
+		&& hasSameContents(mvRemovedHealthCapacityModifiers, other.mvRemovedHealthCapacityModifiers) && hasSameContents(mvRemovedDefenseCapacityModifiers, other.mvRemovedDefenseCapacityModifiers)
+		&& mRageChange == other.mRageChange && mEnrageChange == other.mEnrageChange && mAttackedThisTurn == other.mAttackedThisTurn && mWasAttackedInTurn == other.mWasAttackedInTurn;
+}
+
+bool CharacterSnapshot::operator!=(const CharacterSnapshot& other) const { return !(*this == other); }
+
+
+
+bool ActionSnapshot::operator==(const ActionSnapshot& other) const { return mCooldownChange == other.mCooldownChange && mUsesChange == other.mUsesChange && mConsecUsesChange == other.mConsecUsesChange; }
+
+bool ActionSnapshot::operator!=(const ActionSnapshot& other) const { return !(*this == other); }
+
+
+bool CombatMovementManagerSnapshot::operator==(const CombatMovementManagerSnapshot& other) const { return mTickedActionBehaviors == other.mTickedActionBehaviors && mMovedTiles == other.mMovedTiles && mpCurTile == other.mpCurTile; }
+
+bool CombatMovementManagerSnapshot::operator!=(const CombatMovementManagerSnapshot& other) const { return !(*this == other); }

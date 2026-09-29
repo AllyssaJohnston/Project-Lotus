@@ -252,7 +252,6 @@ void MiniGamePlayerWaitForMoveInput::postTick(Tile& tileToMoveTo)
 {
 	mData.mNextMiniGameState = EMiniGameState_PLAYER_MOVE_CHARACTER;
 	mData.mpTileToMoveTo = &tileToMoveTo;
-	mData.getCharacter()->mCombatMovementManager.setCurTile(&tileToMoveTo);
 }
 
 

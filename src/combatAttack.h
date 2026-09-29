@@ -22,19 +22,18 @@ struct SpecialEffect
 class Action
 {
 public:
-    Pattern                                 mPattern;
-    ECombatActionCategoryType               mCategory                       = ECombatActionCategoryType_INVALID;
+    const Pattern                           mPattern;
+    const ECombatActionCategoryType         mCategory                       = ECombatActionCategoryType_INVALID;
     ECombatCharacterType                    mActionTargetType               = ECombatCharacterType_INVALID;
     ECombatActionTargetAlive                mActionTargetAlive              = ECombatActionTargetAlive_ALIVE;
     ECombatNumTilesRange                    mNumTilesAffected               = ECombatNumTilesRange_ONE;
-    float                                   mDamagePercent                  = 0;
-    float                                   mConsecPenaltyPercent           = 0;
-    std::string                             mName;
+    const float                             mDamagePercent                  = 0;
+    const float                             mConsecPenaltyPercent           = 0;
+    const std::string                       mName;
     std::string                             mDescription;
     int                                     mCooldownAmount                 = 0;
 
-    bool                                    mDamageDistanceDependent        = false;
-    float                                   mDamageDropOff                  = .25f;
+    float                                   mDamageDropOff                  = 0.0f;
     std::vector <SpecialEffect>             mvCharacterTileSpecialEffects;          // special effects that target a character/ tile (s)
     std::vector <SpecialEffect>             mvGenericSpecialEffects;                // special effects that happen regardless of the character/ tile
     int                                     mLimit                          = -1;   // per battle
@@ -69,6 +68,10 @@ public:
     void resetSnapshot();
 
     void revertToState(const ActionSnapshot& prev);
+
+    bool operator==(const Action& other) const;
+
+    bool operator!=(const Action& other) const;
 
 private:
     void setCooldown(const int cooldown);

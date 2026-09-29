@@ -160,9 +160,15 @@ public:
 
     void resetSnapshot();
 
+    void resetSnapshot(bool spawned, bool died, bool surrendered, bool revived);
+
     CharacterSnapshot getSnapshot() const;
 
     void revertToState(const CharacterSnapshot& prevState);
+
+    bool operator==(const CombatCharacter& character) const;
+
+    bool operator!=(const CombatCharacter& character) const;
 
 private:
     void updateAmAlive();

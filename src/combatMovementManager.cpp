@@ -118,3 +118,8 @@ void CombatMovementManager::revertToState(const CombatMovementManagerSnapshot& p
     }
     resetSnapshot();
 }
+
+
+bool CombatMovementManager::operator==(const CombatMovementManager& other) const { return mvActions == other.mvActions && mvAttackBehaviors == other.mvAttackBehaviors && mpCurTile == other.mpCurTile && mCurSnapshot == other.mCurSnapshot; }
+
+bool CombatMovementManager::operator!=(const CombatMovementManager& other) const { return !(*this == other); }

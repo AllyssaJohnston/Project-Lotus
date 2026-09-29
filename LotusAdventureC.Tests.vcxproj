@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -37,6 +37,7 @@
       <WarningLevel>TurnOffAllWarnings</WarningLevel>
     </ClCompile>
     <ClCompile Include="tests\helpers_test.cpp" />
+    <ClCompile Include="tests\miniGameTestUndo_test.cpp" />
     <ClCompile Include="tests\miniGameEnemyMoveCharacter_test.cpp" />
     <ClCompile Include="tests\miniGameStateHelpers_test.cpp" />
     <!-- Exclude main.cpp: gmock_main.cc already provides main(). -->

@@ -151,7 +151,6 @@ FrogCombatPreset::FrogCombatPreset() : CombatCharacterPreset(Pattern(ECombatActi
 
     // JUMP STRIKE
     Action attack1 = Action(Pattern(ECombatActionGridPattern_CROSS, 5, 0), ECombatCharacterType_PLAYER, ECombatActionCategoryType_ATTACK, 0.6f, 0.1f, 1, "Jump Strike");
-    attack1.mDamageDistanceDependent = true;
     attack1.mDamageDropOff           = .25f;
     attack1.mNumTilesAffected        = ECombatNumTilesRange_ALL;
     mvActions.push_back(attack1);

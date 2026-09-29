@@ -65,6 +65,8 @@ private:
     void selectTile(Tile* pTile) override;
 
     void moveToTile(Tile& givenTile);
+
+    FRIEND_TEST(MiniGameUndoTest, TestUndo);
 };
 
 struct MiniGamePlayerMoveCharacter : public MiniGameState

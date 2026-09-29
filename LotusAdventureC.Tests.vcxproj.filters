@@ -29,5 +29,8 @@
     <ClCompile Include="tests\miniGameStateHelpers_test.cpp">
       <Filter>Tests</Filter>
     </ClCompile>
+    <ClCompile Include="tests\miniGameTestUndo_test.cpp">
+      <Filter>Tests</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>

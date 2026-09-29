@@ -17,8 +17,8 @@ private:
     int                             mNumActions;
     std::vector<EActionBehavior>    mvOrgAttackBehaviors;
     std::deque<EActionBehavior>     mvAttackBehaviors;
-    Pattern                         mMovePattern;
-    Pattern                         mVisionPattern;
+    const Pattern                         mMovePattern;
+    const Pattern                         mVisionPattern;
 
     Tile& mStartingTile;
     Tile* mpCurTile;
@@ -69,4 +69,8 @@ public:
     CombatMovementManagerSnapshot getSnapshot() const;
 
     void revertToState(const CombatMovementManagerSnapshot& prev);
+
+    bool operator==(const CombatMovementManager& other) const;
+
+    bool operator!=(const CombatMovementManager& other) const;
 };
