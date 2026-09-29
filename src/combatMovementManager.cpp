@@ -32,18 +32,18 @@ CombatMovementManager::~CombatMovementManager()
 
 void CombatMovementManager::CombatMovementManager::postTick()
 {
-    for (int i = 0; i < mNumActions; i++)
+    for (Action& action : mvActions)
     {
-        mvActions[i].postTick();
+        action.postTick();
     }
 }
 
 void CombatMovementManager::resetStats()
 {
     setCurTile(&mStartingTile);
-    for (Action& attack : mvActions)
+    for (Action& action : mvActions)
     {
-        attack.resetStats();
+        action.resetStats();
     }
     mvAttackBehaviors.clear();
     for (const EActionBehavior& behavior : mvOrgAttackBehaviors)

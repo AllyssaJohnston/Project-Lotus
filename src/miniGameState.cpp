@@ -35,10 +35,9 @@ void MiniGameState::highlightTile(Tile* pTile)
 void MiniGameState::setUpForBufferState()
 {
 	CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
-	combatManager.postTick();
 	int oldIndex = mData.getCharacterIndex();
 	int index = -1;
-	combatManager.returnNextAliveCharacter(*mData.getCharacter(), index);
+	CombatCharacter* pNextCharacter = combatManager.returnNextAliveCharacter(*mData.getCharacter(), index);
 	if (index < oldIndex)
 	{
 		// wrapped back around to the start, ended a round
@@ -48,11 +47,11 @@ void MiniGameState::setUpForBufferState()
 		}
 		combatManager.endRound();
 	}
-	// reclean cur character list now that some enemies may have surrendered
 	combatManager.postTick();
-	oldIndex = mData.getCharacterIndex();
-	index = -1;
-	CombatCharacter* pNextCharacter = combatManager.returnNextAliveCharacter(*mData.getCharacter(), index);
+	if (!pNextCharacter->isAlive())
+	{
+		pNextCharacter = combatManager.returnNextAliveCharacter(*mData.getCharacter(), index);
+	}
 	mData.setCharacter(pNextCharacter, index);	
 
 	mData.mPostBufferGameState = pNextCharacter == nullptr ? EMiniGameState_INVALID : getPostBufferState(*pNextCharacter);

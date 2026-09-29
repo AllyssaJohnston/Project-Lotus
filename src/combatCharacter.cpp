@@ -61,6 +61,7 @@ void CombatCharacter::postTickRound(int rageAmount)
 
 void CombatCharacter::resetStats()
 {
+    mAttackedThisTurn   = false;
     mWasAttackedInTurn  = false;
     mState              = ECombatCharacterState_NOT_STARTED;
     mCurRage            = mStartingRage;
@@ -77,7 +78,7 @@ void CombatCharacter::resetStats()
 }
 
 
-bool CombatCharacter::isStarted() const { return (int)mState > ECombatCharacterState_NOT_STARTED;  }
+bool CombatCharacter::isStarted() const { return (int)mState > (int)ECombatCharacterState_NOT_STARTED;  }
 
 bool CombatCharacter::isAlive() const { return mState == ECombatCharacterState_ALIVE; }
 
@@ -104,7 +105,7 @@ void CombatCharacter::updateAmAlive()
 
 int CombatCharacter::getCurDamage() const
 { 
-    if (mvAttackDamageModifiers.size() == 0)
+    if ((int)mvAttackDamageModifiers.size() == 0)
     {
         return mStandardAttackDamage;
     }
@@ -123,7 +124,7 @@ void CombatCharacter::addDamageModifier(const float multiplier, const int numTur
     if (numTurns == INT_MAX)
     {
         int prevAttackDamage = mStandardAttackDamage;
-        mStandardAttackDamage = (int)(mStandardAttackDamage * multiplier);
+        mStandardAttackDamage = (int)((float)mStandardAttackDamage * multiplier);
         mCurCharacterSnapshot.mBaseAttackDamageChange = mStandardAttackDamage - prevAttackDamage;
     }
     else
@@ -204,7 +205,7 @@ void CombatCharacter::addHealthCapacityModifier(const float multiplier, const in
     if (numTurns == INT_MAX)
     {
         int prevHealthCapacity = mStandardHealthCapacity;
-        mStandardHealthCapacity = (int)(mStandardHealthCapacity * multiplier);
+        mStandardHealthCapacity = (int)((float)mStandardHealthCapacity * multiplier);
         mCurCharacterSnapshot.mBaseHealthCapacityChange = mStandardHealthCapacity - prevHealthCapacity;
     }
     else
@@ -300,7 +301,7 @@ void CombatCharacter::addDefenseCapacityModifier(const float multiplier, const i
     if (numTurns == INT_MAX)
     {
         int prevDefenseCapacity = mStandardDefenseCapacity;
-        mStandardDefenseCapacity = (int)(mStandardDefenseCapacity * multiplier);
+        mStandardDefenseCapacity = (int)((float)mStandardDefenseCapacity * multiplier);
         mCurCharacterSnapshot.mBaseDefenseCapacityChange = mStandardDefenseCapacity - prevDefenseCapacity;
     }
     else
@@ -327,6 +328,7 @@ void CombatCharacter::attack()
 bool CombatCharacter::didAttack() const { return mAttackedThisTurn; }
 
 bool CombatCharacter::wasAttacked() const { return mWasAttackedInTurn; }
+
 
 void CombatCharacter::resetSnapshot() 
 { 

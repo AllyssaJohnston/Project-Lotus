@@ -41,11 +41,11 @@ int CharacterSnapshot::getDefenseCapacityModifierChange(const int defenseCapacit
 	float change = 0;
 	for (std::pair<float, int> modifier : mvAddedAttackDamageModifiers)
 	{
-		change += modifier.first * defenseCapacity;
+		change += modifier.first * (float)defenseCapacity;
 	}
 	for (float modifier : mvRemovedAttackDamageModifiers)
 	{
-		change -= modifier * defenseCapacity;
+		change -= modifier * (float)defenseCapacity;
 	}
 	return (int)change;
 }
