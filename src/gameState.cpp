@@ -504,6 +504,19 @@ void GameStatePlayMiniGame::useMouseCursor()
 		mMiniGameStateManager.mMouseObjects.mCharacterEnter = std::chrono::high_resolution_clock::now(); // changed characters
 	}
 	mMiniGameStateManager.mMouseObjects.pMouseCharacter = pMouseCharacter;
+	if (isPlayerState(mMiniGameStateManager.mData.mCurStateEnum) || (mMiniGameStateManager.mData.mCurStateEnum == EMiniGameState_BUFFER && isPlayerState(mMiniGameStateManager.mData.mStateData.mNextMiniGameState)))
+	{
+		TimeInfo timeInfo = TimeInfo(mMiniGameStateManager.mMouseObjects.mCharacterEnter);
+		if (pMouseCharacter != nullptr && pMouseCharacter != mMiniGameStateManager.mMouseObjects.pLastValidMouseCharacter && timerDone(timeInfo.mDuration, .25f))
+		{
+			mMiniGameStateManager.mMouseObjects.pLastValidMouseCharacter = pMouseCharacter;
+			mMiniGameStateManager.mMouseObjects.mLastValidCharacterEnter = mMiniGameStateManager.mMouseObjects.mCharacterEnter; // changed characters
+		}
+	}
+	else 
+	{
+		mMiniGameStateManager.mMouseObjects.pLastValidMouseCharacter = nullptr;
+	}
 	
 	Vect2 tooltipVect2 = Vect2();
 	if (pMouseCharacter != nullptr)

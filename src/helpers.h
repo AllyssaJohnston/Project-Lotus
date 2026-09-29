@@ -56,6 +56,8 @@ static const std::vector<EMiniGameState> vAllMiniStates = { EMiniGameState_PLAYE
 
 bool isWaitForInput(EMiniGameState state);
 
+bool isPlayerState(EMiniGameState state);
+
 
 // Types of Hitbox Edges
 enum EEntityEdgeType

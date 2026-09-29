@@ -35,6 +35,7 @@ MiniGameStateManager::~MiniGameStateManager()
 
 void MiniGameStateManager::start()
 {
+	mMouseObjects.reset();
 	CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 	Grid& grid = mWorldData.getStage()->mGrid;
 	grid.createPatternLookup(combatManager.getPatternsInPlay());
@@ -242,21 +243,21 @@ void MiniGameStateManager::updateTileColors()
 	{
 		if (isPlayableTile(*pTile) && (tileType != EMiniGameStateAction_MOVE || tileType == EMiniGameStateAction_MOVE && !combatManager.isCharacterOnTile(*pTile)))
 		{
-			pTile->setCurColor(blendColors(&pTile->mCurColor, &otherColor, .25f));
+			pTile->setCurColor(blendColors(&pTile->mCurColor, &otherColor, .30f));
 		}
 	}
 	pAttack = nullptr;
 
 	// SHOW HOVER CHARACTER's VISION RANGE
-	const CombatCharacter* pMouseCharacter = mMouseObjects.pMouseCharacter;
-	TimeInfo timeInfo = TimeInfo(mMouseObjects.mCharacterEnter);
+	const CombatCharacter* pMouseCharacter = mMouseObjects.pLastValidMouseCharacter;
+	TimeInfo timeInfo = TimeInfo(mMouseObjects.mLastValidCharacterEnter);
 	if (pMouseCharacter != nullptr && timerDone(timeInfo.mDuration, .5f))
 	{
 		otherColor = StyleManager::lightBlue;
 		vpTileList = grid.getPatternTiles(*pMouseCharacter->mCombatMovementManager.getCurTile(), pMouseCharacter->mCombatMovementManager.getVisionPattern(), EDirection_ALL);
 		for (Tile* pTile : vpTileList)
 		{
-			pTile->setCurColor(blendColors(&pTile->mCurColor, &otherColor, .15f));
+			pTile->setCurColor(blendColors(&pTile->mCurColor, &otherColor, .10f));
 		}
 	}
 	pMouseCharacter = nullptr;

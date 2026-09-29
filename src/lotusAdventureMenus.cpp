@@ -816,22 +816,6 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 			pBodyBlock->mvpSubElems.push_back(pMoveBlock);
 			pMoveBlock = nullptr;
 
-			if (character.mType == ECombatCharacterType_ENEMY)
-			{
-				//MOVE
-				const int visionHeight = 150;
-				UIBlock* pVisionBlock = new UIBlock(wholePanelWidth, visionHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 3, !fill, !fill, Edges(2, 0, 0, 0), 0, clear, "Vision block");
-				UIBlock* pVisionBulletBlock = new UIBlock(textPanelWidth, visionHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 3, !fill, !fill, Edges(0, 0, 1, 0), 0, clear, "Vision bullet block");
-				pMiniGameMenuPage->addBox(new ShapeBox(MiniGameCharacterShapeBoxPreset(EShapeBoxClass_CIRCLE, countCharacter, true), UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, bullet, bullet, Edges(0, 0, 0, 5)), white), pVisionBulletBlock);
-				pMiniGameMenuPage->addBox(new TextBox(StandardTextBoxPreset("Vision Style:"), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, boxAfterBulletWidth, visionHeight, Edges()), vFont, TextBoxSizeInfo(h2Text), accColors), false, pVisionBulletBlock);
-				pVisionBlock->mvpSubElems.push_back(pVisionBulletBlock);
-				pVisionBulletBlock = nullptr;
-				createBlockDiagram(character.mCombatMovementManager.getVisionPattern(), ECombatActionCategoryType_INVALID, countCharacter, -1, pMiniGameMenuPage, pVisionBlock, vAllMiniStates, menuManager, false);
-				pBodyBlock->mvpSubElems.push_back(pVisionBlock);
-				pVisionBlock = nullptr;
-			}
-			
-
 			//ATTACK NAME, DIAGRAM
 			//TARGET TYPE
 			//DAMAGE

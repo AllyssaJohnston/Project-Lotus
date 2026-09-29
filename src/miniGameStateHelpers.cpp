@@ -41,6 +41,15 @@ void MiniGameStateData::reset()
 }
 
 
+void MouseObjects::reset()
+{
+	pMouseTile = nullptr;
+	pMouseCharacter = nullptr;
+	pLastValidMouseCharacter = nullptr;
+	mCharacterEnter = std::chrono::high_resolution_clock::now();
+	mLastValidCharacterEnter = std::chrono::high_resolution_clock::now();
+}
+
 std::vector <Tile*> getPlayableMoveTiles(const CombatCharacter& curCharacter, const Grid& grid, const CombatManager& combatManager)
 {
 	const CombatMovementManager& movementManager = curCharacter.mCombatMovementManager;

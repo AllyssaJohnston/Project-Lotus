@@ -6,6 +6,13 @@ bool isWaitForInput(EMiniGameState state) {
 		|| state == EMiniGameState_PLAYER_WAIT_FOR_ATTACK_CHARACTER_INPUT;
 }
 
+bool isPlayerState(EMiniGameState state)
+{
+	return state == EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT || state == EMiniGameState_PLAYER_MOVE_CHARACTER || state == EMiniGameState_PLAYER_WAIT_FOR_ACTION_INPUT
+		|| state == EMiniGameState_PLAYER_WAIT_FOR_ATTACK_OPTION_INPUT || state == EMiniGameState_PLAYER_WAIT_FOR_ATTACK_DIRECTION_INPUT || state == EMiniGameState_PLAYER_WAIT_FOR_ATTACK_TILE_INPUT
+		|| state == EMiniGameState_PLAYER_WAIT_FOR_ATTACK_CHARACTER_INPUT || state == EMiniGameState_PLAYER_COMPLETE_ACTION_ATTACK || state == EMiniGameState_PLAYER_COMPLETE_ACTION_DEFEND
+		|| state == EMiniGameState_PLAYER_COMPLETE_ACTION_HEAL;
+}
 
 std::vector<std::string> tokenize(const std::string input, const std::string delimiter)
 {
