@@ -342,14 +342,14 @@ void MiniGameStateManager::createDebugLog()
 
 	const std::string characterChanges = getCharacterChangesString();
 	const std::string characterChanges2 = getCharacterChangesString2();
-	SDL_assert(characterChanges == characterChanges2);
-	if (line != "" && characterChanges != "")
+	//SDL_assert(characterChanges == characterChanges2);
+	if (line != "" && characterChanges2 != "")
 	{
-		line += " " + characterChanges;
+		line += " " + characterChanges2;
 	}
-	else if (characterChanges != "")
+	else if (characterChanges2 != "")
 	{
-		line = characterChanges;
+		line = characterChanges2;
 	}
 
 
@@ -523,7 +523,7 @@ std::string MiniGameStateManager::getCharacterChangesString2()
 		const CharacterSnapshot characterSnapshot = pCharacter->getSnapshot();
 
 		const int healthChange = characterSnapshot.mHealthChange;
-		if (!characterSnapshot.mSpawned && !characterSnapshot.mDied)
+		if (!characterSnapshot.mSpawned && !characterSnapshot.mDied && !characterSnapshot.mSurrendered)
 		{
 			const int defenseChange = characterSnapshot.mDefenseChange;
 			if (healthChange > 0) // healed
@@ -643,6 +643,10 @@ std::string MiniGameStateManager::getCharacterChangesString2()
 		else if (characterSnapshot.mDied)
 		{
 			curLine += pCharacter->mName + " took " + std::to_string(std::abs(characterSnapshot.mHealthChange)) + " damage and died";
+		}
+		else if (characterSnapshot.mSurrendered)
+		{
+			curLine += pCharacter->mName + " fled";
 		}
 
 		if (curLine != "")

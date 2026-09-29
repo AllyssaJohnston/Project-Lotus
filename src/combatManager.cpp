@@ -32,10 +32,10 @@ void CombatManager::postTick()
     // check if the cur alive character list needs to be updated
     for (CombatCharacter* pCharacter : mpCurAliveCombatCharacters)
     {
-        if (pCharacter->getCurHealth() <= 0)
+        if (pCharacter->isDone())
         {
             createCurAliveCharacterList();
-            break;
+            return;
         }
     }
 }

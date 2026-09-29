@@ -8,6 +8,7 @@ struct CharacterSnapshot
     bool mSpawned = false;
     bool mDied = false;
     bool mRevived = false;
+    bool mSurrendered = false;
 
     int mHealthChange = 0;
     int mDefenseChange = 0;

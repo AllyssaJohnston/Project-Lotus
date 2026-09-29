@@ -81,6 +81,12 @@ bool CombatCharacter::isStarted() const { return (int)mState > ECombatCharacterS
 
 bool CombatCharacter::isAlive() const { return mState == ECombatCharacterState_ALIVE; }
 
+bool CombatCharacter::isDead() const { return mState == ECombatCharacterState_DEAD; }
+
+bool CombatCharacter::isSurrendered() const { return mState == ECombatCharacterState_SURRENDERED; }
+
+bool CombatCharacter::isDone() const { return mState == ECombatCharacterState_DEAD || mState == ECombatCharacterState_SURRENDERED; }
+
 void CombatCharacter::updateAmAlive() 
 { 
     bool prevAlive = (mState == ECombatCharacterState_ALIVE);
@@ -220,6 +226,10 @@ int CombatCharacter::getHealAmount() const { return mHealAmount; }
 
 void CombatCharacter::rage(const int amount)
 {
+    if (mType != ECombatCharacterType_ENEMY)
+    {
+        return;
+    }
     if (mEnraged)
     {
         setRage(mRageCapacity);
@@ -242,9 +252,22 @@ bool CombatCharacter::canDerage() const { return (!mWasAttackedInTurn && !mEnrag
 
 void CombatCharacter::derage(const int amount)
 {
-    if (canDerage())
+    if (mType != ECombatCharacterType_ENEMY)
+    {
+        return;
+    }
+    if (!mEnraged)
     {
         setRage(mCurRage - amount);
+    }
+    if (mCurRage == 0)
+    {
+        ECombatCharacterState prevState = mState;
+        setState(ECombatCharacterState_SURRENDERED);
+        if (prevState == ECombatCharacterState_ALIVE)
+        {
+            mCurCharacterSnapshot.mSurrendered = true;
+        }
     }
 }
 
@@ -450,6 +473,10 @@ void CombatCharacter::setDefense(const int defense)
 
 void CombatCharacter::setRage(const int rage)
 {
+    if (mType != ECombatCharacterType_ENEMY)
+    {
+        return;
+    }
     int prevRage = mCurRage;
     mCurRage = std::max(0, std::min(rage, mRageCapacity));
     mCurCharacterSnapshot.mRageChange += mCurRage - prevRage;
@@ -465,6 +492,10 @@ void CombatCharacter::setRage(const int rage)
 
 void CombatCharacter::enrage()
 {
+    if (mType != ECombatCharacterType_ENEMY)
+    {
+        return;
+    }
     setRage(mRageCapacity);
     addDamageModifier(1.1f, INT_MAX);
     for (Action& action : mCombatMovementManager.getActions())

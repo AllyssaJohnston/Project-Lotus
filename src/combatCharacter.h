@@ -64,9 +64,16 @@ public:
 
     void resetStats();
 
+
     bool isStarted() const;
 
     bool isAlive() const;
+
+    bool isDead() const;
+
+    bool isSurrendered() const;
+
+    bool isDone() const;
 
 
     int getCurDamage() const;

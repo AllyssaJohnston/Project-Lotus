@@ -92,6 +92,7 @@ enum ECombatCharacterState
     ECombatCharacterState_NOT_STARTED,
     ECombatCharacterState_ALIVE,
     ECombatCharacterState_DEAD,
+    ECombatCharacterState_SURRENDERED,
     ECombatCharacterState_MAX
 };
 

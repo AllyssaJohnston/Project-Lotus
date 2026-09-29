@@ -36,10 +36,9 @@ void MiniGameState::setUpForBufferState()
 {
 	CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 	combatManager.postTick();
-	const int oldIndex = mData.getCharacterIndex();
+	int oldIndex = mData.getCharacterIndex();
 	int index = -1;
-	CombatCharacter* pNextCharacter = combatManager.returnNextAliveCharacter(*mData.getCharacter(), index);
-	mData.setCharacter(pNextCharacter, index);
+	combatManager.returnNextAliveCharacter(*mData.getCharacter(), index);
 	if (index < oldIndex)
 	{
 		// wrapped back around to the start, ended a round
@@ -49,11 +48,19 @@ void MiniGameState::setUpForBufferState()
 		}
 		combatManager.endRound();
 	}
+	// reclean cur character list now that some enemies may have surrendered
+	combatManager.postTick();
+	oldIndex = mData.getCharacterIndex();
+	index = -1;
+	CombatCharacter* pNextCharacter = combatManager.returnNextAliveCharacter(*mData.getCharacter(), index);
+	mData.setCharacter(pNextCharacter, index);	
 
 	mData.mPostBufferGameState = pNextCharacter == nullptr ? EMiniGameState_INVALID : getPostBufferState(*pNextCharacter);
 	mData.mNextMiniGameState = EMiniGameState_BUFFER;
 	mData.mvpTilesToAttack.clear();
 	mData.mTicks = 0;
+
+	pNextCharacter = nullptr;
 }
 
 void MiniGameState::postTickCharacter(CombatCharacter& character)
