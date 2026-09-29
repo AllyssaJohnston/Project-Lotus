@@ -493,17 +493,15 @@ void GameStatePlayMiniGame::useMouseCursor()
 	GameState::useMouseCursor();
 
 	Grid& grid = mMiniGameStateManager.mWorldData.getStage()->mGrid;
-	Tile* pMouseTile = grid.useMouseInput(mMouseHitbox.getCenter().getX(), mMouseHitbox.getCenter().getY());
-	mMiniGameStateManager.mMouseObjects.mpMouseTile = pMouseTile;
+	mMiniGameStateManager.mMouseObjects.mpMouseTile = grid.useMouseInput(mMouseHitbox.getCenter().getX(), mMouseHitbox.getCenter().getY());
 
-	CombatManager& combatManager = mMiniGameStateManager.mWorldData.getStage()->mCombatManager;
 	int outIndex = -1;
-	CombatCharacter* pMouseCharacter = combatManager.returnMouseCharacter(mMouseHitbox, outIndex);
+	CombatCharacter* pMouseCharacter = mMiniGameStateManager.mWorldData.getStage()->mCombatManager.returnMouseCharacter(mMouseHitbox, outIndex);
 	if (pMouseCharacter != mMiniGameStateManager.mMouseObjects.mpMouseCharacter)
 	{
 		mMiniGameStateManager.mMouseObjects.mCharacterEnter = std::chrono::high_resolution_clock::now(); // changed characters
+		mMiniGameStateManager.mMouseObjects.mpMouseCharacter = pMouseCharacter;
 	}
-	mMiniGameStateManager.mMouseObjects.mpMouseCharacter = pMouseCharacter;
 	if (isPlayerState(mMiniGameStateManager.mData.mCurStateEnum) || (mMiniGameStateManager.mData.mCurStateEnum == EMiniGameState_BUFFER && isPlayerState(mMiniGameStateManager.mData.mStateData.mNextMiniGameState)))
 	{
 		TimeInfo timeInfo = TimeInfo(mMiniGameStateManager.mMouseObjects.mCharacterEnter);

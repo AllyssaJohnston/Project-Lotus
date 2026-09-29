@@ -233,13 +233,15 @@ int getSign(float val);
 
 bool withinRange(float a, float b, float range);
 
+std::chrono::nanoseconds getTimerDuration(const std::chrono::time_point<std::chrono::steady_clock> startTime, std::chrono::time_point<std::chrono::steady_clock>& curTime);
+
 struct TimeInfo 
 {
 	std::chrono::time_point<std::chrono::steady_clock> mStartTime;
 	std::chrono::time_point<std::chrono::steady_clock> mOutTime;
 	std::chrono::nanoseconds mDuration;
 
-	TimeInfo(std::chrono::time_point<std::chrono::steady_clock> startTime);
+	TimeInfo(const std::chrono::time_point<std::chrono::steady_clock> startTime);
 };
 
-bool timerDone(std::chrono::nanoseconds timePassed, float timerSeconds);
+bool timerDone(const std::chrono::nanoseconds timePassed, const float timerSeconds);

@@ -40,17 +40,17 @@ private:
 
     void postTickCharacter(CombatCharacter& character);
 
-    bool shouldDerageAggressiveCharacter(CombatCharacter& character);
+    bool shouldDerageAggressiveCharacter(const CombatCharacter& character);
 
-    bool shouldDerageDefensiveCharacter(CombatCharacter& character);
+    bool shouldDerageDefensiveCharacter(const CombatCharacter& character);
 
-    bool shouldDerageMeleeCharacter(CombatCharacter& character);
+    bool shouldDerageMeleeCharacter(const CombatCharacter& character);
 
-    bool shouldDerageRangedCharacter(CombatCharacter& character);
+    bool shouldDerageRangedCharacter(const CombatCharacter& character);
 
-    bool shouldDeragePackTacticsCharacter(CombatCharacter& character);
+    bool shouldDeragePackTacticsCharacter(const CombatCharacter& character);
 
-    bool shouldDerageSupportiveCharacter(CombatCharacter& character);
+    bool shouldDerageSupportiveCharacter(const CombatCharacter& character);
 };
 
 

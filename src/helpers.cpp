@@ -119,16 +119,16 @@ int getSign(float val)
 
 bool withinRange(float a, float b, float range) { return abs(a - b) <= range + FLT_EPSILON; }
 
-std::chrono::nanoseconds getTimerDuration(std::chrono::time_point<std::chrono::steady_clock> startTime, std::chrono::time_point<std::chrono::steady_clock>& curTime)
+std::chrono::nanoseconds getTimerDuration(const std::chrono::time_point<std::chrono::steady_clock> startTime, std::chrono::time_point<std::chrono::steady_clock>& curTime)
 {
 	curTime = std::chrono::high_resolution_clock::now();
 	return std::chrono::duration_cast<std::chrono::nanoseconds>(curTime - startTime);
 }
 
-TimeInfo::TimeInfo(std::chrono::time_point<std::chrono::steady_clock> startTime) : mStartTime(startTime)
+TimeInfo::TimeInfo(const std::chrono::time_point<std::chrono::steady_clock> startTime) : mStartTime(startTime)
 {
 	mOutTime = std::chrono::high_resolution_clock::now();
 	mDuration = std::chrono::duration_cast<std::chrono::nanoseconds>(mOutTime - startTime);
 }
 
-bool timerDone(std::chrono::nanoseconds timePassed, float timerSeconds) { return (timePassed.count() / (1000 * 1000)) > timerSeconds * 1000; }
+bool timerDone(const std::chrono::nanoseconds timePassed, const float timerSeconds) { return (timePassed.count() / (1000 * 1000)) > timerSeconds * 1000; }

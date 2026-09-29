@@ -123,7 +123,7 @@ void MiniGameState::postTickCharacter(CombatCharacter& character)
 	character.postTickRound(rage);
 }
 
-bool MiniGameState::shouldDerageAggressiveCharacter(CombatCharacter& character)
+bool MiniGameState::shouldDerageAggressiveCharacter(const CombatCharacter& character)
 {
 	// if no player attacked
 	for (CombatCharacter* pPlayer : mWorldData.getStage()->mCombatManager.getCurAlivePlayers())
@@ -136,7 +136,7 @@ bool MiniGameState::shouldDerageAggressiveCharacter(CombatCharacter& character)
 	return true;
 }
 
-bool MiniGameState::shouldDerageDefensiveCharacter(CombatCharacter& character)
+bool MiniGameState::shouldDerageDefensiveCharacter(const CombatCharacter& character)
 {
 	// if close to another enemy
 	for (CombatCharacter* pEnemy : mWorldData.getStage()->mCombatManager.getCurAliveEnemies())
@@ -153,7 +153,7 @@ bool MiniGameState::shouldDerageDefensiveCharacter(CombatCharacter& character)
 	return false;
 }
 
-bool MiniGameState::shouldDerageMeleeCharacter(CombatCharacter& character)
+bool MiniGameState::shouldDerageMeleeCharacter(const CombatCharacter& character)
 {
 	// if no players in vision range
 	for (const CombatCharacter* pCurCharacterToTest : mWorldData.getStage()->mCombatManager.getCurAlivePlayers())
@@ -167,7 +167,7 @@ bool MiniGameState::shouldDerageMeleeCharacter(CombatCharacter& character)
 	return true;
 }
 
-bool MiniGameState::shouldDerageRangedCharacter(CombatCharacter& character)
+bool MiniGameState::shouldDerageRangedCharacter(const CombatCharacter& character)
 {
 	// check all movement tiles
 	// if each movement brings you closer to a player
@@ -190,7 +190,7 @@ bool MiniGameState::shouldDerageRangedCharacter(CombatCharacter& character)
 	return true;
 }
 
-bool MiniGameState::shouldDeragePackTacticsCharacter(CombatCharacter& character)
+bool MiniGameState::shouldDeragePackTacticsCharacter(const CombatCharacter& character)
 {
 	for (const CombatCharacter* pCurPlayer : mWorldData.getStage()->mCombatManager.getCurAlivePlayers())
 	{
@@ -213,7 +213,7 @@ bool MiniGameState::shouldDeragePackTacticsCharacter(CombatCharacter& character)
 	return true;
 }
 
-bool MiniGameState::shouldDerageSupportiveCharacter(CombatCharacter& character)
+bool MiniGameState::shouldDerageSupportiveCharacter(const CombatCharacter& character)
 {
 	for (const CombatCharacter* pCurPlayer : mWorldData.getStage()->mCombatManager.getCurAlivePlayers())
 	{
@@ -907,7 +907,6 @@ bool MiniGameEnemyTakeAction::shouldSupport()
 	vpBestTilesToAttack.clear();
 	return true;
 }
-
 
 bool MiniGameEnemyTakeAction::shouldDefend()
 {
