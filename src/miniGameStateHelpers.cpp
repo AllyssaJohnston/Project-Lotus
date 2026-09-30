@@ -74,6 +74,7 @@ std::vector<Tile*> getActionTiles(const CombatManager& combatManager, const Grid
 {
 	EDirection bestDirection = EDirection_INVALID;
 	std::vector<Tile*> vpBestActionTilesToAttackWithCharacters;
+	Tile* pTile = nullptr;
 	switch (action.mNumTilesAffected)
 	{
 	case ECombatNumTilesRange_ALL:
@@ -93,7 +94,8 @@ std::vector<Tile*> getActionTiles(const CombatManager& combatManager, const Grid
 		return vpBestActionTilesToAttackWithCharacters;
 	case ECombatNumTilesRange_ONE:
 		outDirection = EDirection_ALL;
-		return { returnTileFromAttackWithLowestHealthPlayer(combatManager, grid, refTile, action, EDirection_ALL, visionPattern) };
+		pTile = returnTileFromAttackWithLowestHealthCharacterType(combatManager, grid, refTile, action, EDirection_ALL, visionPattern);
+		return (pTile == nullptr) ? std::vector<Tile*>{} : std::vector<Tile*>{pTile};
 	default:
 		SDL_assert(false);
 	}
@@ -126,30 +128,30 @@ std::vector <Tile*> returnTilesFromActionWithCharactersOnThem(const CombatManage
 }
 
 
-Tile* returnTileFromAttackWithLowestHealthPlayer(const CombatManager& combatManager, const Grid& grid, const Tile& tileToActionFrom, const Tile& tileToVisionFrom, const Action& curAction, const EDirection direction, const Pattern& visionPattern)
+Tile* returnTileFromAttackWithLowestHealthCharacterType(const CombatManager& combatManager, const Grid& grid, const Tile& tileToActionFrom, const Tile& tileToVisionFrom, const Action& curAction, const EDirection direction, const Pattern& visionPattern)
 {
-	if (!curAction.canUse() || curAction.mActionTargetType != ECombatCharacterType_PLAYER)
+	if (!curAction.canUse())
 	{
 		return nullptr;
 	}
 
 	// get lowest health player in range of action tiles
-	std::vector<CombatCharacter*> vpPlayersByHealth = combatManager.getCurAlivePlayers();
-	std::sort(vpPlayersByHealth.begin(), vpPlayersByHealth.end(), SortCharacterByHealth());
-	for (const CombatCharacter* pCurPlayerToTest : vpPlayersByHealth)
+	std::vector<CombatCharacter*> vpCharactersByHealth = curAction.mActionTargetType == ECombatCharacterType_PLAYER ? combatManager.getCurAlivePlayers() : combatManager.getAllEnemies();
+	std::sort(vpCharactersByHealth.begin(), vpCharactersByHealth.end(), SortCharacterByHealth());
+	for (const CombatCharacter* pCurCharacterToTest : vpCharactersByHealth)
 	{
-		Tile* pPlayerTile = pCurPlayerToTest->mCombatMovementManager.getCurTile();
-		if (grid.withinPattern(tileToActionFrom, *pPlayerTile, curAction.mPattern, direction) && grid.withinPattern(tileToVisionFrom, *pPlayerTile, visionPattern, EDirection_ALL))
+		Tile* pTile = pCurCharacterToTest->mCombatMovementManager.getCurTile();
+		if (grid.withinPattern(tileToActionFrom, *pTile, curAction.mPattern, direction) && grid.withinPattern(tileToVisionFrom, *pTile, visionPattern, EDirection_ALL))
 		{
-			return pPlayerTile;
+			return pTile;
 		}
 	}
 	return nullptr;
 }
 
-Tile* returnTileFromAttackWithLowestHealthPlayer(const CombatManager& combatManager, const Grid& grid, const Tile& refTile, const Action& curAction, const EDirection direction, const Pattern& visionPattern)
+Tile* returnTileFromAttackWithLowestHealthCharacterType(const CombatManager& combatManager, const Grid& grid, const Tile& refTile, const Action& curAction, const EDirection direction, const Pattern& visionPattern)
 {
-	return returnTileFromAttackWithLowestHealthPlayer(combatManager, grid, refTile, refTile, curAction, direction, visionPattern);
+	return returnTileFromAttackWithLowestHealthCharacterType(combatManager, grid, refTile, refTile, curAction, direction, visionPattern);
 }
 
 

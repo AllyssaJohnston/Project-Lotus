@@ -69,9 +69,6 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\globals.h">
-      <Filter>Source Files</Filter>
-    </ClInclude>
     <ClInclude Include="src\combatAttack.h">
       <Filter>Header Files\MiniGame\Attack</Filter>
     </ClInclude>
@@ -302,6 +299,9 @@
     </ClInclude>
     <ClInclude Include="src\combatCharacterHelpers.h">
       <Filter>Header Files\MiniGame\Character</Filter>
+    </ClInclude>
+    <ClInclude Include="src\globals.h">
+      <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
