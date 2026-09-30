@@ -36,7 +36,6 @@ public:
 
     int  mTicks = 0;
     int  mTicksBeforeAction = 50;
-    bool mTickYet       = false;
     bool mNeedToReset   = false;
 
     ~MiniGameStateData();

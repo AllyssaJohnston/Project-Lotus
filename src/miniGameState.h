@@ -66,7 +66,12 @@ private:
 
     void moveToTile(Tile& givenTile);
 
-    FRIEND_TEST(MiniGameUndoTest, TestUndo);
+    FRIEND_TEST(MiniGameUndoTest, TestPlayerMoveUndo);
+    FRIEND_TEST(MiniGameUndoTest, TestPlayerActionUndo);
+    FRIEND_TEST(MiniGameUndoTest, TestPlayerAttackSingleTileUndo);
+    FRIEND_TEST(MiniGameUndoTest, TestPlayerAttackDirectionUndo);
+    FRIEND_TEST(MiniGameUndoTest, TestPlayerAttackSingleCharacterUndo);
+    FRIEND_TEST(MiniGameUndoTest, TestPlayerAttackAllTilesUndo);
 };
 
 struct MiniGamePlayerMoveCharacter : public MiniGameState
@@ -107,6 +112,11 @@ struct MiniGamePlayerWaitForAttackTileInput : public MiniGameState
 
 private:
     void selectTile(Tile* pTile) override;
+
+    FRIEND_TEST(MiniGameUndoTest, TestPlayerAttackSingleTileUndo);
+    FRIEND_TEST(MiniGameUndoTest, TestPlayerAttackDirectionUndo);
+    FRIEND_TEST(MiniGameUndoTest, TestPlayerAttackSingleCharacterUndo);
+    FRIEND_TEST(MiniGameUndoTest, TestPlayerAttackAllTilesUndo);
 };
 
 struct MiniGamePlayerWaitForAttackCharacterInput : public MiniGameState

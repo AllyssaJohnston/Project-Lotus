@@ -72,7 +72,7 @@ void MiniGameState::postTickCharacter(CombatCharacter& character)
 	int rage = 0;
 	if (character.wasAttacked())
 	{
-		rage = 1;
+		rage = 3;
 	}
 	else
 	{
@@ -448,7 +448,7 @@ void MiniGameEnemyMoveCharacter::tick()
 	else
 	{
 		mData.getCharacter()->mCombatMovementManager.setCurTile(mData.mpTileToMoveTo);
-		mData.mTicks = -1;
+		mData.mTicks = 0;
 		postTick();
 	}
 }
@@ -1001,7 +1001,7 @@ void MiniGameCharacterStunned::tick()
 {
 	if (mData.mTicks < mData.mTicksBeforeAction)
 	{
-		mData.mTicks += 1;
+		mData.mTicks++;
 	}
 	else
 	{
@@ -1018,11 +1018,7 @@ MiniGameBuffer:: MiniGameBuffer(KeyboardData& keyboardData, MiniGameStateData& d
 
 void MiniGameBuffer::tick()
 {
-	if (!mData.mTickYet)
-	{
-		mData.mTickYet = true;
-	}
-	else if (mData.mTicks < (mData.mTicksBeforeAction * 2))
+	if (mData.mTicks < (mData.mTicksBeforeAction * 2))
 	{
 		mData.mTicks++;
 	}
@@ -1035,7 +1031,6 @@ void MiniGameBuffer::tick()
 void MiniGameBuffer::postTick()
 {
 	mData.mTicks = 0;
-	mData.mTickYet = false;
 
 	mData.mActionPlan = EMiniGameStateAction_INVALID;
 

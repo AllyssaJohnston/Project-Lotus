@@ -13,7 +13,7 @@ std::string getActionCooldownAmount(const Action& attack) { return std::to_strin
 std::string getSpecialEffectAndNotes(const Action& attack)
 {
 	std::string message = returnDescriptionCharacterAction(attack.mNumTilesAffected, attack.mActionTargetType) + ". ";
-	message += (withinRange(attack.mDamageDropOff, 0.0f, 0.0f) ? "Damage is distance dependent." : "");
+	message += (attack.mDamageDropOff > FLT_EPSILON ? "Damage is distance dependent." : "");
 	for (SpecialEffect curSpecialEffect : attack.mvCharacterTileSpecialEffects)
 	{
 		message += curSpecialEffect.mName + ". ";

@@ -17,8 +17,8 @@ private:
     int                             mNumActions;
     std::vector<EActionBehavior>    mvOrgAttackBehaviors;
     std::deque<EActionBehavior>     mvAttackBehaviors;
-    const Pattern                         mMovePattern;
-    const Pattern                         mVisionPattern;
+    const Pattern                   mMovePattern;
+    const Pattern                   mVisionPattern;
 
     Tile& mStartingTile;
     Tile* mpCurTile;

@@ -32,9 +32,9 @@ private:
     int mStandardHealthCapacity = -1;
     std::vector<std::pair<float, int>> mvHealthCapacityModifiers;   // multiplier amount, num turns
 
-    int mStartingRage = 5;
+    int mStartingRage = 15;
     int mCurRage = mStartingRage;
-    int mRageCapacity = 10;
+    int mRageCapacity = 30;
     bool mEnraged = false;
 
     int mCurDefense = 0;

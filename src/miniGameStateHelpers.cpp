@@ -35,9 +35,7 @@ void MiniGameStateData::reset()
 	mActionPlan				= EMiniGameStateAction_INVALID;
 	mNextMiniGameState		= EMiniGameState_INVALID;
 	mPostBufferGameState	= EMiniGameState_INVALID;
-
 	mTicks					= 0;
-	mTickYet				= false;
 }
 
 
