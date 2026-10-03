@@ -136,7 +136,7 @@ void CombatCharacter::addDamageModifier(const float multiplier, const int numTur
     else
     {
         mvAttackDamageModifiers.push_back(std::pair<float, int>(multiplier, numTurns));
-        mCurCharacterSnapshot.mvAddedAttackDamageModifiers.push_back(std::pair<float, int>(multiplier, numTurns));
+        mCurCharacterSnapshot.mvAddedAttackDamageModifiers.push_back(multiplier);
     }
 }
 
@@ -180,7 +180,7 @@ int CombatCharacter::getCurHealthModifier() const
 void CombatCharacter::addHealthModifier(const int amount, const int numTurns) 
 { 
     mvHealthModifiers.push_back(std::pair<int, int>(amount, numTurns)); 
-    mCurCharacterSnapshot.mvAddedHealthModifiers.push_back(std::pair<int, int>(amount, numTurns));
+    mCurCharacterSnapshot.mvAddedHealthModifiers.push_back(amount);
 }
 
 std::vector<std::pair<int, int>> CombatCharacter::getHealthModifiers() const { return mvHealthModifiers; }
@@ -217,7 +217,7 @@ void CombatCharacter::addHealthCapacityModifier(const float multiplier, const in
     else
     {
         mvHealthCapacityModifiers.push_back(std::pair<float, int>(multiplier, numTurns));
-        mCurCharacterSnapshot.mvAddedHealthCapacityModifiers.push_back(std::pair<float, int>(multiplier, numTurns));
+        mCurCharacterSnapshot.mvAddedHealthCapacityModifiers.push_back(multiplier);
     }
 }
 
@@ -313,7 +313,7 @@ void CombatCharacter::addDefenseCapacityModifier(const float multiplier, const i
     else
     {
         mvDefenseCapacityModifiers.push_back(std::pair<float, int>(multiplier, numTurns));
-        mCurCharacterSnapshot.mvAddedDefenseCapacityModifiers.push_back(std::pair<float, int>(multiplier, numTurns));
+        mCurCharacterSnapshot.mvAddedDefenseCapacityModifiers.push_back(multiplier);
     }
 }
 

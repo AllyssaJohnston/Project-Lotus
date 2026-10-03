@@ -18,10 +18,10 @@ struct CharacterSnapshot
     int mBaseHealthCapacityChange = 0;
     int mBaseDefenseCapacityChange = 0;
 
-    std::vector<std::pair<float, int>>  mvAddedAttackDamageModifiers;
-    std::vector<std::pair<int, int>>    mvAddedHealthModifiers;
-    std::vector<std::pair<float, int>>  mvAddedHealthCapacityModifiers;
-    std::vector<std::pair<float, int>>  mvAddedDefenseCapacityModifiers; 
+    std::vector<float>  mvAddedAttackDamageModifiers;
+    std::vector<int>    mvAddedHealthModifiers;
+    std::vector<float>  mvAddedHealthCapacityModifiers;
+    std::vector<float>  mvAddedDefenseCapacityModifiers; 
 
     std::vector<float>  mvRemovedAttackDamageModifiers;
     std::vector<int>    mvRemovedHealthModifiers;
