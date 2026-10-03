@@ -114,10 +114,12 @@ void MiniGameStateManager::undo()
 	{
 		return;
 	}
-	mData.msPreviousStateDatas.pop();
-	mData.msvPreTickCharacters.pop();
-	mData.msvPreTickCharacters2.pop();
-
+	if (isWaitForInput(mData.mCurStateEnum))
+	{
+		mData.msPreviousStateDatas.pop();
+		mData.msvPreTickCharacters.pop();
+		mData.msvPreTickCharacters2.pop();
+	}
 	while (!mData.msPreviousStateDatas.empty() && (!isWaitForInput(mData.mCurStateEnum) || !doneOnce))
 	{
 		doneOnce = true;

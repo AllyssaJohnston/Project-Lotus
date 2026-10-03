@@ -28,6 +28,11 @@ struct CharacterSnapshot
     std::vector<float>  mvRemovedHealthCapacityModifiers;
     std::vector<float>  mvRemovedDefenseCapacityModifiers;
 
+    std::vector<std::pair<float, int>>  mvAttackDamageModifiersPreTick;
+    std::vector<std::pair<int, int>>    mvHealthModifiersPreTick;
+    std::vector<std::pair<float, int>>  mvHealthCapacityModifiersPreTick;
+    std::vector<std::pair<float, int>>  mvDefenseCapacityModifiersPreTick;
+
     int mRageChange = 0;
     bool mEnrageChange = false;
 

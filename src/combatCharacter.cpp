@@ -26,7 +26,13 @@ void CombatCharacter::start()
     mCurCharacterSnapshot.mSpawned = prevState == ECombatCharacterState_NOT_STARTED || prevState == ECombatCharacterState_DEAD;
 }
 
-void CombatCharacter::preTick() {  }
+void CombatCharacter::preTick() 
+{ 
+    mCurCharacterSnapshot.mvAttackDamageModifiersPreTick    = mvAttackDamageModifiers;
+    mCurCharacterSnapshot.mvHealthModifiersPreTick          = mvHealthModifiers;
+    mCurCharacterSnapshot.mvHealthCapacityModifiersPreTick  = mvHealthCapacityModifiers;
+    mCurCharacterSnapshot.mvDefenseCapacityModifiersPreTick = mvDefenseCapacityModifiers;
+}
 
 void CombatCharacter::postTick()
 {
@@ -354,60 +360,20 @@ void CombatCharacter::revertToState(const CharacterSnapshot& prevState)
     mState = prevState.mState;
 
     mStandardAttackDamage -= prevState.mBaseAttackDamageChange;
-    for (std::pair<float, int> modifier : prevState.mvAddedAttackDamageModifiers)
-    {
-        modifier.second--;
-        std::vector<std::pair<float, int>>::iterator it = std::find(mvAttackDamageModifiers.begin(), mvAttackDamageModifiers.end(), modifier);
-        SDL_assert(it != mvAttackDamageModifiers.end());
-        mvAttackDamageModifiers.erase(it);
-    }
-    for (float modifier : prevState.mvRemovedAttackDamageModifiers)
-    {
-        mvAttackDamageModifiers.push_back(std::make_pair(modifier, 1));
-    }
+    mvAttackDamageModifiers = prevState.mvAttackDamageModifiersPreTick;
 
     mCurHealth -= prevState.mHealthChange;
-    for (std::pair<int, int> modifier : prevState.mvAddedHealthModifiers)
-    {
-        modifier.second--;
-        std::vector<std::pair<int, int>>::iterator it = std::find(mvHealthModifiers.begin(), mvHealthModifiers.end(), modifier);
-        SDL_assert(it != mvHealthModifiers.end());
-        mvHealthModifiers.erase(it);
-    }
-    for (int modifier : prevState.mvRemovedHealthModifiers)
-    {
-        mvHealthModifiers.push_back(std::make_pair(modifier, 1));
-    }
+    mvHealthModifiers = prevState.mvHealthModifiersPreTick;
 
     mStandardHealthCapacity -= prevState.mBaseHealthCapacityChange;
-    for (std::pair<float, int> modifier : prevState.mvAddedHealthCapacityModifiers)
-    {
-        modifier.second--;
-        std::vector<std::pair<float, int>>::iterator it = std::find(mvHealthCapacityModifiers.begin(), mvHealthCapacityModifiers.end(), modifier);
-        SDL_assert(it != mvHealthCapacityModifiers.end());
-        mvHealthCapacityModifiers.erase(it);
-    }
-    for (float modifier : prevState.mvRemovedHealthCapacityModifiers)
-    {
-        mvHealthCapacityModifiers.push_back(std::make_pair(modifier, 1));
-    }
+    mvHealthCapacityModifiers = prevState.mvHealthCapacityModifiersPreTick;
 
     mCurRage -= prevState.mRageChange;
     mEnraged = mCurRage == mRageCapacity;
 
     mCurDefense -= prevState.mDefenseChange;
     mStandardDefenseCapacity -= prevState.mBaseDefenseCapacityChange;
-    for (std::pair<float, int> modifier : prevState.mvAddedDefenseCapacityModifiers)
-    {
-        modifier.second--;
-        std::vector<std::pair<float, int>>::iterator it = std::find(mvDefenseCapacityModifiers.begin(), mvDefenseCapacityModifiers.end(), modifier);
-        SDL_assert(it != mvDefenseCapacityModifiers.end());
-        mvDefenseCapacityModifiers.erase(it);
-    }
-    for (float modifier : prevState.mvRemovedDefenseCapacityModifiers)
-    {
-        mvDefenseCapacityModifiers.push_back(std::make_pair(modifier, 1));
-    }
+    mvDefenseCapacityModifiers = prevState.mvDefenseCapacityModifiersPreTick;
 
     mTurnsToPass -= prevState.mStunChange;
 

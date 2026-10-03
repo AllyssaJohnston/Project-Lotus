@@ -32,5 +32,13 @@
     <ClCompile Include="tests\miniGameTestUndo_test.cpp">
       <Filter>Tests</Filter>
     </ClCompile>
+    <ClCompile Include="tests\modifiedTestCombatCharacterPresets.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="tests\modifiedTestCombatCharacterPresets.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

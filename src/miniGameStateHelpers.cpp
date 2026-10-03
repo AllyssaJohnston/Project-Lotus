@@ -114,7 +114,7 @@ std::vector <Tile*> returnTilesFromActionWithCharactersOnThem(const CombatManage
 	for (const CombatCharacter* pCurCharacterToTest : (curAction.mActionTargetType == ECombatCharacterType_PLAYER ? combatManager.getCurAlivePlayers() : combatManager.getCurAliveEnemies()))
 	{
 		Tile* pCharacterTile = pCurCharacterToTest->mCombatMovementManager.getCurTile();
-		if (grid.withinPattern(tileToActionFrom, *pCharacterTile, curAction.mPattern, direction) && grid.withinPattern(tileToVisionFrom, *pCharacterTile, visionPattern, EDirection_ALL))
+		if (grid.withinPattern(tileToActionFrom, *pCharacterTile, curAction.mPattern, direction) && (grid.withinPattern(tileToVisionFrom, *pCharacterTile, visionPattern, EDirection_ALL) || tileToVisionFrom == *pCharacterTile))
 		{
 			vpTilesWithCharacters.push_back(pCharacterTile);
 		}
@@ -141,7 +141,7 @@ Tile* returnTileFromAttackWithLowestHealthCharacterType(const CombatManager& com
 	for (const CombatCharacter* pCurCharacterToTest : vpCharactersByHealth)
 	{
 		Tile* pTile = pCurCharacterToTest->mCombatMovementManager.getCurTile();
-		if (grid.withinPattern(tileToActionFrom, *pTile, curAction.mPattern, direction) && grid.withinPattern(tileToVisionFrom, *pTile, visionPattern, EDirection_ALL))
+		if (grid.withinPattern(tileToActionFrom, *pTile, curAction.mPattern, direction) && (grid.withinPattern(tileToVisionFrom, *pTile, visionPattern, EDirection_ALL) || tileToVisionFrom == *pTile))
 		{
 			return pTile;
 		}

@@ -13,11 +13,11 @@ int CharacterSnapshot::getAttackDamageModifierChange(const int standardAttackDam
 	float change = 0;
 	for (std::pair<float, int> modifier : mvAddedAttackDamageModifiers)
 	{
-		change += modifier.first * standardAttackDamage;
+		change += (modifier.first * (float)standardAttackDamage) - standardAttackDamage;
 	}
 	for (float modifier : mvRemovedAttackDamageModifiers)
 	{
-		change -= modifier * standardAttackDamage;
+		change -= (modifier * (float)standardAttackDamage) - standardAttackDamage;
 	}
 	return (int)change;
 }
@@ -25,11 +25,11 @@ int CharacterSnapshot::getAttackDamageModifierChange(const int standardAttackDam
 int CharacterSnapshot::getHealthCapacityModifierChange(const int healthCapacity) const
 {
 	float change = 0;
-	for (std::pair<float, int> modifier : mvAddedAttackDamageModifiers)
+	for (std::pair<float, int> modifier : mvAddedHealthCapacityModifiers)
 	{
 		change += modifier.first * healthCapacity;
 	}
-	for (float modifier : mvRemovedAttackDamageModifiers)
+	for (float modifier : mvRemovedHealthCapacityModifiers)
 	{
 		change -= modifier * healthCapacity;
 	}
@@ -39,11 +39,11 @@ int CharacterSnapshot::getHealthCapacityModifierChange(const int healthCapacity)
 int CharacterSnapshot::getDefenseCapacityModifierChange(const int defenseCapacity) const
 {
 	float change = 0;
-	for (std::pair<float, int> modifier : mvAddedAttackDamageModifiers)
+	for (std::pair<float, int> modifier : mvAddedDefenseCapacityModifiers)
 	{
 		change += modifier.first * (float)defenseCapacity;
 	}
-	for (float modifier : mvRemovedAttackDamageModifiers)
+	for (float modifier : mvRemovedDefenseCapacityModifiers)
 	{
 		change -= modifier * (float)defenseCapacity;
 	}

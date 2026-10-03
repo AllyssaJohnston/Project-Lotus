@@ -1,11 +1,13 @@
 #include <gtest/gtest.h>
 #include "miniGameStateManager.h"
 #include "miniGameWorldData.h"
+#include "modifiedTestCombatCharacterPresets.h"
 
 const static LotusCombatPreset		mgLotusPreset = LotusCombatPreset();
 const static EzraCombatPreset		mgEzraPreset = EzraCombatPreset();
 const static RatCombatPreset		mgRatPreset = RatCombatPreset();
 const static HidingRatCombatPreset  mgHidingRatPreset = HidingRatCombatPreset();
+const static StatusRatCombatPreset  mgStatusRatPrest = StatusRatCombatPreset();
 
 static KeyboardData keyboardData = KeyboardData();
 static LevelManager levelManager = LevelManager();
@@ -510,4 +512,131 @@ TEST(MiniGameUndoTest, TestPlayerAttackAllTilesUndo)
     ASSERT_EQ(stateManager.mData.mStateData.getCharacter(), stateManager.mWorldData.getStage()->mCombatManager.getFromAllCharacters(0));
     ASSERT_EQ(*stateManager.mData.mStateData.getCharacter(), prevCharacter);
     ASSERT_EQ(enemyCharacter, *stateManager.mWorldData.getStage()->mCombatManager.getFromAllCharacters(1));
+}
+
+TEST(MiniGameUndoTest, TestStatusEffectUndo)
+{
+    MiniGameWorldData mgWorldData = MiniGameWorldData(levelManager);
+    MiniGameStateManager stateManager = MiniGameStateManager(keyboardData, mgWorldData, levelManager);
+
+    setUpStage(mgWorldData);
+    CombatManager& combatManager = mgWorldData.getStage()->mCombatManager;
+    Grid& grid = mgWorldData.getStage()->mGrid;
+    grid.createGrid(8, 8);
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(1, 1), mgEzraPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(1, 4), mgStatusRatPrest));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(4, 4), mgStatusRatPrest));
+    grid.createPatternLookup(vPatternsInPlay);
+    stateManager.start();
+
+    ((MiniGamePlayerWaitForMoveInput*)stateManager.mpCurState)->moveToTile(*grid.findTile(1, 3));
+    stateManager.preTick();
+    stateManager.tick();
+    stateManager.postTick();
+
+    // player move state
+    stateManager.preTick();
+    stateManager.tick();
+    stateManager.postTick();
+
+    // player wait for action input
+    stateManager.preTick();
+    stateManager.tick();
+    ((MiniGamePlayerWaitForActionInput*)stateManager.mpCurState)->postTick(EMiniGameState_PLAYER_WAIT_FOR_ATTACK_OPTION_INPUT);
+    stateManager.postTick();
+
+    // player wait for attack option input
+    stateManager.preTick();
+    stateManager.tick();
+    CombatCharacter prevCharacter = *stateManager.mData.mStateData.getCharacter();
+    ((MiniGamePlayerWaitForAttackOptionInput*)stateManager.mpCurState)->postTick(stateManager.mpCurState->mData.getCharacter()->mCombatMovementManager.getActionRef(0)); // attack up
+    stateManager.postTick();
+
+    // player complete attack
+    stateManager.preTick();
+    CombatCharacter enemyCharacter = *stateManager.mWorldData.getStage()->mCombatManager.getFromAllCharacters(1);
+    ASSERT_EQ(stateManager.mData.mCurStateEnum, EMiniGameState_PLAYER_COMPLETE_ACTION_ATTACK);
+    for (int i = 0; i <= stateManager.mData.mStateData.mTicksBeforeAction; i++)
+    {
+        stateManager.tick();
+    }
+    stateManager.postTick();
+    ASSERT_EQ(stateManager.mWorldData.getStage()->mCombatManager.getFromAllCharacters(0)->getSnapshot().mBaseAttackDamageChange, 2);
+
+    // buffer
+    stateManager.preTick();
+    ASSERT_EQ(stateManager.mData.mCurStateEnum, EMiniGameState_BUFFER);
+    for (int i = 0; i <= stateManager.mData.mStateData.mTicksBeforeAction * 2; i++)
+    {
+        stateManager.tick();
+    }
+    stateManager.postTick();
+
+    // enemy move character
+    stateManager.preTick();
+    ASSERT_EQ(stateManager.mData.mCurStateEnum, EMiniGameState_ENEMY_MOVE_CHARACTER);
+    stateManager.undo();
+
+    stateManager.preTick();
+    ASSERT_EQ(stateManager.mData.mCurStateEnum, EMiniGameState_PLAYER_WAIT_FOR_ATTACK_OPTION_INPUT);
+    ASSERT_EQ(stateManager.mpCurState->mData.getCharacter()->getSnapshot().mBaseAttackDamageChange, 0);
+    ASSERT_EQ(stateManager.mData.mStateData.getCharacter(), stateManager.mWorldData.getStage()->mCombatManager.getFromAllCharacters(0));
+    ASSERT_EQ(*stateManager.mData.mStateData.getCharacter(), prevCharacter);
+    ASSERT_EQ(enemyCharacter, *stateManager.mWorldData.getStage()->mCombatManager.getFromAllCharacters(1));
+
+
+    // player wait for attack option input
+    stateManager.preTick();
+    stateManager.tick();
+    CombatCharacter prevCharacter2 = *stateManager.mData.mStateData.getCharacter();
+    ((MiniGamePlayerWaitForAttackOptionInput*)stateManager.mpCurState)->postTick(stateManager.mpCurState->mData.getCharacter()->mCombatMovementManager.getActionRef(0)); // attack up
+    stateManager.postTick();
+
+    // player complete attack
+    stateManager.preTick();
+    ASSERT_EQ(stateManager.mData.mCurStateEnum, EMiniGameState_PLAYER_COMPLETE_ACTION_ATTACK);
+    for (int i = 0; i <= stateManager.mData.mStateData.mTicksBeforeAction; i++)
+    {
+        stateManager.tick();
+    }
+    stateManager.postTick();
+    ASSERT_EQ(stateManager.mWorldData.getStage()->mCombatManager.getFromAllCharacters(0)->getSnapshot().mBaseAttackDamageChange, 2);
+
+    // buffer
+    stateManager.preTick();
+    ASSERT_EQ(stateManager.mData.mCurStateEnum, EMiniGameState_BUFFER);
+    for (int i = 0; i <= stateManager.mData.mStateData.mTicksBeforeAction * 2; i++)
+    {
+        stateManager.tick();
+    }
+    stateManager.postTick();
+
+    // enemy move character
+    stateManager.preTick();
+    CombatCharacter enemyCharacter2 = *stateManager.mWorldData.getStage()->mCombatManager.getFromAllCharacters(1);
+    ASSERT_EQ(stateManager.mData.mCurStateEnum, EMiniGameState_ENEMY_MOVE_CHARACTER);
+    for (int i = 0; i <= stateManager.mData.mStateData.mTicksBeforeAction; i++)
+    {
+        stateManager.tick();
+    }
+    stateManager.postTick();
+
+
+    // enemy take action
+    stateManager.preTick();
+    ASSERT_EQ(stateManager.mData.mCurStateEnum, EMiniGameState_ENEMY_TAKE_ACTION);
+    for (int i = 0; i <= stateManager.mData.mStateData.mTicksBeforeAction; i++)
+    {
+        stateManager.tick();
+    }
+    ASSERT_EQ(stateManager.mWorldData.getStage()->mCombatManager.getFromAllCharacters(1)->getSnapshot().getAttackDamageModifierChange(8), 2);
+    ASSERT_EQ(stateManager.mWorldData.getStage()->mCombatManager.getFromAllCharacters(1)->getCurDamage(), 10);
+    stateManager.postTick();
+
+    stateManager.preTick();
+    ASSERT_EQ(stateManager.mData.mCurStateEnum, EMiniGameState_BUFFER);
+    stateManager.undo();
+    ASSERT_EQ(stateManager.mData.mCurStateEnum, EMiniGameState_PLAYER_WAIT_FOR_ATTACK_OPTION_INPUT);
+    ASSERT_EQ(*stateManager.mpCurState->mData.getCharacter(), prevCharacter2);
+    ASSERT_EQ(*stateManager.mWorldData.getStage()->mCombatManager.getFromAllCharacters(1), enemyCharacter2);
 }

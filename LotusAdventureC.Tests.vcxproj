@@ -40,7 +40,11 @@
     <ClCompile Include="tests\miniGameTestUndo_test.cpp" />
     <ClCompile Include="tests\miniGameEnemyMoveCharacter_test.cpp" />
     <ClCompile Include="tests\miniGameStateHelpers_test.cpp" />
+    <ClCompile Include="tests\modifiedTestCombatCharacterPresets.cpp" />
     <!-- Exclude main.cpp: gmock_main.cc already provides main(). -->
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="tests\modifiedTestCombatCharacterPresets.h" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>

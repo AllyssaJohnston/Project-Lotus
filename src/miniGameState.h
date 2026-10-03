@@ -72,6 +72,7 @@ private:
     FRIEND_TEST(MiniGameUndoTest, TestPlayerAttackDirectionUndo);
     FRIEND_TEST(MiniGameUndoTest, TestPlayerAttackSingleCharacterUndo);
     FRIEND_TEST(MiniGameUndoTest, TestPlayerAttackAllTilesUndo);
+    FRIEND_TEST(MiniGameUndoTest, TestStatusEffectUndo);
 };
 
 struct MiniGamePlayerMoveCharacter : public MiniGameState
@@ -117,6 +118,7 @@ private:
     FRIEND_TEST(MiniGameUndoTest, TestPlayerAttackDirectionUndo);
     FRIEND_TEST(MiniGameUndoTest, TestPlayerAttackSingleCharacterUndo);
     FRIEND_TEST(MiniGameUndoTest, TestPlayerAttackAllTilesUndo);
+    FRIEND_TEST(MiniGameUndoTest, TestStatusEffectUndo);
 };
 
 struct MiniGamePlayerWaitForAttackCharacterInput : public MiniGameState
