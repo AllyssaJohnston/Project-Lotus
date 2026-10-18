@@ -18,6 +18,7 @@ private:
 
     // int round number to spawn the list of characters
     std::map<int, std::vector<CombatCharacter*>> mpCharactersToSpawnInRound;
+    bool mRedoCurCharacterList = false;
 
     std::set<Pattern> mPatternsInPlay; // a list of all move + action patterns across all characters
 

@@ -252,8 +252,9 @@ FastRatCombatPreset::FastRatCombatPreset() : CombatCharacterPreset(Pattern(EComb
     // REVIVE (limit once)
     Action attack3 = Action(Pattern(ECombatActionGridPattern_WHOLE_GRID, 0, 0), ECombatCharacterType_ENEMY, ECombatActionCategoryType_SUPPORT, 0.0f, 0.0f, 5, "Revive");
     attack3.mNumTilesAffected  = ECombatNumTilesRange_ONE;
-    attack3.mActionTargetAlive = ECombatActionTargetAlive_DEAD;
+    attack3.mActionTargetState = ECombatCharacterState_DEAD;
     attack3.mLimit = 1;
+    attack2.mvCharacterTileSpecialEffects.push_back(SpecialEffect(SpecialEffectRevive(ECombatCharacterType_ENEMY)));
     attack3.mvCharacterTileSpecialEffects.push_back(SpecialEffectRevive(ECombatCharacterType_ENEMY));
     mvActions.push_back(attack3);
 

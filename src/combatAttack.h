@@ -25,7 +25,7 @@ public:
     const Pattern                           mPattern;
     const ECombatActionCategoryType         mCategory                       = ECombatActionCategoryType_INVALID;
     ECombatCharacterType                    mActionTargetType               = ECombatCharacterType_INVALID;
-    ECombatActionTargetAlive                mActionTargetAlive              = ECombatActionTargetAlive_ALIVE;
+    ECombatCharacterState                   mActionTargetState              = ECombatCharacterState_ALIVE;
     ECombatNumTilesRange                    mNumTilesAffected               = ECombatNumTilesRange_ONE;
     const float                             mDamagePercent                  = 0;
     const float                             mConsecPenaltyPercent           = 0;

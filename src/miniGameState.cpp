@@ -656,7 +656,8 @@ Tile* MiniGameEnemyMoveCharacter::getBestMoveTowardsCharacterType(const std::vec
 		}
 		if (!grid.withinPattern(*movementManager.getCurTile(), *pCurCharacter->mCombatMovementManager.getCurTile(), movementManager.getVisionPattern(), EDirection_ALL))
 		{
-			LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found character " + pCurCharacter->mName + " that is not in vision range"));
+			LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Character " + pCurCharacter->mName + " is not in vision range"));
+			// TODO go in random-ish directions until you find something
 			continue;
 		}
 		const float curDistanceFromCharacterType = getDistanceBetweenTiles(*movementManager.getCurTile(), *pCurCharacter->mCombatMovementManager.getCurTile());

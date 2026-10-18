@@ -82,8 +82,8 @@ std::vector <Tile*> returnTilesFromActionWithCharactersOnThem(const CombatManage
 std::vector <Tile*> returnTilesFromActionWithCharactersOnThem(const CombatManager& combatManager, const Grid& grid, const Tile& refTile, const Action& curAction, EDirection direction, const Pattern& visionPattern);
 
 
-Tile* returnTileFromAttackWithLowestHealthCharacterType(const CombatManager& combatManager, const Grid& grid, const Tile& tileToActionFrom, const Tile& tileToVisionFrom, const Action& curAction, const EDirection direction, const Pattern& visionPattern);
-Tile* returnTileFromAttackWithLowestHealthCharacterType(const CombatManager& combatManager, const Grid& grid, const Tile& refTile, const Action& curAction, const EDirection direction, const Pattern& visionPattern);
+Tile* returnTileFromAttackWithLowestHealthCharacter(const CombatManager& combatManager, const Grid& grid, const Tile& tileToActionFrom, const Tile& tileToVisionFrom, const Action& curAction, const EDirection direction, const Pattern& visionPattern);
+Tile* returnTileFromAttackWithLowestHealthCharacter(const CombatManager& combatManager, const Grid& grid, const Tile& refTile, const Action& curAction, const EDirection direction, const Pattern& visionPattern);
 
 
 CombatCharacter* getClosestCharacterType(const CombatManager& combatManager, const Tile& refTile, const ECombatCharacterType characterType, float& outDist);

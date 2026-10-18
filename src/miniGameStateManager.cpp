@@ -529,7 +529,7 @@ std::string MiniGameStateManager::getCharacterChangesString2()
 		const CharacterSnapshot characterSnapshot = pCharacter->getSnapshot();
 
 		const int healthChange = characterSnapshot.mHealthChange;
-		if (!characterSnapshot.mSpawned && !characterSnapshot.mDied && !characterSnapshot.mSurrendered)
+		if (!characterSnapshot.mSpawned && !characterSnapshot.mDied && !characterSnapshot.mSurrendered && !characterSnapshot.mRevived)
 		{
 			const int defenseChange = characterSnapshot.mDefenseChange;
 			if (healthChange > 0) // healed
@@ -641,6 +641,10 @@ std::string MiniGameStateManager::getCharacterChangesString2()
 			{
 				curLine += pCharacter->mName + " lost " + std::to_string(stunChange) + (stunChange == 1 ? " turn " : " turns ");
 			}
+		}
+		else if (characterSnapshot.mRevived)
+		{
+			curLine += pCharacter->mName + " revived with " + std::to_string(pCharacter->getCurHealth()) + " health";
 		}
 		else if (characterSnapshot.mSpawned && combatManager.getRoundNum() > 0)
 		{

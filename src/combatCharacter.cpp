@@ -94,6 +94,8 @@ bool CombatCharacter::isSurrendered() const { return mState == ECombatCharacterS
 
 bool CombatCharacter::isDone() const { return mState == ECombatCharacterState_DEAD || mState == ECombatCharacterState_SURRENDERED; }
 
+ECombatCharacterState CombatCharacter::getState() const { return mState; }
+
 void CombatCharacter::updateAmAlive() 
 { 
     bool prevAlive = (mState == ECombatCharacterState_ALIVE);
@@ -229,6 +231,16 @@ void CombatCharacter::heal(const int amount) { setHealth(mCurHealth + amount); }
 void CombatCharacter::fullHeal() { setHealth(getCurHealthCapacity()); }
 
 int CombatCharacter::getHealAmount() const { return mHealAmount; }
+
+void CombatCharacter::revive()
+{
+    setState(ECombatCharacterState_ALIVE);
+    setHealth(mStandardHealthCapacity);
+    setDefense(0);
+    setStuns(0);
+    clearAllModifiers();
+    mCurCharacterSnapshot.mRevived = true;
+}
 
 
 void CombatCharacter::rage(const int amount)
@@ -409,31 +421,60 @@ void CombatCharacter::updateAllModifiers()
     updateModifiers(mvDefenseCapacityModifiers, mCurCharacterSnapshot.mvRemovedDefenseCapacityModifiers);
 }
 
-void CombatCharacter::updateModifiers(std::vector<std::pair<float, int>>& modifierlist, std::vector<float>& snapshotList)
+void CombatCharacter::updateModifiers(std::vector<std::pair<float, int>>& vModifierlist, std::vector<float>& snapshotList)
 {
-    for (int i = (int)modifierlist.size() - 1; i > -1; i--)
+    for (int i = (int)vModifierlist.size() - 1; i > -1; i--)
     {
-        std::pair<float, int>& modifier = modifierlist[i];
+        std::pair<float, int>& modifier = vModifierlist[i];
         modifier.second -= 1;
         if (modifier.second < 0)
         {
-            modifierlist.erase(modifierlist.begin() + i); // remove the modifier
+            vModifierlist.erase(vModifierlist.begin() + i); // remove the modifier
             snapshotList.push_back(modifier.first); // note this in the snapshot
         }
     }
 }
 
-void CombatCharacter::updateModifiers(std::vector<std::pair<int, int>>& modifierlist, std::vector<int>& snapshotList)
+void CombatCharacter::updateModifiers(std::vector<std::pair<int, int>>& vModifierlist, std::vector<int>& snapshotList)
 {
-    for (int i = (int)modifierlist.size() - 1; i > -1; i--)
+    for (int i = (int)vModifierlist.size() - 1; i > -1; i--)
     {
-        std::pair<int, int>& modifier = modifierlist[i];
+        std::pair<int, int>& modifier = vModifierlist[i];
         modifier.second -= 1;
         if (modifier.second < 0)
         {
-            modifierlist.erase(modifierlist.begin() + i); // remove the modifier
+            vModifierlist.erase(vModifierlist.begin() + i); // remove the modifier
             snapshotList.push_back(modifier.first); // note this in the snapshot
         }
+    }
+}
+
+void CombatCharacter::clearAllModifiers()
+{
+    // clear all of the modifiers, note this in snapshot
+    clearModifiers(mvAttackDamageModifiers, mCurCharacterSnapshot.mvRemovedAttackDamageModifiers);
+    clearModifiers(mvHealthModifiers, mCurCharacterSnapshot.mvRemovedHealthModifiers);
+    clearModifiers(mvHealthCapacityModifiers, mCurCharacterSnapshot.mvRemovedHealthCapacityModifiers);
+    clearModifiers(mvDefenseCapacityModifiers, mCurCharacterSnapshot.mvRemovedDefenseCapacityModifiers);
+}
+
+void CombatCharacter::clearModifiers(std::vector<std::pair<float, int>>& vModifierlist, std::vector<float>& snapshotList)
+{
+    for (int i = (int)vModifierlist.size() - 1; i > -1; i--)
+    {
+        std::pair<float, int>& modifier = vModifierlist[i];
+        vModifierlist.erase(vModifierlist.begin() + i); // remove the modifier
+        snapshotList.push_back(modifier.first); // note this in the snapshot
+    }
+}
+
+void CombatCharacter::clearModifiers(std::vector<std::pair<int, int>>& vModifierlist, std::vector<int>& snapshotList)
+{
+    for (int i = (int)vModifierlist.size() - 1; i > -1; i--)
+    {
+        std::pair<int, int>& modifier = vModifierlist[i];
+        vModifierlist.erase(vModifierlist.begin() + i); // remove the modifier
+        snapshotList.push_back(modifier.first); // note this in the snapshot
     }
 }
 

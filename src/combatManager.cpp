@@ -29,6 +29,12 @@ void CombatManager::setRound(const int round)
 
 void CombatManager::postTick()
 {    
+    if (mRedoCurCharacterList)
+    {
+        mRedoCurCharacterList = false;
+        createCurAliveCharacterList();
+        return;
+    }
     // check if the cur alive character list needs to be updated
     for (CombatCharacter* pCharacter : mpCurAliveCombatCharacters)
     {
@@ -221,7 +227,7 @@ void CombatManager::attackMultipleTiles(CombatCharacter& attackingCharacter, con
 {
     for (Tile* pTile : pTilesToAttack)
     {
-        for (CombatCharacter* pCurCharacter : mpCurAliveCombatCharacters)
+        for (CombatCharacter* pCurCharacter : mpAllCombatCharacters)
         {
             if (pCurCharacter->mCombatMovementManager.getCurTile() == pTile)
             {
@@ -236,7 +242,7 @@ void CombatManager::attackMultipleTiles(CombatCharacter& attackingCharacter, con
 
 void CombatManager::attack(CombatCharacter& attackingCharacter, const Tile& givenTile, Action& characterAttack)
 {
-    for (CombatCharacter* pCurCharacter : mpCurAliveCombatCharacters)
+    for (CombatCharacter* pCurCharacter : mpAllCombatCharacters)
     {
         if (pCurCharacter->mCombatMovementManager.getCurTile() == &givenTile)
         {
@@ -258,7 +264,7 @@ void CombatManager::attack(CombatCharacter& attackingCharacter, CombatCharacter&
 
 void CombatManager::attackInternal(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Action& attack)
 {
-    if (!characterTypeFit(attack.mActionTargetType, attack.mActionTargetAlive, attackedCharacter.mType, attackedCharacter.isAlive()))
+    if (!characterTypeFit(attack.mActionTargetType, attack.mActionTargetState, attackedCharacter.mType, attackedCharacter.getState()))
     {
         return;
     }
@@ -282,7 +288,7 @@ void CombatManager::characterTileSpecialEffect(CombatCharacter& attackingCharact
 {
     for (const SpecialEffect& specialEffect : attack.mvCharacterTileSpecialEffects)
     {
-        if (!characterTypeFit(specialEffect.mActionTargetType, attack.mActionTargetAlive, attackedCharacter.mType, attackedCharacter.isAlive()))
+        if (!characterTypeFit(specialEffect.mActionTargetType, attack.mActionTargetState, attackedCharacter.mType, attackedCharacter.getState()))
         {
             continue;
         }
@@ -293,6 +299,10 @@ void CombatManager::characterTileSpecialEffect(CombatCharacter& attackingCharact
         case ECombatSpecialEffectTypes_POISON:      attackedCharacter.addHealthModifier(((int)specialEffect.mAmount), specialEffect.mTurns);    break;
         case ECombatSpecialEffectTypes_HEAL:        attackedCharacter.heal((int)specialEffect.mAmount);                                         break;
         case ECombatSpecialEffectTypes_FULL_HEAL:   attackedCharacter.fullHeal();                                                               break;
+        case ECombatSpecialEffectTypes_REVIVE:      
+            attackedCharacter.revive();
+            mRedoCurCharacterList = true;
+            break;
         default: SDL_assert(false); break;
         }
     }

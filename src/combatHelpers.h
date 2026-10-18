@@ -77,15 +77,6 @@ enum ECombatCharacterType
     ECombatCharacterType_MAX
 };
 
-// character aliveness targeting
-enum ECombatActionTargetAlive
-{
-    ECombatActionTargetAlive_INVALID = -1,
-    ECombatActionTargetAlive_ALIVE,
-    ECombatActionTargetAlive_DEAD,
-    ECombatActionTargetAlive_MAX
-};
-
 enum ECombatCharacterState
 {
     ECombatCharacterState_INVALID = -1,
@@ -153,7 +144,7 @@ struct Pattern
 
 
 
-bool characterTypeFit(const ECombatCharacterType targetType, const ECombatActionTargetAlive targetAlive, const ECombatCharacterType givenCharacterType, const bool givenCharacterAlive);
+bool characterTypeFit(const ECombatCharacterType targetType, const ECombatCharacterState targetState, const ECombatCharacterType givenCharacterType, const ECombatCharacterState givenCharacterState);
 
 std::string returnDescriptionOfGridPattern(const Pattern& pattern);
 

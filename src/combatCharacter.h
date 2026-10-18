@@ -75,6 +75,8 @@ public:
 
     bool isDone() const;
 
+    ECombatCharacterState getState() const;
+
 
     int getCurDamage() const;
     
@@ -114,6 +116,8 @@ public:
     void fullHeal();
 
     int getHealAmount() const; // flat rate character heals at
+
+    void revive();
 
     
     void rage(const int amount);
@@ -189,6 +193,10 @@ private:
     void updateAllModifiers();
     void updateModifiers(std::vector<std::pair<float, int>>& vModifierlist, std::vector<float>& snapshotList);
     void updateModifiers(std::vector<std::pair<int, int>>& vModifierlist, std::vector<int>& snapshotList);
+
+    void clearAllModifiers();
+    void clearModifiers(std::vector<std::pair<float, int>>& vModifierlist, std::vector<float>& snapshotList);
+    void clearModifiers(std::vector<std::pair<int, int>>& vModifierlist, std::vector<int>& snapshotList);
 };
 
 struct SortCharacterByTileRow { bool operator()(const CombatCharacter* const pChar1, const CombatCharacter* const pChar2) const; };
