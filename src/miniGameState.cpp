@@ -861,7 +861,6 @@ bool MiniGameEnemyTakeAction::shouldSupport()
 	Action* pBestAttack = nullptr;
 	std::vector<Tile*> vpBestTilesToAttack;
 	EDirection attackDir = EDirection_NONE;
-	float maxDamageOutput = 0.0f;
 	// figure out if enemy can support any characters
 	// choose the support with the highest number of characters to support
 	for (Action* pSupport : mData.getCharacter()->mCombatMovementManager.getSupports())
@@ -879,7 +878,6 @@ bool MiniGameEnemyTakeAction::shouldSupport()
 			pBestAttack = pSupport;
 			attackDir = curBestDirection;
 		}
-		vpTilesToAttackWithCharacters.clear();
 	}
 
 

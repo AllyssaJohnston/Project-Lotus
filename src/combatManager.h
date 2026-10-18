@@ -5,20 +5,21 @@
 #include "combatAttack.h"
 #include "combatAttackHelpers.h"
 #include "combatHelpers.h"
+#include "gtest/gtest_prod.h"
 
 class CombatManager
 {
 private:
-    std::vector <CombatCharacter*> mpCurAliveCombatCharacters;
-    std::vector <CombatCharacter*> mpAllCombatCharacters;
-    std::vector <CombatCharacter*> mpCharctersSpawningNextRound;
+    std::vector <CombatCharacter*> mpCurAliveCombatCharacters;  // characters from last posttick with the alive state
+    std::vector <CombatCharacter*> mpCurDeadCombatCharacters;   // characters from last posttick with the dead state
+    std::vector <CombatCharacter*> mpAllCombatCharacters;       // all characters of all states
+    std::vector <CombatCharacter*> mpCharctersSpawningNextRound; 
     int mRounds = 0;
 
     const int mMaxCharactersInPlay = 5;
 
     // int round number to spawn the list of characters
     std::map<int, std::vector<CombatCharacter*>> mpCharactersToSpawnInRound;
-    bool mRedoCurCharacterList = false;
 
     std::set<Pattern> mPatternsInPlay; // a list of all move + action patterns across all characters
 
@@ -26,6 +27,8 @@ public:
     CombatManager() { ; }
 
     ~CombatManager();
+
+    void start();
 
     // gets called when returning to the first alive player
     void endRound();
@@ -38,33 +41,31 @@ public:
 
     void addCharacter(const int roundNum, CombatCharacter* pCharacter);
 
-    void createCurAliveCharacterList();
-
     std::vector <CombatCharacter*> getAllCharacters() const;
     CombatCharacter* getFromAllCharacters(const int index) const;
     std::vector <CombatCharacter*> getCurAliveCharacters() const;
 
     std::vector <CombatCharacter*> getAllPlayers() const;
     std::vector <CombatCharacter*> getCurAlivePlayers() const;
+    std::vector <CombatCharacter*> getCurDeadPlayers() const;
 
     std::vector <CombatCharacter*> getAllEnemies() const;
     std::vector <CombatCharacter*> getCurAliveEnemies() const;
     std::vector <CombatCharacter*> getGhostEnemies() const;
+    std::vector <CombatCharacter*> getCurDeadEnemies() const;
+
+    std::vector <CombatCharacter*> getCurCharactersOfType(ECombatCharacterType characterType, ECombatCharacterState state) const;
 
     CombatCharacter* returnNextAliveCharacter(const CombatCharacter& curCharacter);
     CombatCharacter* returnNextAliveCharacter(const CombatCharacter& curCharacter, int& outIndex);
 
     int getCharacterIndex(const CombatCharacter& givenCharacter) const;
 
-    void tickAll();
-
     void attack(CombatCharacter& attackingCharacter, const Tile& givenTile, Action& attack);
     void attack(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, Action& attack);
     void attackMultipleTiles(CombatCharacter& attackingCharacter, const std::vector <Tile*>& vpTilesToAttack, Action& attack);
 
-
     std::vector<CombatCharacter> createCombatCharacterSnapShots();
-
     std::vector<FullCharacterSnapshot> createCombatCharacterSnapShots2();
     
     
@@ -83,6 +84,8 @@ public:
     void resetAllSnapshots();
 
 private:
+    void createCurCharacterLists();
+
     void attackInternal(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Action& attack);
 
     // special effects that happen per attacked character/ tile
@@ -91,5 +94,11 @@ private:
     // special effects that happen once, per the attack
     void genericSpecialEffect(CombatCharacter& attackingCharacter, const Action& attack);
 
-    
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveTile);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveMeleeTileWithUnreachablePlayers);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveRangedTileWithUnreachablePlayers);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostDefensiveTile);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostDefensiveTileWhenNoSafeTiles);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWithUnreachablePlayers);
+    FRIEND_TEST(MiniGameStateHelpersTest, GetClosestCharacterType);
 };

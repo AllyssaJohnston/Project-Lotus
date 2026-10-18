@@ -467,7 +467,7 @@ void GameStatePlayMiniGame::tick(GameStateManagerData& gameStateManagerData, Min
 	CombatManager& combatManager = mMiniGameStateManager.mWorldData.getStage()->mCombatManager;
 	if (combatManager.getAllCharacters().size() == 0)
 	{
-		combatManager.createCurAliveCharacterList();
+		combatManager.start();
 		mMiniGameStateManager.mData.mStateData.setCharacter(combatManager.getFromAllCharacters(0), 0);
 	}
 

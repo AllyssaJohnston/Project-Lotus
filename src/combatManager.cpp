@@ -12,35 +12,45 @@ CombatManager::~CombatManager()
     mpCharactersToSpawnInRound.clear();
 }
 
+void CombatManager::start()
+{
+    if (mRounds == 0 && (int)mpAllCombatCharacters.size() == 0)
+    {
+        createCurCharacterLists();
+    }
+}
+
 void CombatManager::endRound()
 {
     mRounds++;
     if ((int)mpCharctersSpawningNextRound.size() > 0 || (int)mpCharactersToSpawnInRound[mRounds].size() > 0 || (int)mpCharactersToSpawnInRound[mRounds + 1].size() > 0)
     {
-        createCurAliveCharacterList();
+        createCurCharacterLists();
     }
 }
 
 void CombatManager::setRound(const int round) 
 {
     mRounds = round;
-    createCurAliveCharacterList();
+    createCurCharacterLists();
 }
 
 void CombatManager::postTick()
 {    
-    if (mRedoCurCharacterList)
-    {
-        mRedoCurCharacterList = false;
-        createCurAliveCharacterList();
-        return;
-    }
     // check if the cur alive character list needs to be updated
     for (CombatCharacter* pCharacter : mpCurAliveCombatCharacters)
     {
         if (pCharacter->isDone())
         {
-            createCurAliveCharacterList();
+            createCurCharacterLists();
+            return;
+        }
+    }
+    for (CombatCharacter* pCharacter : mpCurDeadCombatCharacters)
+    {
+        if (pCharacter->isAlive())
+        {
+            createCurCharacterLists();
             return;
         }
     }
@@ -59,10 +69,11 @@ void CombatManager::addCharacter(const int roundNum, CombatCharacter* pCharacter
     }
 }
 
-void CombatManager::createCurAliveCharacterList()
+void CombatManager::createCurCharacterLists()
 {
     bool done = false;
     mpCurAliveCombatCharacters.clear();
+    mpCurDeadCombatCharacters.clear();
     mpCharctersSpawningNextRound.clear();
     for (int i = 0; i <= mRounds; i++)
     {
@@ -85,8 +96,12 @@ void CombatManager::createCurAliveCharacterList()
             {
                 mpCurAliveCombatCharacters.push_back(pCharacter);
             }
+            else if (pCharacter->isDead())
+            {
+                mpCurDeadCombatCharacters.push_back(pCharacter);
+            }
 
-            if (mpCurAliveCombatCharacters.size() == mMaxCharactersInPlay)
+            if ((int)mpCurAliveCombatCharacters.size() == mMaxCharactersInPlay)
             {
                 done = true;
             }
@@ -116,6 +131,19 @@ std::vector <CombatCharacter*> CombatManager::getCurAlivePlayers() const
         }
     }
     return pCurAliveCombatPlayers;
+}
+
+std::vector <CombatCharacter*> CombatManager::getCurDeadPlayers() const
+{
+    std::vector <CombatCharacter*> pCurDeadCombatPlayers;
+    for (CombatCharacter* pCharacter : mpCurDeadCombatCharacters)
+    {
+        if (pCharacter->isDead() && pCharacter->mType == ECombatCharacterType_PLAYER)
+        {
+            pCurDeadCombatPlayers.push_back(pCharacter);
+        }
+    }
+    return pCurDeadCombatPlayers;
 }
 
 std::vector <CombatCharacter*> CombatManager::getAllPlayers() const
@@ -158,6 +186,48 @@ std::vector <CombatCharacter*> CombatManager::getAllEnemies() const
 }
 
 std::vector <CombatCharacter*> CombatManager::getGhostEnemies() const { return mpCharctersSpawningNextRound; }
+
+std::vector <CombatCharacter*> CombatManager::getCurDeadEnemies() const
+{
+    std::vector <CombatCharacter*> pCurDeadCombatEnemies;
+    for (CombatCharacter* pCharacter : mpCurDeadCombatCharacters)
+    {
+        if (pCharacter->isDead() && pCharacter->mType == ECombatCharacterType_ENEMY)
+        {
+            pCurDeadCombatEnemies.push_back(pCharacter);
+        }
+    }
+    return pCurDeadCombatEnemies;
+}
+
+std::vector <CombatCharacter*> CombatManager::getCurCharactersOfType(ECombatCharacterType characterType, ECombatCharacterState state) const
+{
+    switch (state)
+    {
+    case ECombatCharacterState_ALIVE:
+        switch(characterType)
+        {
+        case ECombatCharacterType_CHARACTER: return mpCurAliveCombatCharacters;
+        case ECombatCharacterType_PLAYER: return getCurAlivePlayers();
+        case ECombatCharacterType_ENEMY: return getCurAliveEnemies();
+        default:
+            SDL_assert(false);
+        }
+    case ECombatCharacterState_DEAD:
+        switch (characterType)
+        {
+        case ECombatCharacterType_CHARACTER: return mpCurDeadCombatCharacters;
+        case ECombatCharacterType_PLAYER: return getCurDeadPlayers();
+        case ECombatCharacterType_ENEMY: return getCurDeadEnemies();
+        default:
+            SDL_assert(false);
+        }
+    default:
+        SDL_assert(false);
+    }
+    return {};
+}
+
 
 CombatCharacter* CombatManager::returnNextAliveCharacter(const CombatCharacter& curCharacter)
 {
@@ -212,15 +282,6 @@ int CombatManager::getCharacterIndex(const CombatCharacter& givenCharacter) cons
         }
     }
     return -1;
-}
-
-void CombatManager::tickAll()
-{
-    for (CombatCharacter* pCharacter : mpAllCombatCharacters)
-    {
-        pCharacter->preTick();
-    }
-    createCurAliveCharacterList();
 }
 
 void CombatManager::attackMultipleTiles(CombatCharacter& attackingCharacter, const std::vector <Tile*>& pTilesToAttack, Action& characterAttack)
@@ -301,7 +362,6 @@ void CombatManager::characterTileSpecialEffect(CombatCharacter& attackingCharact
         case ECombatSpecialEffectTypes_FULL_HEAL:   attackedCharacter.fullHeal();                                                               break;
         case ECombatSpecialEffectTypes_REVIVE:      
             attackedCharacter.revive();
-            mRedoCurCharacterList = true;
             break;
         default: SDL_assert(false); break;
         }
@@ -452,7 +512,7 @@ void CombatManager::resetStats()
     {
         pCharacter->resetStats();
     }
-    createCurAliveCharacterList();
+    createCurCharacterLists();
 }
 
 void CombatManager::resetAllSnapshots()

@@ -15,21 +15,21 @@ TEST(MiniGameStateHelpersTest, GetClosestCharacterType)
 
     // find player
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(1, 0), mgLotusPreset));
-    combatManager.createCurAliveCharacterList();
+    combatManager.createCurCharacterLists();
     float outDist;
     CombatCharacter* pCharacter = getClosestCharacterType(combatManager, *pEnemy->mCombatMovementManager.getCurTile(), ECombatCharacterType_PLAYER, outDist);
     ASSERT_EQ(pCharacter, combatManager.getFromAllCharacters(1));
 
     // find closer player
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(1, 1), mgLotusPreset));
-    combatManager.createCurAliveCharacterList();
+    combatManager.createCurCharacterLists();
     pCharacter = pCharacter = getClosestCharacterType(combatManager, *pEnemy->mCombatMovementManager.getCurTile(), ECombatCharacterType_PLAYER, outDist);
     ASSERT_EQ(pCharacter, combatManager.getFromAllCharacters(2));
 
     // find closest player
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 5), mgLotusPreset));
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(1, 3), mgLotusPreset));
-    combatManager.createCurAliveCharacterList();
+    combatManager.createCurCharacterLists();
     pCharacter = pCharacter = getClosestCharacterType(combatManager, *pEnemy->mCombatMovementManager.getCurTile(), ECombatCharacterType_PLAYER, outDist);
     ASSERT_EQ(pCharacter, combatManager.getFromAllCharacters(3));
 

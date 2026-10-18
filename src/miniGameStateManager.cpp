@@ -39,7 +39,7 @@ void MiniGameStateManager::start()
 	CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 	Grid& grid = mWorldData.getStage()->mGrid;
 	grid.createPatternLookup(combatManager.getPatternsInPlay());
-	combatManager.createCurAliveCharacterList();
+	combatManager.start();
 	mWorldData.resetStage();
 	mData.mStateData.reset();
 	CombatCharacter* pCharacter = combatManager.getFromAllCharacters(0);

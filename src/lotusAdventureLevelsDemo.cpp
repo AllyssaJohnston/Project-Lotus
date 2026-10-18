@@ -23,7 +23,7 @@ void createNames(Level* pCurLevel)
 void createMiniGameNames(MiniGameStage* pCurStage)
 {
 	std::map<ECombatCharacterSpecies, int> numOfType;
-	for (int count = 0; count < pCurStage->mCombatManager.getAllCharacters().size(); count++)
+	for (int count = 0; count < (int) pCurStage->mCombatManager.getAllCharacters().size(); count++)
 	{
 		CombatCharacter& character = *pCurStage->mCombatManager.getFromAllCharacters(count);
 		if (character.mType == ECombatCharacterType_PLAYER)
