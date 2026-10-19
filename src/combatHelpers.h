@@ -120,6 +120,14 @@ enum EActionBehavior
     EActionBehavior_MAX
 };
 
+enum EExplorationBehavior
+{
+    EExplorationBehavior_INVALID = -1,
+    EExplorationBehavior_SNAKE,
+    EExplorationBehavior_SPIRAL,
+    EExplorationBehavior_MAX
+};
+
 struct GameOverStats
 {
     bool mGameOver = false;
@@ -151,3 +159,5 @@ std::string returnDescriptionOfGridPattern(const Pattern& pattern);
 std::string returnDescriptionCharacterAction(const ECombatNumTilesRange numTiles, const ECombatCharacterType targetType);
 
 std::string getActionBehaviorString(const EActionBehavior attackBehavior);
+
+EDirection getNextExplorationDirection(const EDirection lastDirection, const EDirection curDirection, const std::vector<bool>& wallsSeen, const EExplorationBehavior behavior);

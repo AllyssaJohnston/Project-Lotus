@@ -17,9 +17,9 @@ private:
     int                             mNumActions;
     std::vector<EActionBehavior>    mvOrgAttackBehaviors;
     std::deque<EActionBehavior>     mvAttackBehaviors;
-    const Pattern                   mMovePattern;
-    const Pattern                   mVisionPattern;
-
+    EExplorationBehavior            mExplorationBehavior = EExplorationBehavior_INVALID;
+    EDirection                      mCurExplorationDirection  = EDirection_UP;
+    EDirection                      mLastExplorationDirection = EDirection_INVALID;
     Tile& mStartingTile;
     Tile* mpCurTile;
 
@@ -27,6 +27,9 @@ private:
 
 public:
     Hitbox mHitbox;
+
+    const Pattern                   mMovePattern;
+    const Pattern                   mVisionPattern;
 
     CombatMovementManager(Tile& startingTile, const CombatCharacterPreset& preset);
 
@@ -52,13 +55,17 @@ public:
 
     Tile* getCurTile() const;
 
-    Pattern getMovePattern() const;
-
-    Pattern getVisionPattern() const;
-
     EActionBehavior getLastActionBehavior() const;
 
     EActionBehavior getCurActionBehavior() const;
+
+    EExplorationBehavior getCurExplorationBehavior() const;
+
+    EDirection getLastExplorationDirection() const;
+
+    EDirection getCurExplorationDirection() const;
+
+    void setCurExplorationDirection(EDirection direction);
 
     void cycleActionBehavior();
 

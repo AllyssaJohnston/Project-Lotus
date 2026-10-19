@@ -197,10 +197,13 @@ private:
 
     Tile* getMostSupportiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles);
 
-
     Tile* getMostDamageTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatActionCategoryType actionType, const bool melee);
 
+
     Tile* getBestMoveTowardsCharacterType(const std::vector <Tile*>& vpValidMoveTiles, const ECombatCharacterType targetCharacterType, const bool moveCloser);
+
+    Tile* getBestExploreTile(const std::vector <Tile*>& vpAllPossibleMoveTiles);
+
 
     float getMaxActionDist() const;
 
@@ -225,6 +228,8 @@ private:
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWithUnreachablePlayers);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWhenNoPackMembers);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWhenNoSpacing);
+
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetExplorationTiles);
 };
 
 struct MiniGameEnemyTakeAction : public MiniGameState

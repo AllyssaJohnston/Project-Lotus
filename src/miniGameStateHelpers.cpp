@@ -60,7 +60,7 @@ std::vector <Tile*> getPlayableMoveTiles(const CombatCharacter& curCharacter, co
 {
 	const CombatMovementManager& movementManager = curCharacter.mCombatMovementManager;
 	std::vector <Tile*> vpAllPossibleMoveTiles;
-	for (Tile* pMoveTile : grid.getPatternTiles(*movementManager.getCurTile(), movementManager.getMovePattern(), EDirection_ALL))
+	for (Tile* pMoveTile : grid.getPatternTiles(*movementManager.getCurTile(), movementManager.mMovePattern, EDirection_ALL))
 	{
 		if (isPlayableTile(*pMoveTile) && !combatManager.isCharacterOnTile(*pMoveTile))
 		{
@@ -219,6 +219,10 @@ bool encirclingTile(const std::vector<CombatCharacter*> vpPackMembers, const flo
 	}
 	return true;
 }
+
+
+std::vector<bool> wallsSeen(const Grid& grid, const std::vector<Tile*>& vpVisionTiles)
+	{ return { isRowColInTiles(vpVisionTiles, -1, 0), isRowColInTiles(vpVisionTiles, -1, grid.mNumCols - 1), isRowColInTiles(vpVisionTiles, 0, -1), isRowColInTiles(vpVisionTiles, grid.mNumRows - 1, -1) }; }
 
 
 std::vector <Tile*> returnTilesWithoutCharacters(const CombatManager& combatManager, const std::vector <Tile*>& listOfTiles)

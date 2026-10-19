@@ -812,7 +812,7 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 			pMiniGameMenuPage->addBox(new TextBox(StandardTextBoxPreset("Move Style:"), ETextBoxFunction_NO_FUNCTION,			 UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_CENTER, boxAfterBulletWidth, moveHeight,	Edges()), vFont, TextBoxSizeInfo(h2Text), accColors), false, pMoveBulletBlock);
 			pMoveBlock->mvpSubElems.push_back(pMoveBulletBlock);
 			pMoveBulletBlock = nullptr;
-			createBlockDiagram(character.mCombatMovementManager.getMovePattern(), ECombatActionCategoryType_INVALID, countCharacter, -1, pMiniGameMenuPage, pMoveBlock, vAllMiniStates, menuManager, false);
+			createBlockDiagram(character.mCombatMovementManager.mMovePattern, ECombatActionCategoryType_INVALID, countCharacter, -1, pMiniGameMenuPage, pMoveBlock, vAllMiniStates, menuManager, false);
 			pBodyBlock->mvpSubElems.push_back(pMoveBlock);
 			pMoveBlock = nullptr;
 

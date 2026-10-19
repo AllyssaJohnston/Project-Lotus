@@ -23,6 +23,7 @@ CombatMovementManager::CombatMovementManager(Tile& startingTile, const CombatCha
             SDL_assert(false);
         }
     }
+    mExplorationBehavior = preset.mExplorationBehavior;
 }
 
 CombatMovementManager::~CombatMovementManager()
@@ -62,6 +63,8 @@ void CombatMovementManager::setCurTile(Tile* pTileInput)
     mHitbox.setTopLeftY(mpCurTile->mHitbox.getBottomRight().getY() - mHitbox.getHeight());
 }
 
+Tile* CombatMovementManager::getCurTile() const { return mpCurTile; }
+
 std::vector<Action>& CombatMovementManager::getActions() { return mvActions; }
 
 Action& CombatMovementManager::getActionRef(const int index) { return mvActions[index]; }
@@ -74,15 +77,24 @@ std::vector<Action*>& CombatMovementManager::getSupports() { return mvpSupports;
 
 int CombatMovementManager::getNumActions() const { return mNumActions; }
 
-Tile* CombatMovementManager::getCurTile() const { return mpCurTile; }
-
-Pattern CombatMovementManager::getMovePattern() const { return mMovePattern; }
-
-Pattern CombatMovementManager::getVisionPattern() const { return mVisionPattern; }
-
 EActionBehavior CombatMovementManager::getLastActionBehavior() const { return mvAttackBehaviors.empty() ? EActionBehavior_INVALID : mvAttackBehaviors.back(); }
 
 EActionBehavior CombatMovementManager::getCurActionBehavior() const { return mvAttackBehaviors.empty() ? EActionBehavior_INVALID : mvAttackBehaviors.front(); }
+
+EExplorationBehavior CombatMovementManager::getCurExplorationBehavior() const { return mExplorationBehavior; }
+
+EDirection CombatMovementManager::getLastExplorationDirection() const { return mLastExplorationDirection; }
+
+EDirection CombatMovementManager::getCurExplorationDirection() const { return mCurExplorationDirection; }
+
+void CombatMovementManager::setCurExplorationDirection(EDirection direction)
+{ 
+    if (mCurExplorationDirection != direction)
+    {
+        mLastExplorationDirection = mCurExplorationDirection;
+        mCurExplorationDirection = direction;
+    }
+}
 
 void CombatMovementManager::cycleActionBehavior() 
 {
@@ -102,6 +114,8 @@ void CombatMovementManager::resetSnapshot()
     {
         action.resetSnapshot();
     }
+    mCurSnapshot.mLastExplorationDirection = mLastExplorationDirection;
+    mCurSnapshot.mCurExplorationDirection = mCurExplorationDirection;
 }
 
 CombatMovementManagerSnapshot CombatMovementManager::getSnapshot() const { return mCurSnapshot; }
@@ -116,6 +130,8 @@ void CombatMovementManager::revertToState(const CombatMovementManagerSnapshot& p
         mvAttackBehaviors.pop_back();
         mvAttackBehaviors.push_front(curBehavior);
     }
+    mLastExplorationDirection = prev.mLastExplorationDirection;
+    mCurExplorationDirection = prev.mCurExplorationDirection;
     resetSnapshot();
 }
 

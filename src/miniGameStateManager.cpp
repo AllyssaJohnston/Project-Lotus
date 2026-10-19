@@ -224,7 +224,7 @@ void MiniGameStateManager::updateTileColors()
 	case EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT:
 	case EMiniGameState_ENEMY_MOVE_CHARACTER:
 		tileType = EMiniGameStateAction_MOVE;
-		vpTileList = grid.getPatternTiles(*movementManager.getCurTile(), movementManager.getMovePattern(), EDirection_ALL);
+		vpTileList = grid.getPatternTiles(*movementManager.getCurTile(), movementManager.mMovePattern, EDirection_ALL);
 		break;
 	case EMiniGameState_PLAYER_WAIT_FOR_ATTACK_TILE_INPUT:
 	case EMiniGameState_PLAYER_COMPLETE_ACTION_ATTACK:
@@ -256,7 +256,7 @@ void MiniGameStateManager::updateTileColors()
 	if (pMouseCharacter != nullptr && pMouseCharacter->mType == ECombatCharacterType_ENEMY && timerDone(timeInfo.mDuration, .5f))
 	{
 		otherColor = StyleManager::lightBlue;
-		vpTileList = grid.getPatternTiles(*pMouseCharacter->mCombatMovementManager.getCurTile(), pMouseCharacter->mCombatMovementManager.getVisionPattern(), EDirection_ALL);
+		vpTileList = grid.getPatternTiles(*pMouseCharacter->mCombatMovementManager.getCurTile(), pMouseCharacter->mCombatMovementManager.mVisionPattern, EDirection_ALL);
 		for (Tile* pTile : vpTileList)
 		{
 			pTile->setCurColor(blendColors(&pTile->mCurColor, &otherColor, .10f));

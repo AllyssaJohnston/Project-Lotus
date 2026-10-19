@@ -70,6 +70,8 @@ struct ActionSnapshot
 struct CombatMovementManagerSnapshot
 {
     bool mTickedActionBehaviors = false;
+    EDirection mLastExplorationDirection = EDirection_INVALID;
+    EDirection mCurExplorationDirection = EDirection_INVALID;
     bool mMovedTiles = false;
     Tile* mpCurTile = nullptr;
 

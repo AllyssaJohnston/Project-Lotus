@@ -80,11 +80,11 @@ TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveMeleeTileWithUnreachablePl
     setUpState(stateManager, pEnemy);
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
 
-    // can't attack player from any move tiles, can't see player, move up
+    // can't attack player from any move tiles, can't see player, move right
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(7, 0), mgLotusPreset)); // unreachable player
     combatManager.createCurCharacterLists();
     Tile* pTile = pState->getMostAggressiveTile(getPlayableMoveTiles(*pEnemy, grid, combatManager), true);
-    ASSERT_EQ(pTile, grid.findTile(0, 5));
+    ASSERT_EQ(pTile, grid.findTile(1, 7));
 
     // can't attack player from any move tiles, move closer to player
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(5, 2), mgLotusPreset)); // unreachable player
@@ -119,11 +119,11 @@ TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveRangedTileWithUnreachableP
     setUpState(stateManager, pEnemy);
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
 
-    // can't attack player from any move tiles, can't see player, move up
+    // can't attack player from any move tiles, can't see player, move right
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(7, 0), mgLotusPreset)); // unreachable player
     combatManager.createCurCharacterLists();
     Tile* pTile = pState->getMostAggressiveTile(getPlayableMoveTiles(*pEnemy, grid, combatManager), false);
-    ASSERT_EQ(pTile, grid.findTile(0, 5));
+    ASSERT_EQ(pTile, grid.findTile(1, 7));
 
     // can't attack player from any move tiles, move further from player
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(5, 2), mgLotusPreset)); // unreachable player
@@ -379,9 +379,9 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWithUnreachablePlayers)
     setUpState(stateManager, pEnemy);
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
 
-    // can't encircle player, and can't see player so move up
+    // can't encircle player, and can't see player so move right
     Tile* pEncircleTile = pState->getPactTacticsTile(getPlayableMoveTiles(*pEnemy, grid, combatManager));
-    Tile* pExpectedEncircleTile = grid.findTile(1, 0);
+    Tile* pExpectedEncircleTile = grid.findTile(2, 1);
     ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
 
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 6), mgLotusPreset));
@@ -428,7 +428,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWhenNoSpacing)
     setUpStage(mgWorldData);
     CombatManager& combatManager = mgWorldData.getStage()->mCombatManager;
     Grid& grid = mgWorldData.getStage()->mGrid;
-    grid.createGrid(8, 12);
+    grid.createGrid(8, 18);
     CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(4, 2), mgRatPreset);
     combatManager.addCharacter(0, pEnemy);
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(5, 6), mgLotusPreset));
@@ -443,6 +443,122 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWhenNoSpacing)
     Tile* pExpectedEncircleTile = grid.findTile(5, 2);
     ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
 
+    pEnemy = nullptr;
+    pState = nullptr;
+}
+
+
+TEST(MiniGameEnemyMoveCharacterTest, GetExplorationTiles)
+{
+    MiniGameWorldData mgWorldData = MiniGameWorldData(levelManager);
+    MiniGameStateManager stateManager = MiniGameStateManager(keyboardData, mgWorldData, levelManager);
+
+    setUpStage(mgWorldData);
+    CombatManager& combatManager = mgWorldData.getStage()->mCombatManager;
+    Grid& grid = mgWorldData.getStage()->mGrid;
+    grid.createGrid(18, 22);
+    CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(1, 8), mgRatPreset);
+    combatManager.addCharacter(0, pEnemy);
+    setUpState(stateManager, pEnemy);
+    MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
+
+    ASSERT_EQ(pEnemy->mCombatMovementManager.getCurExplorationBehavior(), EExplorationBehavior_SNAKE);
+    ASSERT_EQ(pEnemy->mCombatMovementManager.getCurExplorationDirection(), EDirection_UP); 
+    Tile* pTile = pState->getBestExploreTile(getPlayableMoveTiles(*pEnemy, grid, combatManager)); // see upper wall, start searching downwards
+    ASSERT_EQ(pTile, grid.findTile(1, 10));
+    pEnemy->mCombatMovementManager.setCurTile(pTile);
+
+    ASSERT_EQ(pEnemy->mCombatMovementManager.getCurExplorationDirection(), EDirection_RIGHT);
+    pTile = pState->getBestExploreTile(getPlayableMoveTiles(*pEnemy, grid, combatManager)); // see upper wall, go down
+    ASSERT_EQ(pTile, grid.findTile(3, 10));
+    pEnemy->mCombatMovementManager.setCurTile(pTile);
+
+    ASSERT_EQ(pEnemy->mCombatMovementManager.getCurExplorationDirection(), EDirection_DOWN);
+    pTile = pState->getBestExploreTile(getPlayableMoveTiles(*pEnemy, grid, combatManager)); // see left wall, but continue going downwards
+    ASSERT_EQ(pTile, grid.findTile(5, 10));
+    pEnemy->mCombatMovementManager.setCurTile(pTile);
+
+    ASSERT_EQ(pEnemy->mCombatMovementManager.getCurExplorationDirection(), EDirection_DOWN);
+    pTile = pState->getBestExploreTile(getPlayableMoveTiles(*pEnemy, grid, combatManager)); // see left wall, but continue going downwards
+    ASSERT_EQ(pTile, grid.findTile(7, 10));
+    pEnemy->mCombatMovementManager.setCurTile(pTile);
+
+    ASSERT_EQ(pEnemy->mCombatMovementManager.getCurExplorationDirection(), EDirection_DOWN);
+    pTile = pState->getBestExploreTile(getPlayableMoveTiles(*pEnemy, grid, combatManager)); // see left wall, but continue going downwards
+    ASSERT_EQ(pTile, grid.findTile(9, 10));
+    pEnemy->mCombatMovementManager.setCurTile(pTile);
+
+    ASSERT_EQ(pEnemy->mCombatMovementManager.getCurExplorationDirection(), EDirection_DOWN);
+    pTile = pState->getBestExploreTile(getPlayableMoveTiles(*pEnemy, grid, combatManager)); // see left wall, but continue going downwards
+    ASSERT_EQ(pTile, grid.findTile(11, 10));
+    pEnemy->mCombatMovementManager.setCurTile(pTile);
+
+    ASSERT_EQ(pEnemy->mCombatMovementManager.getCurExplorationDirection(), EDirection_DOWN);
+    pTile = pState->getBestExploreTile(getPlayableMoveTiles(*pEnemy, grid, combatManager)); // see bottom wall, go right
+    ASSERT_EQ(pTile, grid.findTile(11, 12));
+    pEnemy->mCombatMovementManager.setCurTile(pTile);
+
+    ASSERT_EQ(pEnemy->mCombatMovementManager.getCurExplorationDirection(), EDirection_RIGHT);
+    pTile = pState->getBestExploreTile(getPlayableMoveTiles(*pEnemy, grid, combatManager)); // see bottom wall, go up
+    ASSERT_EQ(pTile, grid.findTile(9, 12));
+    pEnemy->mCombatMovementManager.setCurTile(pTile);
+
+    ASSERT_EQ(pEnemy->mCombatMovementManager.getCurExplorationDirection(), EDirection_UP);
+    pTile = pState->getBestExploreTile(getPlayableMoveTiles(*pEnemy, grid, combatManager)); // go up
+    ASSERT_EQ(pTile, grid.findTile(7, 12));
+    pEnemy->mCombatMovementManager.setCurTile(pTile);
+
+    ASSERT_EQ(pEnemy->mCombatMovementManager.getCurExplorationDirection(), EDirection_UP);
+    pTile = pState->getBestExploreTile(getPlayableMoveTiles(*pEnemy, grid, combatManager)); // go up
+    ASSERT_EQ(pTile, grid.findTile(5, 12));
+    pEnemy->mCombatMovementManager.setCurTile(pTile);
+
+    ASSERT_EQ(pEnemy->mCombatMovementManager.getCurExplorationDirection(), EDirection_UP);
+    pTile = pState->getBestExploreTile(getPlayableMoveTiles(*pEnemy, grid, combatManager)); // see upper wall, go right
+    ASSERT_EQ(pTile, grid.findTile(5, 14));
+    pEnemy->mCombatMovementManager.setCurTile(pTile);
+
+    ASSERT_EQ(pEnemy->mCombatMovementManager.getCurExplorationDirection(), EDirection_RIGHT);
+    pTile = pState->getBestExploreTile(getPlayableMoveTiles(*pEnemy, grid, combatManager)); // go down
+    ASSERT_EQ(pTile, grid.findTile(7, 14));
+    pEnemy->mCombatMovementManager.setCurTile(pTile);
+
+    ASSERT_EQ(pEnemy->mCombatMovementManager.getCurExplorationDirection(), EDirection_DOWN);
+    pTile = pState->getBestExploreTile(getPlayableMoveTiles(*pEnemy, grid, combatManager)); // go down
+    ASSERT_EQ(pTile, grid.findTile(9, 14));
+    pEnemy->mCombatMovementManager.setCurTile(pTile);
+
+    ASSERT_EQ(pEnemy->mCombatMovementManager.getCurExplorationDirection(), EDirection_DOWN);
+    pTile = pState->getBestExploreTile(getPlayableMoveTiles(*pEnemy, grid, combatManager)); // go down
+    ASSERT_EQ(pTile, grid.findTile(11, 14));
+    pEnemy->mCombatMovementManager.setCurTile(pTile);
+
+    ASSERT_EQ(pEnemy->mCombatMovementManager.getCurExplorationDirection(), EDirection_DOWN);
+    pTile = pState->getBestExploreTile(getPlayableMoveTiles(*pEnemy, grid, combatManager)); // go right
+    ASSERT_EQ(pTile, grid.findTile(11, 16));
+    pEnemy->mCombatMovementManager.setCurTile(pTile);
+
+    ASSERT_EQ(pEnemy->mCombatMovementManager.getCurExplorationDirection(), EDirection_RIGHT);
+    pTile = pState->getBestExploreTile(getPlayableMoveTiles(*pEnemy, grid, combatManager)); // go up
+    ASSERT_EQ(pTile, grid.findTile(9, 16));
+    pEnemy->mCombatMovementManager.setCurTile(pTile);
+
+    ASSERT_EQ(pEnemy->mCombatMovementManager.getCurExplorationDirection(), EDirection_UP);
+    pTile = pState->getBestExploreTile(getPlayableMoveTiles(*pEnemy, grid, combatManager)); // go up
+    ASSERT_EQ(pTile, grid.findTile(7, 16));
+    pEnemy->mCombatMovementManager.setCurTile(pTile);
+
+    ASSERT_EQ(pEnemy->mCombatMovementManager.getCurExplorationDirection(), EDirection_UP);
+    pTile = pState->getBestExploreTile(getPlayableMoveTiles(*pEnemy, grid, combatManager)); // go up
+    ASSERT_EQ(pTile, grid.findTile(5, 16));
+    pEnemy->mCombatMovementManager.setCurTile(pTile);
+
+    ASSERT_EQ(pEnemy->mCombatMovementManager.getCurExplorationDirection(), EDirection_UP);
+    pTile = pState->getBestExploreTile(getPlayableMoveTiles(*pEnemy, grid, combatManager)); // go up
+    ASSERT_EQ(pTile, grid.findTile(5, 14));
+    pEnemy->mCombatMovementManager.setCurTile(pTile);
+    
+    pTile = nullptr;
     pEnemy = nullptr;
     pState = nullptr;
 }

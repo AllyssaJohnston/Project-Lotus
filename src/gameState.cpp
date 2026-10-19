@@ -465,7 +465,7 @@ void GameStatePlayMiniGame::tick(GameStateManagerData& gameStateManagerData, Min
 	mTicksSinceInput += 1;
 	SDL_PumpEvents();
 	CombatManager& combatManager = mMiniGameStateManager.mWorldData.getStage()->mCombatManager;
-	if (combatManager.getAllCharacters().size() == 0)
+	if ((int)combatManager.getAllCharacters().size() == 0)
 	{
 		combatManager.start();
 		mMiniGameStateManager.mData.mStateData.setCharacter(combatManager.getFromAllCharacters(0), 0);

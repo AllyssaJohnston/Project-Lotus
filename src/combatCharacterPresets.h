@@ -26,6 +26,7 @@ struct CombatCharacterPreset
     std::string mName;
     std::vector <Action> mvActions;
     std::vector<EActionBehavior> mvActionBehaviors;
+    EExplorationBehavior mExplorationBehavior = EExplorationBehavior_INVALID;
 
     Pattern mMovePattern;
     int mVisionRadius = 6;
