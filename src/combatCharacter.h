@@ -6,6 +6,7 @@
 #include "combatMovementManager.h"
 #include "image.h"
 
+
 class CombatCharacter
 {
 public:
@@ -22,8 +23,10 @@ public:
 private:
     ECombatCharacterState mState = ECombatCharacterState_NOT_STARTED;
 
+    int mOrgStandardAttackDamage = -1;
     int mStandardAttackDamage = -1;
     std::vector<std::pair<float, int>> mvAttackDamageModifiers;     // multiplier amount, num turns
+    float mMaxAttackDamageModifier = 3.0f;                          // max modifier that can be applied on current attack damage. (modifiers may go above this, but this is the max that will be returned)
 
     int mHealAmount = -1;
     int mCurHealth = -1;
@@ -86,6 +89,8 @@ public:
 
     std::vector<std::pair<float, int>> getDamageModifiers() const;
 
+    float getTotalDamageModifierAmount() const;
+
     void takeDamage(const int damageToTake);
 
 
@@ -109,6 +114,8 @@ public:
     void addHealthCapacityModifier(const float multiplier, const int numTurns);
 
     std::vector<std::pair<float, int>> getHealthCapacityModifiers() const;
+
+    float getTotalHealthCapacityModifierAmount() const;
 
 
     void heal(const int amount);
@@ -148,6 +155,8 @@ public:
     void addDefenseCapacityModifier(const float multiplier, const int numTurns);
 
     std::vector<std::pair<float, int>> getDefenseCapacityModifiers() const;
+
+    float getTotalDefenseCapacityModifierAmount() const;
 
 
     int getStuns() const;
@@ -189,8 +198,14 @@ private:
     void setRage(const int rage);
 
     void enrage();
+
+    float getModifiersAmount(const std::vector<std::pair<float, int>>& vModifierlist, const int& baseValue) const;
+
+    int getValueWithModifiers(const std::vector<std::pair<float, int>>& vModifierlist, const int& baseValue) const;
+    int getValueWithModifiers(const std::vector<std::pair<int, int>>& vModifierlist, const int& baseValue) const;
     
     void updateAllModifiers();
+
     void updateModifiers(std::vector<std::pair<float, int>>& vModifierlist, std::vector<float>& snapshotList);
     void updateModifiers(std::vector<std::pair<int, int>>& vModifierlist, std::vector<int>& snapshotList);
 

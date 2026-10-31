@@ -31,8 +31,11 @@ TextBox::TextBox(const TextBoxPreset preset, ETextBoxFunction textBoxFunction, U
 	// create hitbox
 	int x = positionInfo.mPosition.getX();
 	int y = positionInfo.mPosition.getY();
-	mStandardHitbox			= Hitbox(x, positionInfo.mMaxWidth + x, y, positionInfo.mMaxHeight + y);
-	mHighlightedHitbox		= Hitbox(x, positionInfo.mMaxWidth + x, y, positionInfo.mMaxHeight + y);
+	int arbNum = 2000;
+	int curWidth = positionInfo.mMaxWidth == INT_MAX ? arbNum : (positionInfo.mMaxWidth + x);
+	int curHeight = positionInfo.mMaxHeight == INT_MAX ? arbNum : (positionInfo.mMaxHeight + y);
+	mStandardHitbox			= Hitbox(x, curWidth, y, curHeight);
+	mHighlightedHitbox		= Hitbox(x, curWidth, y, curHeight);
 	mpCurHitbox				= &mStandardHitbox;
 	mMaxWidth				= positionInfo.mMaxWidth;
 	mMaxHeight				= positionInfo.mMaxHeight;
@@ -295,7 +298,7 @@ void TextBox::updateHitboxesInternal(const bool isHighlighted, Hitbox& hitbox, s
 	{
 		SDL_Point size = getTextRenderSize(count, isHighlighted);
 		maxWidth = std::max(maxWidth, size.x);
-		if (size.x > mMaxWidth)
+		if (mMaxWidth != INT_MAX && size.x > mMaxWidth)
 		{
 			if (!mSetUp)
 			{
@@ -308,7 +311,7 @@ void TextBox::updateHitboxesInternal(const bool isHighlighted, Hitbox& hitbox, s
 		totalHeight += size.y;
 	}
 
-	if (totalHeight > mMaxHeight)
+	if (mMaxHeight != INT_MAX && totalHeight > mMaxHeight)
 	{
 		if (!mSetUp)
 		{
@@ -439,7 +442,7 @@ int TextBox::calcMaxFontSizeGivenText() const
 		int curFontWidth = iter->second.x;
 		int curFontHeight = iter->second.y;
 
-		int numCharsPerLine = mMaxWidth / curFontWidth;
+		int numCharsPerLine = mMaxWidth == INT_MAX ? totalChars : (mMaxWidth / curFontWidth);
 		int numLinesNeeded = (int)ceil((float)totalChars / (float)numCharsPerLine);
 		if ((numLinesNeeded * curFontHeight) <= mMaxHeight)
 		{

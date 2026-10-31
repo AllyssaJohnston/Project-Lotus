@@ -364,7 +364,7 @@ void createMiniGameMenu(MenuManager& menuManager, const ScreenObject& screen,  M
 
 	// LOG
 	UIScrollBlock* pDebugStatLine = new UIScrollBlock(Hitbox(CoordsX1Y1WidthHeight(0, levelChunkHeight, levelChunkWidth - 40, 50)), EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_UP, EDirection_DOWN, true, 1, fill, !fill, Edges(0, 15, 20, 0), 0, highlightPanelColor, "log line");
-	pMiniGameMenuPage->addBox(new TextBox(MiniGameStatBoxPreset(EUIBoxValueToDisplay_MINI_GAME_DEBUG_LINE), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, levelChunkWidth - 15, levelChunkHeight - 15, Edges()), vFont, TextBoxSizeInfo(detailText , detailText), darkPink), false, pDebugStatLine);
+	pMiniGameMenuPage->addBox(new TextBox(MiniGameStatBoxPreset(EUIBoxValueToDisplay_MINI_GAME_DEBUG_LINE), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, levelChunkWidth - 15, INT_MAX, Edges()), vFont, TextBoxSizeInfo(detailText , detailText), darkPink), false, pDebugStatLine);
 	pMiniGameMenuPage->addBlock(pDebugStatLine);
 	pDebugStatLine = nullptr;
 

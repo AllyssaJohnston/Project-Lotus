@@ -10,44 +10,62 @@ bool CharacterSnapshot::didDefenseCapacityModifierChange() const { return (int)m
 
 int CharacterSnapshot::getAttackDamageModifierChange(const int standardAttackDamage) const
 {
-	float change = 0;
+	float preTickWithModifier = standardAttackDamage;
+	for (const std::pair<float, int>& modifier : mvAttackDamageModifiersPreTick)
+	{
+		preTickWithModifier += (modifier.first * (float)standardAttackDamage) - (float)standardAttackDamage;
+	}
+
+	float curTickWithModiifer = preTickWithModifier;
 	for (const float& modifier : mvAddedAttackDamageModifiers)
 	{
-		change += (modifier * (float)standardAttackDamage) - standardAttackDamage;
+		curTickWithModiifer += (modifier * (float)standardAttackDamage) - (float)standardAttackDamage;
 	}
 	for (const float& modifier : mvRemovedAttackDamageModifiers)
 	{
-		change -= (modifier * (float)standardAttackDamage) - standardAttackDamage;
+		curTickWithModiifer -= (modifier * (float)standardAttackDamage) - (float)standardAttackDamage;
 	}
-	return (int)change;
+	return (int)curTickWithModiifer - (int)preTickWithModifier;
 }
 
 int CharacterSnapshot::getHealthCapacityModifierChange(const int healthCapacity) const
 {
-	float change = 0;
+	float preTickWithModifier = healthCapacity;
+	for (const std::pair<float, int>& modifier : mvHealthCapacityModifiersPreTick)
+	{
+		preTickWithModifier += (modifier.first * (float)healthCapacity) - (float)healthCapacity;
+	}
+
+	float curTickWithModiifer = preTickWithModifier;
 	for (const float& modifier : mvAddedHealthCapacityModifiers)
 	{
-		change += modifier * healthCapacity;
+		curTickWithModiifer += (modifier * healthCapacity) - (float)healthCapacity;
 	}
 	for (const float& modifier : mvRemovedHealthCapacityModifiers)
 	{
-		change -= modifier * healthCapacity;
+		curTickWithModiifer -= modifier * healthCapacity - (float)healthCapacity;
 	}
-	return (int)change;
+	return (int)curTickWithModiifer - (int)preTickWithModifier;
 }
 
 int CharacterSnapshot::getDefenseCapacityModifierChange(const int defenseCapacity) const
 {
-	float change = 0;
+	float preTickWithModifier = defenseCapacity;
+	for (const std::pair<float, int>& modifier : mvDefenseCapacityModifiersPreTick)
+	{
+		preTickWithModifier += (modifier.first * (float)defenseCapacity) - (float)defenseCapacity;
+	}
+
+	float curTickWithModiifer = preTickWithModifier;
 	for (const float& modifier : mvAddedDefenseCapacityModifiers)
 	{
-		change += modifier * (float)defenseCapacity;
+		curTickWithModiifer += (modifier * (float)defenseCapacity) - (float)defenseCapacity;
 	}
 	for (const float& modifier : mvRemovedDefenseCapacityModifiers)
 	{
-		change -= modifier * (float)defenseCapacity;
+		curTickWithModiifer -= (modifier * (float)defenseCapacity) - (float)defenseCapacity;
 	}
-	return (int)change;
+	return (int)curTickWithModiifer - (int)preTickWithModifier;
 }
 
 

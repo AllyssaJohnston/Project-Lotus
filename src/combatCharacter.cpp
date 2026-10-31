@@ -6,6 +6,7 @@ CombatCharacter::CombatCharacter(Tile& curTile, const CombatCharacterPreset& pre
     mType = preset.mType;
     mSpecies = preset.mSpecies;
 
+    mOrgStandardAttackDamage    = preset.mAttackDamage;
     mStandardAttackDamage       = preset.mAttackDamage;
     mStandardHealthCapacity     = preset.mHealthCapacity;
     mCurHealth                  = preset.mHealthCapacity;
@@ -24,14 +25,15 @@ void CombatCharacter::start()
     ECombatCharacterState prevState = mState;
     setState(ECombatCharacterState_ALIVE);
     mCurCharacterSnapshot.mSpawned = prevState == ECombatCharacterState_NOT_STARTED || prevState == ECombatCharacterState_DEAD;
+    mCurCharacterSnapshot.mvAttackDamageModifiersPreTick = mvAttackDamageModifiers;
+    mCurCharacterSnapshot.mvHealthModifiersPreTick = mvHealthModifiers;
+    mCurCharacterSnapshot.mvHealthCapacityModifiersPreTick = mvHealthCapacityModifiers;
+    mCurCharacterSnapshot.mvDefenseCapacityModifiersPreTick = mvDefenseCapacityModifiers;
 }
 
 void CombatCharacter::preTick() 
 { 
-    mCurCharacterSnapshot.mvAttackDamageModifiersPreTick    = mvAttackDamageModifiers;
-    mCurCharacterSnapshot.mvHealthModifiersPreTick          = mvHealthModifiers;
-    mCurCharacterSnapshot.mvHealthCapacityModifiersPreTick  = mvHealthCapacityModifiers;
-    mCurCharacterSnapshot.mvDefenseCapacityModifiersPreTick = mvDefenseCapacityModifiers;
+    
 }
 
 void CombatCharacter::postTick()
@@ -111,19 +113,7 @@ void CombatCharacter::updateAmAlive()
 }
 
 
-int CombatCharacter::getCurDamage() const
-{ 
-    if ((int)mvAttackDamageModifiers.size() == 0)
-    {
-        return mStandardAttackDamage;
-    }
-    float damage = 0.0f;
-    for (const std::pair<float, int>& modifier : mvAttackDamageModifiers)
-    {
-        damage += mStandardAttackDamage * modifier.first;
-    }
-    return (int)damage;
-}
+int CombatCharacter::getCurDamage() const { return std::min(getValueWithModifiers(mvAttackDamageModifiers, mStandardAttackDamage), (int)(mOrgStandardAttackDamage * mMaxAttackDamageModifier)); }
 
 int CombatCharacter::getBaseDamage() const { return mStandardAttackDamage; }
 
@@ -132,7 +122,7 @@ void CombatCharacter::addDamageModifier(const float multiplier, const int numTur
     if (numTurns == INT_MAX)
     {
         int prevAttackDamage = mStandardAttackDamage;
-        mStandardAttackDamage = (int)((float)mStandardAttackDamage * multiplier);
+        mStandardAttackDamage = (int)std::min(((float)mStandardAttackDamage * multiplier), mOrgStandardAttackDamage * mMaxAttackDamageModifier);
         mCurCharacterSnapshot.mBaseAttackDamageChange = mStandardAttackDamage - prevAttackDamage;
     }
     else
@@ -162,12 +152,14 @@ void CombatCharacter::takeDamage(const int damageToTake)
 
 std::vector<std::pair<float, int>> CombatCharacter::getDamageModifiers() const { return mvAttackDamageModifiers; }
 
+float CombatCharacter::getTotalDamageModifierAmount() const { return std::min(getModifiersAmount(mvAttackDamageModifiers, mStandardAttackDamage), mMaxAttackDamageModifier); }
+
 
 int CombatCharacter::getCurHealth() const { return mCurHealth; }
 
 int CombatCharacter::getCurHealthModifier() const 
 {
-    if (mvHealthModifiers.size() == 0)
+    if ((int)mvHealthModifiers.size() == 0)
     {
         return 0;
     }
@@ -188,19 +180,7 @@ void CombatCharacter::addHealthModifier(const int amount, const int numTurns)
 std::vector<std::pair<int, int>> CombatCharacter::getHealthModifiers() const { return mvHealthModifiers; }
 
 
-int CombatCharacter::getCurHealthCapacity() const 
-{
-    if (mvHealthCapacityModifiers.size() == 0)
-    {
-        return mStandardHealthCapacity;
-    }
-    float healthCapacity = 0.0f;
-    for (const std::pair<float, int>& modifier : mvHealthCapacityModifiers)
-    {
-        healthCapacity += mStandardHealthCapacity * modifier.first;
-    }
-    return (int)healthCapacity;
-}
+int CombatCharacter::getCurHealthCapacity() const  { return getValueWithModifiers(mvHealthCapacityModifiers, mStandardHealthCapacity); }
 
 int CombatCharacter::getBaseHealthCapacity() const { return mStandardHealthCapacity; }
 
@@ -224,6 +204,8 @@ void CombatCharacter::addHealthCapacityModifier(const float multiplier, const in
 }
 
 std::vector<std::pair<float, int>> CombatCharacter::getHealthCapacityModifiers() const { return mvHealthCapacityModifiers; }
+
+float CombatCharacter::getTotalHealthCapacityModifierAmount() const { return getModifiersAmount(mvHealthCapacityModifiers, mStandardHealthCapacity); }
 
 
 void CombatCharacter::heal(const int amount) { setHealth(mCurHealth + amount); }
@@ -293,19 +275,7 @@ void CombatCharacter::derage(const int amount)
 
 int CombatCharacter::getCurDefense() const { return mCurDefense; }
 
-int CombatCharacter::getCurDefenseCapacity() const
-{
-    if (mvDefenseCapacityModifiers.size() == 0)
-    {
-        return mStandardDefenseCapacity;
-    }
-    float defenseCapacity = 0.0f;
-    for (const std::pair<float, int>& modifier : mvDefenseCapacityModifiers)
-    {
-        defenseCapacity += mStandardDefenseCapacity * modifier.first;
-    }
-    return (int)defenseCapacity;
-}
+int CombatCharacter::getCurDefenseCapacity() const { return getValueWithModifiers(mvDefenseCapacityModifiers, mStandardDefenseCapacity); }
 
 int CombatCharacter::getBaseDefenseCapacity() const { return mStandardDefenseCapacity; }
 
@@ -331,6 +301,8 @@ void CombatCharacter::addDefenseCapacityModifier(const float multiplier, const i
 
 std::vector<std::pair<float, int>> CombatCharacter::getDefenseCapacityModifiers() const { return mvDefenseCapacityModifiers; }
 
+float CombatCharacter::getTotalDefenseCapacityModifierAmount() const { return getModifiersAmount(mvDefenseCapacityModifiers, mStandardDefenseCapacity); }
+
 
 int CombatCharacter::getStuns() const { return mTurnsToPass; }
 
@@ -353,6 +325,10 @@ void CombatCharacter::resetSnapshot()
     mCurCharacterSnapshot = CharacterSnapshot(); 
     mCurCharacterSnapshot.mState = mState;
     mCombatMovementManager.resetSnapshot();
+    mCurCharacterSnapshot.mvAttackDamageModifiersPreTick = mvAttackDamageModifiers;
+    mCurCharacterSnapshot.mvHealthModifiersPreTick = mvHealthModifiers;
+    mCurCharacterSnapshot.mvHealthCapacityModifiersPreTick = mvHealthCapacityModifiers;
+    mCurCharacterSnapshot.mvDefenseCapacityModifiersPreTick = mvDefenseCapacityModifiers;
 }
 
 void CombatCharacter::resetSnapshot(bool spawned, bool died, bool surrendered, bool revived)
@@ -410,6 +386,45 @@ bool CombatCharacter::operator==(const CombatCharacter& other) const
 }
 
 bool CombatCharacter::operator!=(const CombatCharacter& character) const { return !(*this == character); }
+
+float CombatCharacter::getModifiersAmount(const std::vector<std::pair<float, int>>& vModifierlist, const int& baseValue) const
+{
+    float valueWithModifiers = 0.0f;
+    for (const std::pair<float, int>& modifier : vModifierlist)
+    {
+        valueWithModifiers += (baseValue * modifier.first) - baseValue;
+    }
+    return std::max((int)valueWithModifiers, 0);
+}
+
+int CombatCharacter::getValueWithModifiers(const std::vector<std::pair<float, int>>& vModifierlist, const int& baseValue) const
+{
+    if ((int)vModifierlist.size() == 0)
+    {
+        return baseValue;
+    }
+    float valueWithModifiers = (float)baseValue;
+    for (const std::pair<float, int>& modifier : vModifierlist)
+    {
+        valueWithModifiers += (baseValue * modifier.first) - baseValue;
+    }
+    return std::max((int)valueWithModifiers, 0);
+}
+
+int CombatCharacter::getValueWithModifiers(const std::vector<std::pair<int, int>>& vModifierlist, const int& baseValue) const
+{
+    if ((int)vModifierlist.size() == 0)
+    {
+        return baseValue;
+    }
+    int valueWithModifiers = baseValue;
+    for (const std::pair<int, int>& modifier : vModifierlist)
+    {
+        valueWithModifiers += (baseValue * modifier.first) - baseValue;
+    }
+    return std::max(valueWithModifiers, 0);
+}
+
 
 
 void CombatCharacter::updateAllModifiers()

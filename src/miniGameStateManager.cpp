@@ -391,37 +391,37 @@ std::string MiniGameStateManager::getCharacterChangesString()
 			const int prevDefense = preTickCharacter.getCurDefense();
 			if (curHealth > prevHealth) // healed
 			{
-				curLine += pCharacter->mName + " healed " + std::to_string(curHealth - prevHealth) + " ";
+				curLine += pCharacter->mName + " healed " + std::to_string(curHealth - prevHealth) + ". ";
 			}
 			else if (curHealth < prevHealth)
 			{
 				if (curDefense < prevDefense) // took damage and lost defense
 				{
-					curLine += pCharacter->mName + " lost " + std::to_string(prevDefense - curDefense) + " defense and took " + std::to_string(prevHealth - curHealth) + " damage";
+					curLine += pCharacter->mName + " lost " + std::to_string(prevDefense - curDefense) + " defense and took " + std::to_string(prevHealth - curHealth) + " damage. ";
 				}
 				else // just took damage
 				{
-					curLine += pCharacter->mName + " took " + std::to_string(prevHealth - curHealth) + " damage ";
+					curLine += pCharacter->mName + " took " + std::to_string(prevHealth - curHealth) + " damage. ";
 				}
 			}
 			else if (curDefense < prevDefense) // lost defense but not health
 			{
-				curLine += pCharacter->mName + " lost " + std::to_string(prevDefense - curDefense) + " defense ";
+				curLine += pCharacter->mName + " lost " + std::to_string(prevDefense - curDefense) + " defense. ";
 			}
 			else if (curDefense > prevDefense) // defended
 			{
-				curLine += pCharacter->mName + " gained " + std::to_string(curDefense - prevDefense) + " defense ";
+				curLine += pCharacter->mName + " gained " + std::to_string(curDefense - prevDefense) + " defense. ";
 			}
 
 			const int prevHealthModifier = preTickCharacter.getCurHealthModifier();
 			const int curHealthModifier = pCharacter->getCurHealthModifier();
 			if (curHealthModifier < 0 && curHealthModifier != prevHealthModifier)
 			{
-				curLine += pCharacter->mName + "'s is healing " + std::to_string(curHealthModifier) + " each turn";
+				curLine += pCharacter->mName + "'s is healing " + std::to_string(curHealthModifier) + " each turn. ";
 			}
 			else if (curHealthModifier > 0 && curHealthModifier != prevHealthModifier)
 			{
-				curLine += pCharacter->mName + "'s is posioned " + std::to_string(curHealthModifier) + " each turn";
+				curLine += pCharacter->mName + "'s is posioned " + std::to_string(curHealthModifier) + " each turn. ";
 			}
 
 			const int baseHealthCapacity = pCharacter->getBaseHealthCapacity();
@@ -430,19 +430,19 @@ std::string MiniGameStateManager::getCharacterChangesString()
 			const int prevCurHealthCapacity = preTickCharacter.getBaseHealthCapacity();
 			if (baseHealthCapacity < prevBaseHealthCapacity)
 			{
-				curLine += pCharacter->mName + "'s total health capacity permanently dropped to " + std::to_string(baseHealthCapacity) + " ";
+				curLine += pCharacter->mName + "'s total health capacity permanently dropped to " + std::to_string(baseHealthCapacity) + ". ";
 			}
 			else if (baseHealthCapacity > prevBaseHealthCapacity)
 			{
-				curLine += pCharacter->mName + "'s total health capacity permanently increased to " + std::to_string(baseHealthCapacity) + " ";
+				curLine += pCharacter->mName + "'s total health capacity permanently increased to " + std::to_string(baseHealthCapacity) + ". ";
 			}
 			else if (curHealthCapacity < prevCurHealthCapacity)
 			{
-				curLine += pCharacter->mName + "'s total health capacity dropped to " + std::to_string(curHealthCapacity) + " ";
+				curLine += pCharacter->mName + "'s total health capacity dropped to " + std::to_string(curHealthCapacity) + ". ";
 			}
 			else if (curHealthCapacity > prevCurHealthCapacity)
 			{
-				curLine += pCharacter->mName + "'s total health capacity increased to " + std::to_string(curHealthCapacity) + " ";
+				curLine += pCharacter->mName + "'s total health capacity increased to " + std::to_string(curHealthCapacity) + ". ";
 			}
 
 			const int baseDefenseCapacity = pCharacter->getBaseDefenseCapacity();
@@ -451,19 +451,19 @@ std::string MiniGameStateManager::getCharacterChangesString()
 			const int prevDefenseCapacity = preTickCharacter.getCurDefenseCapacity();
 			if (baseDefenseCapacity < prevBaseDefenseCapacity)
 			{
-				curLine += pCharacter->mName + "'s total defense capacity permanently dropped to " + std::to_string(baseDefenseCapacity) + " ";
+				curLine += pCharacter->mName + "'s total defense capacity permanently dropped to " + std::to_string(baseDefenseCapacity) + ". ";
 			}
 			else if (baseDefenseCapacity > prevBaseDefenseCapacity)
 			{
-				curLine += pCharacter->mName + "'s total defense capacity permanently increased to " + std::to_string(baseDefenseCapacity) + " ";
+				curLine += pCharacter->mName + "'s total defense capacity permanently increased to " + std::to_string(baseDefenseCapacity) + ". ";
 			}
 			else if (curDefenseCapacity < prevDefenseCapacity)
 			{
-				curLine += pCharacter->mName + "'s total defense capacity dropped to " + std::to_string(curDefenseCapacity) + " ";
+				curLine += pCharacter->mName + "'s total defense capacity dropped to " + std::to_string(curDefenseCapacity) + ". ";
 			}
 			else if (curDefenseCapacity > prevDefenseCapacity)
 			{
-				curLine += pCharacter->mName + "'s total defense capacity increased to " + std::to_string(curDefenseCapacity) + " ";
+				curLine += pCharacter->mName + "'s total defense capacity increased to " + std::to_string(curDefenseCapacity) + ". ";
 			}
 
 			const int baseDamage = pCharacter->getBaseDamage();
@@ -472,46 +472,51 @@ std::string MiniGameStateManager::getCharacterChangesString()
 			const int prevCurDamage = preTickCharacter.getCurDamage();
 			if (baseDamage < prevBaseDamage)
 			{
-				curLine += pCharacter->mName + "'s total attack damage permanently dropped to " + std::to_string(baseDamage) + " ";
+				curLine += pCharacter->mName + "'s total attack damage permanently dropped to " + std::to_string(baseDamage) + ". ";
 			}
 			else if (baseDamage > prevBaseDamage)
 			{
-				curLine += pCharacter->mName + "'s total attack damage permanently increased to " + std::to_string(baseDamage) + " ";
+				curLine += pCharacter->mName + "'s total attack damage permanently increased to " + std::to_string(baseDamage) + ". ";
 			}
 			else if (curDamage < prevCurDamage)
 			{
-				curLine += pCharacter->mName + "'s total attack damage dropped to " + std::to_string(curDamage) + " ";
+				curLine += pCharacter->mName + "'s total attack damage dropped to " + std::to_string(curDamage) + ". ";
 			}
 			else if (curDamage > prevCurDamage)
 			{
-				curLine += pCharacter->mName + "'s total attack damage increased to " + std::to_string(curDamage) + " ";
+				curLine += pCharacter->mName + "'s total attack damage increased to " + std::to_string(curDamage) + ". ";
 			}
 
 			const int stuns = pCharacter->getStuns();
 			const int prevStuns = preTickCharacter.getStuns();
 			if (stuns > 0 && prevStuns == 0)
 			{
-				curLine += pCharacter->mName + " lost " + std::to_string(stuns) + (stuns == 1 ? " turn " : " turns ");
+				curLine += pCharacter->mName + " lost " + std::to_string(stuns) + (stuns == 1 ? " turn. " : " turns. ");
 			}
+		}
+		else if (pCharacter->isAlive() && preTickCharacter.isDead())
+		{
+			curLine += pCharacter->mName + " revived with " + std::to_string(curHealth) + " health. ";
 		}
 		else if (pCharacter->isAlive() && !preTickCharacter.isAlive())
 		{
-			curLine += pCharacter->mName + " spawned with " + std::to_string(curHealth) + " health";
+			curLine += pCharacter->mName + " spawned with " + std::to_string(curHealth) + " health. ";
 		}
 		else if (pCharacter->isDead() && preTickCharacter.isAlive())
 		{
-			curLine += pCharacter->mName + " took " + std::to_string(prevHealth - curHealth) + " damage and died";
+			curLine += pCharacter->mName + " took " + std::to_string(prevHealth - curHealth) + " damage and died. ";
 		}
 		else if (pCharacter->isSurrendered() && preTickCharacter.isAlive())
 		{
-			curLine += pCharacter->mName + " fled";
+			curLine += pCharacter->mName + " fled. ";
 		}
 
 		if (curLine != "")
 		{
+			trim(curLine);
 			if (line != "")
 			{
-				line += ". ";
+				line += " ";
 			}
 			line += curLine;
 		}
@@ -534,26 +539,26 @@ std::string MiniGameStateManager::getCharacterChangesString2()
 			const int defenseChange = characterSnapshot.mDefenseChange;
 			if (healthChange > 0) // healed
 			{
-				curLine += pCharacter->mName + " healed " + std::to_string(healthChange) + " ";
+				curLine += pCharacter->mName + " healed " + std::to_string(healthChange) + ". ";
 			}
 			else if (healthChange < 0)
 			{
 				if (defenseChange < 0) // took damage and lost defense
 				{
-					curLine += pCharacter->mName + " lost " + std::to_string(std::abs(defenseChange)) + " defense and took " + std::to_string(std::abs(healthChange)) + " damage";
+					curLine += pCharacter->mName + " lost " + std::to_string(std::abs(defenseChange)) + " defense and took " + std::to_string(std::abs(healthChange)) + " damage. ";
 				}
 				else // just took damage
 				{
-					curLine += pCharacter->mName + " took " + std::to_string(std::abs(healthChange)) + " damage ";
+					curLine += pCharacter->mName + " took " + std::to_string(std::abs(healthChange)) + " damage. ";
 				}
 			}
 			else if (defenseChange < 0) // lost defense but not health
 			{
-				curLine += pCharacter->mName + " lost " + std::to_string(std::abs(defenseChange)) + " defense ";
+				curLine += pCharacter->mName + " lost " + std::to_string(std::abs(defenseChange)) + " defense. ";
 			}
 			else if (defenseChange > 0) // defended
 			{
-				curLine += pCharacter->mName + " gained " + std::to_string(defenseChange) + " defense ";
+				curLine += pCharacter->mName + " gained " + std::to_string(defenseChange) + " defense. ";
 			}
 
 			if (characterSnapshot.didHealthModifierChange())
@@ -561,33 +566,33 @@ std::string MiniGameStateManager::getCharacterChangesString2()
 				const int healthModifier = pCharacter->getCurHealthModifier();
 				if (healthModifier < 0)
 				{
-					curLine += pCharacter->mName + "'s is healing " + std::to_string(healthModifier) + " each turn";
+					curLine += pCharacter->mName + "'s is healing " + std::to_string(healthModifier) + " each turn. ";
 				}
 				else if (healthModifier > 0)
 				{
-					curLine += pCharacter->mName + "'s is posioned " + std::to_string(std::abs(healthModifier)) + " each turn";
+					curLine += pCharacter->mName + "'s is posioned " + std::to_string(std::abs(healthModifier)) + " each turn. ";
 				}
 			}
 
 			const int baseHealthCapacityChange = characterSnapshot.mBaseHealthCapacityChange;
 			if (baseHealthCapacityChange < 0)
 			{
-				curLine += pCharacter->mName + "'s total health capacity permanently dropped to " + std::to_string(pCharacter->getBaseHealthCapacity()) + " ";
+				curLine += pCharacter->mName + "'s total health capacity permanently dropped to " + std::to_string(pCharacter->getBaseHealthCapacity()) + ". ";
 			}
 			else if (baseHealthCapacityChange > 0)
 			{
-				curLine += pCharacter->mName + "'s total health capacity permanently increased to " + std::to_string(pCharacter->getBaseHealthCapacity()) + " ";
+				curLine += pCharacter->mName + "'s total health capacity permanently increased to " + std::to_string(pCharacter->getBaseHealthCapacity()) + ". ";
 			}
 			if (characterSnapshot.didHealthCapacityModifierChange())
 			{
-				const int curHealthCapacityChange = characterSnapshot.getHealthCapacityModifierChange(pCharacter->getBaseHealthCapacity() + baseHealthCapacityChange);
+				const int curHealthCapacityChange = characterSnapshot.getHealthCapacityModifierChange(pCharacter->getBaseHealthCapacity());
 				if (curHealthCapacityChange < 0)
 				{
-					curLine += pCharacter->mName + "'s total health capacity dropped to " + std::to_string(pCharacter->getCurHealthCapacity()) + " ";
+					curLine += pCharacter->mName + "'s total health capacity dropped to " + std::to_string(pCharacter->getCurHealthCapacity()) + ". ";
 				}
 				else if (curHealthCapacityChange > 0)
 				{
-					curLine += pCharacter->mName + "'s total health capacity increased to " + std::to_string(pCharacter->getCurHealthCapacity()) + " ";
+					curLine += pCharacter->mName + "'s total health capacity increased to " + std::to_string(pCharacter->getCurHealthCapacity()) + ". ";
 				}
 			}
 
@@ -595,75 +600,77 @@ std::string MiniGameStateManager::getCharacterChangesString2()
 			const int baseDefenseCapacityChange = characterSnapshot.mBaseDefenseCapacityChange;
 			if (baseDefenseCapacityChange < 0)
 			{
-				curLine += pCharacter->mName + "'s total defense capacity permanently dropped to " + std::to_string(pCharacter->getBaseDefenseCapacity()) + " ";
+				curLine += pCharacter->mName + "'s total defense capacity permanently dropped to " + std::to_string(pCharacter->getBaseDefenseCapacity()) + ". ";
 			}
 			else if (baseDefenseCapacityChange > 0)
 			{
-				curLine += pCharacter->mName + "'s total defense capacity permanently increased to " + std::to_string(pCharacter->getBaseDefenseCapacity()) + " ";
+				curLine += pCharacter->mName + "'s total defense capacity permanently increased to " + std::to_string(pCharacter->getBaseDefenseCapacity()) + ". ";
 			}
 			if (characterSnapshot.didDefenseCapacityModifierChange())
 			{
-				const int curDefenseCapacityChange = characterSnapshot.getDefenseCapacityModifierChange(pCharacter->getBaseDefenseCapacity() + baseDefenseCapacityChange);
+				const int curDefenseCapacityChange = characterSnapshot.getDefenseCapacityModifierChange(pCharacter->getBaseDefenseCapacity());
 				if (curDefenseCapacityChange < 0)
 				{
-					curLine += pCharacter->mName + "'s total defense capacity dropped to " + std::to_string(pCharacter->getCurDefenseCapacity()) + " ";
+					curLine += pCharacter->mName + "'s total defense capacity dropped to " + std::to_string(pCharacter->getCurDefenseCapacity()) + ". ";
 				}
 				else if (curDefenseCapacityChange > 0)
 				{
-					curLine += pCharacter->mName + "'s total defense capacity increased to " + std::to_string(pCharacter->getCurDefenseCapacity()) + " ";
+					curLine += pCharacter->mName + "'s total defense capacity increased to " + std::to_string(pCharacter->getCurDefenseCapacity()) + ". ";
 				}
 			}
 
 			const int baseDamageChange = characterSnapshot.mBaseAttackDamageChange;
 			if (baseDamageChange < 0)
 			{
-				curLine += pCharacter->mName + "'s total attack damage permanently dropped to " + std::to_string(pCharacter->getBaseDamage()) + " ";
+				curLine += pCharacter->mName + "'s total attack damage permanently dropped to " + std::to_string(pCharacter->getBaseDamage()) + ". ";
 			}
 			else if (baseDamageChange > 0)
 			{
-				curLine += pCharacter->mName + "'s total attack damage permanently increased to " + std::to_string(pCharacter->getBaseDamage()) + " ";
+				curLine += pCharacter->mName + "'s total attack damage permanently increased to " + std::to_string(pCharacter->getBaseDamage()) + ". ";
 			}
+			
 			if (characterSnapshot.didAttackDamageModifierChange())
 			{
-				const int curDamageChange = characterSnapshot.getAttackDamageModifierChange(pCharacter->getBaseDamage() + baseDamageChange);
-				if (curDamageChange < 0)
+				const int curDamageChange = characterSnapshot.getAttackDamageModifierChange(pCharacter->getBaseDamage());
+				if ((int)curDamageChange < 0)
 				{
-					curLine += pCharacter->mName + "'s total attack damage dropped to " + std::to_string(pCharacter->getCurDamage()) + " ";
+					curLine += pCharacter->mName + "'s total attack damage dropped to " + std::to_string(pCharacter->getCurDamage()) + ". ";
 				}
-				else if (curDamageChange > 0)
+				else if ((int)curDamageChange > 0)
 				{
-					curLine += pCharacter->mName + "'s total attack damage increased to " + std::to_string(pCharacter->getCurDamage()) + " ";
+					curLine += pCharacter->mName + "'s total attack damage increased to " + std::to_string(pCharacter->getCurDamage()) + ". ";
 				}
 			}
 
 			const int stunChange = characterSnapshot.mStunChange;
 			if (stunChange > 0)
 			{
-				curLine += pCharacter->mName + " lost " + std::to_string(stunChange) + (stunChange == 1 ? " turn " : " turns ");
+				curLine += pCharacter->mName + " lost " + std::to_string(stunChange) + (stunChange == 1 ? " turn. " : " turns. ");
 			}
 		}
 		else if (characterSnapshot.mRevived)
 		{
-			curLine += pCharacter->mName + " revived with " + std::to_string(pCharacter->getCurHealth()) + " health";
+			curLine += pCharacter->mName + " revived with " + std::to_string(pCharacter->getCurHealth()) + " health. ";
 		}
 		else if (characterSnapshot.mSpawned && combatManager.getRoundNum() > 0)
 		{
-			curLine += pCharacter->mName + " spawned with " + std::to_string(pCharacter->getCurHealth()) + " health";
+			curLine += pCharacter->mName + " spawned with " + std::to_string(pCharacter->getCurHealth()) + " health. ";
 		}
 		else if (characterSnapshot.mDied)
 		{
-			curLine += pCharacter->mName + " took " + std::to_string(std::abs(characterSnapshot.mHealthChange)) + " damage and died";
+			curLine += pCharacter->mName + " took " + std::to_string(std::abs(characterSnapshot.mHealthChange)) + " damage and died. ";
 		}
 		else if (characterSnapshot.mSurrendered)
 		{
-			curLine += pCharacter->mName + " fled";
+			curLine += pCharacter->mName + " fled. ";
 		}
 
 		if (curLine != "")
 		{
+			trim(curLine);
 			if (line != "")
 			{
-				line += ". ";
+				line += " ";
 			}
 			line += curLine;
 		}
