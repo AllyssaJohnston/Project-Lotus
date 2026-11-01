@@ -299,7 +299,8 @@ void MiniGameStateManager::createDebugLog()
 		case EMiniGameStateAction_ATTACK:
 			line = preTickStateData.getCharacter()->mName + " choose to " + mData.mStateData.mpCurAttack->mName
 					+ (mData.mStateData.mpCurAttack->mNumTilesAffected == ECombatNumTilesRange_DIRECTION ? (" " + directionToString(mData.mStateData.mCurAttackDirection)) : "") 
-					+ (mData.mStateData.mpCurAttack->mCurCooldown != 0 ? (". " + mData.mStateData.mpCurAttack->mName + " is now on " + std::to_string(mData.mStateData.mpCurAttack->mCurCooldown) + " turn cooldown") : "");
+					+ (mData.mStateData.mpCurAttack->mCurCooldown != 0 ? (". " + mData.mStateData.mpCurAttack->mName + " is now on " + std::to_string(mData.mStateData.mpCurAttack->mCurCooldown) + " turn cooldown") : "")
+					+ ((mData.mStateData.mpCurAttack->mLimit > 0 && mData.mStateData.mpCurAttack->getTotalUses() == mData.mStateData.mpCurAttack->mLimit) ? " and cannot be used again" : "");
 			if (DEBUG && mData.mStateData.mpCurAttack->getConsecUses() > 1)
 			{
 				line += " consec " + std::to_string(mData.mStateData.mpCurAttack->getConsecUses()) + " times.";
@@ -417,11 +418,11 @@ std::string MiniGameStateManager::getCharacterChangesString()
 			const int curHealthModifier = pCharacter->getCurHealthModifier();
 			if (curHealthModifier < 0 && curHealthModifier != prevHealthModifier)
 			{
-				curLine += pCharacter->mName + "'s is healing " + std::to_string(curHealthModifier) + " each turn. ";
+				curLine += pCharacter->mName + "'s is poisoned " + std::to_string(curHealthModifier) + " each turn. ";
 			}
 			else if (curHealthModifier > 0 && curHealthModifier != prevHealthModifier)
 			{
-				curLine += pCharacter->mName + "'s is posioned " + std::to_string(curHealthModifier) + " each turn. ";
+				curLine += pCharacter->mName + "'s is healing " + std::to_string(curHealthModifier) + " each turn. ";
 			}
 
 			const int baseHealthCapacity = pCharacter->getBaseHealthCapacity();
@@ -566,11 +567,11 @@ std::string MiniGameStateManager::getCharacterChangesString2()
 				const int healthModifier = pCharacter->getCurHealthModifier();
 				if (healthModifier < 0)
 				{
-					curLine += pCharacter->mName + "'s is healing " + std::to_string(healthModifier) + " each turn. ";
+					curLine += pCharacter->mName + "'s is posioned " + std::to_string(healthModifier) + " each turn. ";
 				}
 				else if (healthModifier > 0)
 				{
-					curLine += pCharacter->mName + "'s is posioned " + std::to_string(std::abs(healthModifier)) + " each turn. ";
+					curLine += pCharacter->mName + "'s is healing " + std::to_string(std::abs(healthModifier)) + " each turn. ";
 				}
 			}
 

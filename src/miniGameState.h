@@ -184,7 +184,7 @@ private:
 
     void defensiveRangedMove(const std::vector <Tile*>& vpAllPossibleMoveTiles);
 
-    void pactPacticsMove(const std::vector <Tile*>& vpAllPossibleMoveTiles);
+    void packTacticsMove(const std::vector <Tile*>& vpAllPossibleMoveTiles);
 
     void supportiveMove(const std::vector <Tile*>& vpAllPossibleMoveTiles);
 
@@ -193,7 +193,7 @@ private:
 
     Tile* getMostDefensiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles, const bool melee);
 
-    Tile* getPactTacticsTile(const std::vector <Tile*>& vpAllPossibleMoveTiles);
+    Tile* getPackTacticsTile(const std::vector <Tile*>& vpAllPossibleMoveTiles);
 
     Tile* getMostSupportiveTile(const std::vector <Tile*>& vpAllPossibleMoveTiles);
 
@@ -224,10 +224,10 @@ private:
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, ReturnEncirclingTiles);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, FindEncirclingPackMembers);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetBestEncircleTile);
-    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTile);
-    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWithUnreachablePlayers);
-    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWhenNoPackMembers);
-    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWhenNoSpacing);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsTile);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsTileWithUnreachablePlayers);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsTileWhenNoPackMembers);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsTileWhenNoSpacing);
 
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetExplorationTiles);
 };

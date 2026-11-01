@@ -248,14 +248,15 @@ FastRatCombatPreset::FastRatCombatPreset() : CombatCharacterPreset(Pattern(EComb
     attack1.mNumTilesAffected = ECombatNumTilesRange_ONE;
     mvActions.push_back(attack1);
 
-    // Heal
-    Action attack2 = Action(Pattern(ECombatActionGridPattern_WHOLE_GRID, 0, 0), ECombatCharacterType_ENEMY, ECombatActionCategoryType_SUPPORT, 0.0f, 0.0f, 5, "Heal friends");
+    // Heal (limit 5)
+    Action attack2 = Action(Pattern(ECombatActionGridPattern_WHOLE_GRID, 0, 0), ECombatCharacterType_ENEMY, ECombatActionCategoryType_SUPPORT, 0.0f, 0.0f, 8, "Heal friends");
     attack2.mNumTilesAffected = ECombatNumTilesRange_ONE;
+    attack2.mLimit = 5;
     attack2.mvCharacterTileSpecialEffects.push_back(SpecialEffect(SpecialEffectHeal(15, ECombatCharacterType_ENEMY)));
     mvActions.push_back(attack2);
 
     // REVIVE (limit once)
-    Action attack3 = Action(Pattern(ECombatActionGridPattern_WHOLE_GRID, 0, 0), ECombatCharacterType_ENEMY, ECombatActionCategoryType_SUPPORT, 0.0f, 0.0f, 5, "Revive");
+    Action attack3 = Action(Pattern(ECombatActionGridPattern_WHOLE_GRID, 0, 0), ECombatCharacterType_ENEMY, ECombatActionCategoryType_SUPPORT, 0.0f, 0.0f, 0, "Revive");
     attack3.mNumTilesAffected  = ECombatNumTilesRange_ONE;
     attack3.mActionTargetState = ECombatCharacterState_DEAD;
     attack3.mLimit = 1;

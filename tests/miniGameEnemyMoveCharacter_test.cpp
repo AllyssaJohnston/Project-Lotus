@@ -103,8 +103,6 @@ TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveMeleeTileWithUnreachablePl
     pState = nullptr;
 }
 
-
-
 TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveRangedTileWithUnreachablePlayers)
 {
     MiniGameWorldData mgWorldData = MiniGameWorldData(levelManager);
@@ -142,6 +140,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveRangedTileWithUnreachableP
     pEnemy = nullptr;
     pState = nullptr;
 }
+
 
 
 TEST(MiniGameEnemyMoveCharacterTest, GetMostDefensiveTile)
@@ -339,7 +338,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetBestEncircleTile)
     pState = nullptr;
 }
 
-TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTile)
+TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsTile)
 {
     MiniGameWorldData mgWorldData = MiniGameWorldData(levelManager);
     MiniGameStateManager stateManager = MiniGameStateManager(keyboardData, mgWorldData, levelManager);
@@ -356,7 +355,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTile)
     setUpState(stateManager, pEnemy);
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
 
-    Tile* pEncircleTile = pState->getPactTacticsTile(getPlayableMoveTiles(*pEnemy, grid, combatManager));
+    Tile* pEncircleTile = pState->getPackTacticsTile(getPlayableMoveTiles(*pEnemy, grid, combatManager));
     Tile* pExpectedEncircleTile = grid.findTile(2, 3);
     ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
 
@@ -364,7 +363,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTile)
     pState = nullptr;
 }
 
-TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWithUnreachablePlayers)
+TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsTileWithUnreachablePlayers)
 {
     MiniGameWorldData mgWorldData = MiniGameWorldData(levelManager);
     MiniGameStateManager stateManager = MiniGameStateManager(keyboardData, mgWorldData, levelManager);
@@ -380,7 +379,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWithUnreachablePlayers)
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
 
     // can't encircle player, and can't see player so move right
-    Tile* pEncircleTile = pState->getPactTacticsTile(getPlayableMoveTiles(*pEnemy, grid, combatManager));
+    Tile* pEncircleTile = pState->getPackTacticsTile(getPlayableMoveTiles(*pEnemy, grid, combatManager));
     Tile* pExpectedEncircleTile = grid.findTile(2, 1);
     ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
 
@@ -388,7 +387,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWithUnreachablePlayers)
     combatManager.createCurCharacterLists();
 
     // can't encircle player, so move closer to it
-    pEncircleTile = pState->getPactTacticsTile(getPlayableMoveTiles(*pEnemy, grid, combatManager));
+    pEncircleTile = pState->getPackTacticsTile(getPlayableMoveTiles(*pEnemy, grid, combatManager));
     pExpectedEncircleTile = grid.findTile(2, 1);
     ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
 
@@ -396,7 +395,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWithUnreachablePlayers)
     pState = nullptr;
 }
 
-TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWhenNoPackMembers)
+TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsTileWhenNoPackMembers)
 {
     MiniGameWorldData mgWorldData = MiniGameWorldData(levelManager);
     MiniGameStateManager stateManager = MiniGameStateManager(keyboardData, mgWorldData, levelManager);
@@ -412,7 +411,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWhenNoPackMembers)
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
 
     // no pack members to encircle with, so pick closest encircling tile
-    Tile* pEncircleTile = pState->getPactTacticsTile(getPlayableMoveTiles(*pEnemy, grid, combatManager));
+    Tile* pEncircleTile = pState->getPackTacticsTile(getPlayableMoveTiles(*pEnemy, grid, combatManager));
     Tile* pExpectedEncircleTile = grid.findTile(2, 1);
     ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
 
@@ -420,7 +419,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWhenNoPackMembers)
     pState = nullptr;
 }
 
-TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWhenNoSpacing)
+TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsTileWhenNoSpacing)
 {
     MiniGameWorldData mgWorldData = MiniGameWorldData(levelManager);
     MiniGameStateManager stateManager = MiniGameStateManager(keyboardData, mgWorldData, levelManager);
@@ -439,7 +438,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWhenNoSpacing)
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
 
     // can't space between all pack members, so move further away from closest one to attempt to space out
-    Tile* pEncircleTile = pState->getPactTacticsTile(getPlayableMoveTiles(*pEnemy, grid, combatManager));
+    Tile* pEncircleTile = pState->getPackTacticsTile(getPlayableMoveTiles(*pEnemy, grid, combatManager));
     Tile* pExpectedEncircleTile = grid.findTile(5, 2);
     ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
 

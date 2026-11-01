@@ -31,11 +31,6 @@ void CombatCharacter::start()
     mCurCharacterSnapshot.mvDefenseCapacityModifiersPreTick = mvDefenseCapacityModifiers;
 }
 
-void CombatCharacter::preTick() 
-{ 
-    
-}
-
 void CombatCharacter::postTick()
 {
     if (mState == ECombatCharacterState_ALIVE)

@@ -17,7 +17,6 @@ struct MiniGameWorldData
     LevelManager&                   mLevelManager;
 
     MiniGameWorldData(LevelManager& levelManager);
-
     ~MiniGameWorldData();
 
     void resetStage();

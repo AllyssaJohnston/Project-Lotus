@@ -360,9 +360,7 @@ void CombatManager::characterTileSpecialEffect(CombatCharacter& attackingCharact
         case ECombatSpecialEffectTypes_POISON:      attackedCharacter.addHealthModifier(((int)specialEffect.mAmount), specialEffect.mTurns);    break;
         case ECombatSpecialEffectTypes_HEAL:        attackedCharacter.heal((int)specialEffect.mAmount);                                         break;
         case ECombatSpecialEffectTypes_FULL_HEAL:   attackedCharacter.fullHeal();                                                               break;
-        case ECombatSpecialEffectTypes_REVIVE:      
-            attackedCharacter.revive();
-            break;
+        case ECombatSpecialEffectTypes_REVIVE:      attackedCharacter.revive();                                                                 break;
         default: SDL_assert(false); break;
         }
     }

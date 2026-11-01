@@ -472,6 +472,7 @@ void MiniGameEnemyMoveCharacter::decideTileToMoveTo()
 	case EActionBehavior_DEFENSIVE_MELEE:	defensiveMeleeMove(vpAllPossibleMoveTiles);		break;
 	case EActionBehavior_DEFENSIVE_RANGED:	defensiveRangedMove(vpAllPossibleMoveTiles);	break;
 	case EActionBehavior_SUPPORTIVE:		supportiveMove(vpAllPossibleMoveTiles);			break;
+	case EActionBehavior_PACT_TACTICS:		packTacticsMove(vpAllPossibleMoveTiles);		break;
 	default:	
 		SDL_assert(false);
 		break;
@@ -489,7 +490,7 @@ void MiniGameEnemyMoveCharacter::defensiveMeleeMove(const std::vector <Tile*>& v
 
 void MiniGameEnemyMoveCharacter::defensiveRangedMove(const std::vector <Tile*>& vpAllPossibleMoveTiles) { mData.mpTileToMoveTo = getMostDefensiveTile(vpAllPossibleMoveTiles, false); }
 
-void MiniGameEnemyMoveCharacter::pactPacticsMove(const std::vector <Tile*>& vpAllPossibleMoveTiles) { mData.mpTileToMoveTo = getPactTacticsTile(vpAllPossibleMoveTiles); }
+void MiniGameEnemyMoveCharacter::packTacticsMove(const std::vector <Tile*>& vpAllPossibleMoveTiles) { mData.mpTileToMoveTo = getPackTacticsTile(vpAllPossibleMoveTiles); }
 
 void MiniGameEnemyMoveCharacter::supportiveMove(const std::vector <Tile*>& vpAllPossibleMoveTiles) { mData.mpTileToMoveTo = getMostSupportiveTile(vpAllPossibleMoveTiles); }
 
@@ -522,18 +523,26 @@ Tile* MiniGameEnemyMoveCharacter::getMostDefensiveTile(const std::vector <Tile*>
 	{
 		// no safe tiles
 		pBestTileToMoveTo = getBestMoveTowardsCharacterType(vpAllPossibleMoveTiles, ECombatCharacterType_PLAYER, melee);
+		if (pBestTileToMoveTo == nullptr)
+		{
+			return getBestExploreTile(vpAllPossibleMoveTiles);
+		}
 		LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("No defensive tile, moving " + std::string(melee ? "closer" : "further") + " to players via " + pBestTileToMoveTo->mName));
 	}
 	else
 	{
 		// safe tile
 		pBestTileToMoveTo = getBestMoveTowardsCharacterType(pBestTilesToMoveTo, ECombatCharacterType_PLAYER, melee);
+		if (pBestTileToMoveTo == nullptr)
+		{
+			return getBestExploreTile(vpAllPossibleMoveTiles);
+		}
 		LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Most defensive tile: " + pBestTileToMoveTo->mName));
 	}
 	return pBestTileToMoveTo;
 }
 
-Tile* MiniGameEnemyMoveCharacter::getPactTacticsTile(const std::vector <Tile*>& vpAllPossibleMoveTiles)
+Tile* MiniGameEnemyMoveCharacter::getPackTacticsTile(const std::vector <Tile*>& vpAllPossibleMoveTiles)
 {
 	// attempt to encircle the players
 	// best best player to encircle

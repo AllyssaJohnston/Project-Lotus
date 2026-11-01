@@ -99,6 +99,6 @@ private:
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveRangedTileWithUnreachablePlayers);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostDefensiveTile);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostDefensiveTileWhenNoSafeTiles);
-    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPactTacticsTileWithUnreachablePlayers);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsTileWithUnreachablePlayers);
     FRIEND_TEST(MiniGameStateHelpersTest, GetClosestCharacterType);
 };

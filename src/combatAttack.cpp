@@ -10,6 +10,8 @@ Action::Action(const Pattern& pattern, const ECombatCharacterType targetType, co
     : mPattern(pattern), mActionTargetType(targetType), mCategory(category), mDamagePercent(damagePercent), mConsecPenaltyPercent(consecPenalty), mCooldownAmount(cooldownAmount), mName(name)
     { mDescription = name + ": " + returnDescriptionOfGridPattern(pattern); }
 
+int Action::getTotalUses() const { return mUses; }
+
 int Action::getConsecUses() const { return mCurConsecUses; }
 
 bool Action::canUse() const { return mCurCooldown == 0 && (mLimit == -1 || mUses < mLimit); }
