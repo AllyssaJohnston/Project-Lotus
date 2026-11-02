@@ -6,6 +6,7 @@
 
 #include "tile.h"
 #include "combatCharacter.h"
+#include "combatCharacterHelpers.h"
 #include "miniGameWorldData.h"
 #include "settingsManager.h"
 #include "loggingManager.h"

@@ -52,7 +52,6 @@ void MiniGameStateManager::start()
 	{
 		mData.msPreviousStateDatas.top().second.~MiniGameStateData();
 		mData.msPreviousStateDatas.pop();
-		mData.msvPreTickCharacters.pop();
 		mData.msvPreTickCharacters2.pop();
 	}
 	mData.mStateData.mDebugLine = " ";
@@ -67,8 +66,7 @@ void MiniGameStateManager::preTick()
 	if (mData.mLastFrameStateEnum != mData.mCurStateEnum || mData.msPreviousStateDatas.empty())
 	{
 		// changed state
-		mData.msvPreTickCharacters.push(combatManager.createCombatCharacterSnapShots());
-		mData.msvPreTickCharacters2.push(combatManager.createCombatCharacterSnapShots2());
+		mData.msvPreTickCharacters2.push(combatManager.createCombatCharacterSnapShots());
 		mData.msPreviousStateDatas.push(std::pair<EMiniGameState, MiniGameStateData>(mData.mCurStateEnum, mData.mStateData));
 		mData.msRoundNum.push(combatManager.getRoundNum());
 		mWorldData.getStage()->mCombatManager.resetAllSnapshots();
@@ -117,7 +115,6 @@ void MiniGameStateManager::undo()
 	if (isWaitForInput(mData.mCurStateEnum))
 	{
 		mData.msPreviousStateDatas.pop();
-		mData.msvPreTickCharacters.pop();
 		mData.msvPreTickCharacters2.pop();
 	}
 	while (!mData.msPreviousStateDatas.empty() && (!isWaitForInput(mData.mCurStateEnum) || !doneOnce))
@@ -143,7 +140,6 @@ void MiniGameStateManager::undo()
 			pCharacter->mCombatMovementManager.revertToState(characterSnapshot.mMovementManagerSnapshot);
 			pCharacter->revertToState(characterSnapshot.mCharacterSnapshot);
 		}
-		mData.msvPreTickCharacters.pop();
 		mData.msvPreTickCharacters2.pop();
 		combatManager.setRound(mData.msRoundNum.top());
 		mData.msRoundNum.pop();

@@ -405,20 +405,7 @@ void CombatManager::genericSpecialEffect(CombatCharacter& attackingCharacter, co
     }
 }
 
-
-
-// return copy of all characters
-std::vector<CombatCharacter> CombatManager::createCombatCharacterSnapShots()
-{
-    std::vector<CombatCharacter> vSnapShots;
-    for (CombatCharacter* pCharacter : mpAllCombatCharacters)
-    {
-        vSnapShots.push_back(*pCharacter);
-    }
-    return vSnapShots;
-}
-
-std::vector<FullCharacterSnapshot> CombatManager::createCombatCharacterSnapShots2()
+std::vector<FullCharacterSnapshot> CombatManager::createCombatCharacterSnapShots()
 {
     std::vector<FullCharacterSnapshot> vSnapShots;
     for (CombatCharacter* pCharacter : mpAllCombatCharacters)

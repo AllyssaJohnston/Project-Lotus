@@ -65,8 +65,7 @@ public:
     void attack(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, Action& attack);
     void attackMultipleTiles(CombatCharacter& attackingCharacter, const std::vector <Tile*>& vpTilesToAttack, Action& attack);
 
-    std::vector<CombatCharacter> createCombatCharacterSnapShots();
-    std::vector<FullCharacterSnapshot> createCombatCharacterSnapShots2();
+    std::vector<FullCharacterSnapshot> createCombatCharacterSnapShots();
     
     
     bool isCharacterOnTile(const Tile& tile) const;
