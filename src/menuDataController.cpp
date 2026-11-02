@@ -373,20 +373,21 @@ std::string MenuDataController::updateHealthStatBoxCurTextBoxMessage(const Healt
 {
 	CombatManager& combatManager = mMiniGameWorldData.getStage()->mCombatManager;
 	CombatCharacter& combatCharacter = *combatManager.getFromAllCharacters(healthBox.mData.mCombatCharacterIndex);
+	const int healthModif = combatCharacter.getCurHealthModifier();
 	switch (healthBox.mData.mGameStatToDisplay)
 	{
 	case EUIBoxValueToDisplay_CHARACTER_HEALTH:
-		if (combatCharacter.getCurHealthModifier() == 0)
+		if (healthModif == 0)
 		{
 			return std::to_string(combatCharacter.getCurHealth());
 		}
-		else if (combatCharacter.getCurHealthModifier() > 0)
+		else if (healthModif > 0)
 		{
-			return std::to_string(combatCharacter.getCurHealth()) + ", +" + std::to_string(combatCharacter.getCurHealthModifier());
+			return std::to_string(combatCharacter.getCurHealth()) + ", +" + std::to_string(healthModif);
 		}
 		else
 		{
-			return std::to_string(combatCharacter.getCurHealth()) + ", " + std::to_string(combatCharacter.getCurHealthModifier());
+			return std::to_string(combatCharacter.getCurHealth()) + ", -" + std::to_string(healthModif);
 		}
 	case EUIBoxValueToDisplay_CHARACTER_RAGE:    return combatCharacter.getIsEnraged() ? "ENRAGED!" : std::to_string(combatCharacter.getCurRage());
 	case EUIBoxValueToDisplay_CHARACTER_DEFENSE: return std::to_string(combatCharacter.getCurDefense());

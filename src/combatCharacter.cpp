@@ -39,7 +39,7 @@ void CombatCharacter::postTick()
 
         setStuns(std::max(0, mTurnsToPass - 1));
         // take damage from health modifiers
-        takeDamage(getCurHealthModifier());
+        takeDamage((-1)* getCurHealthModifier());
         updateAmAlive();
         updateAllModifiers();
     }
@@ -158,12 +158,12 @@ int CombatCharacter::getCurHealthModifier() const
     {
         return 0;
     }
-    int healthLoss = 0;
+    int healthChange = 0;
     for (const std::pair<int, int>& modifier : mvHealthModifiers)
     {
-        healthLoss += modifier.first;
+        healthChange += modifier.first;
     }
-    return healthLoss;
+    return healthChange;
 }
 
 void CombatCharacter::addHealthModifier(const int amount, const int numTurns) 

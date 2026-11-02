@@ -63,7 +63,7 @@ SpecialEffectPoison::SpecialEffectPoison(const int amount, const int turns)
 {
     mType = ECombatSpecialEffectTypes_POISON;
     mName = "POISON";
-    mAmount = (float)amount;
+    mAmount = (float)(-amount);
     mTurns = turns;
     mActionTargetType = ECombatCharacterType_CHARACTER;
 }

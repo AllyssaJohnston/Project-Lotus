@@ -407,11 +407,11 @@ std::string MiniGameStateManager::getCharacterChangesString()
 				const int healthModifier = pCharacter->getCurHealthModifier();
 				if (healthModifier < 0)
 				{
-					curLine += pCharacter->mName + "'s is posioned " + std::to_string(healthModifier) + " each turn. ";
+					curLine += pCharacter->mName + "'s is posioned " + std::to_string(std::abs(healthModifier)) + " each turn. ";
 				}
 				else if (healthModifier > 0)
 				{
-					curLine += pCharacter->mName + "'s is healing " + std::to_string(std::abs(healthModifier)) + " each turn. ";
+					curLine += pCharacter->mName + "'s is healing " + std::to_string(healthModifier) + " each turn. ";
 				}
 			}
 
