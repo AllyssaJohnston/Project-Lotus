@@ -345,7 +345,11 @@ std::string MenuDataController::updateCharacterStatBoxCurTextBoxMessage(const Te
 	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_NAME:			return pCharacterAction == nullptr ? "null action" : pCharacterAction->mName;
 	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_TYPE:			return pCharacterAction == nullptr ? "null action" : getActionType(*pCharacterAction);
 	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_CUR_COOLDOWN:
-		if (pCharacterAction->mCurCooldown > 0)
+		if (pCharacterAction == nullptr)
+		{
+			return "null action";
+		}
+		else if (pCharacterAction->mCurCooldown > 0)
 		{
 			return getActionCooldownAmount(*pCharacterAction) + " TURN COOLDOWN. Currently on " + getActionCurCooldown(*pCharacterAction) + " turn cooldown";
 		}
@@ -353,11 +357,11 @@ std::string MenuDataController::updateCharacterStatBoxCurTextBoxMessage(const Te
 		{
 			return getActionCooldownAmount(*pCharacterAction) + " TURN COOLDOWN";
 		}
-	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_COOLDOWN_AMOUNT:				return getActionCooldownAmount(*pCharacterAction) + " TURN COOLDOWN";
-	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_DAMAGE:						return getActionDamage(*pCharacterAction, pCharacter->getBaseDamage());
-	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_SPECIAL_EFFECTS_AND_NOTES:	return getSpecialEffectAndNotes(*pCharacterAction);
+	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_COOLDOWN_AMOUNT:				return pCharacterAction == nullptr ? "null action" : getActionCooldownAmount(*pCharacterAction) + " TURN COOLDOWN";
+	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_DAMAGE:						return pCharacterAction == nullptr ? "null action" : getActionDamage(*pCharacterAction, pCharacter->getBaseDamage());
+	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_SPECIAL_EFFECTS_AND_NOTES:	return pCharacterAction == nullptr ? "null action" : getSpecialEffectAndNotes(*pCharacterAction);
 
-	case EUIBoxValueToDisplay_CHARACTER_CUR_ATTACK_NAME:	return (mMiniGameStateManagerData.mStateData.mpCurAttack == nullptr) ? "null" : mMiniGameStateManagerData.mStateData.mpCurAttack->mName;
+	case EUIBoxValueToDisplay_CHARACTER_CUR_ATTACK_NAME:	return (mMiniGameStateManagerData.mStateData.mpCurAttack == nullptr) ? "null attack" : mMiniGameStateManagerData.mStateData.mpCurAttack->mName;
 	case EUIBoxValueToDisplay_CHARACTER_MOVE_TYPE:			return returnDescriptionOfGridPattern(pCharacter->mCombatMovementManager.mMovePattern);
 	case EUIBoxValueToDisplay_INVALID:						return textBox.mMessage;
 	default: SDL_assert(false); break;
@@ -384,10 +388,8 @@ std::string MenuDataController::updateHealthStatBoxCurTextBoxMessage(const Healt
 		{
 			return std::to_string(combatCharacter.getCurHealth()) + ", " + std::to_string(combatCharacter.getCurHealthModifier());
 		}
-	case EUIBoxValueToDisplay_CHARACTER_RAGE:
-		return combatCharacter.getIsEnraged() ? "ENRAGED!" : std::to_string(combatCharacter.getCurRage());
-	case EUIBoxValueToDisplay_CHARACTER_DEFENSE:
-		return std::to_string(combatCharacter.getCurDefense());
+	case EUIBoxValueToDisplay_CHARACTER_RAGE:    return combatCharacter.getIsEnraged() ? "ENRAGED!" : std::to_string(combatCharacter.getCurRage());
+	case EUIBoxValueToDisplay_CHARACTER_DEFENSE: return std::to_string(combatCharacter.getCurDefense());
 	default: SDL_assert(false); break;
 	}
 	return "invalid";
