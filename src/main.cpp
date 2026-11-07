@@ -111,7 +111,8 @@ int main(int argc, char* args[])
 	const std::string basePath = SDL_GetBasePath();
 	bool runGame = true;
 
-	SDL_assert(TTF_Init() >= 0); //Can't start without UI
+	int initReturn = TTF_Init(); //Can't start without UI
+	SDL_assert(initReturn >= 0);
 
 	createLevels(gameInstance.mWorldData, gameInstance.mMiniGameWorldData, gameInstance.mScreen); // PLATFORMING + MINI GAME
 	setUpFontSizeChart(gameInstance.mFontSizeChart, gameInstance.mScreen.mpRenderer);

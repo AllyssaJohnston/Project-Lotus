@@ -244,7 +244,7 @@ struct FontSizeChart
 
 	// can't easily make static, since all values would have to be provided at start
 	// font name maps to a map of font sizes paired with actual sizing details
-	static std::map<const char*, std::map<int, SDL_Point>> mFontChart;
+	static std::map <const std::string, std::map<int, SDL_Point >> mFontChart;
 
-	void createFontChart(const std::string & font, SDL_Renderer* pRenderer);
+	void createFontChart(const std::string& font, SDL_Renderer* pRenderer);
 };

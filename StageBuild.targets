@@ -16,10 +16,10 @@
 
   <Target Name="StageRuntimeContent" AfterTargets="Build">
     <MakeDir Directories="$(OutDir)" />
-    <Copy SourceFiles="$(SolutionDir)bin\SDL3.dll"
+    <Copy SourceFiles="$(SolutionDir)bin\$(Platform)-$(Configuration)\SDL3.dll"
           DestinationFolder="$(OutDir)"
           SkipUnchangedFiles="true"
-          Condition="Exists('$(SolutionDir)bin\SDL3.dll')" />
+          Condition="Exists('$(SolutionDir)bin\$(Platform)-$(Configuration)\SDL3.dll')" />
 
     <ItemGroup Condition="'$(StageGameContent)'=='true'">
       <StageArt Include="$(SolutionDir)ArtFiles\**\*" />

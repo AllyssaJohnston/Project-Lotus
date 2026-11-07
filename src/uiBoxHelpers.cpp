@@ -1,6 +1,6 @@
 #include "uiBoxHelpers.h"
 
-std::map<const char*, std::map<int, SDL_Point>> FontSizeChart::mFontChart;
+std::map<const std::string, std::map<int, SDL_Point>> FontSizeChart::mFontChart;
 
 UIBoxData::UIBoxData(EUIBoxValueToDisplay gameStatToDisplay, int combatCharacterIndex, bool showDuringAllCharacters, int attackNum, ECombatActionCategoryType attackCategory, 
 	EUIBoxType type, std::vector <EMiniGameState>& vMiniGameStateWhenToShowList, LevelData levelData) : mGameStatToDisplay(gameStatToDisplay), mCombatCharacterIndex(combatCharacterIndex),

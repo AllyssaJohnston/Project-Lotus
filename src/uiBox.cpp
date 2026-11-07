@@ -14,9 +14,9 @@ Hitbox& UIBox::getCropbox() { return *mpCurHitbox; }
 bool UIBox::isActive() { return mShow; }
 
 
-TextBox::TextBox(const TextBoxPreset preset, ETextBoxFunction textBoxFunction, UIPositionInfo positionInfo, const char* vFileName, TextBoxSizeInfo sizeInfo,
+TextBox::TextBox(const TextBoxPreset preset, ETextBoxFunction textBoxFunction, UIPositionInfo positionInfo, const std::string& fileName, TextBoxSizeInfo sizeInfo,
 		TextBoxColorInfo colorInfo) : UIBox(preset.mData), mFunction(textBoxFunction), mMessage(preset.mMessage),
-		mvFontFile(vFileName), mStandardFontSize(sizeInfo.mStandardFontSize), mHighlightedFontSize(sizeInfo.mHighlightedFontSize), 
+		mFontFileName(fileName), mStandardFontSize(sizeInfo.mStandardFontSize), mHighlightedFontSize(sizeInfo.mHighlightedFontSize), 
 		mOutlineWidth(sizeInfo.mOutlineWidth), mStandardTextBoxColor(colorInfo.mStandardTextBoxColor), 
 		mHighlightedTextBoxColor(colorInfo.mHighlightedTextBoxColor), mDisabledTextBoxColor(colorInfo.mDisabledTextBoxColor), 
 		mHighlightedDisabledTextBoxColor(colorInfo.mHighlightedDisabledTextBoxColor),
@@ -50,8 +50,6 @@ TextBox::TextBox(const TextBoxPreset preset, ETextBoxFunction textBoxFunction, U
 
 TextBox::~TextBox()
 {
-	mvFontFile = nullptr;
-
 	deleteTextures();
 
 	mvpCurTextures = nullptr;
@@ -87,7 +85,7 @@ void TextBox::updateTextScaling(const float textScaling, SDL_Renderer* pRenderer
 {
 	// attempt to increase text size by using font size chart
 	// if fail, go to max possible text size that will fit
-	std::map<int, SDL_Point>& fontChart = FontSizeChart::mFontChart[mvFontFile];
+	std::map<int, SDL_Point>& fontChart = FontSizeChart::mFontChart[mFontFileName];
 	SDL_assert(mOrgStandardFontSize >= FontSizeChart::mMinFontSize && mOrgStandardFontSize <= FontSizeChart::mMaxFontSize);
 	int goalStandardFontSizeX = (int)(fontChart[mOrgStandardFontSize].x * textScaling);
 	int goalStandardFontSizeY = (int)(fontChart[mOrgStandardFontSize].y * textScaling);
@@ -128,7 +126,7 @@ void TextBox::updateTextLines(const std::string text)
 {
 	int curFontSize = getIsHighlighted() ? mHighlightedFontSize : mStandardFontSize;
 	SDL_assert(curFontSize >= FontSizeChart::mMinFontSize && curFontSize <= FontSizeChart::mMaxFontSize);
-	int numCharsPerLine = mMaxWidth / FontSizeChart::mFontChart[mvFontFile][curFontSize].x;
+	int numCharsPerLine = mMaxWidth / FontSizeChart::mFontChart[mFontFileName][curFontSize].x;
 	SDL_assert(numCharsPerLine > 0);
 	mvTextLines = tokenizeByStringLength(text, numCharsPerLine);
 }
@@ -137,8 +135,8 @@ void TextBox::setUpTexture(SDL_Renderer* pRenderer)
 {
 	deleteTextures();
 
-	TTF_Font* pStandardFont = TTF_OpenFont(mvFontFile, mStandardFontSize);
-	TTF_Font* pHighlightedFont = TTF_OpenFont(mvFontFile, mHighlightedFontSize);
+	TTF_Font* pStandardFont = TTF_OpenFont(mFontFileName.c_str(), mStandardFontSize);
+	TTF_Font* pHighlightedFont = TTF_OpenFont(mFontFileName.c_str(), mHighlightedFontSize);
 
 	for (std::string curLine : mvTextLines)
 	{
@@ -436,7 +434,7 @@ int TextBox::calcMaxFontSizeGivenText() const
 {
 	int totalChars = (int)mMessage.length();
 	int maxFontSizeGivenText = FontSizeChart::mMinFontSize;
-	const std::map<int, SDL_Point>& fontChart = FontSizeChart::mFontChart[mvFontFile];
+	const std::map<int, SDL_Point>& fontChart = FontSizeChart::mFontChart[mFontFileName];
 	for (std::map<int, SDL_Point>::const_iterator iter = fontChart.begin(); iter != fontChart.end(); ++iter)
 	{
 		int curFontWidth = iter->second.x;
@@ -587,11 +585,11 @@ void ShapeBox::updatePosFromBlockSpace(const Hitbox& blockSpace) { mpCurHitbox->
 
 
 
-HealthBox::HealthBox(const HealthBoxPreset preset, const UIPositionInfo positionInfo, const char* font, int textSize, const SDL_Color healthColor, 
+HealthBox::HealthBox(const HealthBoxPreset preset, const UIPositionInfo positionInfo, const std::string& fontFileName, int textSize, const SDL_Color healthColor, 
 		const SDL_Color backgroundColor, const SDL_Color textColor) : UIBox(preset.mData), 
 		mBoundingBox(ShapeBox(ShapeBoxPreset(EShapeBoxClass_RECT), positionInfo, backgroundColor)), 
 		mHealthLeftBox(ShapeBox(ShapeBoxPreset(EShapeBoxClass_RECT), positionInfo, healthColor)),
-		mHealthText(TextBox(StandardTextBoxPreset("temp"), ETextBoxFunction_NO_FUNCTION, positionInfo, font, TextBoxSizeInfo(textSize), TextBoxColorInfo(textColor)))
+		mHealthText(TextBox(StandardTextBoxPreset("temp"), ETextBoxFunction_NO_FUNCTION, positionInfo, fontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(textColor)))
 { 
 	mPositionAlignH = positionInfo.mPositionAlignH;
 	mPositionAlignV = positionInfo.mPositionAlignV;

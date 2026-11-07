@@ -50,7 +50,7 @@ private:
 	ETextBoxState mState = ETextBoxState_NORMAL;
 	bool mHighlighted = false;
 
-	const char* mvFontFile;
+	const std::string mFontFileName;
 	int			mStandardFontSize		= -1;
 	int			mHighlightedFontSize	= -1;
 	int			mOrgStandardFontSize	= -1;
@@ -86,7 +86,7 @@ private:
 
 public:
 	TextBox(const TextBoxPreset preset, ETextBoxFunction textBoxFunction, const UIPositionInfo positionInfo,
-		const char* vFileName, const TextBoxSizeInfo sizeInfo, const TextBoxColorInfo colorInfo);
+		const std::string& fileName, const TextBoxSizeInfo sizeInfo, const TextBoxColorInfo colorInfo);
 
 	~TextBox();
 
@@ -181,7 +181,7 @@ public:
 	ShapeBox mHealthLeftBox;
 	TextBox	 mHealthText;
 
-	HealthBox(const HealthBoxPreset preset, const UIPositionInfo positionInfo, const char* font, int textSize, const SDL_Color healthColor, const SDL_Color backgroundColor, const SDL_Color textColor);
+	HealthBox(const HealthBoxPreset preset, const UIPositionInfo positionInfo, const std::string& fontFileName, int textSize, const SDL_Color healthColor, const SDL_Color backgroundColor, const SDL_Color textColor);
 
 	void updatePosFromBlockSpace(const Hitbox& blockSpace) override;
 
