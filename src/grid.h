@@ -23,12 +23,12 @@ private:
     Tile* mpMouseTile = nullptr; // tile under mouse pointer
     EGridState mSetupState = EGridState_NOT_SETUP;
 
-    std::vector <Tile*> mvpTiles; // the actual 'grid' of tiles
+    std::vector <Tile*> mvpTiles = {};  // the actual 'grid' of tiles
 
     // for each pattern, direction, and reference tile, there is a list of tiles
     const int mMaxNumConsidered = 5;
     const int mMaxOutConsidered = 3;
-    std::map <PatternLookup, std::vector<Tile*>> mvTilePatternLookup;
+    std::map <PatternLookup, std::vector<Tile*>> mvTilePatternLookup = {};
 public:
     int   mNumRows = -1;
     int   mNumCols = -1;

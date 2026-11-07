@@ -13,7 +13,7 @@
 class MenuPage
 {
 private:
-	std::chrono::time_point<std::chrono::steady_clock> mTooltipEnter;
+	std::chrono::time_point<std::chrono::steady_clock> mTooltipEnter = std::chrono::high_resolution_clock::now();
 	TextBox* mpCurSelectedTextBox = nullptr;
 	TextBox* mpLastFrameCurTextBox = nullptr;
 	TextBox* mpCurTextBox = nullptr;
@@ -23,14 +23,14 @@ private:
 	UIBlock* mpCurHoverTooltip = nullptr;	// tooltip hovering over
 	UIBlock* mpLastTooltip = nullptr;
 public:
-	std::vector <TextBox*>			mvpAllSelectableTextBoxes;
-	std::vector <TextBox*>			mvpAllDisplayOnlyTextBoxes;
-	std::vector <ImageBox*>			mvpImageBoxes;
-	std::vector <ShapeBox*>			mvpShapeBoxes;
-	std::vector <HealthBox*>		mvpHealthBoxes;
-	std::vector <UIElement*>		mvpElems;
-	std::vector <UIScrollBlock*>	mvpScrollBlocks;
-	std::vector <UIBlock*>			mvpHoverBlocks;
+	std::vector <TextBox*>			mvpAllSelectableTextBoxes = {};
+	std::vector <TextBox*>			mvpAllDisplayOnlyTextBoxes = {};
+	std::vector <ImageBox*>			mvpImageBoxes = {};
+	std::vector <ShapeBox*>			mvpShapeBoxes = {};
+	std::vector <HealthBox*>		mvpHealthBoxes = {};
+	std::vector <UIElement*>		mvpElems = {};
+	std::vector <UIScrollBlock*>	mvpScrollBlocks = {};
+	std::vector <UIBlock*>			mvpHoverBlocks = {};
 	bool							mSetUp = false;
 
 	~MenuPage();

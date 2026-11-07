@@ -18,8 +18,8 @@
 class MenuManager
 {
 public:
-	std::vector <MenuPage*> mvpMenuPages;
-	MenuPage* mpCurMenuPage			= nullptr;
+	std::vector <MenuPage*> mvpMenuPages = {};
+	MenuPage* mpCurMenuPage = nullptr;
 	
 	
 	MenuManager(ScreenObject& screen, FontSizeChart& fontSizeChart);
@@ -41,4 +41,3 @@ private:
 	ScreenObject& mScreen;
 	FontSizeChart& mFontSizeChart;
 };
-

@@ -11,19 +11,19 @@
 class CombatMovementManager
 {
 private:
-    std::vector<Action>             mvActions;
-    std::vector<Action*>            mvpAttacks;     // actions with attack type
-    std::vector<Action*>            mvpSupports;    // actions wtih support type
-    int                             mNumActions;
-    std::vector<EActionBehavior>    mvOrgAttackBehaviors;
-    std::deque<EActionBehavior>     mvAttackBehaviors;
+    std::vector<Action>             mvActions = {};
+    std::vector<Action*>            mvpAttacks = {};     // actions with attack type
+    std::vector<Action*>            mvpSupports = {};    // actions wtih support type
+    int                             mNumActions = 0;
+    std::vector<EActionBehavior>    mvOrgAttackBehaviors = {};
+    std::deque<EActionBehavior>     mvAttackBehaviors = {};
     EExplorationBehavior            mExplorationBehavior = EExplorationBehavior_INVALID;
     EDirection                      mCurExplorationDirection  = EDirection_UP;
     EDirection                      mLastExplorationDirection = EDirection_INVALID;
     Tile& mStartingTile;
-    Tile* mpCurTile;
+    Tile* mpCurTile = nullptr;
 
-    CombatMovementManagerSnapshot mCurSnapshot;
+    CombatMovementManagerSnapshot mCurSnapshot = CombatMovementManagerSnapshot();
 
 public:
     Hitbox mHitbox;

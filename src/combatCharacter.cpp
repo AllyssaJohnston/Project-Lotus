@@ -389,7 +389,7 @@ float CombatCharacter::getModifiersAmount(const std::vector<std::pair<float, int
     {
         valueWithModifiers += (baseValue * modifier.first) - baseValue;
     }
-    return std::max((int)valueWithModifiers, 0);
+    return std::max(valueWithModifiers, 0.0f);
 }
 
 int CombatCharacter::getValueWithModifiers(const std::vector<std::pair<float, int>>& vModifierlist, const int& baseValue) const

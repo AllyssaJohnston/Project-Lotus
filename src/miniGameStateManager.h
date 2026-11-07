@@ -14,11 +14,11 @@
 class MiniGameStateManager
 {
 public:
-    std::vector <MiniGameState*> mvpStates;
+    std::vector <MiniGameState*> mvpStates = {};
     MiniGameState* mpCurState = nullptr;
     MiniGameStateManagerData mData = MiniGameStateManagerData();
     MiniGameWorldData& mWorldData;
-    MouseObjects mMouseObjects;
+    MouseObjects mMouseObjects = MouseObjects();
     
 
     MiniGameStateManager(KeyboardData& keyboardData, MiniGameWorldData& miniGameWorldData, LevelManager& levelManager);

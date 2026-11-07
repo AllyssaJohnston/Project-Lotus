@@ -8,7 +8,7 @@
 
 struct MiniGameWorldData
 {
-    std::vector <MiniGameWorld*>	mvpMiniGameWorlds;
+    std::vector <MiniGameWorld*>	mvpMiniGameWorlds = {};
     int                             mCurWorldNumber = 0;
     int								mCurLevelNumber = 0;
     int                             mCurStageNumber = 0;

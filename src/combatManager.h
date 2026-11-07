@@ -10,18 +10,18 @@
 class CombatManager
 {
 private:
-    std::vector <CombatCharacter*> mpCurAliveCombatCharacters;  // characters from last posttick with the alive state
-    std::vector <CombatCharacter*> mpCurDeadCombatCharacters;   // characters from last posttick with the dead state
-    std::vector <CombatCharacter*> mpAllCombatCharacters;       // all characters of all states
-    std::vector <CombatCharacter*> mpCharctersSpawningNextRound; 
+    std::vector <CombatCharacter*> mpCurAliveCombatCharacters = {};  // characters from last posttick with the alive state
+    std::vector <CombatCharacter*> mpCurDeadCombatCharacters = {};   // characters from last posttick with the dead state
+    std::vector <CombatCharacter*> mpAllCombatCharacters = {};       // all characters of all states
+    std::vector <CombatCharacter*> mpCharctersSpawningNextRound = {};
     int mRounds = 0;
 
     const int mMaxCharactersInPlay = 5;
 
     // int round number to spawn the list of characters
-    std::map<int, std::vector<CombatCharacter*>> mpCharactersToSpawnInRound;
+    std::map<int, std::vector<CombatCharacter*>> mpCharactersToSpawnInRound = {};
 
-    std::set<Pattern> mPatternsInPlay; // a list of all move + action patterns across all characters
+    std::set<Pattern> mPatternsInPlay = {}; // a list of all move + action patterns across all characters
 
 public:
     CombatManager() { ; }

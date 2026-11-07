@@ -6,9 +6,9 @@ class UIBlock : public UIElement
 {
 public:
 	const std::string		mName;
-	std::vector<UIElement*>	mvpSubElems; // more blocks or ui boxes
-	Hitbox					mHitbox;	 // for entire block
-	Hitbox					mCropBox;	 // region of UIBlock that will be printed to the screen
+	std::vector<UIElement*>	mvpSubElems = {};	// more blocks or ui boxes
+	Hitbox					mHitbox;			// for entire block
+	Hitbox					mCropBox;			// region of UIBlock that will be printed to the screen
 	
 	const SDL_Color			mBackgroundColor;
 
@@ -20,8 +20,8 @@ protected:
 	int  mNumRows		= -1;
 	int  mNumCols		= -1;
 
-	std::vector<int> mvRowHeights;
-	std::vector<int> mvColWidths;
+	std::vector<int> mvRowHeights = {};
+	std::vector<int> mvColWidths = {};
 
 	const int  mSpacing = 0;
 

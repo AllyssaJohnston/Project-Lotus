@@ -7,8 +7,8 @@ struct MiniGameStage
 {
     const int mStageNumber;
 
-    Grid mGrid;
-    CombatManager mCombatManager;
+    Grid mGrid = Grid();
+    CombatManager mCombatManager = CombatManager();
 
     LevelData mLevelData;
     // either mini game level or main game level
@@ -25,7 +25,7 @@ struct MiniGameLevel
 {
     const int mLevelNumber;
 
-    std::vector<MiniGameStage*> mvpStages;
+    std::vector<MiniGameStage*> mvpStages = {};
 
     MiniGameLevel(const int levelNumber);
 
@@ -34,9 +34,9 @@ struct MiniGameLevel
 
 struct MiniGameWorld
 {
-   const int mWorldNumber;
+    const int mWorldNumber;
 
-    std::vector<MiniGameLevel*> mvpLevels;
+    std::vector<MiniGameLevel*> mvpLevels = {};
 
     MiniGameWorld(const int worldNumber);
 

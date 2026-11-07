@@ -18,20 +18,20 @@ struct CharacterSnapshot
     int mBaseHealthCapacityChange = 0;
     int mBaseDefenseCapacityChange = 0;
 
-    std::vector<float>  mvAddedAttackDamageModifiers;
-    std::vector<int>    mvAddedHealthModifiers;
-    std::vector<float>  mvAddedHealthCapacityModifiers;
-    std::vector<float>  mvAddedDefenseCapacityModifiers; 
+    std::vector<float>  mvAddedAttackDamageModifiers = {};
+    std::vector<int>    mvAddedHealthModifiers = {};
+    std::vector<float>  mvAddedHealthCapacityModifiers = {};
+    std::vector<float>  mvAddedDefenseCapacityModifiers = {};
 
-    std::vector<float>  mvRemovedAttackDamageModifiers;
-    std::vector<int>    mvRemovedHealthModifiers;
-    std::vector<float>  mvRemovedHealthCapacityModifiers;
-    std::vector<float>  mvRemovedDefenseCapacityModifiers;
+    std::vector<float>  mvRemovedAttackDamageModifiers = {};
+    std::vector<int>    mvRemovedHealthModifiers = {};
+    std::vector<float>  mvRemovedHealthCapacityModifiers = {};
+    std::vector<float>  mvRemovedDefenseCapacityModifiers = {};
 
-    std::vector<std::pair<float, int>>  mvAttackDamageModifiersPreTick;
-    std::vector<std::pair<int, int>>    mvHealthModifiersPreTick;
-    std::vector<std::pair<float, int>>  mvHealthCapacityModifiersPreTick;
-    std::vector<std::pair<float, int>>  mvDefenseCapacityModifiersPreTick;
+    std::vector<std::pair<float, int>>  mvAttackDamageModifiersPreTick = {};
+    std::vector<std::pair<int, int>>    mvHealthModifiersPreTick = {};
+    std::vector<std::pair<float, int>>  mvHealthCapacityModifiersPreTick = {};
+    std::vector<std::pair<float, int>>  mvDefenseCapacityModifiersPreTick = {};
 
     int mRageChange = 0;
     bool mEnrageChange = false;
@@ -81,7 +81,7 @@ struct CombatMovementManagerSnapshot
 
 struct FullCharacterSnapshot
 {
-    CharacterSnapshot mCharacterSnapshot;
-    CombatMovementManagerSnapshot mMovementManagerSnapshot;
-    std::vector<ActionSnapshot> mvActionSnapshots;
+    CharacterSnapshot mCharacterSnapshot = CharacterSnapshot();
+    CombatMovementManagerSnapshot mMovementManagerSnapshot = CombatMovementManagerSnapshot();
+    std::vector<ActionSnapshot> mvActionSnapshots = {};
 };

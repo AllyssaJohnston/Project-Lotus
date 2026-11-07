@@ -57,19 +57,19 @@ private:
 	int			mOrgHighlightedFontSize = -1;
 	int			mMaxFontSizeGivenText = FontSizeChart::mMinFontSize;
 
-	std::vector <std::string> mvTextLines;
+	std::vector <std::string> mvTextLines = {};
 
 	const int mOrgMaxWidth;
 	const int mOrgMaxHeight;
 
 	Hitbox mStandardHitbox = Hitbox();
 	Hitbox mHighlightedHitbox = Hitbox();
-	std::vector<Hitbox> mvCurLineStandardHitboxes;
-	std::vector<Hitbox> mvCurLineHighlightedHitboxes;
+	std::vector<Hitbox> mvCurLineStandardHitboxes = {};
+	std::vector<Hitbox> mvCurLineHighlightedHitboxes = {};
 
-	std::vector<SDL_Texture*> mvpStandardTextures;
-	std::vector<SDL_Texture*> mvpHighlightedTextures;
-	std::vector<SDL_Texture*> mvpDisabledTextures;
+	std::vector<SDL_Texture*> mvpStandardTextures = {};
+	std::vector<SDL_Texture*> mvpHighlightedTextures = {};
+	std::vector<SDL_Texture*> mvpDisabledTextures = {};
 
 	SDL_Color mStandardTextColor;
 	SDL_Color mHighlightedTextColor;
@@ -141,8 +141,8 @@ class ImageBox : public UIBox
 {
 public:
 	int mRotation = 0;
-	ImageObject* mpCurImageObject;
-	std::vector<ImageObject> mvImageObjects;
+	ImageObject* mpCurImageObject = nullptr;
+	std::vector<ImageObject> mvImageObjects = {};
 
 	ImageBox(const ImageBoxPreset preset, const UIPositionInfo positionInfo, const std::string fileName);
 

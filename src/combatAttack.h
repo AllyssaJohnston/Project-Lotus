@@ -30,7 +30,7 @@ public:
     const float                             mDamagePercent                  = 0;
     const float                             mConsecPenaltyPercent           = 0;
     const std::string                       mName;
-    std::string                             mDescription;
+    std::string                             mDescription                    = "";
     int                                     mCooldownAmount                 = 0;
 
     float                                   mDamageDropOff                  = 0.0f;
@@ -45,7 +45,7 @@ private:
     int                                     mUses                           = 0;
     int                                     mCurConsecUses                  = 0;
 
-    ActionSnapshot                          mSnapshot;
+    ActionSnapshot                          mSnapshot                       = ActionSnapshot();
 
 public:
     Action(const Pattern& pattern, const ECombatCharacterType targetType, const ECombatActionCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name, const std::string description);
