@@ -48,11 +48,11 @@ TextBoxColorInfo::TextBoxColorInfo(SDL_Color standardTextColor) : mStandardTextC
 
 
 
-void FontSizeChart::createFontChart(const char* fontName, SDL_Renderer* pRenderer)
+void FontSizeChart::createFontChart(const std::string& fontName, SDL_Renderer* pRenderer)
 {
 	for (int i = mMinFontSize; i <= mMaxFontSize; i++)
 	{
-		TTF_Font* font = TTF_OpenFont(fontName, i);
+		TTF_Font* font = TTF_OpenFont(fontName.c_str(), i);
 		SDL_Surface* pSurface = TTF_RenderUTF8_Blended(font, "BB", { 0, 0, 0, 1 });
 		TTF_CloseFont(font);
 		SDL_Texture* pTexture = SDL_CreateTextureFromSurface(pRenderer, pSurface);
@@ -64,6 +64,6 @@ void FontSizeChart::createFontChart(const char* fontName, SDL_Renderer* pRendere
 		font = nullptr;
 		pSurface = nullptr;
 		pTexture = nullptr;
-		mFontChart[fontName][i] = size;
+		mFontChart[fontName.c_str()][i] = size;
 	}
 }

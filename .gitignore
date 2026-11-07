@@ -4,6 +4,8 @@ ArtFiles
 x64
 bin
 
+Build
+
 src/lotusAdventureLevels.cpp
 src/lotusAdventureLevels.h
 LotusLog.txt

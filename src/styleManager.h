@@ -6,8 +6,8 @@
 
 struct StyleManager
 {
-	const static char* headingFontName;
-	const static char* fontName;
+	const static std::string headingFontName;
+	const static std::string fontName;
 	const static SDL_Color lightPink;
 	const static SDL_Color pink;
 	const static SDL_Color lightYellow;

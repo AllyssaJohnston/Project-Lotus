@@ -1,7 +1,7 @@
 #include "styleManager.h"
 
-const char* StyleManager::fontName			= "fonts/Roboto-Regular.ttf";
-const char* StyleManager::headingFontName	= "fonts/Lotus-Bold.ttf";
+const std::string StyleManager::fontName = { "fonts/Roboto-Regular.ttf" };
+const std::string StyleManager::headingFontName = { "fonts/Lotus-Bold.ttf" };
 const SDL_Color StyleManager::lightPink     = {245, 108, 169, 1};
 const SDL_Color StyleManager::pink			= {170, 10,  80,  1};
 const SDL_Color StyleManager::lightYellow	= {255, 250, 200, 1};
@@ -23,7 +23,7 @@ const SDL_Color StyleManager::purple		= {112, 0,	 181, 1};
 const SDL_Color StyleManager::clear         = {0,   0,   0,   0};
 
 
-StyleManager::~StyleManager() { fontName = nullptr; }
+StyleManager::~StyleManager() { }
 
 SDL_Color blendColors(const SDL_Color* pColor1, const SDL_Color* pColor2, const float blendPercent)
 {

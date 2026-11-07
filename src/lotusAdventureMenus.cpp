@@ -37,7 +37,7 @@ void createMenus(MenuManager& menuManager, const ScreenObject& screen, WorldData
 
 void createMainMenu(MenuManager& menuManager, const ScreenObject& screen)
 {
-	const char*& vFontFileName			= StyleManager::fontName;
+	const char* vFontFileName			= StyleManager::fontName.c_str();
 	const SDL_Color& clear				= StyleManager::clear;
 	const SDL_Color& hintBlue			= StyleManager::hintBlue;
 	const TextBoxColorInfo optionBox = TextBoxColorInfo(StyleManager::white, StyleManager::sunYellow, StyleManager::pink, StyleManager::pink, StyleManager::white, StyleManager::sunYellow);
@@ -89,7 +89,7 @@ void createMainGameMenu(MenuManager& menuManager, const ScreenObject& screen)
 {
 	const SDL_Color& hintBlue	= StyleManager::hintBlue;
 	const SDL_Color& clear		= StyleManager::clear;
-	const char*& vFontFileName	= StyleManager::fontName;
+	const char* vFontFileName	= StyleManager::fontName.c_str();
 
 	const int levelChunkWidth	= screen.mGameLevelChunkWidth;
 	const int levelChunkHeight	= screen.mGameLevelChunkHeight;
@@ -223,8 +223,8 @@ void createMainGameMenu(MenuManager& menuManager, const ScreenObject& screen)
 
 void createMiniGameMenu(MenuManager& menuManager, const ScreenObject& screen,  MiniGameWorldData& worldData)
 {
-	const char*& vHeadingFont = StyleManager::headingFontName;
-	const char*& vFont = StyleManager::fontName;
+	const char* vHeadingFont = StyleManager::headingFontName.c_str();
+	const char* vFont = StyleManager::fontName.c_str();
 
 	MenuPage* pMiniGameMenuPage = new MenuPage();
 	menuManager.mvpMenuPages.push_back(pMiniGameMenuPage);
@@ -382,8 +382,8 @@ void createMiniGameCharacterStatsMenu(MenuManager& menuManager, const ScreenObje
 {
 	MenuPage* pMiniGameMenuPage = menuManager.mvpMenuPages[EMenuPageType_MINI_GAME_MENU];
 
-	const char*& vFont = StyleManager::fontName;
-	const char*& vHeadingFont = StyleManager::headingFontName;
+	const char* vFont = StyleManager::fontName.c_str();
+	const char* vHeadingFont = StyleManager::headingFontName.c_str();
 	const TextBoxColorInfo colors = TextBoxColorInfo(StyleManager::pink);
 	const SDL_Color& panelColor				= StyleManager::sunYellow;
 	const SDL_Color& healthColor			= StyleManager::lightYellow;
@@ -486,7 +486,7 @@ void createMiniGameCharacterStatsMenu(MenuManager& menuManager, const ScreenObje
 void createMiniGameCharacterSelectionMenu(MenuManager& menuManager, const ScreenObject& screen, MiniGameWorldData& worldData)
 {
 	MenuPage* pMiniGameMenuPage = menuManager.mvpMenuPages[EMenuPageType_MINI_GAME_MENU];
-	const char*& vFont = StyleManager::fontName;
+	const char* vFont = StyleManager::fontName.c_str();
 
 	const TextBoxColorInfo optionBox = TextBoxColorInfo(StyleManager::white, StyleManager::sunYellow, StyleManager::pink, StyleManager::pink, StyleManager::white, StyleManager::sunYellow);
 	const SDL_Color& clear = StyleManager::clear;
@@ -543,7 +543,7 @@ void createMiniGameCharacterSelectionMenu(MenuManager& menuManager, const Screen
 void createMiniGameCharacterAttackPanel(MenuManager& menuManager, const ScreenObject& screen, MiniGameWorldData& worldData) 
 {
 	MenuPage* pMiniGameMenuPage = menuManager.mvpMenuPages[EMenuPageType_MINI_GAME_MENU];
-	const char*& vFont = StyleManager::fontName;
+	const char* vFont = StyleManager::fontName.c_str();
 
 	const TextBoxColorInfo	black		= TextBoxColorInfo(StyleManager::black);
 	const TextBoxColorInfo	optionBox	= TextBoxColorInfo(StyleManager::white, StyleManager::sunYellow, StyleManager::pink, StyleManager::pink, StyleManager::white, StyleManager::sunYellow);
@@ -647,7 +647,7 @@ void createBlockDiagram(const Pattern& pattern, ECombatActionCategoryType catego
 	{
 		const int fontSize = playerBlock ? StyleManager::detailText : 10;
 		pDiagramBlock = new UIBlock(maxBlockWidth, maxBlockHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 1, !fill, !fill, Edges(0, 9, 5, 0), 0, clear, "block diagram");
-		pPage->addBox(new TextBox(MiniGameUnknownAttackBoxPreset(characterIndex, showDuringAllChars, "All Tiles", attackNum, category, (playerBlock ? vWhenToShow : vAllMiniStates), uiPreset), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, maxBlockWidth, maxBlockHeight, Edges()), StyleManager::fontName, TextBoxSizeInfo(fontSize), TextBoxColorInfo(StyleManager::white)), false, pDiagramBlock);
+		pPage->addBox(new TextBox(MiniGameUnknownAttackBoxPreset(characterIndex, showDuringAllChars, "All Tiles", attackNum, category, (playerBlock ? vWhenToShow : vAllMiniStates), uiPreset), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_CENTER, EUIPositionAlign_TOP, maxBlockWidth, maxBlockHeight, Edges()), StyleManager::fontName.c_str(), TextBoxSizeInfo(fontSize), TextBoxColorInfo(StyleManager::white)), false, pDiagramBlock);
 	}
 	else
 	{
@@ -760,7 +760,7 @@ void createBlockDiagram(const Pattern& pattern, ECombatActionCategoryType catego
 void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, MiniGameWorldData& worldData)
 {
 	MenuPage* pMiniGameMenuPage = menuManager.mvpMenuPages[EMenuPageType_MINI_GAME_MENU];
-	const char*& vFont = StyleManager::fontName;
+	const char* vFont = StyleManager::fontName.c_str();
 
 	const TextBoxColorInfo textWhite = TextBoxColorInfo(StyleManager::white);
 	const SDL_Color& white = StyleManager::white;
@@ -882,7 +882,7 @@ void createLevelSelectionMenu(MenuManager& menuManager, const ScreenObject& scre
 {
 	MenuPage* pLevelSelectionPage = new MenuPage();
 	menuManager.mvpMenuPages.push_back(pLevelSelectionPage);
-	const char*& vFontFileName = StyleManager::fontName;
+	const char* vFontFileName = StyleManager::fontName.c_str();
 	const bool fill = true;
 	const SDL_Color& hintBlue = StyleManager::hintBlue;
 	const SDL_Color& clear = StyleManager::clear;
@@ -949,7 +949,7 @@ void createKeyboardMappingsMenu(MenuManager& menuManager, const ScreenObject& sc
 {
 	const SDL_Color& hintBlue = StyleManager::hintBlue;
 	const SDL_Color& clear = StyleManager::clear;
-	const char*& vFontFileName = StyleManager::fontName;
+	const char* vFontFileName = StyleManager::fontName.c_str();
 
 	const int levelChunkWidth = screen.mGameLevelChunkWidth;
 	const int levelChunkHeight = screen.mGameLevelChunkHeight;
@@ -1001,7 +1001,7 @@ void createTestMenu(MenuManager& menuManager, const ScreenObject& screen)
 	const SDL_Color& hintBlue = StyleManager::hintBlue;
 	const SDL_Color& clear = StyleManager::clear;
 	const SDL_Color& darkPink = StyleManager::pink;
-	const char*& vFontFileName = StyleManager::fontName;
+	const char* vFontFileName = StyleManager::fontName.c_str();
 
 	const int levelChunkWidth = screen.mGameLevelChunkWidth;
 	const int levelChunkHeight = screen.mGameLevelChunkHeight;
@@ -1045,6 +1045,6 @@ void createTestMenu(MenuManager& menuManager, const ScreenObject& screen)
 
 void setUpFontSizeChart(FontSizeChart& vFontSizeChart, SDL_Renderer* pRenderer)  
 { 
-	vFontSizeChart.createFontChart(StyleManager::fontName, pRenderer); 
+	vFontSizeChart.createFontChart(StyleManager::fontName, pRenderer);
 	vFontSizeChart.createFontChart(StyleManager::headingFontName, pRenderer);
 }

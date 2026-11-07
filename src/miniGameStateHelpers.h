@@ -56,10 +56,10 @@ struct MiniGameStateManagerData
     EMiniGameState	    mCurStateEnum = EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT;
     MiniGameStateData   mStateData = MiniGameStateData();
     std::stack<std::pair<EMiniGameState, MiniGameStateData>> msPreviousStateDatas = {};
-    std::stack<std::vector<CombatCharacter>> msvPreTickCharacters           = {};
+    //std::stack<std::vector<CombatCharacter>> msvPreTickCharacters           = {};
     std::stack<std::vector<FullCharacterSnapshot>> msvPreTickCharacters2    = {};
     std::stack<int> msRoundNum  = {};
-    int mTicksSinceUndo         = 0;
+    int mTicksSinceUndo         { 0 };
 };
 
 struct MouseObjects
