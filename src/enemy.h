@@ -12,11 +12,10 @@ class Brain
 {
 private:
 	std::chrono::time_point<std::chrono::steady_clock> mTimeOfLastDirSwitch;
-	bool mTrapped			= false;
-	bool mCheckpointTrapped = false;
+	bool mTrapped{			 false };
+	bool mCheckpointTrapped{ false };
 
 public:
-
 	Brain();
 
 	void setTrapped();
@@ -37,16 +36,16 @@ public:
 class Enemy : public Entity
 {
 protected:
-	EAnimationType mNextAnimationToPlay = EAnimationType_INVALID;
-	EEnemyType     mEnemyType = EEnemyType_STANDARD;
-	Brain		   mBrain;
+	EAnimationType mNextAnimationToPlay{ EAnimationType_INVALID };
+	EEnemyType     mEnemyType{			 EEnemyType_STANDARD };
+	Brain		   mBrain{				 Brain() };
 
-	int  mProjectileCountDown					= 0;
-	int  mProjectileInterval					= 0;
-	bool mShouldShootProjectile					= false;
-	int  mShotProjectileInvincibilityCountDown	= 0;
-	int  mShotProjectileInvincibilityInterval	= 5;
-	bool mInvincibleToOwnProjectile				= false;
+	int  mProjectileCountDown{					0 };
+	int  mProjectileInterval{					0 };
+	bool mShouldShootProjectile{				false };
+	int  mShotProjectileInvincibilityCountDown{ 0 };
+	int  mShotProjectileInvincibilityInterval{	5 };
+	bool mInvincibleToOwnProjectile{			false };
 	
 public:
 	
@@ -97,12 +96,11 @@ public:
 class MultiStagedEnemy : public Enemy
 {
 protected:
-	std::vector <ECharacterModes> mvStages;
-	int mCurStage           = 0;
-	int mCheckpointCurStage = 0;
+	std::vector <ECharacterModes> mvStages{};
+	int mCurStage{			 0 };
+	int mCheckpointCurStage{ 0 };
 
 public:
-
 	MultiStagedEnemy(const Vect2& positionInput, const EEnemyPreset& pPreset);
 
 	~MultiStagedEnemy();

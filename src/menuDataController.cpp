@@ -349,7 +349,7 @@ std::string MenuDataController::updateCharacterStatBoxCurTextBoxMessage(const Te
 		{
 			return "null action";
 		}
-		else if (pCharacterAction->mCurCooldown > 0)
+		else if (pCharacterAction->getCurCooldown() > 0)
 		{
 			return getActionCooldownAmount(*pCharacterAction) + " TURN COOLDOWN. Currently on " + getActionCurCooldown(*pCharacterAction) + " turn cooldown";
 		}

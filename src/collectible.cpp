@@ -28,7 +28,7 @@ void Collectible::setCheckpointStats()
 void Collectible::resetStats()
 {
 	mMovementManager.resetStats();
-	mAmPickedUp = mStartingAmPickedUp;
+	mAmPickedUp = false;
 }
 
 void Collectible::resetToCheckpoint()

@@ -10,45 +10,44 @@
 class CombatCharacter
 {
 public:
-    std::string             mName       = "invalid";
-    ECombatCharacterType    mType       = ECombatCharacterType_INVALID;
-    ECombatCharacterSpecies mSpecies    = ECombatCharacterSpecies_INVALID;
-    CombatMovementManager   mCombatMovementManager;
+    std::string                     mName;
+    const ECombatCharacterType      mType;
+    const ECombatCharacterSpecies   mSpecies;
+    const std::string mModelFileName;
+    const std::string mIconFileName;
 
-    std::string mModelFileName;
-    std::string mIconFileName;
-
-    ImageObject mModel = ImageObject();
+    CombatMovementManager mCombatMovementManager;
+    ImageObject mModel{ ImageObject() };
 
 private:
-    ECombatCharacterState mState = ECombatCharacterState_NOT_STARTED;
+    ECombatCharacterState mState{ ECombatCharacterState_NOT_STARTED };
 
-    int mOrgStandardAttackDamage = -1;
-    int mStandardAttackDamage = -1;
-    std::vector<std::pair<float, int>> mvAttackDamageModifiers;     // multiplier amount, num turns
-    float mMaxAttackDamageModifier = 3.0f;                          // max modifier that can be applied on current attack damage. (modifiers may go above this, but this is the max that will be returned)
+    int mOrgStandardAttackDamage{   -1 };
+    int mStandardAttackDamage{      -1 };
+    std::vector<std::pair<float, int>> mvAttackDamageModifiers{};       // multiplier amount, num turns
+    float mMaxAttackDamageModifier{ 3.0f };                             // max modifier that can be applied on current attack damage. (modifiers may go above this, but this is the max that will be returned)
 
-    int mHealAmount = -1;
-    int mCurHealth = -1;
-    std::vector<std::pair<int, int>> mvHealthModifiers;             // flat amount, num turns
-    
-    int mStandardHealthCapacity = -1;
-    std::vector<std::pair<float, int>> mvHealthCapacityModifiers;   // multiplier amount, num turns
+    int mHealAmount{    -1 };
+    int mCurHealth{     -1 };
+    std::vector<std::pair<int, int>> mvHealthModifiers{};               // flat amount, num turns
 
-    int mStartingRage = 15;
-    int mCurRage = mStartingRage;
-    int mRageCapacity = 30;
-    bool mEnraged = false;
+    int mStandardHealthCapacity{ -1 };
+    std::vector<std::pair<float, int>> mvHealthCapacityModifiers{};     // multiplier amount, num turns
 
-    int mCurDefense = 0;
-    int mStandardDefenseCapacity = -1;
-    std::vector<std::pair<float, int>> mvDefenseCapacityModifiers;  // multiplier amount, num turns
+    int mStartingRage{  15 };
+    int mCurRage{       mStartingRage };
+    int mRageCapacity{  30 };
+    bool mEnraged{      false };
 
-    int mTurnsToPass = 0;
-    int mMaxTurnsToPass = 3;
+    int mCurDefense{                0 };
+    int mStandardDefenseCapacity{   -1 };
+    std::vector<std::pair<float, int>> mvDefenseCapacityModifiers{};  // multiplier amount, num turns
 
-    bool mAttackedThisTurn = false;
-    bool mWasAttackedInTurn = false;
+    int mTurnsToPass{       0 };
+    int mMaxTurnsToPass{    3 };
+
+    bool mAttackedThisTurn{ false };
+    bool mWasAttackedInTurn{ false };
 
     CharacterSnapshot mCurCharacterSnapshot;
 public:

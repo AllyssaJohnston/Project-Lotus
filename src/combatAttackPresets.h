@@ -4,11 +4,11 @@
 
 struct SpecialEffectPreset
 {
-    ECombatSpecialEffectTypes   mType               = ECombatSpecialEffectTypes_INVALID;
-    ECombatCharacterType        mActionTargetType = ECombatCharacterType_INVALID;
-    std::string                 mName = "";
-    float                       mAmount = 0.0f;
-    int                         mTurns = 1;
+    ECombatSpecialEffectTypes   mType{              ECombatSpecialEffectTypes_INVALID };
+    ECombatCharacterType        mActionTargetType{  ECombatCharacterType_INVALID };
+    std::string                 mName{              "" };
+    float                       mAmount{            0.0f };
+    int                         mTurns{             1 };
 
     SpecialEffectPreset() { ; }
 };

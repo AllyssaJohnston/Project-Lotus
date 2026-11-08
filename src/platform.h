@@ -6,14 +6,14 @@
 class Platform : public Entity
 {
 protected:
-	CoordsX1X2Y1Y2		mCoords;
-	bool				mIsMoveable = false;
+	CoordsX1X2Y1Y2	mCoords;
+	bool					mIsMoveable{ false };
 
 	Platform() { ; } // subclasses are in charge of their own setup
 
 public:
-	int  mCodeNumber				= -1;
-	EImageRendering mImageRendering = EImageRendering_INVALID;
+	int  mCodeNumber{ -1 };
+	EImageRendering mImageRendering{ EImageRendering_INVALID };
 
 	Platform(const CoordsX1X2Y1Y2 coordsInput, const PPlatformPreset& preset);
 
@@ -63,11 +63,11 @@ public:
 class Crumbling : public Platform
 {
 private: 
-	HitboxEdges  mStartingHitboxEdges;
-	HitboxEdges  mCheckpointHitboxEdges;
-	HitboxEdges  mHiddenHitboxEdges;
-	bool mIsCrumbling			= false;
-	bool mCheckpointIsCrumbling = false;
+	HitboxEdges  mStartingHitboxEdges{		HitboxEdges() };
+	HitboxEdges  mCheckpointHitboxEdges{	HitboxEdges() };
+	HitboxEdges  mHiddenHitboxEdges{		HitboxEdges() };
+	bool mIsCrumbling{				false };
+	bool mCheckpointIsCrumbling{	false };
 
 public:
 	Crumbling(const CoordsX1X2Y1Y2 coordsInput, const PCrumblingPreset& preset);
@@ -90,10 +90,10 @@ public:
 class Gate : public Platform
 {
 private: 
-	HitboxEdges  mStartingHitboxEdges;
-	HitboxEdges  mCheckpointHitboxEdges;
-	HitboxEdges  mHiddenHitboxEdges;
-	int          mFramesSinceUnhidden = 0;
+	HitboxEdges  mStartingHitboxEdges{		HitboxEdges() };
+	HitboxEdges  mCheckpointHitboxEdges{	HitboxEdges() };
+	HitboxEdges  mHiddenHitboxEdges{		HitboxEdges() };
+	int          mFramesSinceUnhidden{ 0 };
 
 public:
 	Gate(const CoordsX1X2Y1Y2 coordsInput, const PGatePreset& preset);
@@ -118,9 +118,9 @@ public:
 class Target : public Platform
 {
 private: 
-	HitboxEdges  mStartingHitboxEdges;
-	HitboxEdges  mCheckpointHitboxEdges;
-	HitboxEdges  mHiddenHitboxEdges;
+	HitboxEdges  mStartingHitboxEdges{		HitboxEdges() };
+	HitboxEdges  mCheckpointHitboxEdges{	HitboxEdges() };
+	HitboxEdges  mHiddenHitboxEdges{		HitboxEdges() };
 
 public:
 	Target(const CoordsX1X2Y1Y2 coordsInput, const PTargetPreset& preset);
@@ -139,7 +139,7 @@ public:
 class PressurePlate : public Platform
 {
 private: 
-	int mFramesSinceUnactivated = -1;
+	int mFramesSinceUnactivated{ -1 };
 
 public:
 

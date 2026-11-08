@@ -8,47 +8,47 @@
 class Entity
 {
 protected:
-	EEntityClassTypes						  mEntityClassType					= EEntityClassTypes_ENTITY;
-	EEntitySubClassTypes                      mEntitySubClassType               = EEntitySubClassTypes_NA;
-	EEntityCharacterTypes					  mEntityCharacterType				= EEntityCharacterTypes_C_ENTITY;
-	EEntityType								  mEntityType						= EEntityType_INVALID;
+	EEntityClassTypes						  mEntityClassType{					EEntityClassTypes_ENTITY };
+	EEntitySubClassTypes                      mEntitySubClassType{				EEntitySubClassTypes_NA };
+	EEntityCharacterTypes					  mEntityCharacterType{				EEntityCharacterTypes_C_ENTITY };
+	EEntityType								  mEntityType{						EEntityType_INVALID };
 
-	std::vector <EEntityCharacteristicsTypes> mvOriginalEntityCharacteristicTypes;
-	std::vector <EEntityCharacteristicsTypes> mvCurrentEntityCharacteristicTypes;
+	std::vector <EEntityCharacteristicsTypes> mvOriginalEntityCharacteristicTypes{};
+	std::vector <EEntityCharacteristicsTypes> mvCurrentEntityCharacteristicTypes{};
 
-	MovementManager							  mMovementManager; 
-	int										  mMovementEffect					= 0;
+	MovementManager							  mMovementManager{ MovementManager() };
+	int										  mMovementEffect{	0 };
 
-	bool									  mAmAlive							= true;
-	bool									  mCheckpointAmAlive				= true;
+	bool									  mAmAlive{							true };
+	bool									  mCheckpointAmAlive{				true };
 
-	bool									  mTookDamageThisFrame              = false;
-	int										  mFramesTakingDamage				= 0;
-	bool                                      mCheckpointTookDamageThisFrame    = false;
-	int										  mCheckpointFramesTakingDamage     = 0;
-	int								          mFramesTakingDamageBeforeDeath    = 1;
+	bool									  mTookDamageThisFrame{				false };
+	int										  mFramesTakingDamage{				0 };
+	bool                                      mCheckpointTookDamageThisFrame{	false };
+	int										  mCheckpointFramesTakingDamage{	0 };
+	int								          mFramesTakingDamageBeforeDeath{	1 };
 
 public:
-	std::string								  mName								= "Invalid";
-	std::string								  mTypeName							= "Invalid";
-	AnimationManager						  mAnimationManager;
-	ImageObject								  mHitboxImage;
+	std::string								  mName{							"Invalid" };
+	std::string								  mTypeName{						"Invalid" };
+	AnimationManager						  mAnimationManager{				AnimationManager() };
+	ImageObject								  mHitboxImage{						ImageObject() };
 
-	bool								      mIsVisible						= true;
-	bool									  mStartingIsVisible				= true;
-	bool									  mCheckpointIsVisible				= true;
+	bool								      mIsVisible{						true };
+	bool									  mStartingIsVisible{				true };
+	bool									  mCheckpointIsVisible{				true };
 
-	bool									  mIsActivated						= false;
-	bool									  mStartingIsActivated				= false;
-	bool								      mCheckpointIsActivated			= false;
+	bool									  mIsActivated{						false };
+	bool									  mStartingIsActivated{				false };
+	bool								      mCheckpointIsActivated{			false };
 
-	bool									  mVulnerableToProjectiles			= false;
-	bool									  mRideable							= false;
-	bool									  mHasAttachmentPoint				= false;
-	Vect2									  mAttachmentPoint					= Vect2(0,0);
-	bool									  mSpreadEdges						= false; // to other entities
-	int										  mSpreadEdgesInterval				= false; // for other entities
-	bool									  mImmuneToStatusEffects			= false;
+	bool									  mVulnerableToProjectiles{			false };
+	bool									  mRideable{						false };
+	bool									  mHasAttachmentPoint{				false };
+	Vect2									  mAttachmentPoint{					Vect2(0,0) };
+	bool									  mSpreadEdges{						false }; // to other entities
+	int										  mSpreadEdgesInterval{				false }; // for other entities
+	bool									  mImmuneToStatusEffects{			false };
 
 	Entity() {}
 

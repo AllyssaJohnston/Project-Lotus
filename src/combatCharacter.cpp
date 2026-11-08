@@ -1,11 +1,8 @@
 #include "combatCharacter.h"
 
-CombatCharacter::CombatCharacter(Tile& curTile, const CombatCharacterPreset& preset) : mCombatMovementManager(CombatMovementManager(curTile, preset))
+CombatCharacter::CombatCharacter(Tile& curTile, const CombatCharacterPreset& preset) : mCombatMovementManager(CombatMovementManager(curTile, preset)), mName(preset.mName), mType(preset.mType), mSpecies(preset.mSpecies),
+        mModelFileName(preset.mModelFileName), mIconFileName(preset.mIconFileName)
 {
-    mName = preset.mName;
-    mType = preset.mType;
-    mSpecies = preset.mSpecies;
-
     mOrgStandardAttackDamage    = preset.mAttackDamage;
     mStandardAttackDamage       = preset.mAttackDamage;
     mStandardHealthCapacity     = preset.mHealthCapacity;
@@ -13,8 +10,7 @@ CombatCharacter::CombatCharacter(Tile& curTile, const CombatCharacterPreset& pre
     mHealAmount                 = preset.mHealAmount;
     mStandardDefenseCapacity    = preset.mDefenseCapacity;
 
-    mModelFileName = preset.mModelFileName;
-    mIconFileName = preset.mIconFileName;
+    
 
     mModel.setupImageObject(mModelFileName, preset.mMaxWidth, preset.mMaxHeight, EImageRendering_GET_BEST_IMAGE_RATIO);
     mCombatMovementManager.mHitbox = Hitbox(curTile.mHitbox.getCenter().getX() - mModel.mIdealImageWidth / 2, curTile.mHitbox.getCenter().getX() + mModel.mIdealImageWidth / 2, curTile.mHitbox.getBottomRight().getY() - mModel.mIdealImageHeight, curTile.mHitbox.getBottomRight().getY());

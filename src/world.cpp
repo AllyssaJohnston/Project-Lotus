@@ -318,4 +318,4 @@ void LevelChunk::updateCoords(const Vect2& newVect2) { mHitbox.setTopLeft(newVec
 Hitbox& LevelChunk::getHitbox() { return mHitbox; }
 
 
-World::World(const int worldNumber) { mWorldNumber = worldNumber; }
+World::World(const int worldNumber) : mWorldNumber(worldNumber) {}

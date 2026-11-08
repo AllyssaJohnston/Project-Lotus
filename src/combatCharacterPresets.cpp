@@ -189,9 +189,8 @@ BouncyFrogCombatPreset::BouncyFrogCombatPreset() : CombatCharacterPreset(Pattern
     mvActions.push_back(attack1);
 
     // CRUSH ++
-    Action attack2 = Action(Pattern(ECombatActionGridPattern_CROSS, 3, 0), ECombatCharacterType_PLAYER, ECombatActionCategoryType_ATTACK, 1.0f, 0.5f, 0, "Crush++");
+    Action attack2 = Action(Pattern(ECombatActionGridPattern_CROSS, 3, 0), ECombatCharacterType_PLAYER, ECombatActionCategoryType_ATTACK, 1.0f, 0.5f, 3, "Crush++");
     attack2.mNumTilesAffected = ECombatNumTilesRange_ALL;
-    attack2.mCooldownAmount             = 3;
     attack2.mvCharacterTileSpecialEffects.push_back(SpecialEffect(SpecialEffectStun(1)));
     mvActions.push_back(attack2);
 

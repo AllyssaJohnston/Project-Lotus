@@ -9,15 +9,15 @@ class Tile
 {
 private:
     SDL_Color mRegularColor;
-    ECombatTileMode mLastFrameMode  = ECombatTileMode_NOT_SELECTED;
-    ECombatTileMode mCurMode        = ECombatTileMode_NOT_SELECTED;
-    ECombatTileType mType           = ECombatTileType_INVALID;
+    ECombatTileMode mLastFrameMode{ ECombatTileMode_NOT_SELECTED };
+    ECombatTileMode mCurMode{       ECombatTileMode_NOT_SELECTED };
+    ECombatTileType mType{          ECombatTileType_INVALID };
 
 public:
-    std::string             mName;
+    const std::string       mName;
    
-    const int               mRow    = -1;
-    const int               mCol    = -1;
+    const int               mRow;
+    const int               mCol;
     Hitbox                  mHitbox;
 
     SDL_Color               mCurColor;

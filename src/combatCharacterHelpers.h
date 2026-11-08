@@ -4,40 +4,40 @@
 
 struct CharacterSnapshot
 {
-    ECombatCharacterState mState = ECombatCharacterState_NOT_STARTED;
-    bool mSpawned = false;
-    bool mDied = false;
-    bool mRevived = false;
-    bool mSurrendered = false;
+    ECombatCharacterState mState{ ECombatCharacterState_NOT_STARTED };
+    bool mSpawned{      false };
+    bool mDied{         false };
+    bool mRevived{      false };
+    bool mSurrendered{  false };
 
-    int mHealthChange = 0;
-    int mDefenseChange = 0;
-    int mStunChange = 0;
+    int mHealthChange{  0 };
+    int mDefenseChange{ 0 };
+    int mStunChange{    0 };
 
-    int mBaseAttackDamageChange = 0;
-    int mBaseHealthCapacityChange = 0;
-    int mBaseDefenseCapacityChange = 0;
+    int mBaseAttackDamageChange{    0 };
+    int mBaseHealthCapacityChange{  0 };
+    int mBaseDefenseCapacityChange{ 0 };
 
-    std::vector<float>  mvAddedAttackDamageModifiers = {};
-    std::vector<int>    mvAddedHealthModifiers = {};
-    std::vector<float>  mvAddedHealthCapacityModifiers = {};
-    std::vector<float>  mvAddedDefenseCapacityModifiers = {};
+    std::vector<float>  mvAddedAttackDamageModifiers{};
+    std::vector<int>    mvAddedHealthModifiers{};
+    std::vector<float>  mvAddedHealthCapacityModifiers{};
+    std::vector<float>  mvAddedDefenseCapacityModifiers{};
 
-    std::vector<float>  mvRemovedAttackDamageModifiers = {};
-    std::vector<int>    mvRemovedHealthModifiers = {};
-    std::vector<float>  mvRemovedHealthCapacityModifiers = {};
-    std::vector<float>  mvRemovedDefenseCapacityModifiers = {};
+    std::vector<float>  mvRemovedAttackDamageModifiers{};
+    std::vector<int>    mvRemovedHealthModifiers{};
+    std::vector<float>  mvRemovedHealthCapacityModifiers{};
+    std::vector<float>  mvRemovedDefenseCapacityModifiers{};
 
-    std::vector<std::pair<float, int>>  mvAttackDamageModifiersPreTick = {};
-    std::vector<std::pair<int, int>>    mvHealthModifiersPreTick = {};
-    std::vector<std::pair<float, int>>  mvHealthCapacityModifiersPreTick = {};
-    std::vector<std::pair<float, int>>  mvDefenseCapacityModifiersPreTick = {};
+    std::vector<std::pair<float, int>>  mvAttackDamageModifiersPreTick{};
+    std::vector<std::pair<int, int>>    mvHealthModifiersPreTick{};
+    std::vector<std::pair<float, int>>  mvHealthCapacityModifiersPreTick{};
+    std::vector<std::pair<float, int>>  mvDefenseCapacityModifiersPreTick{};
 
-    int mRageChange = 0;
-    bool mEnrageChange = false;
+    int mRageChange{    0 };
+    bool mEnrageChange{ false };
 
-    bool mAttackedThisTurn = false;
-    bool mWasAttackedInTurn = false;
+    bool mAttackedThisTurn{     false };
+    bool mWasAttackedInTurn{    false };
 
     bool didHealthModifierChange() const;
 
@@ -59,9 +59,9 @@ struct CharacterSnapshot
 
 struct ActionSnapshot
 {
-    int mCooldownChange = 0;
-    int mUsesChange = 0;
-    int mConsecUsesChange = 0;
+    int mCooldownChange{    0 };
+    int mUsesChange{        0 };
+    int mConsecUsesChange{  0 };
 
     bool operator==(const ActionSnapshot& other) const;
     bool operator!=(const ActionSnapshot& other) const;
@@ -69,11 +69,11 @@ struct ActionSnapshot
 
 struct CombatMovementManagerSnapshot
 {
-    bool mTickedActionBehaviors = false;
-    EDirection mLastExplorationDirection = EDirection_INVALID;
-    EDirection mCurExplorationDirection = EDirection_INVALID;
-    bool mMovedTiles = false;
-    Tile* mpCurTile = nullptr;
+    bool mTickedActionBehaviors{            false };
+    EDirection mLastExplorationDirection{   EDirection_INVALID };
+    EDirection mCurExplorationDirection{    EDirection_INVALID };
+    bool mMovedTiles{ false };
+    Tile* mpCurTile{ nullptr };
 
     bool operator==(const CombatMovementManagerSnapshot& other) const;
     bool operator!=(const CombatMovementManagerSnapshot& other) const;
@@ -81,7 +81,7 @@ struct CombatMovementManagerSnapshot
 
 struct FullCharacterSnapshot
 {
-    CharacterSnapshot mCharacterSnapshot = CharacterSnapshot();
-    CombatMovementManagerSnapshot mMovementManagerSnapshot = CombatMovementManagerSnapshot();
-    std::vector<ActionSnapshot> mvActionSnapshots = {};
+    CharacterSnapshot mCharacterSnapshot{ CharacterSnapshot() };
+    CombatMovementManagerSnapshot mMovementManagerSnapshot{ CombatMovementManagerSnapshot() };
+    std::vector<ActionSnapshot> mvActionSnapshots{};
 };

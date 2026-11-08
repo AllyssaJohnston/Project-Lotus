@@ -14,34 +14,34 @@
 class Level
 {
 public:
-	int  mLevelNumber	= -1;
-	Hitbox mHitbox;
+	const int  mLevelNumber;
+	Hitbox mHitbox{ Hitbox() };
 
 	
-	bool mDoubleJumpAllowed					= false;
-	bool mThrowProjectileAllowed			= false;
-	bool mThrowDownwardProjectileAllowed	= false;
-	bool mSlashAllowed						= false;
-	bool mMustKillAllEnemies				= false;
+	bool mDoubleJumpAllowed{				false };
+	bool mThrowProjectileAllowed{			false };
+	bool mThrowDownwardProjectileAllowed{	false };
+	bool mSlashAllowed{						false };
+	bool mMustKillAllEnemies{				false };
 
-	Vect2 mPlayerStartingPosition;
+	const Vect2 mPlayerStartingPosition;
 
-	std::vector <Platform*>				mvpPlatforms;
-	std::vector <Platform*>				mvpAllNonStaticPlatforms;
-	std::vector <Platform*>				mvpActiveNonStaticPlatforms;
-	std::vector <AreaEffectPlatform*>	mvpAreaEffectPlatforms;
-	std::vector <Enemy*>				mvpAllEnemies;
-	std::vector <Enemy*>				mvpActiveEnemies;
-	std::vector <Collectible*>			mvpAllCollectibles;
-	std::vector <Collectible*>			mvpActiveCollectibles;
-	std::vector <CircleEffect*>			mvpBackgroundEffects;
+	std::vector <Platform*>				mvpPlatforms{};
+	std::vector <Platform*>				mvpAllNonStaticPlatforms{};
+	std::vector <Platform*>				mvpActiveNonStaticPlatforms{};
+	std::vector <AreaEffectPlatform*>	mvpAreaEffectPlatforms{};
+	std::vector <Enemy*>				mvpAllEnemies{};
+	std::vector <Enemy*>				mvpActiveEnemies{};
+	std::vector <Collectible*>			mvpAllCollectibles{};
+	std::vector <Collectible*>			mvpActiveCollectibles{};
+	std::vector <CircleEffect*>			mvpBackgroundEffects{};
 
-	EntityQuadTree mStaticEntities = EntityQuadTree();  // static platforms, area effect platforms
-	EntityQuadTree mDynamicEntities = EntityQuadTree(); // active nonstatic platforms, enemies, collectibles, projectiles, + player
+	EntityQuadTree mStaticEntities{		EntityQuadTree() };  // static platforms, area effect platforms
+	EntityQuadTree mDynamicEntities{	EntityQuadTree() }; // active nonstatic platforms, enemies, collectibles, projectiles, + player
 
-	std::string  mArtFileName;
-	Hitbox		 mArtFileHitbox;	// in worldspace
-	ImageObject  mArtFileImage;
+	std::string  mArtFileName{ "" };
+	Hitbox		 mArtFileHitbox{ Hitbox() };	// in worldspace
+	ImageObject  mArtFileImage{ ImageObject() };
 
 	LevelData mNextLevelData;
 
@@ -90,8 +90,8 @@ struct LevelChunk
 class World
 {
 public:
-	int mWorldNumber;
-	std::vector <Level*> mvpLevels;
+	const int mWorldNumber;
+	std::vector <Level*> mvpLevels{};
 
 	World(const int worldNumber);
 };

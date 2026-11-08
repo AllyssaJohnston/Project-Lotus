@@ -130,8 +130,8 @@ enum EExplorationBehavior
 
 struct GameOverStats
 {
-    bool mGameOver = false;
-    bool mWonGame = false;
+    bool mGameOver{ false };
+    bool mWonGame{ false };
 };
 
 struct Pattern

@@ -26,6 +26,8 @@ void Action::use()
 
 void Action::resetCooldown() { setCooldown(0); }
 
+int Action::getCurCooldown() const { return mCurCooldown; }
+
 void Action::postTick()
 {
     if (mUsed)

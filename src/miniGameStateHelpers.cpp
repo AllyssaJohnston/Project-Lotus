@@ -196,7 +196,7 @@ bool onSafeTile(const std::vector<CombatCharacter*> pAllCharacters, const Combat
 			// not stunned
 			for (const Action& attack : pCharacter->mCombatMovementManager.getActions())
 			{
-				if (attack.mCurCooldown == 0 && characterTypeFit(attack.mActionTargetType, attack.mActionTargetState, curCharacter.mType, curCharacter.getState()) && attack.mDamagePercent > 0 &&
+				if (attack.getCurCooldown() == 0 && characterTypeFit(attack.mActionTargetType, attack.mActionTargetState, curCharacter.mType, curCharacter.getState()) && attack.mDamagePercent > 0 &&
 					grid.withinPattern(*pCharacter->mCombatMovementManager.getCurTile(), tileToTest, attack.mPattern, EDirection_ALL))
 				{
 					// in attack range

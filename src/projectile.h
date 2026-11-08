@@ -6,7 +6,7 @@
 class Projectile : public Entity
 {
 private:
-    std::string mHostName = "";
+    std::string mHostName{ "" };
 public:
     Projectile(const Vect2 positionInput, const ProjectilePreset& preset, EDirection curDirection, std::string hostName);
 
@@ -31,5 +31,4 @@ public:
     std::string getHostName() const;
 
     void setUpAllTextures(SDL_Renderer* pRenderer) override;
-
 };

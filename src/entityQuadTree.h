@@ -7,15 +7,15 @@
 class EntityQuadTree
 {
 private:
-	Hitbox mHitbox = Hitbox();
-	EntityQuadTree* mpQuadTopLeft		= nullptr;
-	EntityQuadTree* mpQuadTopRight		= nullptr;
-	EntityQuadTree* mpQuadBottomLeft	= nullptr;
-	EntityQuadTree* mpQuadBottomRight	= nullptr;
+	Hitbox mHitbox{ Hitbox() };
+	EntityQuadTree* mpQuadTopLeft{		nullptr };
+	EntityQuadTree* mpQuadTopRight{		nullptr };
+	EntityQuadTree* mpQuadBottomLeft{	nullptr };
+	EntityQuadTree* mpQuadBottomRight{	nullptr };
 
-	bool mHasChildrenQuads = false;
-	int mNumPrefferedItems = 6;
-	std::vector<Entity*> mvpEntities;
+	bool mHasChildrenQuads{ false };
+	int mNumPrefferedItems{ 6 };
+	std::vector<Entity*> mvpEntities{};
 	
 public:
 	EntityQuadTree(){}

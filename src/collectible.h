@@ -5,11 +5,10 @@
 class Collectible : public Entity
 {
 protected:
-	const bool mStartingAmPickedUp  = false;
-	bool mCheckpointAmPickedUp		= false;
-	bool mAmPickedUp				= false;
+	bool mCheckpointAmPickedUp{ false };
+	bool mAmPickedUp{			false };
 
-	bool mPermanentlyAmPickedUp		= false;
+	bool mPermanentlyAmPickedUp{ false };
 
 public:
 	Collectible(const Vect2 position, const CCollectiblePreset& preset);
@@ -56,9 +55,9 @@ public:
 class MiniGameLevelCollectible : public Collectible
 {
 private: 
-	EDirection mImageDirection = EDirection_LEFT;
+	EDirection mImageDirection{ EDirection_LEFT };
 public:
-	LevelData mNextLevelData;
+	const LevelData mNextLevelData;
 
 	MiniGameLevelCollectible(const Vect2 position, const CMiniGameLevelPreset preset);
 

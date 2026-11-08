@@ -5,16 +5,14 @@
 
 struct MiniGameStage
 {
-    const int mStageNumber;
+    Grid mGrid{ Grid() };
+    CombatManager mCombatManager{ CombatManager() };
 
-    Grid mGrid = Grid();
-    CombatManager mCombatManager = CombatManager();
-
-    LevelData mLevelData;
+    const LevelData mLevelData;
     // either mini game level or main game level
     const LevelData mNextLevelData;
 
-    MiniGameStage(const int stageNumber, const LevelData levelData, const LevelData nextLevelData);
+    MiniGameStage(const LevelData levelData, const LevelData nextLevelData);
 
     void preTick();
 
@@ -25,7 +23,7 @@ struct MiniGameLevel
 {
     const int mLevelNumber;
 
-    std::vector<MiniGameStage*> mvpStages = {};
+    std::vector<MiniGameStage*> mvpStages{};
 
     MiniGameLevel(const int levelNumber);
 
@@ -36,7 +34,7 @@ struct MiniGameWorld
 {
     const int mWorldNumber;
 
-    std::vector<MiniGameLevel*> mvpLevels = {};
+    std::vector<MiniGameLevel*> mvpLevels{};
 
     MiniGameWorld(const int worldNumber);
 

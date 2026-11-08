@@ -13,26 +13,26 @@
 class Player : public Entity
 {
 private:
-	const int mStandardOutfit	= 0;
-	const int mDoubleJumpOutfit	= 1;
+	const int mStandardOutfit{   0 };
+	const int mDoubleJumpOutfit{ 1 };
 public:
-	int mStartingKeys		= 0;
-	int mCheckpointKeys		= 0;
-	int mKeys				= 0;
+	int mStartingKeys{		0 };
+	int mCheckpointKeys{	0 };
+	int mKeys{				0 };
 
-	int mStartingTargets	= 0;
-	int mCheckpointTargets	= 0;
-	int mTargets			= 0;
+	int mStartingTargets{	0 };
+	int mCheckpointTargets{ 0 };
+	int mTargets{			0 };
 
-	std::vector <Collectible*> mpCurHeldCollectibles;
+	std::vector <Collectible*> mpCurHeldCollectibles{};
 
 	int mSwordSlashWidth;
 	int mSwordSlashHeight;
 
-	bool mUseHorizontalInputThisFrame = true;
+	bool mUseHorizontalInputThisFrame{ true };
 
-	bool mCanWallJump = false;
-	bool mCheckpointCanWallJump = false;
+	bool mCanWallJump{ false };
+	bool mCheckpointCanWallJump{ false };
 
 	Player();
 

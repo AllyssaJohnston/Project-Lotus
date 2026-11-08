@@ -4,13 +4,13 @@
 
 struct PPlatformPreset : public EntityPreset
 {
-	std::vector <AnimationPreset> mHorizontalAnimationPresets;
-	std::vector <AnimationPreset> mVerticalAnimationPresets;
-	HitboxEdges					  mHiddenHitboxEdges;
-	EImageRendering				  mHowToDetermineWidthHeight = EImageRendering_CHUNK_IMAGES;
+	std::vector <AnimationPreset> mHorizontalAnimationPresets{};
+	std::vector <AnimationPreset> mVerticalAnimationPresets{};
+	HitboxEdges					  mHiddenHitboxEdges{ HitboxEdges() };
+	EImageRendering				  mHowToDetermineWidthHeight{ EImageRendering_CHUNK_IMAGES };
 
-	int mExtraWidth = 0;
-	int mExtraHeight = 0; 
+	int mExtraWidth{  0 };
+	int mExtraHeight{ 0 };
 
 	PPlatformPreset();
 };
@@ -37,7 +37,7 @@ struct PMagneticPreset: public PPlatformPreset { PMagneticPreset(); };
 
 struct PCrumblingPreset : public PPlatformPreset
 {
-	HitboxEdges mHiddenHitboxEdges;
+	HitboxEdges mHiddenHitboxEdges{ HitboxEdges() };
 
 	PCrumblingPreset();
 };
@@ -101,15 +101,15 @@ struct PMovingPreset : public PPlatformPreset
 
 struct PAreaEffectPlatformPreset : public PPlatformPreset
 {
-	std::vector <AnimationPreset> mvUpAnimationPresets;
-	std::vector <AnimationPreset> mvDownAnimationPresets;
-	std::vector <AnimationPreset> mvLeftAnimationPresets;
-	std::vector <AnimationPreset> mvRightAnimationPresets;
-	std::vector <AnimationPreset> mvAreaEffectUpAnimationPresets;
-	std::vector <AnimationPreset> mvAreaEffectDownAnimationPresets;
-	std::vector <AnimationPreset> mvAreaEffectLeftAnimationPresets;
-	std::vector <AnimationPreset> mvAreaEffectRightAnimationPresets;
-	int mAreaEffectMovement = 0;
+	std::vector <AnimationPreset> mvUpAnimationPresets{};
+	std::vector <AnimationPreset> mvDownAnimationPresets{};
+	std::vector <AnimationPreset> mvLeftAnimationPresets{};
+	std::vector <AnimationPreset> mvRightAnimationPresets{};
+	std::vector <AnimationPreset> mvAreaEffectUpAnimationPresets{};
+	std::vector <AnimationPreset> mvAreaEffectDownAnimationPresets{};
+	std::vector <AnimationPreset> mvAreaEffectLeftAnimationPresets{};
+	std::vector <AnimationPreset> mvAreaEffectRightAnimationPresets{};
+	int mAreaEffectMovement{ 0 };
 
 	PAreaEffectPlatformPreset();
 };

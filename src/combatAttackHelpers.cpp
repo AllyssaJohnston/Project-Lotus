@@ -6,7 +6,7 @@ std::string getActionType(const Action& attack) { return returnDescriptionOfGrid
 
 std::string getActionDamage(const Action& attack, const int characterDamage) { return std::to_string((int)getDamageOutput(attack, characterDamage)) + " DAMAGE"; }
 
-std::string getActionCurCooldown(const Action& attack) { return std::to_string(attack.mCurCooldown); }
+std::string getActionCurCooldown(const Action& attack) { return std::to_string(attack.getCurCooldown()); }
 
 std::string getActionCooldownAmount(const Action& attack) { return std::to_string(attack.mCooldownAmount); }
 

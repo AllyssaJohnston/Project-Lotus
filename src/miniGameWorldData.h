@@ -8,12 +8,12 @@
 
 struct MiniGameWorldData
 {
-    std::vector <MiniGameWorld*>	mvpMiniGameWorlds = {};
-    int                             mCurWorldNumber = 0;
-    int								mCurLevelNumber = 0;
-    int                             mCurStageNumber = 0;
+    std::vector <MiniGameWorld*>	mvpMiniGameWorlds{};
+    int                             mCurWorldNumber{ 0 };
+    int								mCurLevelNumber{ 0 };
+    int                             mCurStageNumber{ 0 };
 
-    LevelData*                      mpCheatLevelData    = nullptr;
+    LevelData*                      mpCheatLevelData{ nullptr };
     LevelManager&                   mLevelManager;
 
     MiniGameWorldData(LevelManager& levelManager);

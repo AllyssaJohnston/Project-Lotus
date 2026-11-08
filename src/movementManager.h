@@ -21,35 +21,35 @@ class MovementManager
 {
 private:
 
-	Vect2 mStartPosition;
-	Vect2 mCheckpointPosition;
+	Vect2 mStartPosition{ Vect2() };
+	Vect2 mCheckpointPosition{ Vect2() };
 
-	std::array<MovementState*, numMovementStates> mvpMovementStates;
-	EMovementStateIndex mCurMovementState			= EMovementStateIndex_STANDING;
-	EMovementStateIndex mLastMovementState          = EMovementStateIndex_STANDING;
+	std::array<MovementState*, numMovementStates> mvpMovementStates{};
+	EMovementStateIndex mCurMovementState{  EMovementStateIndex_STANDING };
+	EMovementStateIndex mLastMovementState{ EMovementStateIndex_STANDING };
 
-	PositionData		mPositionData;
-	MovementData		mMovementData;
-	JumpingData			mJumpingData;
-	AttemptMove         mAttemptMove;
+	PositionData		mPositionData{ PositionData() };
+	MovementData		mMovementData{ MovementData() };
+	JumpingData			mJumpingData{ JumpingData() };
+	AttemptMove         mAttemptMove{ AttemptMove() };
 
-	int                 mCurHitboxEdgesInterval     = 0;
-	int                 mCurHitboxEdgesIntervalLeft = 0;
+	int                 mCurHitboxEdgesInterval{	 0 };
+	int                 mCurHitboxEdgesIntervalLeft{ 0 };
 
-	int	const			mCurVect2Interval			= 5;
-	int					mCurVect2IntervalLeft		= 0;
+	int	const			mCurVect2Interval{			 5 };
+	int					mCurVect2IntervalLeft{		 0 };
 
-	bool				mCollidedThisFrame			= false;
-	bool			    mSwappedDirThisFrame		= false;
+	bool				mCollidedThisFrame{			 false };
+	bool			    mSwappedDirThisFrame{		 false };
 
-	bool				mReceivedInputThisFrame		= false;
-	bool				mInputDriven				= false;
+	bool				mReceivedInputThisFrame{	 false };
+	bool				mInputDriven{				 false };
 
-	bool				mMoveHorizontal				= true;
-	bool				mAutoMove					= false;
-	Vect2				mAutoMoveVect2				= Vect2(0, 0);
+	bool				mMoveHorizontal{			 true };
+	bool				mAutoMove{					 false };
+	Vect2				mAutoMoveVect2{				 Vect2(0, 0) };
 
-	bool				mHaveStatusEffect			= false;
+	bool				mHaveStatusEffect{			 false };
 
 	void setUpMovementManagerInternal(const Vect2 startPosition, const EntityPreset& preset);
 

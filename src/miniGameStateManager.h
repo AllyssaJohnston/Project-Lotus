@@ -14,11 +14,11 @@
 class MiniGameStateManager
 {
 public:
-    std::vector <MiniGameState*> mvpStates = {};
-    MiniGameState* mpCurState = nullptr;
-    MiniGameStateManagerData mData = MiniGameStateManagerData();
+    std::vector <MiniGameState*> mvpStates{};
+    MiniGameState* mpCurState{ nullptr };
+    MiniGameStateManagerData mData{ MiniGameStateManagerData() };
     MiniGameWorldData& mWorldData;
-    MouseObjects mMouseObjects = MouseObjects();
+    MouseObjects mMouseObjects{ MouseObjects() };
     
 
     MiniGameStateManager(KeyboardData& keyboardData, MiniGameWorldData& miniGameWorldData, LevelManager& levelManager);
@@ -41,7 +41,7 @@ public:
 
 private:
     
-    bool mSetUp = false;
+    bool mSetUp{ false };
 
     void updateTileColors();
 

@@ -4,8 +4,8 @@
 
 struct CPlayerPreset : public EntityPreset
 {
-	int mSwordSlashWidth        = 50;
-	int mSwordSlashHeight       = 30;
+	const int mSwordSlashWidth  { 50 };
+	const int mSwordSlashHeight { 30 };
 
 	CPlayerPreset();
 };

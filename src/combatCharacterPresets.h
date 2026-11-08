@@ -21,26 +21,26 @@ enum ECombatCharacterSpecies
 
 struct CombatCharacterPreset
 {
-    ECombatCharacterType mType          = ECombatCharacterType_INVALID;
-    ECombatCharacterSpecies mSpecies    = ECombatCharacterSpecies_INVALID;
-    std::string mName;
-    std::vector <Action> mvActions;
-    std::vector<EActionBehavior> mvActionBehaviors;
-    EExplorationBehavior mExplorationBehavior = EExplorationBehavior_INVALID;
+    ECombatCharacterType mType{         ECombatCharacterType_INVALID };
+    ECombatCharacterSpecies mSpecies{   ECombatCharacterSpecies_INVALID};
+    std::string mName{ "" };
+    std::vector <Action> mvActions{};
+    std::vector<EActionBehavior> mvActionBehaviors{};
+    EExplorationBehavior mExplorationBehavior{ EExplorationBehavior_INVALID };
 
     Pattern mMovePattern;
-    int mVisionRadius = 6;
+    int mVisionRadius{ 6 };
 
-    int mAttackDamage    = -1;
-    int mHealAmount      = 0;
-    int mHealthCapacity  = -1;
-    int mDefenseCapacity = -1;
+    int mAttackDamage{      -1 };
+    int mHealAmount{         0 };
+    int mHealthCapacity{    -1 };
+    int mDefenseCapacity{   -1 };
 
-    std::string mModelFileName;
-    std::string mIconFileName;
+    std::string mModelFileName{ "" };
+    std::string mIconFileName{ "" };
 
-    int mMaxWidth  = 30;
-    int mMaxHeight = 75;
+    int mMaxWidth{ 30 };
+    int mMaxHeight{ 75 };
 
     CombatCharacterPreset(const Pattern& movePattern);
 };

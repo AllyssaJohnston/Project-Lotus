@@ -22,30 +22,33 @@ struct SpecialEffect
 class Action
 {
 public:
+    // pattern
     const Pattern                           mPattern;
-    const ECombatActionCategoryType         mCategory                       = ECombatActionCategoryType_INVALID;
-    ECombatCharacterType                    mActionTargetType               = ECombatCharacterType_INVALID;
-    ECombatCharacterState                   mActionTargetState              = ECombatCharacterState_ALIVE;
-    ECombatNumTilesRange                    mNumTilesAffected               = ECombatNumTilesRange_ONE;
-    const float                             mDamagePercent                  = 0;
-    const float                             mConsecPenaltyPercent           = 0;
+    const ECombatActionCategoryType         mCategory{          ECombatActionCategoryType_INVALID };
+    ECombatCharacterType                    mActionTargetType{  ECombatCharacterType_INVALID};
+    ECombatCharacterState                   mActionTargetState{ ECombatCharacterState_ALIVE };
+    ECombatNumTilesRange                    mNumTilesAffected{  ECombatNumTilesRange_ONE };
+
+    // basics init in constructor
+    const float                             mDamagePercent;
+    const float                             mConsecPenaltyPercent;
     const std::string                       mName;
-    std::string                             mDescription                    = "";
-    int                                     mCooldownAmount                 = 0;
+    std::string                             mDescription;
+    const int                               mCooldownAmount;
 
-    float                                   mDamageDropOff                  = 0.0f;
-    std::vector <SpecialEffect>             mvCharacterTileSpecialEffects;          // special effects that target a character/ tile (s)
-    std::vector <SpecialEffect>             mvGenericSpecialEffects;                // special effects that happen regardless of the character/ tile
-    int                                     mLimit                          = -1;   // per battle
-
-    int                                     mCurCooldown                    = 0;
+    // special details may be redifined post-creation
+    float                                   mDamageDropOff{ 0.0f };
+    std::vector <SpecialEffect>             mvCharacterTileSpecialEffects{};          // special effects that target a character/ tile (s)
+    std::vector <SpecialEffect>             mvGenericSpecialEffects{};                // special effects that happen regardless of the character/ tile
+    int                                     mLimit{ -1 };   // per battle
 
 private:
-    bool                                    mUsed                           = false;
-    int                                     mUses                           = 0;
-    int                                     mCurConsecUses                  = 0;
+    bool                                    mUsed{ false };
+    int                                     mUses{ 0 };
+    int                                     mCurConsecUses{ 0 };
+    int                                     mCurCooldown{ 0 };
 
-    ActionSnapshot                          mSnapshot                       = ActionSnapshot();
+    ActionSnapshot                          mSnapshot{ ActionSnapshot() };
 
 public:
     Action(const Pattern& pattern, const ECombatCharacterType targetType, const ECombatActionCategoryType category, const float damagePercent, const float consecPenalty, const int cooldownAmount, const std::string name, const std::string description);
@@ -60,6 +63,8 @@ public:
     void use();
     
     void resetCooldown();
+
+    int getCurCooldown() const;
 
     void postTick();
 

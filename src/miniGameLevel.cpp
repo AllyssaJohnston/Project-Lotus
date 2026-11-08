@@ -1,6 +1,6 @@
 #include "miniGameLevel.h"
 
-MiniGameStage::MiniGameStage(const int stageNumber, const LevelData levelData, const LevelData nextLevelData) : mStageNumber(stageNumber), mLevelData(levelData), mNextLevelData(nextLevelData) { ; }
+MiniGameStage::MiniGameStage(const LevelData levelData, const LevelData nextLevelData) : mLevelData(levelData), mNextLevelData(nextLevelData) { ; }
 
 void MiniGameStage::preTick() { mGrid.preTick(); }
 

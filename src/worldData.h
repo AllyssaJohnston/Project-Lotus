@@ -21,8 +21,8 @@
 class WorldData
 {
 public:
-    Player						mPlayer;
-    std::vector <World*>        mvpWorlds;
+    Player						mPlayer{ Player() };
+    std::vector <World*>        mvpWorlds{};
   
     int							mCurWorldNumber = -1;  //init in main
     int                         mCurLevelNumber = -1;  //init in main

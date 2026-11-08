@@ -52,7 +52,7 @@ void MiniGameStateManager::start()
 	{
 		mData.msPreviousStateDatas.top().second.~MiniGameStateData();
 		mData.msPreviousStateDatas.pop();
-		mData.msvPreTickCharacters2.pop();
+		mData.msvPreTickCharacters.pop();
 	}
 	mData.mStateData.mDebugLine = " ";
 	mSetUp = true;
@@ -66,7 +66,7 @@ void MiniGameStateManager::preTick()
 	if (mData.mLastFrameStateEnum != mData.mCurStateEnum || mData.msPreviousStateDatas.empty())
 	{
 		// changed state
-		mData.msvPreTickCharacters2.push(combatManager.createCombatCharacterSnapShots());
+		mData.msvPreTickCharacters.push(combatManager.createCombatCharacterSnapShots());
 		mData.msPreviousStateDatas.push(std::pair<EMiniGameState, MiniGameStateData>(mData.mCurStateEnum, mData.mStateData));
 		mData.msRoundNum.push(combatManager.getRoundNum());
 		mWorldData.getStage()->mCombatManager.resetAllSnapshots();
@@ -115,7 +115,7 @@ void MiniGameStateManager::undo()
 	if (isWaitForInput(mData.mCurStateEnum))
 	{
 		mData.msPreviousStateDatas.pop();
-		mData.msvPreTickCharacters2.pop();
+		mData.msvPreTickCharacters.pop();
 	}
 	while (!mData.msPreviousStateDatas.empty() && (!isWaitForInput(mData.mCurStateEnum) || !doneOnce))
 	{
@@ -125,7 +125,7 @@ void MiniGameStateManager::undo()
 		mData.msPreviousStateDatas.pop();
 		mData.mLastFrameStateEnum = mData.msPreviousStateDatas.empty() ? EMiniGameState_INVALID : mData.msPreviousStateDatas.top().first;
 
-		std::vector<FullCharacterSnapshot>& vLastFrameCharacters = mData.msvPreTickCharacters2.top();
+		std::vector<FullCharacterSnapshot>& vLastFrameCharacters = mData.msvPreTickCharacters.top();
 		CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 		for (int i = 0; i < (int)combatManager.getAllCharacters().size(); i++)
 		{
@@ -140,7 +140,7 @@ void MiniGameStateManager::undo()
 			pCharacter->mCombatMovementManager.revertToState(characterSnapshot.mMovementManagerSnapshot);
 			pCharacter->revertToState(characterSnapshot.mCharacterSnapshot);
 		}
-		mData.msvPreTickCharacters2.pop();
+		mData.msvPreTickCharacters.pop();
 		combatManager.setRound(mData.msRoundNum.top());
 		mData.msRoundNum.pop();
 	}
@@ -295,7 +295,7 @@ void MiniGameStateManager::createDebugLog()
 		case EMiniGameStateAction_ATTACK:
 			line = preTickStateData.getCharacter()->mName + " choose to " + mData.mStateData.mpCurAttack->mName
 					+ (mData.mStateData.mpCurAttack->mNumTilesAffected == ECombatNumTilesRange_DIRECTION ? (" " + directionToString(mData.mStateData.mCurAttackDirection)) : "") 
-					+ (mData.mStateData.mpCurAttack->mCurCooldown != 0 ? (". " + mData.mStateData.mpCurAttack->mName + " is now on " + std::to_string(mData.mStateData.mpCurAttack->mCurCooldown) + " turn cooldown") : "")
+					+ (mData.mStateData.mpCurAttack->getCurCooldown() != 0 ? (". " + mData.mStateData.mpCurAttack->mName + " is now on " + std::to_string(mData.mStateData.mpCurAttack->getCurCooldown()) + " turn cooldown") : "")
 					+ ((mData.mStateData.mpCurAttack->mLimit > 0 && mData.mStateData.mpCurAttack->getTotalUses() == mData.mStateData.mpCurAttack->mLimit) ? " and cannot be used again" : "");
 			if (DEBUG && mData.mStateData.mpCurAttack->getConsecUses() > 1)
 			{

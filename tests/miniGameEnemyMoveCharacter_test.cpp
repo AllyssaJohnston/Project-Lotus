@@ -22,7 +22,7 @@ static void setUpStage(MiniGameWorldData& worldData)
     worldData.mvpMiniGameWorlds.push_back(new MiniGameWorld(0));
     worldData.mvpMiniGameWorlds[0]->mvpLevels.push_back(new MiniGameLevel(0));
     worldData.mvpMiniGameWorlds[0]->mvpLevels[0]->mvpStages.clear();
-    worldData.mvpMiniGameWorlds[0]->mvpLevels[0]->mvpStages.push_back(new MiniGameStage(0, LevelData(0, 0, 0), LevelData(0, 0, 1)));
+    worldData.mvpMiniGameWorlds[0]->mvpLevels[0]->mvpStages.push_back(new MiniGameStage(LevelData(0, 0, 0), LevelData(0, 0, 1)));
 }
 
 static void setUpState(MiniGameStateManager& stateManager, CombatCharacter* pEnemy)

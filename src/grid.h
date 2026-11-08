@@ -11,33 +11,31 @@
 enum EGridState
 {
     EGridState_INVALID = -1,
-    EGridState_NOT_SETUP = 0,
-    EGridState_TILES_CREATED = 1,
-    EGridState_SETUP_COMPLETE = 2,
+    EGridState_NOT_SETUP,
+    EGridState_TILES_CREATED,
+    EGridState_SETUP_COMPLETE,
     EGridState_MAX
 };
 
 class Grid
 {
 private:
-    Tile* mpMouseTile = nullptr; // tile under mouse pointer
-    EGridState mSetupState = EGridState_NOT_SETUP;
+    Tile* mpMouseTile{ nullptr }; // tile under mouse pointer
+    EGridState mSetupState{ EGridState_NOT_SETUP };
 
-    std::vector <Tile*> mvpTiles = {};  // the actual 'grid' of tiles
+    std::vector <Tile*> mvpTiles{};  // the actual 'grid' of tiles
 
     // for each pattern, direction, and reference tile, there is a list of tiles
-    const int mMaxNumConsidered = 5;
-    const int mMaxOutConsidered = 3;
-    std::map <PatternLookup, std::vector<Tile*>> mvTilePatternLookup = {};
+    std::map <PatternLookup, std::vector<Tile*>> mvTilePatternLookup{};
 public:
-    int   mNumRows = -1;
-    int   mNumCols = -1;
+    int   mNumRows{ -1 };
+    int   mNumCols{ -1 };
 
-    const int   mStartX     = 20;
-    const int   mStartY     = 375;
-    const int   mTileWidth  = 25;
-    const int   mTileHeight = 25;
-    const int   mSpacing    = 5;
+    const int   mStartX{ 20 };
+    const int   mStartY{ 375 };
+    const int   mTileWidth{  25 };
+    const int   mTileHeight{ 25 };
+    const int   mSpacing{ 5 };
 
     Grid() { ; }
 
