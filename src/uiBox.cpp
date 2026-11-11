@@ -137,6 +137,7 @@ void TextBox::setUpTexture(SDL_Renderer* pRenderer)
 
 	TTF_Font* pStandardFont = TTF_OpenFont(mFontFileName.c_str(), mStandardFontSize);
 	TTF_Font* pHighlightedFont = TTF_OpenFont(mFontFileName.c_str(), mHighlightedFontSize);
+	SDL_assert(pStandardFont && pHighlightedFont);
 
 	for (std::string curLine : mvTextLines)
 	{

@@ -5,6 +5,7 @@ x64
 bin
 
 Build
+cmake-build
 
 src/lotusAdventureLevels.cpp
 src/lotusAdventureLevels.h

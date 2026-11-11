@@ -31,6 +31,7 @@ SDL_Color blendColors(const SDL_Color* pColor1, const SDL_Color* pColor2, const 
 	newColor.r = Uint8(pColor1->r * (1 - blendPercent)) + Uint8(pColor2->r * blendPercent);
 	newColor.g = Uint8(pColor1->g * (1 - blendPercent)) + Uint8(pColor2->g * blendPercent);
 	newColor.b = Uint8(pColor1->b * (1 - blendPercent)) + Uint8(pColor2->b * blendPercent);
+	newColor.a = 1;
 	return newColor;
 }
 
