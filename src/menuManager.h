@@ -14,6 +14,8 @@
 #include "menuPage.h"
 #include "menuHelpers.h"
 
+class AudioManager;
+
 // TODO move tooltip into menu page
 class MenuManager
 {
@@ -36,7 +38,11 @@ public:
 
 	void renderMenus();
 
+	void setAudio(AudioManager* pAudio) { mpAudio = pAudio; }
+	AudioManager* getAudio() const { return mpAudio; }
+
 private:
+	AudioManager* mpAudio = nullptr;
 	MenuPage* mpLastFrameMenuPage = nullptr;
 	ScreenObject& mScreen;
 	FontSizeChart& mFontSizeChart;

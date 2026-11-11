@@ -14,12 +14,14 @@
 #include "gameStateManager.h"
 #include "gameStateHelpers.h"
 #include "miniGameStateManager.h"
+#include "audioManager.h"
 
 
 struct GameInstance 
 {
 
 	ScreenObject					mScreen;
+	AudioManager					mAudio;
 	LevelManager					mLevelManager;
 
 	// MAIN GAME

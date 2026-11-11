@@ -3,7 +3,7 @@
   <!--
     One runnable folder per configuration, e.g. Build\x64-Debug\.
     The exe is linked straight into that folder. SDL3.dll and the
-    ArtFiles/fonts trees are copied in so each build can run on its own.
+    ArtFiles/fonts/Audio trees are copied in so each build can run on its own.
   -->
   <PropertyGroup>
     <OutDir>$(SolutionDir)Build\$(Platform)-$(Configuration)\</OutDir>
@@ -24,6 +24,7 @@
     <ItemGroup Condition="'$(StageGameContent)'=='true'">
       <StageArt Include="$(SolutionDir)ArtFiles\**\*" />
       <StageFont Include="$(SolutionDir)fonts\**\*" />
+      <StageAudio Include="$(SolutionDir)Audio\**\*" />
     </ItemGroup>
     <Copy SourceFiles="@(StageArt)"
           DestinationFiles="@(StageArt->'$(OutDir)ArtFiles\%(RecursiveDir)%(Filename)%(Extension)')"
@@ -33,6 +34,10 @@
           DestinationFiles="@(StageFont->'$(OutDir)fonts\%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true"
           Condition="'$(StageGameContent)'=='true' and '@(StageFont)' != ''" />
+    <Copy SourceFiles="@(StageAudio)"
+          DestinationFiles="@(StageAudio->'$(OutDir)Audio\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true"
+          Condition="'$(StageGameContent)'=='true' and '@(StageAudio)' != ''" />
     <Message Importance="high" Text="Staged $(TargetFileName) into $(OutDir)" Condition="'$(StageGameContent)'=='true'" />
   </Target>
 </Project>

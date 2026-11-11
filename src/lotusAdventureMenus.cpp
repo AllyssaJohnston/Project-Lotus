@@ -49,7 +49,7 @@ void createMainMenu(MenuManager& menuManager, const ScreenObject& screen)
 
 	//MAIN MENU PAGE
 	const int blockSize = 600;
-	MenuPage* pMainMenuPage = new MenuPage();
+	MenuPage* pMainMenuPage = new MenuPage(menuManager.getAudio());
 	pMainMenuPage->addBox(new ImageBox(ImageBoxPreset(), UIPositionInfo(0, EUIPositionAlign_LEFT, EUIPositionAlign_BOTTOM, Hitbox(CoordsX1Y1WidthHeight(0, levelChunkHeight - blockSize, blockSize, blockSize)), Edges()), "Menu/TitleScreenModel.bmp"));
 
 	const int titleImageWidth = 200;
@@ -101,7 +101,7 @@ void createMainGameMenu(MenuManager& menuManager, const ScreenObject& screen)
 	const bool fill = true;
 
 	//MAIN GAME MENU PAGE
-	MenuPage* pMainGameMenuPage = new MenuPage();
+	MenuPage* pMainGameMenuPage = new MenuPage(menuManager.getAudio());
 
 	//Take Damage Screen
 	pMainGameMenuPage->addBox(new ImageBox(IdImageBoxPreset(EUIBoxType_TAKE_DAMAGE_SCREEN), UIPositionInfo(0, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, Hitbox(CoordsX1Y1WidthHeight(0, 0, levelChunkWidth, levelChunkHeight)), Edges()), "UIElements/takeDamageScreen.bmp"));
@@ -226,7 +226,7 @@ void createMiniGameMenu(MenuManager& menuManager, const ScreenObject& screen,  M
 	const std::string& headingFileName = StyleManager::headingFontName;
 	const std::string& fontFileName = StyleManager::fontName;
 
-	MenuPage* pMiniGameMenuPage = new MenuPage();
+	MenuPage* pMiniGameMenuPage = new MenuPage(menuManager.getAudio());
 	menuManager.mvpMenuPages.push_back(pMiniGameMenuPage);
 
 	characterStatsBlockNum = (int)pMiniGameMenuPage->mvpElems.size();
@@ -880,7 +880,7 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 
 void createLevelSelectionMenu(MenuManager& menuManager, const ScreenObject& screen, WorldData& worldData, MiniGameWorldData& miniGameWorldData)
 {
-	MenuPage* pLevelSelectionPage = new MenuPage();
+	MenuPage* pLevelSelectionPage = new MenuPage(menuManager.getAudio());
 	menuManager.mvpMenuPages.push_back(pLevelSelectionPage);
 	const std::string& fontFileName = StyleManager::fontName;
 	const bool fill = true;
@@ -957,7 +957,7 @@ void createKeyboardMappingsMenu(MenuManager& menuManager, const ScreenObject& sc
 	const bool fill = true;
 
 	//MAIN GAME MENU PAGE
-	MenuPage* pKeyboardMappingMenuPage = new MenuPage();
+	MenuPage* pKeyboardMappingMenuPage = new MenuPage(menuManager.getAudio());
 
 	if (DEBUG == 1)
 	{
@@ -1009,7 +1009,7 @@ void createTestMenu(MenuManager& menuManager, const ScreenObject& screen)
 	const bool fill = true;
 
 	//MAIN GAME MENU PAGE
-	MenuPage* pTestMenuPage = new MenuPage();
+	MenuPage* pTestMenuPage = new MenuPage(menuManager.getAudio());
 
 	if (DEBUG == 1)
 	{

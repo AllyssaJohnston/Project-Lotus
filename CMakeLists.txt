@@ -13,7 +13,7 @@
 #
 # Libraries land in bin\<platform>-<config>\.
 # LotusAdventureC.exe and LotusAdventureC.Tests.exe land in Build\<platform>-<config>\.
-# The game target copies SDL3.dll, ArtFiles, and fonts next to the exe.
+# The game target copies SDL3.dll, ArtFiles, fonts, and Audio next to the exe.
 
 cmake_minimum_required(VERSION 3.24)
 
@@ -241,7 +241,7 @@ function(lotus_use_stage_dir target_name)
 	)
 endfunction()
 
-# Copy SDL3.dll next to an executable. The game also gets ArtFiles and fonts.
+# Copy SDL3.dll next to an executable. The game also gets ArtFiles, fonts, and Audio.
 function(lotus_stage_runtime target_name stage_content)
 	add_custom_command(TARGET ${target_name} POST_BUILD
 		COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${target_name}>"
@@ -275,7 +275,10 @@ function(lotus_stage_runtime target_name stage_content)
 			COMMAND ${CMAKE_COMMAND} -E ${copy_dir}
 				"${CMAKE_SOURCE_DIR}/fonts"
 				"$<TARGET_FILE_DIR:${target_name}>/fonts"
-			COMMENT "Staging ArtFiles and fonts next to ${target_name}"
+			COMMAND ${CMAKE_COMMAND} -E ${copy_dir}
+				"${CMAKE_SOURCE_DIR}/Audio"
+				"$<TARGET_FILE_DIR:${target_name}>/Audio"
+			COMMENT "Staging ArtFiles, fonts, and Audio next to ${target_name}"
 			VERBATIM
 		)
 	endif()

@@ -23,6 +23,7 @@ std::string LogCategoryToString(ELogCategory cat)
     case ELogCategory_SYSTEM:       return "SYSTEM:    ";
     case ELogCategory_EVENT:        return "EVENT:     ";
     case ELogCategory_KEYBOARD:     return "KEYBOARD:  ";
+    case ELogCategory_AUDIO:        return "AUDIO:     ";
     default: SDL_assert(false);
     return "fault";
     }

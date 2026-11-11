@@ -1,4 +1,34 @@
 #include "menuPage.h"
+#include "audioManager.h"
+
+namespace
+{
+	const char* kMenuMovePath = "./Audio/menuMove.wav";
+	const char* kMenuSelectPath = "./Audio/menuSelect.wav";
+	const int kMenuMovePriority = 2;
+	const float kMenuMoveVolume = 0.8f;
+	const int kMenuSelectPriority = 4;
+	const float kMenuSelectVolume = 1.0f;
+}
+
+MenuPage::MenuPage(AudioManager* pAudio) : mpAudio(pAudio)
+{
+	if (mpAudio == nullptr)
+	{
+		return;
+	}
+	mpAudio->preload(kMenuMovePath);
+	mpAudio->preload(kMenuSelectPath);
+}
+
+void MenuPage::playMenuSound(const char* path, int priority, float volume)
+{
+	if (mpAudio == nullptr)
+	{
+		return;
+	}
+	mpAudio->play(path, priority, false, volume);
+}
 
 MenuPage::~MenuPage()
 {
@@ -135,7 +165,12 @@ void MenuPage::goToPreviousBox()
 	{
 		if (mvpAllSelectableTextBoxes[index]->mShow)
 		{
-			setCurTextBox(mvpAllSelectableTextBoxes[index]);
+			TextBox* pNext = mvpAllSelectableTextBoxes[index];
+			if (pNext != mpCurTextBox)
+			{
+				playMenuSound(kMenuMovePath, kMenuMovePriority, kMenuMoveVolume);
+			}
+			setCurTextBox(pNext);
 			return;
 		}
 		index--;
@@ -152,7 +187,12 @@ void MenuPage::goToNextBox()
 	{
 		if (mvpAllSelectableTextBoxes[index]->mShow)
 		{
-			setCurTextBox(mvpAllSelectableTextBoxes[index]);
+			TextBox* pNext = mvpAllSelectableTextBoxes[index];
+			if (pNext != mpCurTextBox)
+			{
+				playMenuSound(kMenuMovePath, kMenuMovePriority, kMenuMoveVolume);
+			}
+			setCurTextBox(pNext);
 			return;
 		}
 		index++;
@@ -181,13 +221,24 @@ void MenuPage::setCurTextBox(TextBox* pTextBox)
 	}
 }
 
-void MenuPage::setCurSelectedTextBox(TextBox* pTextBox) { mpCurSelectedTextBox = pTextBox; }
+void MenuPage::setCurSelectedTextBox(TextBox* pTextBox)
+{
+	mpCurSelectedTextBox = pTextBox;
+	if (pTextBox != nullptr)
+	{
+		playMenuSound(kMenuSelectPath, kMenuSelectPriority, kMenuSelectVolume);
+	}
+}
 
 void MenuPage::setMouseTextbox(const Hitbox& mouseHitbox)
 {
 	TextBox* pTextBox = returnMouseTextBox(mouseHitbox);
 	if (pTextBox != nullptr)
 	{
+		if (pTextBox != mpCurTextBox)
+		{
+			playMenuSound(kMenuMovePath, kMenuMovePriority, kMenuMoveVolume);
+		}
 		setCurTextBox(pTextBox);
 		setCurSelectedTextBox(nullptr);
 	}

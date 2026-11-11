@@ -21,6 +21,7 @@ enum ELogCategory
     ELogCategory_SYSTEM,
     ELogCategory_EVENT,
     ELogCategory_KEYBOARD,
+    ELogCategory_AUDIO,
     ELogCategory_MAX
 };
 

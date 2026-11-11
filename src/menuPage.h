@@ -9,6 +9,7 @@
 #include "helpers.h"
 #include "menuHelpers.h"
 
+class AudioManager;
 
 class MenuPage
 {
@@ -22,6 +23,7 @@ private:
 	UIBlock* mpTooltip = nullptr;			// actual tooltip shown
 	UIBlock* mpCurHoverTooltip = nullptr;	// tooltip hovering over
 	UIBlock* mpLastTooltip = nullptr;
+	AudioManager* mpAudio = nullptr;
 public:
 	std::vector <TextBox*>			mvpAllSelectableTextBoxes = {};
 	std::vector <TextBox*>			mvpAllDisplayOnlyTextBoxes = {};
@@ -33,6 +35,7 @@ public:
 	std::vector <UIBlock*>			mvpHoverBlocks = {};
 	bool							mSetUp = false;
 
+	MenuPage(AudioManager* pAudio = nullptr);
 	~MenuPage();
 
 	void preTick();
@@ -83,6 +86,8 @@ public:
 	void printSubElems(const std::vector<UIElement*>& vpElems, const Hitbox& parentCropBox, const ScreenObject& screen);
 
 private:
+	void playMenuSound(const char* path, int priority, float volume);
+
 	int getCurTextBoxIndex() const;
 
 	TextBox* returnMouseTextBox(const Hitbox& mouseHitbox);
