@@ -1,4 +1,5 @@
 #include "gameState.h"
+#include "pixEvents.h"
 
 // GAME STATE
 GameState::GameState(GameStateData& gameStateData, KeyboardData& keyboardData, MenuManager& menuManager, MenuDataController& menuController, ScreenObject& screen)
@@ -231,31 +232,52 @@ GameStatePlay::GameStatePlay(GameStateData& gameStateData, KeyboardData& keyboar
 void GameStatePlay::tick(GameStateManagerData& gameStateManagerData, MiniGameStateManager& miniGameStateManager)
 {
 	mTicksSinceInput += 1;
-	mWorldData.updateCurLevelChunk();
+	{
+		LOTUS_PIX_EVENT(PixColors::LevelChunk, "LevelChunk");
+		mWorldData.updateCurLevelChunk();
+	}
 
-	SDL_PumpEvents();
-	getInput();
+	const bool stepThisFrame = !SettingsManager::singleSteppingMode or (SettingsManager::singleSteppingMode and SettingsManager::frameStepInputRequest);
 
-	if (!SettingsManager::singleSteppingMode or (SettingsManager::singleSteppingMode and SettingsManager::frameStepInputRequest))
-	{	// don't tick if in single step mode and there's no input this frame.
-		useMouseCursor();
-		useInput(gameStateManagerData);
-		mWorldData.entityPreTickCalcMovement();
+	{
+		LOTUS_PIX_EVENT(PixColors::Input, "Input");
+		SDL_PumpEvents();
+		getInput();
 
-		// COLLISIONS
-		mWorldData.entityCollisions();
+		if (stepThisFrame)
+		{	// don't tick if in single step mode and there's no input this frame.
+			useMouseCursor();
+			useInput(gameStateManagerData);
+		}
+	}
+
+	if (stepThisFrame)
+	{
+		{
+			LOTUS_PIX_EVENT(PixColors::Movement, "Movement");
+			mWorldData.entityPreTickCalcMovement();
+		}
+
+		{
+			LOTUS_PIX_EVENT(PixColors::Collisions, "Collisions");
+			mWorldData.entityCollisions();
+		}
 		SettingsManager::frameStepInputRequest = false;
 	}
 
-	// RENDERING
-	render(gameStateManagerData.mCurStateEnum);
+	{
+		LOTUS_PIX_EVENT(PixColors::Render, "Render");
+		render(gameStateManagerData.mCurStateEnum);
+	}
 
-	mWorldData.entityPostTick();
-	mCollisionManager.postTick();
-	mWorldData.clearDeadProjectiles();
-	mWorldData.updatePermanentCollectibles();
-
-	mWorldData.updateBackgroundEffects();
+	{
+		LOTUS_PIX_EVENT(PixColors::PlayPost, "PlayPost");
+		mWorldData.entityPostTick();
+		mCollisionManager.postTick();
+		mWorldData.clearDeadProjectiles();
+		mWorldData.updatePermanentCollectibles();
+		mWorldData.updateBackgroundEffects();
+	}
 }
 
 void GameStatePlay::useInput(GameStateManagerData& gameStateManagerData)
@@ -463,29 +485,38 @@ void GameStatePlayMiniGame::tick(GameStateManagerData& gameStateManagerData, Min
 {
 	mTicks += 1;
 	mTicksSinceInput += 1;
-	SDL_PumpEvents();
-	CombatManager& combatManager = mMiniGameStateManager.mWorldData.getStage()->mCombatManager;
-	if ((int)combatManager.getAllCharacters().size() == 0)
+
 	{
-		combatManager.start();
-		mMiniGameStateManager.mData.mStateData.setCharacter(combatManager.getFromAllCharacters(0), 0);
+		LOTUS_PIX_EVENT(PixColors::MiniGameInput, "MiniGameInput");
+		SDL_PumpEvents();
+		CombatManager& combatManager = mMiniGameStateManager.mWorldData.getStage()->mCombatManager;
+		if ((int)combatManager.getAllCharacters().size() == 0)
+		{
+			combatManager.start();
+			mMiniGameStateManager.mData.mStateData.setCharacter(combatManager.getFromAllCharacters(0), 0);
+		}
+		getInput();
+		useMouseCursor();
+		useInput(gameStateManagerData);
+		mMiniGameStateManager.mpCurState->useInput(mMiniGameStateManager.mData.mCurStateEnum, mScreen);
+		takeMenuAction(miniGameStateManager);
 	}
 
-	getInput();
-	useMouseCursor();
-	useInput(gameStateManagerData);
-	mMiniGameStateManager.mpCurState->useInput(mMiniGameStateManager.mData.mCurStateEnum, mScreen);
-	takeMenuAction(miniGameStateManager);
-
-	mMiniGameStateManager.preTick();
-	mMiniGameStateManager.tick();
-	mMiniGameStateManager.postTick();
-	if (mMiniGameStateManager.mData.mCurStateEnum == EMiniGameState_EXIT)
 	{
-		mGameStateData.mNextGameState = EGameState_PLAY; // go back to main game next
+		LOTUS_PIX_EVENT(PixColors::MiniGameUpdate, "MiniGameUpdate");
+		mMiniGameStateManager.preTick();
+		mMiniGameStateManager.tick();
+		mMiniGameStateManager.postTick();
+		if (mMiniGameStateManager.mData.mCurStateEnum == EMiniGameState_EXIT)
+		{
+			mGameStateData.mNextGameState = EGameState_PLAY; // go back to main game next
+		}
 	}
 
-	render(gameStateManagerData.mCurStateEnum);
+	{
+		LOTUS_PIX_EVENT(PixColors::MiniGameRender, "MiniGameRender");
+		render(gameStateManagerData.mCurStateEnum);
+	}
 }
 
 void GameStatePlayMiniGame::useMouseCursor() 
@@ -556,16 +587,20 @@ void GameStateMenu::tick(GameStateManagerData& gameStateManagerData, MiniGameSta
 {
 	mTicksSinceInput += 1;
 
-	SDL_PumpEvents();
-	mMenuManager.preTick();
-	// PRE TICK
-	getInput();
-	useMouseCursor();
-	useInput(gameStateManagerData);
-	takeMenuAction(miniGameStateManager);
+	{
+		LOTUS_PIX_EVENT(PixColors::MenuInput, "MenuInput");
+		SDL_PumpEvents();
+		mMenuManager.preTick();
+		getInput();
+		useMouseCursor();
+		useInput(gameStateManagerData);
+		takeMenuAction(miniGameStateManager);
+	}
 
-	// RENDERING
-	render(gameStateManagerData.mCurStateEnum);
+	{
+		LOTUS_PIX_EVENT(PixColors::MenuRender, "MenuRender");
+		render(gameStateManagerData.mCurStateEnum);
+	}
 }
 
 void GameStateMenu::render(EGameState curState)

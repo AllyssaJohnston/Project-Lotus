@@ -2,7 +2,8 @@
 #
 # Generates a Visual Studio solution with four configurations:
 #   Debug   - unoptimized, debug runtime, debug symbols
-#   Profile - Release optimizations plus debug symbols, for profiling
+#   Profile - Release optimizations, frame pointers, full PDBs, no identical-function
+#             folding, and PIX CPU ranges in the update loop
 #   Release - full optimization
 #   Demo    - same flags as Release, and the game is compiled with DEMO=1
 #
@@ -71,19 +72,28 @@ if(MSVC)
 
 	# Demo uses the Release flag set. DEMO=1 is added on the game targets, not here,
 	# so SDL and the other libraries stay identical between Release and Demo.
-	# Profile uses the Release flag set plus /Zi so a profiler can see optimized code.
+	# Profile keeps those optimizations, then changes the linker settings that hide
+	# functions from samplers: full PDBs, and no identical COMDAT folding (/OPT:NOICF).
+	# /Oy- keeps frame pointers so VTune and Nsight can walk optimized stacks.
 	foreach(lang C CXX)
 		set(CMAKE_${lang}_FLAGS_DEMO "${CMAKE_${lang}_FLAGS_RELEASE}" CACHE STRING
 			"Flags used by the ${lang} compiler during DEMO builds." FORCE)
-		set(CMAKE_${lang}_FLAGS_PROFILE "${CMAKE_${lang}_FLAGS_RELEASE} /Zi" CACHE STRING
+		set(CMAKE_${lang}_FLAGS_PROFILE "${CMAKE_${lang}_FLAGS_RELEASE} /Zi /Oy-" CACHE STRING
 			"Flags used by the ${lang} compiler during PROFILE builds." FORCE)
 	endforeach()
 	foreach(kind EXE SHARED MODULE STATIC)
 		set(CMAKE_${kind}_LINKER_FLAGS_DEMO "${CMAKE_${kind}_LINKER_FLAGS_RELEASE}" CACHE STRING
 			"Flags used by the ${kind} linker during DEMO builds." FORCE)
-		set(CMAKE_${kind}_LINKER_FLAGS_PROFILE "${CMAKE_${kind}_LINKER_FLAGS_RELEASE}" CACHE STRING
+	endforeach()
+	foreach(kind EXE SHARED MODULE)
+		set(profile_link_flags "${CMAKE_${kind}_LINKER_FLAGS_RELEASE}")
+		string(REPLACE "/OPT:ICF" "/OPT:NOICF" profile_link_flags "${profile_link_flags}")
+		string(REPLACE "/DEBUG" "/DEBUG:FULL" profile_link_flags "${profile_link_flags}")
+		set(CMAKE_${kind}_LINKER_FLAGS_PROFILE "${profile_link_flags}" CACHE STRING
 			"Flags used by the ${kind} linker during PROFILE builds." FORCE)
 	endforeach()
+	set(CMAKE_STATIC_LINKER_FLAGS_PROFILE "${CMAKE_STATIC_LINKER_FLAGS_RELEASE}" CACHE STRING
+		"Flags used by the static linker during PROFILE builds." FORCE)
 endif()
 
 if(CMAKE_SIZEOF_VOID_P EQUAL 8)
@@ -164,9 +174,26 @@ target_compile_definitions(lotus_build_options INTERFACE
 	NOMINMAX
 	$<$<CONFIG:Demo>:DEMO=1>
 	$<$<NOT:$<CONFIG:Demo>>:DEMO=0>
+	$<$<CONFIG:Profile>:USE_PIX>
 )
 if(MSVC)
 	target_compile_options(lotus_build_options INTERFACE /W3 /sdl /permissive- /utf-8)
+endif()
+
+if(LOTUS_PLATFORM STREQUAL "x64")
+	add_library(WinPixEventRuntime SHARED IMPORTED)
+	set(LOTUS_PIX_IMPLIB "${CMAKE_CURRENT_SOURCE_DIR}/SDKs/WinPixEventRuntime/bin/x64/WinPixEventRuntime.lib")
+	set(LOTUS_PIX_DLL "${CMAKE_CURRENT_SOURCE_DIR}/SDKs/WinPixEventRuntime/bin/x64/WinPixEventRuntime.dll")
+	set_target_properties(WinPixEventRuntime PROPERTIES
+		INTERFACE_INCLUDE_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/SDKs/WinPixEventRuntime/include"
+	)
+	foreach(config Debug Profile Release Demo)
+		string(TOUPPER "${config}" config_up)
+		set_target_properties(WinPixEventRuntime PROPERTIES
+			IMPORTED_IMPLIB_${config_up} "${LOTUS_PIX_IMPLIB}"
+			IMPORTED_LOCATION_${config_up} "${LOTUS_PIX_DLL}"
+		)
+	endforeach()
 endif()
 
 add_library(LotusAdventureC.Lib STATIC ${lotus_lib_sources} ${lotus_lib_headers})
@@ -174,6 +201,7 @@ target_link_libraries(LotusAdventureC.Lib PUBLIC
 	lotus_build_options
 	SDL3::SDL3
 	SDL3_ttf::SDL3_ttf
+	$<$<CONFIG:Profile>:WinPixEventRuntime>
 )
 
 add_executable(LotusAdventureC src/main.cpp)
@@ -190,11 +218,11 @@ target_link_libraries(LotusAdventureC.Tests PRIVATE
 	GTest::gtest_main
 )
 
-# Whole-program optimization for the optimized configs, matching the existing Release projects.
-# Profile keeps it so a profile run measures the same code as Release.
+# Whole-program optimization matches the existing Release projects. Profile leaves it
+# off: link-time inlining erases the function boundaries VTune, PIX, and Nsight sample.
 foreach(game_target LotusAdventureC.Lib LotusAdventureC LotusAdventureC.Tests)
 	set_target_properties(${game_target} PROPERTIES
-		INTERPROCEDURAL_OPTIMIZATION_PROFILE TRUE
+		INTERPROCEDURAL_OPTIMIZATION_PROFILE FALSE
 		INTERPROCEDURAL_OPTIMIZATION_RELEASE TRUE
 		INTERPROCEDURAL_OPTIMIZATION_DEMO TRUE
 	)
@@ -223,6 +251,17 @@ function(lotus_stage_runtime target_name stage_content)
 		COMMENT "Copying SDL3.dll next to ${target_name}"
 		VERBATIM
 	)
+	if(TARGET WinPixEventRuntime)
+		add_custom_command(TARGET ${target_name} POST_BUILD
+			COMMAND ${CMAKE_COMMAND}
+				-DCONFIG=$<CONFIG>
+				-DSRC=$<TARGET_FILE:WinPixEventRuntime>
+				-DDST=$<TARGET_FILE_DIR:${target_name}>
+				-P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/copy_pix_runtime.cmake"
+			COMMENT "Copying WinPixEventRuntime.dll next to ${target_name}"
+			VERBATIM
+		)
+	endif()
 	if(stage_content)
 		if(CMAKE_VERSION VERSION_GREATER_EQUAL "3.26")
 			set(copy_dir copy_directory_if_different)

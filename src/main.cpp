@@ -16,6 +16,7 @@
 #include "gameInstance.h"
 #include "world.h"
 #include "gameStateManager.h"
+#include "pixEvents.h"
 
 #if DEMO == 0
 #include "lotusAdventureLevels.h"
@@ -129,21 +130,38 @@ int main(int argc, char* args[])
 	
 	while (gameInstance.mGameStateManager.mData.mRunGame)
 	{
+		LOTUS_PIX_EVENT(PixColors::Frame, "Frame");
 		frameStart = std::chrono::high_resolution_clock::now();
-		gameInstance.preTick();
+		{
+			LOTUS_PIX_EVENT(PixColors::PreTick, "PreTick");
+			gameInstance.preTick();
+		}
 
-		SDL_RenderClear(gameInstance.mScreen.mpRenderer);
-		gameInstance.tick();
+		{
+			LOTUS_PIX_EVENT(PixColors::RenderClear, "RenderClear");
+			SDL_RenderClear(gameInstance.mScreen.mpRenderer);
+		}
+		{
+			LOTUS_PIX_EVENT(PixColors::Tick, "Tick");
+			gameInstance.tick();
+		}
 
-		SDL_RenderPresent(gameInstance.mScreen.mpRenderer);
+		{
+			LOTUS_PIX_EVENT(PixColors::RenderPresent, "RenderPresent");
+			SDL_RenderPresent(gameInstance.mScreen.mpRenderer);
+		}
 
-		gameInstance.postTick();
+		{
+			LOTUS_PIX_EVENT(PixColors::PostTick, "PostTick");
+			gameInstance.postTick();
+		}
 
 		frameEnd = std::chrono::high_resolution_clock::now();
 
 		const auto deltaTime = std::chrono::duration_cast<std::chrono::nanoseconds>(frameEnd - frameStart);
 		if ((int)deltaTime.count() / (1000 * 1000) < 16)
 		{
+			LOTUS_PIX_EVENT(PixColors::FrameLimit, "FrameLimit");
 			//We running faster than 60fps, sleep till we hit 16ms.
 			int sleepTime = 16 - (int)deltaTime.count() / (1000 * 1000);
 			std::this_thread::sleep_for(std::chrono::milliseconds(sleepTime));
