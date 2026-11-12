@@ -5,70 +5,7 @@
 #include <cstring>
 #include <sstream>
 
-namespace
-{
-	constexpr int kDuckRampFrames = 441;
-	constexpr int kPumpFrames = 735;
-
-	float clamp01(float volume)
-	{
-		if (volume < 0.0f)
-		{
-			return 0.0f;
-		}
-		if (volume > 1.0f)
-		{
-			return 1.0f;
-		}
-		return volume;
-	}
-
-	// One step covers the duck drop from full volume to kDuckGain in about 10 ms at 44100 Hz.
-	void approachGain(float& gain, float target)
-	{
-		const float step = (1.0f - AudioManager::kDuckGain) / (float)kDuckRampFrames;
-		const float diff = target - gain;
-		if (diff > step)
-		{
-			gain += step;
-		}
-		else if (diff < -step)
-		{
-			gain -= step;
-		}
-		else
-		{
-			gain = target;
-		}
-	}
-
-	class AudioDeviceLock
-	{
-	public:
-		explicit AudioDeviceLock(SDL_AudioDeviceID device)
-			: mDevice(device)
-		{
-			if (mDevice != 0)
-			{
-				SDL_LockAudioDevice(mDevice);
-			}
-		}
-
-		~AudioDeviceLock()
-		{
-			if (mDevice != 0)
-			{
-				SDL_UnlockAudioDevice(mDevice);
-			}
-		}
-
-		AudioDeviceLock(const AudioDeviceLock&) = delete;
-		AudioDeviceLock& operator=(const AudioDeviceLock&) = delete;
-
-	private:
-		SDL_AudioDeviceID mDevice;
-	};
-}
+constexpr int kPumpFrames = 735;
 
 AudioManager::AudioClip::~AudioClip()
 {
@@ -235,7 +172,7 @@ void AudioManager::flush()
 
 SoundHandle AudioManager::play(const std::string& path, int priority, bool loop, float volume)
 {
-	volume = clamp01(volume);
+	volume = clamp(volume, 0.0f, 1.0f);
 
 	AudioClip* clip = findClip(path);
 	if (clip == nullptr)
@@ -332,7 +269,7 @@ void AudioManager::stopAll()
 void AudioManager::setMasterVolume(float volume)
 {
 	AudioDeviceLock lock(mDevice);
-	mMasterVolume = clamp01(volume);
+	mMasterVolume = clamp(volume, 0.0f, 1.0f);
 }
 
 void AudioManager::mix(float* dstInterleavedStereo, int frameCount)
@@ -411,6 +348,25 @@ void AudioManager::pump()
 
 	float discard[kPumpFrames * kChannels];
 	mix(discard, kPumpFrames);
+}
+
+// One step covers the duck drop from full volume to kDuckGain in about 10 ms at 44100 Hz.
+void AudioManager::approachGain(float& gain, float target)
+{
+	const float step = (1.0f - kDuckGain) / mDuckRampFrames;
+	const float diff = target - gain;
+	if (diff > step)
+	{
+		gain += step;
+	}
+	else if (diff < -step)
+	{
+		gain -= step;
+	}
+	else
+	{
+		gain = target;
+	}
 }
 
 AudioManager::AudioClip* AudioManager::findClip(const std::string& path)

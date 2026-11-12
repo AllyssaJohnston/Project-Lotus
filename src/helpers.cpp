@@ -14,6 +14,8 @@ bool isPlayerState(EMiniGameState state)
 		|| state == EMiniGameState_PLAYER_COMPLETE_ACTION_HEAL;
 }
 
+float clamp(float val, float min, float max) { return std::min(std::max(val, min), max); }
+
 std::vector<std::string> tokenize(const std::string input, const std::string delimiter)
 {
 	std::vector<std::string> vTokens;

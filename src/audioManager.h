@@ -5,6 +5,8 @@
 #include <string>
 #include <vector>
 #include "loggingHelpers.h"
+#include "helpers.h"
+#include "audioHelpers.h"
 
 struct SoundHandle
 {
@@ -50,6 +52,8 @@ public:
 	void pump();
 
 private:
+	const int mDuckRampFrames = 441;
+
 	struct AudioClip
 	{
 		std::string mPath;
@@ -74,6 +78,9 @@ private:
 		uint64_t mSerial = 0;
 		float mDuck = 1.0f;
 	};
+
+	// One step covers the duck drop from full volume to kDuckGain in about 10 ms at 44100 Hz.
+	void approachGain(float& gain, float target);
 
 	AudioClip* findClip(const std::string& path);
 	bool loadWav(const std::string& path);

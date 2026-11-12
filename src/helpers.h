@@ -206,6 +206,7 @@ enum EWorldType
 	EWorldType_MAX
 };
 
+float clamp(float val, float min, float max);
 
 std::vector<std::string> tokenize(const std::string input, const std::string delimiter);
 
