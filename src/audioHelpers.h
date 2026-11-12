@@ -1,4 +1,13 @@
 #include <SDL3/SDL.h>
+#include <string>
+
+struct SoundHandle
+{
+	uint32_t mSlot = 0;
+	uint32_t mGeneration = 0;
+
+	bool isValid() const;
+};
 
 class AudioDeviceLock
 {
@@ -12,4 +21,29 @@ public:
 
 private:
 	SDL_AudioDeviceID mDevice;
+};
+
+struct AudioClip
+{
+	std::string mPath;
+	float* mpSamples = nullptr;
+	int mFrameCount = 0;
+
+	~AudioClip();
+	AudioClip() = default;
+	AudioClip(const AudioClip&) = delete;
+	AudioClip& operator=(const AudioClip&) = delete;
+};
+
+struct Voice
+{
+	uint32_t mGeneration = 0;
+	AudioClip* mpClip = nullptr;
+	int mCursor = 0;
+	int mPriority = 0;
+	float mVolume = 1.0f;
+	bool mLoop = false;
+	bool mActive = false;
+	uint64_t mSerial = 0;
+	float mDuck = 1.0f;
 };

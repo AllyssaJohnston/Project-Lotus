@@ -5,17 +5,7 @@
 #include <cstring>
 #include <sstream>
 
-constexpr int kPumpFrames = 735;
-
-AudioManager::AudioClip::~AudioClip()
-{
-	SDL_free(mpSamples);
-}
-
-AudioManager::~AudioManager()
-{
-	shutdown();
-}
+AudioManager::~AudioManager() { shutdown(); }
 
 bool AudioManager::start()
 {
@@ -58,8 +48,8 @@ bool AudioManager::start()
 
 	if (!mDirectCallback)
 	{
-		mOutputStream = SDL_CreateAudioStream(SDL_AUDIO_F32SYS, kChannels, kMixRate, obtained.format, obtained.channels, obtained.freq);
-		if (mOutputStream == nullptr)
+		mpOutputStream = SDL_CreateAudioStream(SDL_AUDIO_F32SYS, kChannels, kMixRate, obtained.format, obtained.channels, obtained.freq);
+		if (mpOutputStream == nullptr)
 		{
 			LoggingManager::get().Log(ELogType_WARN, ELogCategory_AUDIO, std::string("audio stream create failed: ") + SDL_GetError());
 			SDL_CloseAudioDevice(device);
@@ -88,10 +78,10 @@ void AudioManager::shutdown()
 		SDL_CloseAudioDevice(mDevice);
 		mDevice = 0;
 	}
-	if (mOutputStream != nullptr)
+	if (mpOutputStream != nullptr)
 	{
-		SDL_DestroyAudioStream(mOutputStream);
-		mOutputStream = nullptr;
+		SDL_DestroyAudioStream(mpOutputStream);
+		mpOutputStream = nullptr;
 	}
 	mDirectCallback = true;
 	flush();
@@ -174,17 +164,17 @@ SoundHandle AudioManager::play(const std::string& path, int priority, bool loop,
 {
 	volume = clamp(volume, 0.0f, 1.0f);
 
-	AudioClip* clip = findClip(path);
-	if (clip == nullptr)
+	AudioClip* pClip = findClip(path);
+	if (pClip == nullptr)
 	{
 		if (!loadWav(path))
 		{
 			logPlay(path, priority, loop, volume, "missing", ELogType_WARN);
 			return {};
 		}
-		clip = findClip(path);
+		pClip = findClip(path);
 	}
-	if (clip == nullptr || clip->mFrameCount <= 0)
+	if (pClip == nullptr || pClip->mFrameCount <= 0)
 	{
 		logPlay(path, priority, loop, volume, "missing", ELogType_WARN);
 		return {};
@@ -208,7 +198,7 @@ SoundHandle AudioManager::play(const std::string& path, int priority, bool loop,
 			{
 				voice.mGeneration = 1;
 			}
-			voice.mpClip = clip;
+			voice.mpClip = pClip;
 			voice.mCursor = 0;
 			voice.mPriority = priority;
 			voice.mVolume = volume;
@@ -289,8 +279,8 @@ void AudioManager::mix(float* dstInterleavedStereo, int frameCount)
 			continue;
 		}
 
-		AudioClip* clip = voice.mpClip;
-		if (clip->mFrameCount <= 0 || clip->mpSamples == nullptr)
+		AudioClip* pClip = voice.mpClip;
+		if (pClip->mFrameCount <= 0 || pClip->mpSamples == nullptr)
 		{
 			voice.mActive = false;
 			voice.mpClip = nullptr;
@@ -300,7 +290,7 @@ void AudioManager::mix(float* dstInterleavedStereo, int frameCount)
 		const float duckTarget = voice.mPriority == topPriority ? 1.0f : kDuckGain;
 		for (int frame = 0; frame < frameCount; frame++)
 		{
-			if (voice.mCursor >= clip->mFrameCount)
+			if (voice.mCursor >= pClip->mFrameCount)
 			{
 				if (voice.mLoop)
 				{
@@ -316,7 +306,7 @@ void AudioManager::mix(float* dstInterleavedStereo, int frameCount)
 
 			approachGain(voice.mDuck, duckTarget);
 			const float applied = mMasterVolume * voice.mVolume * voice.mDuck;
-			const float* src = clip->mpSamples + (voice.mCursor * kChannels);
+			const float* src = pClip->mpSamples + (voice.mCursor * kChannels);
 			dstInterleavedStereo[frame * kChannels] += src[0] * applied;
 			dstInterleavedStereo[frame * kChannels + 1] += src[1] * applied;
 			voice.mCursor += 1;
@@ -353,7 +343,7 @@ void AudioManager::pump()
 // One step covers the duck drop from full volume to kDuckGain in about 10 ms at 44100 Hz.
 void AudioManager::approachGain(float& gain, float target)
 {
-	const float step = (1.0f - kDuckGain) / mDuckRampFrames;
+	const float step = (1.0f - kDuckGain) / kDuckRampFrames;
 	const float diff = target - gain;
 	if (diff > step)
 	{
@@ -369,7 +359,7 @@ void AudioManager::approachGain(float& gain, float target)
 	}
 }
 
-AudioManager::AudioClip* AudioManager::findClip(const std::string& path)
+AudioClip* AudioManager::findClip(const std::string& path)
 {
 	for (const std::unique_ptr<AudioClip>& clip : mClips)
 	{
@@ -483,12 +473,12 @@ void AudioManager::logPlay(const std::string& path, int priority, bool loop, flo
 
 void SDLCALL AudioManager::audioCallback(void* userdata, Uint8* stream, int len)
 {
-	AudioManager* audio = static_cast<AudioManager*>(userdata);
-	if (audio == nullptr)
+	AudioManager* pAudio = static_cast<AudioManager*>(userdata);
+	if (pAudio == nullptr)
 	{
 		return;
 	}
-	audio->fillDevice(stream, len);
+	pAudio->fillDevice(stream, len);
 }
 
 void AudioManager::fillDevice(Uint8* stream, int len)
@@ -512,16 +502,16 @@ void AudioManager::fillDevice(Uint8* stream, int len)
 	}
 
 	const int bytesPerFrame = (SDL_AUDIO_BITSIZE(mDeviceFormat) / 8) * (int)mDeviceChannels;
-	if (mOutputStream == nullptr || bytesPerFrame <= 0 || mDeviceFreq <= 0)
+	if (mpOutputStream == nullptr || bytesPerFrame <= 0 || mDeviceFreq <= 0)
 	{
 		SDL_memset(stream, mDeviceSilence, (size_t)len);
 		return;
 	}
 
 	int guard = 0;
-	while (SDL_GetAudioStreamAvailable(mOutputStream) < len && guard < 8)
+	while (SDL_GetAudioStreamAvailable(mpOutputStream) < len && guard < 8)
 	{
-		const int available = SDL_GetAudioStreamAvailable(mOutputStream);
+		const int available = SDL_GetAudioStreamAvailable(mpOutputStream);
 		const int still = len - (available > 0 ? available : 0);
 		const double framesNeeded = std::ceil((still / (double)bytesPerFrame) * ((double)kMixRate / (double)mDeviceFreq));
 		int srcFrames = (int)framesNeeded;
@@ -534,14 +524,14 @@ void AudioManager::fillDevice(Uint8* stream, int len)
 			mScratch.resize((size_t)srcFrames * kChannels);
 		}
 		mix(mScratch.data(), srcFrames);
-		if (SDL_PutAudioStreamData(mOutputStream, mScratch.data(), srcFrames * kChannels * (int)sizeof(float)) < 0)
+		if (SDL_PutAudioStreamData(mpOutputStream, mScratch.data(), srcFrames * kChannels * (int)sizeof(float)) < 0)
 		{
 			break;
 		}
 		guard += 1;
 	}
 
-	const int got = SDL_GetAudioStreamData(mOutputStream, stream, len);
+	const int got = SDL_GetAudioStreamData(mpOutputStream, stream, len);
 	const int written = got > 0 ? got : 0;
 	if (written < len)
 	{

@@ -1,5 +1,7 @@
 #include "audioHelpers.h"
 
+bool SoundHandle::isValid() const { return mGeneration != 0; }
+
 AudioDeviceLock::AudioDeviceLock(SDL_AudioDeviceID device) : mDevice(device)
 {
 	if (mDevice != 0)
@@ -15,3 +17,6 @@ AudioDeviceLock::~AudioDeviceLock()
 		SDL_UnlockAudioDevice(mDevice);
 	}
 }
+
+
+AudioClip::~AudioClip() { SDL_free(mpSamples); }

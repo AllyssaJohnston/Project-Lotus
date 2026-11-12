@@ -36,7 +36,7 @@ TEST(AudioManager, OneShotCopiesThenGoesSilent)
 	const std::vector<float> clip = { 0.5f, -0.25f, 0.25f, 0.125f };
 	ASSERT_TRUE(audio.preloadSamples("one", clip.data(), 2));
 
-	const SoundHandle handle = audio.play("one");
+	const SoundHandle handle = audio.play("one", 0, false, 1);
 	ASSERT_TRUE(handle.isValid());
 
 	std::vector<float> out(8, 1.0f);
@@ -61,7 +61,7 @@ TEST(AudioManager, LoopWrapsInsideOneMix)
 	AudioManager audio;
 	const std::vector<float> clip = { 0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f };
 	ASSERT_TRUE(audio.preloadSamples("loop", clip.data(), 3));
-	ASSERT_TRUE(audio.play("loop", 0, true).isValid());
+	ASSERT_TRUE(audio.play("loop", 0, true, 1.0f).isValid());
 
 	std::vector<float> out(10);
 	audio.mix(out.data(), 5);
@@ -79,7 +79,7 @@ TEST(AudioManager, StopSilencesOneVoiceAndStaleHandleDoesNotStopTheNext)
 	const std::vector<float> clip = stereoConstant(8, 0.3f, 0.3f);
 	ASSERT_TRUE(audio.preloadSamples("tone", clip.data(), 8));
 
-	const SoundHandle first = audio.play("tone", 0, true);
+	const SoundHandle first = audio.play("tone", 0, true, 1.0f);
 	ASSERT_TRUE(first.isValid());
 	audio.stop(first);
 
@@ -87,7 +87,7 @@ TEST(AudioManager, StopSilencesOneVoiceAndStaleHandleDoesNotStopTheNext)
 	audio.mix(stopped.data(), 1);
 	expectSilent(stopped);
 
-	const SoundHandle second = audio.play("tone", 0, true);
+	const SoundHandle second = audio.play("tone", 0, true, 1.0f);
 	ASSERT_TRUE(second.isValid());
 	EXPECT_EQ(first.mSlot, second.mSlot);
 	EXPECT_NE(first.mGeneration, second.mGeneration);
@@ -111,8 +111,8 @@ TEST(AudioManager, StopAllPathLeavesOtherClipsPlaying)
 	const std::vector<float> clipB = stereoConstant(4, 0.5f, 0.5f);
 	ASSERT_TRUE(audio.preloadSamples("a", clipA.data(), 4));
 	ASSERT_TRUE(audio.preloadSamples("b", clipB.data(), 4));
-	ASSERT_TRUE(audio.play("a", 0, true).isValid());
-	ASSERT_TRUE(audio.play("b", 0, true).isValid());
+	ASSERT_TRUE(audio.play("a", 0, true, 1.0f).isValid());
+	ASSERT_TRUE(audio.play("b", 0, true, 1.0f).isValid());
 
 	audio.stopAll("a");
 	std::vector<float> out(2);
@@ -131,22 +131,22 @@ TEST(AudioManager, VoiceCapStealsLowerPriorityAndRejectsEqual)
 	ASSERT_TRUE(audio.preloadSamples("silent", silent.data(), 4));
 	ASSERT_TRUE(audio.preloadSamples("pri", pri.data(), 4));
 
-	ASSERT_TRUE(audio.play("loud", 0, true).isValid());
+	ASSERT_TRUE(audio.play("loud", 0, true, 1.0f).isValid());
 	for (int index = 1; index < AudioManager::kMaxVoices; index++)
 	{
-		ASSERT_TRUE(audio.play("silent", 0, true).isValid());
+		ASSERT_TRUE(audio.play("silent", 0, true, 1.0f).isValid());
 	}
 
 	std::vector<float> before(2);
 	audio.mix(before.data(), 1);
 	EXPECT_NEAR(before[0], 1.0f, 1e-5f);
 
-	ASSERT_TRUE(audio.play("pri", 1, true).isValid());
+	ASSERT_TRUE(audio.play("pri", 1, true, 1.0f).isValid());
 	std::vector<float> stolen(2);
 	audio.mix(stolen.data(), 1);
 	EXPECT_NEAR(stolen[0], 0.5f, 1e-5f);
 
-	EXPECT_FALSE(audio.play("loud", 0, true).isValid());
+	EXPECT_FALSE(audio.play("loud", 0, true, 1.0f).isValid());
 	std::vector<float> rejected(2);
 	audio.mix(rejected.data(), 1);
 	EXPECT_NEAR(rejected[0], 0.5f, 1e-5f);
@@ -159,8 +159,8 @@ TEST(AudioManager, HigherPriorityDucksOthersInOneStep)
 	const std::vector<float> high = stereoConstant(1000, 0.2f, 0.2f);
 	ASSERT_TRUE(audio.preloadSamples("low", low.data(), 1000));
 	ASSERT_TRUE(audio.preloadSamples("high", high.data(), 1000));
-	ASSERT_TRUE(audio.play("low", 0, false).isValid());
-	ASSERT_TRUE(audio.play("high", 5, false).isValid());
+	ASSERT_TRUE(audio.play("low", 0, false, 1.0f).isValid());
+	ASSERT_TRUE(audio.play("high", 5, false, 1.0f).isValid());
 
 	std::vector<float> out((size_t)1000 * 2);
 	audio.mix(out.data(), 1000);
@@ -174,8 +174,8 @@ TEST(AudioManager, EqualTopPriorityDoesNotDuck)
 	AudioManager audio;
 	const std::vector<float> clip = stereoConstant(4, 0.4f, 0.4f);
 	ASSERT_TRUE(audio.preloadSamples("same", clip.data(), 4));
-	ASSERT_TRUE(audio.play("same", 5, false).isValid());
-	ASSERT_TRUE(audio.play("same", 5, false).isValid());
+	ASSERT_TRUE(audio.play("same", 5, false, 1.0f).isValid());
+	ASSERT_TRUE(audio.play("same", 5, false, 1.0f).isValid());
 
 	std::vector<float> out(2);
 	audio.mix(out.data(), 1);
@@ -188,16 +188,16 @@ TEST(AudioManager, FreeClipStopsVoicesUntilLoadedAgain)
 	AudioManager audio;
 	const std::vector<float> clip = stereoConstant(4, 0.6f, 0.6f);
 	ASSERT_TRUE(audio.preloadSamples("gone", clip.data(), 4));
-	ASSERT_TRUE(audio.play("gone", 0, true).isValid());
+	ASSERT_TRUE(audio.play("gone", 0, true, 1.0f).isValid());
 
 	audio.freeClip("gone");
 	std::vector<float> out(2, 1.0f);
 	audio.mix(out.data(), 1);
 	expectSilent(out);
 
-	EXPECT_FALSE(audio.play("gone").isValid());
+	EXPECT_FALSE(audio.play("gone", 0, false, 1.0f).isValid());
 	ASSERT_TRUE(audio.preloadSamples("gone", clip.data(), 4));
-	EXPECT_TRUE(audio.play("gone").isValid());
+	EXPECT_TRUE(audio.play("gone", 0, false, 1.0f).isValid());
 }
 
 TEST(AudioManager, PreloadWavFeedsTheMixer)
@@ -237,7 +237,7 @@ TEST(AudioManager, PreloadWavFeedsTheMixer)
 	{
 		AudioManager audio;
 		ASSERT_TRUE(audio.preload(file));
-		ASSERT_TRUE(audio.play(file).isValid());
+		ASSERT_TRUE(audio.play(file, 0, false, 1.0f).isValid());
 
 		std::vector<float> out((size_t)frames * 2);
 		audio.mix(out.data(), frames);
