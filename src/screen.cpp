@@ -1,90 +1,30 @@
 #include <SDL3/SDL.h>
 #include "screen.h"
 
-void ScreenObject::fitWindowInsideViewable()
+ScreenObject::ScreenObject()
 {
+	createWindow();
 	if (mpWindow == NULL)
 	{
 		return;
 	}
 
-	SDL_DisplayID display = SDL_GetDisplayForWindow(mpWindow);
-	SDL_Rect viewable = {};
-	if (display == 0 || SDL_GetDisplayUsableBounds(display, &viewable) != 0 || viewable.w <= 0 || viewable.h <= 0)
-	{
-		if (display == 0 || SDL_GetDisplayBounds(display, &viewable) != 0 || viewable.w <= 0 || viewable.h <= 0)
-		{
-			return;
-		}
-	}
+	setScreenSpace();
+	getBestWindowSize();
+	setWindowProps();
 
-	int top = 0;
-	int left = 0;
-	int bottom = 0;
-	int right = 0;
-	SDL_GetWindowBordersSize(mpWindow, &top, &left, &bottom, &right);
-
-	int clientWidth = viewable.w - left - right;
-	int clientHeight = viewable.h - top - bottom;
-	if (clientWidth < 1)
-	{
-		clientWidth = 1;
-	}
-	if (clientHeight < 1)
-	{
-		clientHeight = 1;
-	}
-
-	SDL_SetWindowSize(mpWindow, clientWidth, clientHeight);
-	SDL_SetWindowPosition(mpWindow, viewable.x + left, viewable.y + top);
-
-	mGameScreenWidth = clientWidth;
-	mGameScreenHeight = clientHeight;
-	mGameScreenToGameLevelChunkRatio = (float)mGameScreenWidth / (float)mGameLevelChunkWidth;
-}
-
-ScreenObject::ScreenObject()
-{
-	// Per-monitor v2: sizes below are physical pixels of the monitor the window opens on.
-	SDL_SetHint("SDL_WINDOWS_DPI_AWARENESS", "permonitorv2");
-
-	if (SDL_Init(SDL_INIT_VIDEO) < 0)
-	{
-		fprintf(stderr, "could not initialize sdl3: %s\n", SDL_GetError());
-	}
-
-	int windowX = SDL_WINDOWPOS_UNDEFINED;
-	int windowY = SDL_WINDOWPOS_UNDEFINED;
-	getBestScreenSize(windowX, windowY);
-
-	mpWindow = SDL_CreateWindowWithPosition("lotusAdventure_sdl3", windowX, windowY, mGameScreenWidth, mGameScreenHeight, SDL_WINDOW_HIDDEN);
-	if (mpWindow == NULL)
-	{
-		fprintf(stderr, "could not create window: %s\n", SDL_GetError());
-	}
-
-	fitWindowInsideViewable();
-	if (mpWindow != NULL)
-	{
-		SDL_ShowWindow(mpWindow);
-	}
+	SDL_ShowWindow(mpWindow);
 
 	mpRenderer = SDL_CreateRenderer(mpWindow, NULL, SDL_RENDERER_ACCELERATED);
 	if (mpRenderer == NULL) {
 		fprintf(stderr, "could not create renderer: %s\n", SDL_GetError());
 	}
 
-	int pixelWidth = 0;
-	int pixelHeight = 0;
-	if (mpWindow != NULL && SDL_GetWindowSizeInPixels(mpWindow, &pixelWidth, &pixelHeight) == 0 && pixelWidth > 0 && pixelHeight > 0)
-	{
-		mGameScreenWidth = pixelWidth;
-		mGameScreenHeight = pixelHeight;
-		mGameScreenToGameLevelChunkRatio = (float)mGameScreenWidth / (float)mGameLevelChunkWidth;
-	}
+	sanityCheck();
 
 	mpScreenSurface = SDL_CreateSurface(mGameScreenWidth, mGameScreenHeight,SDL_PIXELFORMAT_RGBA8888);
-	if (mpScreenSurface == NULL) {
+	if (mpScreenSurface == NULL) 
+	{
 		fprintf(stderr, "could not create SURFACE: %s\n", SDL_GetError());
 	}
 }
@@ -97,13 +37,26 @@ ScreenObject::~ScreenObject()
 	SDL_Quit();
 }
 
-void ScreenObject::getBestScreenSize(int& windowX, int& windowY)
+void ScreenObject::createWindow()
 {
-	windowX = SDL_WINDOWPOS_UNDEFINED;
-	windowY = SDL_WINDOWPOS_UNDEFINED;
-	mScreenWidth = mGameLevelChunkWidth;
-	mScreenHeight = mGameLevelChunkHeight;
+	// Per-monitor v2: sizes below are physical pixels of the monitor the window opens on.
+	SDL_SetHint("SDL_WINDOWS_DPI_AWARENESS", "permonitorv2");
 
+	if (SDL_Init(SDL_INIT_VIDEO) < 0)
+	{
+		fprintf(stderr, "could not initialize sdl3: %s\n", SDL_GetError());
+	}
+
+	mpWindow = SDL_CreateWindowWithPosition("lotusAdventure_sdl3", 0, 0, mMinWindowWidth, mMinWindowHeight, SDL_WINDOW_HIDDEN);
+	if (mpWindow == NULL)
+	{
+		fprintf(stderr, "could not create window: %s\n", SDL_GetError());
+	}
+}
+
+void ScreenObject::setScreenSpace()
+{
+	// attempt to get the native screen the game is being launched from
 	float mouseX = 0.0f;
 	float mouseY = 0.0f;
 	SDL_GetGlobalMouseState(&mouseX, &mouseY);
@@ -114,25 +67,30 @@ void ScreenObject::getBestScreenSize(int& windowX, int& windowY)
 		display = SDL_GetPrimaryDisplay();
 	}
 
-	const SDL_DisplayMode* mode = SDL_GetDesktopDisplayMode(display);
-	if (mode != NULL && mode->w > 0 && mode->h > 0)
+	// get the screen space of the display
+	SDL_Rect viewable = {};
+	if (display == 0 || SDL_GetDisplayUsableBounds(display, &viewable) != 0 || viewable.w <= 0 || viewable.h <= 0)
 	{
-		mScreenWidth = mode->w;
-		mScreenHeight = mode->h;
+		return;
 	}
 
-	SDL_Rect bounds = {};
-	if (display != 0 && SDL_GetDisplayBounds(display, &bounds) == 0)
-	{
-		windowX = bounds.x;
-		windowY = bounds.y;
-		if (mode == NULL || mode->w <= 0 || mode->h <= 0)
-		{
-			mScreenWidth = bounds.w;
-			mScreenHeight = bounds.h;
-		}
-	}
+	// remove borders from the available window space
+	int top = 0;
+	int left = 0;
+	int bottom = 0;
+	int right = 0;
+	SDL_GetWindowBordersSize(mpWindow, &top, &left, &bottom, &right);
 
+	// set the screen width and height that can be played with
+	mScreenWidth = std::max(viewable.w - left - right, mMinWindowWidth);
+	mScreenHeight = std::max(viewable.h - top - bottom, mMinWindowHeight);
+	mGameScreenTop = viewable.y + top;
+	mGameScreenLeft = viewable.x + left;
+}
+
+void ScreenObject::getBestWindowSize()
+{
+	// determine the best window size, given the actual screen space, that maintains the 16x9 ratio
 	float gameRatio = mScreenWidth / 16.0f;
 	float gameWidth = (float)mScreenWidth;
 	float gameHeight = gameRatio * 9.0f;
@@ -143,7 +101,29 @@ void ScreenObject::getBestScreenSize(int& windowX, int& windowY)
 		gameHeight = gameRatio * 9.0f;
 	}
 
-	mGameScreenWidth = gameWidth;
-	mGameScreenHeight = gameHeight;
+	// pixel size of the window to create
+	mGameScreenWidth = (int)gameWidth;
+	mGameScreenHeight = (int)gameHeight;
 	mGameScreenToGameLevelChunkRatio = (float)mGameScreenWidth / (float)mGameLevelChunkWidth;
+}
+
+void ScreenObject::setWindowProps()
+{
+	int sizeReturn = SDL_SetWindowSize(mpWindow, mGameScreenWidth, mGameScreenHeight); 
+	SDL_assert(sizeReturn == 0);
+	int posReturn = SDL_SetWindowPosition(mpWindow, mGameScreenLeft, mGameScreenTop);
+	SDL_assert(posReturn == 0);
+}
+
+void ScreenObject::sanityCheck()
+{
+	int pixelWidth = 0;
+	int pixelHeight = 0;
+	if (mpWindow != NULL && SDL_GetWindowSizeInPixels(mpWindow, &pixelWidth, &pixelHeight) == 0 && pixelWidth > 0 && pixelHeight > 0)
+	{
+		SDL_assert(pixelWidth == mGameScreenWidth && pixelHeight == mGameScreenHeight);
+		mGameScreenWidth = pixelWidth;
+		mGameScreenHeight = pixelHeight;
+		mGameScreenToGameLevelChunkRatio = (float)mGameScreenWidth / (float)mGameLevelChunkWidth;
+	}
 }

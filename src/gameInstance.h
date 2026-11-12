@@ -46,6 +46,9 @@ struct GameInstance
 	GameStateManager				mGameStateManager	= GameStateManager(mLevelManager, mKeyboardData, mWorldData, mMenuManager, mMenuDataController, 
 																		 mCollisionManager, mSlashManager, mMiniGameStateManager);
 	
+	SoundHandle						mPlayMusic;
+	EGameState						mPlayMusicState = EGameState_INVALID;
+
 	GameInstance();
 	~GameInstance() { ; }
 
@@ -54,4 +57,6 @@ struct GameInstance
 	void tick();
 	void postTick();
 	void exit();
+
+	void syncPlayMusic();
 };
