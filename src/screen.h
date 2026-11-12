@@ -30,5 +30,7 @@ struct ScreenObject
 	ScreenObject();
 	~ScreenObject();
 	
-	void getBestScreenSize();
+	void fitWindowInsideViewable();
+
+	void getBestScreenSize(int& windowX, int& windowY);
 };

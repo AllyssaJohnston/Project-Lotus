@@ -205,6 +205,9 @@ target_link_libraries(LotusAdventureC.Lib PUBLIC
 )
 
 add_executable(LotusAdventureC src/main.cpp)
+if(MSVC)
+	target_sources(LotusAdventureC PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/lotusAdventure.manifest")
+endif()
 # The static library keeps process-lifetime objects. Pull every object in so those constructors run.
 target_link_libraries(LotusAdventureC PRIVATE
 	"$<LINK_LIBRARY:WHOLE_ARCHIVE,LotusAdventureC.Lib>"
