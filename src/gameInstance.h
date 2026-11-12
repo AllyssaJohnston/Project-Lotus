@@ -21,7 +21,7 @@ struct GameInstance
 {
 
 	ScreenObject					mScreen;
-	AudioManager					mAudio;
+	AudioManager					mAudioManager;
 	LevelManager					mLevelManager;
 
 	// MAIN GAME
@@ -44,7 +44,7 @@ struct GameInstance
 	MenuDataController				mMenuDataController = MenuDataController(mMenuManager, mWorldData, mMiniGameStateManager.mData, mMiniGameWorldData, mScreen, mKeyboardData);
 
 	GameStateManager				mGameStateManager	= GameStateManager(mLevelManager, mKeyboardData, mWorldData, mMenuManager, mMenuDataController, 
-																		 mCollisionManager, mSlashManager, mMiniGameStateManager);
+																		 mCollisionManager, mSlashManager, mAudioManager, mMiniGameStateManager);
 	
 	SoundHandle						mPlayMusic;
 	EGameState						mPlayMusicState = EGameState_INVALID;
@@ -57,6 +57,4 @@ struct GameInstance
 	void tick();
 	void postTick();
 	void exit();
-
-	void syncPlayMusic();
 };

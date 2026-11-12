@@ -3,7 +3,7 @@
 
 // GAME STATE
 GameState::GameState(GameStateData& gameStateData, KeyboardData& keyboardData, MenuManager& menuManager, MenuDataController& menuController, ScreenObject& screen)
-		: mGameStateData(gameStateData), mKeyboardData(keyboardData), mMenuManager(menuManager), mMenuDataController(menuController), mScreen(screen) { ; }
+		: mGameStateData(gameStateData), mKeyboardData(keyboardData), mMenuManager(menuManager), mMenuDataController(menuController), mScreen(screen)  {  }
 
 void GameState::preTick() { mMenuManager.preTick(); }
 
@@ -92,6 +92,8 @@ void GameState::useMouseCursor()
 	mMenuManager.mpCurMenuPage->setMouseTextbox(mMouseHitbox);
 	mMenuManager.mpCurMenuPage->setMouseScrollBlock(mMouseHitbox);
 }
+
+
 
 void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 {
@@ -227,7 +229,10 @@ void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 // GAME PLAY
 GameStatePlay::GameStatePlay(GameStateData& gameStateData, KeyboardData& keyboardData, WorldData& worldData, MenuManager& menuManager, MenuDataController& menuController, 
 	CollisionManager& collisionManager, SlashManager& slashManager) : GameState(gameStateData, keyboardData, menuManager, menuController, worldData.mScreen),
-	mWorldData(worldData), mCollisionManager(collisionManager), mSlashManager(slashManager) { ;  }
+	mWorldData(worldData), mCollisionManager(collisionManager), mSlashManager(slashManager) 
+{
+	mCurBackgroundMusicDetails = AudioDetails("./Audio/playMusic.wav", 0, true, 0.6f);  
+}
 
 void GameStatePlay::tick(GameStateManagerData& gameStateManagerData, MiniGameStateManager& miniGameStateManager)
 {

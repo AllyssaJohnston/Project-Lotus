@@ -6,6 +6,7 @@
 #include "keyboard.h"
 #include "loggingManager.h"
 #include "miniGameStateHelpers.h"
+#include "audioManager.h"
 
 class GameState
 {
@@ -21,6 +22,9 @@ public:
 
     int mTicksSinceInput = 0;
     int mTicksBeforeUseInput = 10;
+
+    SoundHandle mCurBackgroundMusic;
+    AudioDetails mCurBackgroundMusicDetails;
 
 protected:
     Hitbox mMouseHitbox;

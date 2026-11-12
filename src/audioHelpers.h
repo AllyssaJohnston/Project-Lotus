@@ -1,6 +1,17 @@
 #include <SDL3/SDL.h>
 #include <string>
 
+struct AudioDetails
+{
+	std::string mPath{ "" };
+	int mPriority{ 0 };
+	bool mLoop{ false };
+	float mVolume{ 1.0f };
+
+	AudioDetails() { ; }
+	AudioDetails(std::string path, int priority, bool loop, float volume);
+};
+
 struct SoundHandle
 {
 	uint32_t mSlot = 0;

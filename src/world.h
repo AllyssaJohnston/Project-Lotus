@@ -43,6 +43,10 @@ public:
 	Hitbox		 mArtFileHitbox{ Hitbox() };	// in worldspace
 	ImageObject  mArtFileImage{ ImageObject() };
 
+	std::string mPlayMusicPath{ "" }; // = "./Audio/playMusic.wav";
+	int mPlayMusicPriority = 0;
+	float mPlayMusicVolume = 0.6f;
+
 	LevelData mNextLevelData;
 
 	Level(const int levelNumber, const Vect2 playerStartingPosition, const LevelInfo levelInfo, const LevelData nextLevelData);

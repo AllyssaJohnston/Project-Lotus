@@ -27,11 +27,12 @@ public:
 
 private:
     WorldData& mWorldData;
+    AudioManager& mAudioManager;
 
 public:
 
     GameStateManager(LevelManager& levelManager, KeyboardData& keyboardData, WorldData& worldData, MenuManager& menuManager, MenuDataController& menuController,
-                    CollisionManager& collisionManager, SlashManager& slashManager,  MiniGameStateManager& miniGameStateManager);
+                    CollisionManager& collisionManager, SlashManager& slashManager, AudioManager& audioManager, MiniGameStateManager& miniGameStateManager);
 
     ~GameStateManager();
 
@@ -46,5 +47,9 @@ public:
     void postTick();
 
 private:
+    GameState* getState(EGameState stateEnum);
+
     void switchToMiniGame();
+
+    void syncBackgroundMusic(EGameState oldGameState, EGameState nextGameState);
 };

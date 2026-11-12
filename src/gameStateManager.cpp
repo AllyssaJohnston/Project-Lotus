@@ -2,8 +2,8 @@
 
 // GAME STATE MANAGER
 GameStateManager::GameStateManager(LevelManager& levelManager, KeyboardData& keyboardData, WorldData& worldData, MenuManager& menuManager, 
-	MenuDataController& menuDataController, CollisionManager& collisionManager, SlashManager& slashManager, MiniGameStateManager& miniGameStateManager) 
-	: mMiniGameStateManager(miniGameStateManager), mWorldData(worldData), mGameStateData(levelManager)
+	MenuDataController& menuDataController, CollisionManager& collisionManager, SlashManager& slashManager, AudioManager& audioManager, MiniGameStateManager& miniGameStateManager)
+	: mMiniGameStateManager(miniGameStateManager), mWorldData(worldData), mAudioManager(audioManager), mGameStateData(levelManager)
 {	
 	mvpStates = { new GameStatePlay(mGameStateData, keyboardData, worldData, menuManager, menuDataController, collisionManager, slashManager),
 				  new GameStatePlayMiniGame(mGameStateData, keyboardData, miniGameStateManager, menuManager, menuDataController, worldData.mScreen),
@@ -79,6 +79,7 @@ void GameStateManager::postTick()
 		mData.mRunGame = false;
 	}
 	mpCurState->postTick(mData, mMiniGameStateManager);
+	syncBackgroundMusic(mData.mCurStateEnum, mGameStateData.mNextGameState);
 	if (mGameStateData.mLevelManager.mpNextLevelData != nullptr)
 	{
 		bool reset = mGameStateData.mLevelManager.mpNextLevelData->mRestart;
@@ -110,6 +111,15 @@ void GameStateManager::postTick()
 	}
 }
 
+GameState* GameStateManager::getState(EGameState stateEnum)
+{
+	if ((int)stateEnum < 0 || (int)stateEnum > (int)mvpStates.size())
+	{ 
+		return nullptr;
+	}
+	return mvpStates[stateEnum];
+}
+
 void GameStateManager::switchToMiniGame()
 {
 	mpCurState->mMenuManager.setCurMenuPage(mpCurState->mMenuManager.mvpMenuPages[int(EMenuPageType_MINI_GAME_MENU)]);
@@ -118,4 +128,25 @@ void GameStateManager::switchToMiniGame()
 	createMiniGameCharacterSelectionMenu(mpCurState->mMenuManager, mpCurState->mScreen, mMiniGameStateManager.mWorldData);
 	createCharacterHover(mpCurState->mMenuManager, mpCurState->mScreen, mMiniGameStateManager.mWorldData);
 	mpCurState->mMenuManager.mpCurMenuPage->mSetUp = false;
+}
+
+void GameStateManager::syncBackgroundMusic(EGameState oldGameState, EGameState nextGameState)
+{
+	bool changeState = nextGameState != EGameState_INVALID;
+	GameState* pOldState = getState(oldGameState);
+	GameState* pNextState = getState(nextGameState);
+	GameState* pCurState = pOldState;
+	if (changeState)
+	{
+		if (pOldState != nullptr)
+		{
+			mAudioManager.stop(pOldState->mCurBackgroundMusic);
+			pOldState->mCurBackgroundMusic = {};
+		}
+		pCurState = pNextState;
+	}
+	if (pCurState != nullptr && !pCurState->mCurBackgroundMusic.isValid())
+	{
+		pCurState->mCurBackgroundMusic = mAudioManager.play(pCurState->mCurBackgroundMusicDetails.mPath, pCurState->mCurBackgroundMusicDetails.mPriority, pCurState->mCurBackgroundMusicDetails.mLoop, pCurState->mCurBackgroundMusicDetails.mVolume);
+	}
 }
