@@ -28,7 +28,6 @@ struct ScreenObject
 	//with toolbar
 	SDL_Window* mpWindow = NULL;
 	// render space
-	SDL_Surface* mpScreenSurface = NULL;
 	SDL_Renderer* mpRenderer = NULL;
 
 	ScreenObject();

@@ -4,6 +4,7 @@
 ScreenObject::ScreenObject()
 {
 	createWindow();
+	SDL_assert(mpWindow != NULL);
 	if (mpWindow == NULL)
 	{
 		return;
@@ -16,22 +17,17 @@ ScreenObject::ScreenObject()
 	SDL_ShowWindow(mpWindow);
 
 	mpRenderer = SDL_CreateRenderer(mpWindow, NULL, SDL_RENDERER_ACCELERATED);
+	SDL_assert(mpRenderer != NULL);
 	if (mpRenderer == NULL) {
 		fprintf(stderr, "could not create renderer: %s\n", SDL_GetError());
+		return;
 	}
 
 	sanityCheck();
-
-	mpScreenSurface = SDL_CreateSurface(mGameScreenWidth, mGameScreenHeight,SDL_PIXELFORMAT_RGBA8888);
-	if (mpScreenSurface == NULL) 
-	{
-		fprintf(stderr, "could not create SURFACE: %s\n", SDL_GetError());
-	}
 }
 
 ScreenObject::~ScreenObject()
 {
-	SDL_DestroySurface(mpScreenSurface);
 	SDL_DestroyRenderer(mpRenderer);
 	SDL_DestroyWindow(mpWindow);
 	SDL_Quit();
@@ -39,7 +35,6 @@ ScreenObject::~ScreenObject()
 
 void ScreenObject::createWindow()
 {
-	// Per-monitor v2: sizes below are physical pixels of the monitor the window opens on.
 	SDL_SetHint("SDL_WINDOWS_DPI_AWARENESS", "permonitorv2");
 
 	if (SDL_Init(SDL_INIT_VIDEO) < 0)
@@ -91,7 +86,7 @@ void ScreenObject::setScreenSpace()
 void ScreenObject::getBestWindowSize()
 {
 	// determine the best window size, given the actual screen space, that maintains the 16x9 ratio
-	float gameRatio = mScreenWidth / 16.0f;
+	float gameRatio = (float)mScreenWidth / 16.0f;
 	float gameWidth = (float)mScreenWidth;
 	float gameHeight = gameRatio * 9.0f;
 	while (gameHeight > mScreenHeight) // too tall, shrink width down until it fits
@@ -102,8 +97,8 @@ void ScreenObject::getBestWindowSize()
 	}
 
 	// pixel size of the window to create
-	mGameScreenWidth = (int)gameWidth;
-	mGameScreenHeight = (int)gameHeight;
+	mGameScreenWidth = std::max((int)gameWidth, mMinWindowWidth);
+	mGameScreenHeight = std::max((int)gameHeight, mMinWindowHeight);
 	mGameScreenToGameLevelChunkRatio = (float)mGameScreenWidth / (float)mGameLevelChunkWidth;
 }
 
