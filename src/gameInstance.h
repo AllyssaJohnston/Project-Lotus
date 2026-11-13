@@ -40,7 +40,7 @@ struct GameInstance
 	// MANAGERS
 	FontSizeChart					mFontSizeChart = FontSizeChart();
 
-	MenuManager						mMenuManager		= MenuManager(mScreen, mFontSizeChart);
+	MenuManager						mMenuManager		= MenuManager(mScreen, mFontSizeChart, mAudioManager);
 	MenuDataController				mMenuDataController = MenuDataController(mMenuManager, mWorldData, mMiniGameStateManager.mData, mMiniGameWorldData, mScreen, mKeyboardData);
 
 	GameStateManager				mGameStateManager	= GameStateManager(mLevelManager, mKeyboardData, mWorldData, mMenuManager, mMenuDataController, 

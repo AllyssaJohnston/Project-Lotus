@@ -8,8 +8,7 @@
 #include "UIBlock.h"
 #include "helpers.h"
 #include "menuHelpers.h"
-
-class AudioManager;
+#include "audioManager.h"
 
 class MenuPage
 {
@@ -23,7 +22,15 @@ private:
 	UIBlock* mpTooltip = nullptr;			// actual tooltip shown
 	UIBlock* mpCurHoverTooltip = nullptr;	// tooltip hovering over
 	UIBlock* mpLastTooltip = nullptr;
-	AudioManager* mpAudio = nullptr;
+	AudioManager& mAudioManager;
+
+	const std::string mMenuMovePath = "menuMove.wav";
+	const std::string mMenuSelectPath = "menuSelect.wav";
+	const int mMenuMovePriority = 2;
+	const float mMenuMoveVolume = 0.8f;
+	const int mMenuSelectPriority = 4;
+	const float mMenuSelectVolume = 1.0f;
+
 public:
 	std::vector <TextBox*>			mvpAllSelectableTextBoxes = {};
 	std::vector <TextBox*>			mvpAllDisplayOnlyTextBoxes = {};
@@ -35,7 +42,7 @@ public:
 	std::vector <UIBlock*>			mvpHoverBlocks = {};
 	bool							mSetUp = false;
 
-	MenuPage(AudioManager* pAudio = nullptr);
+	MenuPage(AudioManager& audioManager);
 	~MenuPage();
 
 	void preTick();

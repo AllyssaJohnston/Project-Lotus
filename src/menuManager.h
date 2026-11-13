@@ -24,7 +24,7 @@ public:
 	MenuPage* mpCurMenuPage = nullptr;
 	
 	
-	MenuManager(ScreenObject& screen, FontSizeChart& fontSizeChart);
+	MenuManager(ScreenObject& screen, FontSizeChart& fontSizeChart, AudioManager& audioManager);
 	
 	~MenuManager();
 
@@ -38,11 +38,10 @@ public:
 
 	void renderMenus();
 
-	void setAudio(AudioManager* pAudio) { mpAudio = pAudio; }
-	AudioManager* getAudio() const { return mpAudio; }
+	AudioManager& getAudio() const { return mAudioManager; }
 
 private:
-	AudioManager* mpAudio = nullptr;
+	AudioManager& mAudioManager;
 	MenuPage* mpLastFrameMenuPage = nullptr;
 	ScreenObject& mScreen;
 	FontSizeChart& mFontSizeChart;

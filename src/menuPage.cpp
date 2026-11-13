@@ -1,34 +1,12 @@
 #include "menuPage.h"
-#include "audioManager.h"
 
-namespace
+MenuPage::MenuPage(AudioManager& audioManager) : mAudioManager(audioManager)
 {
-	const char* kMenuMovePath = "menuMove.wav";
-	const char* kMenuSelectPath = "menuSelect.wav";
-	const int kMenuMovePriority = 2;
-	const float kMenuMoveVolume = 0.8f;
-	const int kMenuSelectPriority = 4;
-	const float kMenuSelectVolume = 1.0f;
+	mAudioManager.preload(mMenuMovePath);
+	mAudioManager.preload(mMenuSelectPath);
 }
 
-MenuPage::MenuPage(AudioManager* pAudio) : mpAudio(pAudio)
-{
-	if (mpAudio == nullptr)
-	{
-		return;
-	}
-	mpAudio->preload(kMenuMovePath);
-	mpAudio->preload(kMenuSelectPath);
-}
-
-void MenuPage::playMenuSound(const char* path, int priority, float volume)
-{
-	if (mpAudio == nullptr)
-	{
-		return;
-	}
-	mpAudio->play(path, priority, false, volume);
-}
+void MenuPage::playMenuSound(const char* path, int priority, float volume) { mAudioManager.play(path, priority, false, volume); }
 
 MenuPage::~MenuPage()
 {
@@ -168,7 +146,7 @@ void MenuPage::goToPreviousBox()
 			TextBox* pNext = mvpAllSelectableTextBoxes[index];
 			if (pNext != mpCurTextBox)
 			{
-				playMenuSound(kMenuMovePath, kMenuMovePriority, kMenuMoveVolume);
+				playMenuSound(mMenuMovePath.c_str(), mMenuMovePriority, mMenuMoveVolume);
 			}
 			setCurTextBox(pNext);
 			return;
@@ -190,7 +168,7 @@ void MenuPage::goToNextBox()
 			TextBox* pNext = mvpAllSelectableTextBoxes[index];
 			if (pNext != mpCurTextBox)
 			{
-				playMenuSound(kMenuMovePath, kMenuMovePriority, kMenuMoveVolume);
+				playMenuSound(mMenuMovePath.c_str(), mMenuMovePriority, mMenuMoveVolume);
 			}
 			setCurTextBox(pNext);
 			return;
@@ -226,7 +204,7 @@ void MenuPage::setCurSelectedTextBox(TextBox* pTextBox)
 	mpCurSelectedTextBox = pTextBox;
 	if (pTextBox != nullptr)
 	{
-		playMenuSound(kMenuSelectPath, kMenuSelectPriority, kMenuSelectVolume);
+		playMenuSound(mMenuSelectPath.c_str(), mMenuSelectPriority, mMenuSelectVolume);
 	}
 }
 
@@ -237,7 +215,7 @@ void MenuPage::setMouseTextbox(const Hitbox& mouseHitbox)
 	{
 		if (pTextBox != mpCurTextBox)
 		{
-			playMenuSound(kMenuMovePath, kMenuMovePriority, kMenuMoveVolume);
+			playMenuSound(mMenuMovePath.c_str(), mMenuMovePriority, mMenuMoveVolume);
 		}
 		setCurTextBox(pTextBox);
 		setCurSelectedTextBox(nullptr);
