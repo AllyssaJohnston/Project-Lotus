@@ -23,9 +23,6 @@ public:
     int mTicksSinceInput = 0;
     int mTicksBeforeUseInput = 10;
 
-    SoundHandle mCurBackgroundMusic;
-    AudioDetails mCurBackgroundMusicDetails;
-
 protected:
     Hitbox mMouseHitbox;
 
@@ -51,6 +48,8 @@ public:
 
     virtual void takeMenuAction(MiniGameStateManager& miniGameStateManager);
 
+    virtual AudioDetails getAudioDetails() = 0;
+
 };
 
 class GameStatePlay : public GameState
@@ -72,6 +71,8 @@ public:
     void render(EGameState curState) override;
 
     void takeMenuAction(MiniGameStateManager& miniGameStateManager) override { ; }
+
+    AudioDetails getAudioDetails() override;
 };
 
 class GameStatePlayMiniGame : public GameState
@@ -92,6 +93,8 @@ public:
 
     void render(EGameState curState) override;
 
+    AudioDetails getAudioDetails() override;
+
 private:
     int mTicks = 0;
 };
@@ -107,4 +110,6 @@ public:
     void tick(GameStateManagerData& gameStateManagerData, MiniGameStateManager& miniGameStateManager) override;
 
     void render(EGameState curState) override;
+
+    AudioDetails getAudioDetails() override;
 };

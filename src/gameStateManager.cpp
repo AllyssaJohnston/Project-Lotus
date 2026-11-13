@@ -133,20 +133,19 @@ void GameStateManager::switchToMiniGame()
 void GameStateManager::syncBackgroundMusic(EGameState oldGameState, EGameState nextGameState)
 {
 	bool changeState = nextGameState != EGameState_INVALID;
-	GameState* pOldState = getState(oldGameState);
-	GameState* pNextState = getState(nextGameState);
-	GameState* pCurState = pOldState;
-	if (changeState)
+	GameState* pCurState = getState(oldGameState);
+	if (changeState && pCurState != nullptr)
 	{
-		if (pOldState != nullptr)
+		mAudioManager.stop(mCurBackgroundMusicHandle);
+		mCurBackgroundMusicHandle = {};
+	}
+	if (pCurState != nullptr && !mCurBackgroundMusicHandle.isValid())
+	{
+		AudioDetails backgroundMusic = pCurState->getAudioDetails();
+		if (backgroundMusic.mPath != "")
 		{
-			mAudioManager.stop(pOldState->mCurBackgroundMusic);
-			pOldState->mCurBackgroundMusic = {};
+			mCurBackgroundMusicHandle = mAudioManager.play(backgroundMusic.mPath, backgroundMusic.mPriority, backgroundMusic.mLoop, backgroundMusic.mVolume);
 		}
-		pCurState = pNextState;
 	}
-	if (pCurState != nullptr && !pCurState->mCurBackgroundMusic.isValid())
-	{
-		pCurState->mCurBackgroundMusic = mAudioManager.play(pCurState->mCurBackgroundMusicDetails.mPath, pCurState->mCurBackgroundMusicDetails.mPriority, pCurState->mCurBackgroundMusicDetails.mLoop, pCurState->mCurBackgroundMusicDetails.mVolume);
-	}
+	pCurState = nullptr;
 }

@@ -28,6 +28,7 @@ public:
 private:
     WorldData& mWorldData;
     AudioManager& mAudioManager;
+    SoundHandle mCurBackgroundMusicHandle;
 
 public:
 

@@ -376,7 +376,7 @@ bool AudioManager::loadWav(const std::string& path)
 	SDL_AudioSpec spec = {};
 	Uint8* wav = nullptr;
 	Uint32 wavLen = 0;
-	if (SDL_LoadWAV(path.c_str(), &spec, &wav, &wavLen) == nullptr)
+	if (SDL_LoadWAV(("./Audio/" + path).c_str(), &spec, &wav, &wavLen) == nullptr)
 	{
 		return false;
 	}

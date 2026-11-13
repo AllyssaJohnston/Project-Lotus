@@ -96,6 +96,18 @@ void setUpAllTextures(GameInstance& gameInstance)
 	gameInstance.mSlashManager.setUpAllTextures(screen.mpRenderer);
 }
 
+void preLoadBackgroundMusic(GameInstance& gameInstance)
+{
+	// Levels
+	for (World* pWorld : gameInstance.mWorldData.mvpWorlds)
+	{
+		for (Level* pLevel : pWorld->mvpLevels)
+		{
+			gameInstance.mAudioManager.preload(pLevel->mAudioDetails.mPath);
+		}
+	}
+}
+
 int main(int argc, char* args[]) 
 {
 	// Construct after CRT static init so lib globals (AssetManager list, SettingsManager
@@ -119,6 +131,7 @@ int main(int argc, char* args[])
 	setUpFontSizeChart(gameInstance.mFontSizeChart, gameInstance.mScreen.mpRenderer);
 	createMenus(gameInstance.mMenuManager, gameInstance.mScreen, gameInstance.mWorldData, gameInstance.mMiniGameWorldData);
 	setUpAllTextures(gameInstance);
+	preLoadBackgroundMusic(gameInstance);
 
 	player.getMovementManager().setStartPosition(gameInstance.mWorldData.mvpWorlds[gameInstance.mWorldData.mCurWorldNumber]->mvpLevels[gameInstance.mWorldData.mCurLevelNumber]->mPlayerStartingPosition);
 	gameInstance.mWorldData.resetStats();

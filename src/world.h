@@ -10,6 +10,7 @@
 #include "platform.h"
 #include "enemy.h"
 #include "image.h"
+#include "audioHelpers.h"
 
 class Level
 {
@@ -43,9 +44,7 @@ public:
 	Hitbox		 mArtFileHitbox{ Hitbox() };	// in worldspace
 	ImageObject  mArtFileImage{ ImageObject() };
 
-	std::string mPlayMusicPath{ "" }; // = "./Audio/playMusic.wav";
-	int mPlayMusicPriority = 0;
-	float mPlayMusicVolume = 0.6f;
+	AudioDetails mAudioDetails{ AudioDetails("", 0, true, 0.6f) };
 
 	LevelData mNextLevelData;
 

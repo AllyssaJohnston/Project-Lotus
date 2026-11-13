@@ -3,8 +3,8 @@
 
 namespace
 {
-	const char* kMenuMovePath = "./Audio/menuMove.wav";
-	const char* kMenuSelectPath = "./Audio/menuSelect.wav";
+	const char* kMenuMovePath = "menuMove.wav";
+	const char* kMenuSelectPath = "menuSelect.wav";
 	const int kMenuMovePriority = 2;
 	const float kMenuMoveVolume = 0.8f;
 	const int kMenuSelectPriority = 4;

@@ -1,5 +1,6 @@
 #include <SDL3/SDL.h>
 #include <string>
+#pragma once
 
 struct AudioDetails
 {

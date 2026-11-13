@@ -10,7 +10,6 @@ void GameInstance::start()
 	LoggingManager::get().Log(ELogType_INFO, ELogCategory_SYSTEM, "Game start");
 	mAudioManager.start();
 	mMenuManager.setAudio(&mAudioManager);
-	mAudioManager.preload(mGameStateManager.mvpStates[EGameState_PLAY]->mCurBackgroundMusicDetails.mPath);
 }
 
 

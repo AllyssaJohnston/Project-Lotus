@@ -93,8 +93,6 @@ void GameState::useMouseCursor()
 	mMenuManager.mpCurMenuPage->setMouseScrollBlock(mMouseHitbox);
 }
 
-
-
 void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 {
 	TextBox* pCurSelectedTextBox = mMenuManager.mpCurMenuPage->getCurSelectedTextBox();
@@ -229,10 +227,7 @@ void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 // GAME PLAY
 GameStatePlay::GameStatePlay(GameStateData& gameStateData, KeyboardData& keyboardData, WorldData& worldData, MenuManager& menuManager, MenuDataController& menuController, 
 	CollisionManager& collisionManager, SlashManager& slashManager) : GameState(gameStateData, keyboardData, menuManager, menuController, worldData.mScreen),
-	mWorldData(worldData), mCollisionManager(collisionManager), mSlashManager(slashManager) 
-{
-	mCurBackgroundMusicDetails = AudioDetails("./Audio/playMusic.wav", 0, true, 0.6f);  
-}
+	mWorldData(worldData), mCollisionManager(collisionManager), mSlashManager(slashManager)  { }
 
 void GameStatePlay::tick(GameStateManagerData& gameStateManagerData, MiniGameStateManager& miniGameStateManager)
 {
@@ -477,6 +472,8 @@ void GameStatePlay::render(EGameState curState)
 	mMenuManager.renderMenus();
 }
 
+AudioDetails GameStatePlay::getAudioDetails() { return mWorldData.mvpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber]->mAudioDetails; }
+
 
 
 // GAME MINI GAME
@@ -582,6 +579,7 @@ void GameStatePlayMiniGame::render(EGameState curState)
 	SDL_RenderFillRect(mScreen.mpRenderer, &rect2);
 }
 
+AudioDetails GameStatePlayMiniGame::getAudioDetails() { return AudioDetails(); }
 
 
 // GAME MENU
@@ -624,3 +622,5 @@ void GameStateMenu::render(EGameState curState)
 	SDL_FRect rect{ rawX - 10.0f, rawY - 10.0f, 20.0f, 20.0f };
 	SDL_RenderFillRect(mScreen.mpRenderer, &rect);
 }
+
+AudioDetails GameStateMenu::getAudioDetails() { return AudioDetails(); }
