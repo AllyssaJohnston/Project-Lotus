@@ -154,22 +154,33 @@ if(NOT TARGET SDL3_ttf::SDL3_ttf)
 	message(FATAL_ERROR "SDL3_ttf::SDL3_ttf was not created.")
 endif()
 
-file(GLOB lotus_lib_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
-file(GLOB lotus_lib_headers CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h")
-list(REMOVE_ITEM lotus_lib_sources "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")
+file(GLOB_RECURSE lotus_lib_sources CONFIGURE_DEPENDS
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
+file(GLOB_RECURSE lotus_lib_headers CONFIGURE_DEPENDS
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/*.h")
+list(REMOVE_ITEM lotus_lib_sources
+	"${CMAKE_CURRENT_SOURCE_DIR}/src/Lotus/main.cpp")
 
 file(GLOB lotus_test_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp")
 file(GLOB lotus_test_headers CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.h")
 
-source_group("src" FILES ${lotus_lib_sources} ${lotus_lib_headers})
+# Filters match the component directories under src/.
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/src"
+	FILES ${lotus_lib_sources} ${lotus_lib_headers})
 source_group("tests" FILES ${lotus_test_sources} ${lotus_test_headers})
 
 # Compile definitions and warnings shared by the game library, the exe, and the tests.
 add_library(lotus_build_options INTERFACE)
+set(LOTUS_COMPONENT_DIRS
+	Audio Rendering Levels Math Networking UI Collision Gameplay Combat Lotus Core)
 target_include_directories(lotus_build_options INTERFACE
 	"${CMAKE_CURRENT_SOURCE_DIR}/src"
 	"${CMAKE_CURRENT_SOURCE_DIR}/SDKs/googletest/googletest/include"
 )
+foreach(component ${LOTUS_COMPONENT_DIRS})
+	target_include_directories(lotus_build_options INTERFACE
+		"${CMAKE_CURRENT_SOURCE_DIR}/src/${component}")
+endforeach()
 target_compile_definitions(lotus_build_options INTERFACE
 	NOMINMAX
 	$<$<CONFIG:Demo>:DEMO=1>
@@ -204,10 +215,13 @@ target_link_libraries(LotusAdventureC.Lib PUBLIC
 	$<$<CONFIG:Profile>:WinPixEventRuntime>
 )
 
-add_executable(LotusAdventureC src/main.cpp)
+set(lotus_exe_sources "${CMAKE_CURRENT_SOURCE_DIR}/src/Lotus/main.cpp")
 if(MSVC)
-	target_sources(LotusAdventureC PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/lotusAdventure.manifest")
+	list(APPEND lotus_exe_sources
+		"${CMAKE_CURRENT_SOURCE_DIR}/src/Lotus/lotusAdventure.manifest")
 endif()
+add_executable(LotusAdventureC ${lotus_exe_sources})
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/src" FILES ${lotus_exe_sources})
 # The static library keeps process-lifetime objects. Pull every object in so those constructors run.
 target_link_libraries(LotusAdventureC PRIVATE
 	"$<LINK_LIBRARY:WHOLE_ARCHIVE,LotusAdventureC.Lib>"

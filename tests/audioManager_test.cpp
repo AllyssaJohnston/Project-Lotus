@@ -204,7 +204,7 @@ TEST(AudioManager, PreloadWavFeedsTheMixer)
 {
 	ASSERT_EQ(SDL_Init(0), 0);
 
-	const std::filesystem::path path = std::filesystem::temp_directory_path() / "lotus_audio_preload.wav";
+	const std::filesystem::path path = "playMusic.wav";
 	const std::string file = path.string();
 
 	const int frames = 8;

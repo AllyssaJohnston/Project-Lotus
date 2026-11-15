@@ -7,6 +7,6 @@ bin
 Build
 cmake-build
 
-src/lotusAdventureLevels.cpp
-src/lotusAdventureLevels.h
+src/Lotus/lotusAdventureLevels.cpp
+src/Lotus/lotusAdventureLevels.h
 LotusLog.txt
