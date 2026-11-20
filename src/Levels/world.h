@@ -97,4 +97,6 @@ public:
 	std::vector <Level*> mvpLevels{};
 
 	World(const int worldNumber);
+
+	~World();
 };

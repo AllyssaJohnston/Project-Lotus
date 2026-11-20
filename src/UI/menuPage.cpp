@@ -13,16 +13,27 @@ MenuPage::~MenuPage()
 	mpCurSelectedTextBox = nullptr;
 	mpLastFrameCurTextBox = nullptr;
 	mpCurTextBox = nullptr;
-
+	mpLastFrameCurScrollBlock = nullptr;
+	mpCurScrollBlock = nullptr;
 	for (UIElement* pBox : mvpElems)
 	{
 		if (pBox->mClassType == EUIClass_BLOCK)
 		{
 			delete pBox;
 		}
+		// else will be deleted in textbox, imagebox, shapebox, healthbox lists below
 	}
+
+	mpTooltip = nullptr;
+	mpCurHoverTooltip = nullptr;
+	mpLastTooltip = nullptr;
+	for (UIBlock* pBlock : mvpHoverBlocks)
+	{
+		delete pBlock;
+	}
+	mvpHoverBlocks.clear();
 	mvpElems.clear();
-	mvpScrollBlocks.clear();
+	mvpScrollBlocks.clear(); // part of mvpElems or mvpHoverBlocks
 
 	for (TextBox* pBox : mvpAllSelectableTextBoxes)
 	{

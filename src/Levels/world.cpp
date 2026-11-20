@@ -319,3 +319,12 @@ Hitbox& LevelChunk::getHitbox() { return mHitbox; }
 
 
 World::World(const int worldNumber) : mWorldNumber(worldNumber) {}
+
+World::~World()
+{
+	for (Level* pLevel : mvpLevels)
+	{
+		delete pLevel;
+	}
+	mvpLevels.clear();
+}

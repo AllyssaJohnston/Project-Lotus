@@ -12,6 +12,15 @@ MovementManager::MovementManager()
 	mvpMovementStates[EMovementStateIndex_STATIONARY]	= new StationaryState(	mPositionData, mMovementData,				mAttemptMove);
 }
 
+MovementManager::~MovementManager()
+{
+	for (int i = 0; i < (int)mvpMovementStates.size(); i++)
+	{
+		delete mvpMovementStates[i];
+		mvpMovementStates[i] = nullptr;
+	}
+}
+
 void MovementManager::setupMovementManager(const Vect2 startPosition, const EntityPreset& preset)
 {
 	setUpMovementManagerInternal(startPosition, preset);

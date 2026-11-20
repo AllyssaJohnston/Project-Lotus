@@ -3,6 +3,7 @@
 #include <stack>
 #include <algorithm>
 #include "miniGameState.h"
+#include "miniGameStateManagerData.h"
 #include "combatManager.h"
 #include "helpers.h"
 #include "miniGameLevel.h"
@@ -20,7 +21,6 @@ public:
     MiniGameWorldData& mWorldData;
     MouseObjects mMouseObjects{ MouseObjects() };
     
-
     MiniGameStateManager(KeyboardData& keyboardData, MiniGameWorldData& miniGameWorldData, LevelManager& levelManager);
 
     ~MiniGameStateManager();

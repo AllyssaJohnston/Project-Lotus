@@ -1,5 +1,15 @@
 #include "grid.h"
 
+Grid::~Grid()
+{
+    for (Tile* pTile : mvpTiles)
+    {
+        delete pTile;
+    }
+    mvpTiles.clear();
+    mvTilePatternLookup.clear();
+    mpMouseTile = nullptr;
+}
 
 void Grid::preTick()
 {

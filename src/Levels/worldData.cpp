@@ -12,10 +12,6 @@ WorldData::~WorldData()
 {
 	for (World* world : mvpWorlds)
 	{
-		for (Level* level : world->mvpLevels)
-		{
-			delete level;
-		}
 		delete world;
 	}
 
@@ -23,7 +19,6 @@ WorldData::~WorldData()
 	{
 		delete projectile;
 	}
-
 }
 
 

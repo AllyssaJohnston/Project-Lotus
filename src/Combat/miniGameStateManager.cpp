@@ -27,7 +27,7 @@ MiniGameStateManager::~MiniGameStateManager()
 {
 	for (int i = (int)mvpStates.size() - 1; i > -1; i--)
 	{
-		mvpStates[i]->~MiniGameState();
+		delete mvpStates[i];
 	}
 	mvpStates.clear();
 	mpCurState = nullptr;

@@ -39,6 +39,8 @@ public:
 
     Grid() { ; }
 
+    ~Grid();
+
     void createGrid(const int numRows, const int numCols);
 
     void createPatternLookup(const std::set<Pattern>& vPatterns);

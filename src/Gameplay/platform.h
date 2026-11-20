@@ -7,7 +7,7 @@ class Platform : public Entity
 {
 protected:
 	CoordsX1X2Y1Y2	mCoords;
-	bool					mIsMoveable{ false };
+	bool			mIsMoveable{ false };
 
 	Platform() { ; } // subclasses are in charge of their own setup
 

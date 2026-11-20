@@ -8,8 +8,8 @@ MiniGameWorldData::~MiniGameWorldData()
     {
         delete pWorld;
     }
-    mpCheatLevelData = nullptr;
     mvpMiniGameWorlds.clear();
+    mpCheatLevelData = nullptr;
 }
 
 void MiniGameWorldData::resetStage() { mvpMiniGameWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mvpStages[mCurStageNumber]->resetStats(); }

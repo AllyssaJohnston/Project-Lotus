@@ -3,12 +3,12 @@
 #include "combatAttack.h"
 #include "helpers.h"
 #include "miniGameLevel.h"
+#include "miniGameStateData.h"
 #include "miniGameStateHelpers.h"
 #include "miniGameWorldData.h"
 #include "screen.h"
 #include "keyboard.h"
 #include "loggingManager.h"
-
 #include "gtest/gtest_prod.h"
 
 

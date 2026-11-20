@@ -1,5 +1,6 @@
 #pragma once
 #include "movementHelpers.h"
+#include "movementState.h"
 
 class StandingState : public MovementState
 {

@@ -5,6 +5,10 @@
 #include <string>
 #include <vector>
 #include "uiBox.h"
+#include "textBox.h"
+#include "imageBox.h"
+#include "shapeBox.h"
+#include "healthBox.h"
 #include "UIBlock.h"
 #include "helpers.h"
 #include "menuHelpers.h"

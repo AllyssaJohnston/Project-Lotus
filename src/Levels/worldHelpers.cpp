@@ -2,6 +2,11 @@
 
 CanGoToNextLevelResults::CanGoToNextLevelResults(LevelData* pNextLevelData) : mpNextLevelData(pNextLevelData) {  mCanGoToNextLevel = true; }
 
+CanGoToNextLevelResults::~CanGoToNextLevelResults()
+{
+	mpNextLevelData = nullptr;
+}
+
 LevelInfo::LevelInfo(bool doubleJumpAllowed, bool throwProjectileAllowed, bool throwDownwardProjectileAllowed, bool slashAllowed, 
 		bool mustKillAllEnemies)
 {

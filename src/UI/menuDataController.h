@@ -18,6 +18,8 @@
 #include "menuPage.h"
 #include "menuHelpers.h"
 
+#include "miniGameStateManagerData.h"
+
 class MenuDataController
 {
 private:

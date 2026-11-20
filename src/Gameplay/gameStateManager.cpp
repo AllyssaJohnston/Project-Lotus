@@ -1,6 +1,5 @@
 #include "gameStateManager.h"
 
-// GAME STATE MANAGER
 GameStateManager::GameStateManager(LevelManager& levelManager, KeyboardData& keyboardData, WorldData& worldData, MenuManager& menuManager, 
 	MenuDataController& menuDataController, CollisionManager& collisionManager, SlashManager& slashManager, AudioManager& audioManager, MiniGameStateManager& miniGameStateManager)
 	: mMiniGameStateManager(miniGameStateManager), mWorldData(worldData), mAudioManager(audioManager), mGameStateData(levelManager)

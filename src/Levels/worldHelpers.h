@@ -45,6 +45,7 @@ struct CanGoToNextLevelResults
     bool mCanGoToNextLevel = false;
 
     CanGoToNextLevelResults() { ; }
-
     CanGoToNextLevelResults(LevelData* pNextLevelData);
+
+    ~CanGoToNextLevelResults();
 };

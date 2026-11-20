@@ -11,56 +11,6 @@
 #include "settingsManager.h"
 #include "loggingManager.h"
 
-class MiniGameStateData
-{
-private:
-    CombatCharacter* mpCharacter = nullptr;
-    int              mCharacterIndex = -1;
-public:
-    Tile* mpTileToMoveTo    = nullptr;
-    Tile* mpTileLastMovedTo = nullptr;
-
-    EMiniGameStateAction        mActionPlan         = EMiniGameStateAction_INVALID;
-    std::vector <Tile*>         mvpTilesToAttack    = {};
-    Action*                     mpCurAttack         = nullptr;
-    ECombatActionCategoryType   mActionCategory     = ECombatActionCategoryType_INVALID;
-    EDirection                  mCurAttackDirection = EDirection_INVALID;
-    int                         mNumReachableCharacters = 0;
-
-    ECombatCharacterType mTargetCharacterType = ECombatCharacterType_INVALID;
-    CombatCharacter* mpTargetCharacter = nullptr;
-
-    std::string  mDebugLine  = " ";
-
-    EMiniGameState mNextMiniGameState      = EMiniGameState_INVALID;
-    EMiniGameState mPostBufferGameState    = EMiniGameState_INVALID;
-
-    int  mTicks = 0;
-    int  mTicksBeforeAction = 50;
-    bool mNeedToReset   = false;
-
-    ~MiniGameStateData();
-
-    CombatCharacter* getCharacter() const;
-
-    int getCharacterIndex() const;
-
-    void setCharacter(CombatCharacter* pCharacter, const int index);
-
-    void reset();
-};
-
-struct MiniGameStateManagerData
-{
-    EMiniGameState      mLastFrameStateEnum = EMiniGameState_INVALID;
-    EMiniGameState	    mCurStateEnum = EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT;
-    MiniGameStateData   mStateData = MiniGameStateData();
-    std::stack<std::pair<EMiniGameState, MiniGameStateData>> msPreviousStateDatas = {};
-    std::stack<std::vector<FullCharacterSnapshot>> msvPreTickCharacters    = {};
-    std::stack<int> msRoundNum  = {};
-    int mTicksSinceUndo         { 0 };
-};
-
 struct MouseObjects
 {
     Tile* mpMouseTile = nullptr;

@@ -28,7 +28,9 @@ CombatMovementManager::CombatMovementManager(Tile& startingTile, const CombatCha
 
 CombatMovementManager::~CombatMovementManager()
 {
-    mpCurTile = nullptr;
+    mpCurTile = nullptr; 
+    mvpAttacks.clear();
+    mvpSupports.clear();
 }
 
 void CombatMovementManager::CombatMovementManager::postTick()

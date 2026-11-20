@@ -14,12 +14,12 @@
 #include "gameStateManager.h"
 #include "gameStateHelpers.h"
 #include "miniGameStateManager.h"
+#include "miniGameStateManagerData.h"
 #include "audioManager.h"
 
 
 struct GameInstance 
 {
-
 	ScreenObject					mScreen;
 	AudioManager					mAudioManager;
 	LevelManager					mLevelManager;
@@ -45,9 +45,6 @@ struct GameInstance
 
 	GameStateManager				mGameStateManager	= GameStateManager(mLevelManager, mKeyboardData, mWorldData, mMenuManager, mMenuDataController, 
 																		 mCollisionManager, mSlashManager, mAudioManager, mMiniGameStateManager);
-	
-	SoundHandle						mPlayMusic;
-	EGameState						mPlayMusicState = EGameState_INVALID;
 
 	GameInstance();
 	~GameInstance() { ; }

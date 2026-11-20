@@ -1,69 +1,5 @@
 #include "animationManager.h"
 
-
-Outfit::~Outfit()
-{
-	for (ImageObject* frame : mvpFrames)
-	{
-		delete frame;
-	}
-}
-
-
-Animation::Animation(const EAnimationType animationType, std::vector <Outfit*>& vpOutfits, const int curFrameNumber, const int frameRate, const bool mustFinish) 
-		: mAnimationType(animationType), mCurFrameNumber(curFrameNumber), mFrameRate(frameRate), mMustFinish(mustFinish)
-{
-	mvpOutfits = vpOutfits;
-	mCurFrameNumber = curFrameNumber;
-	mCountDown = frameRate;
-}
-
-Animation::~Animation()
-{
-	for (Outfit* outfit : mvpOutfits)
-	{
-		delete outfit;
-	}
-}
-
-void Animation::resetCountDown() { mCountDown = mFrameRate; }
-
-void Animation::setNextAnimationFrameNumber()
-{
-	if (mCurFrameNumber == -1 or mCurFrameNumber == mvpOutfits[0]->mvpFrames.size() - 1)
-	{
-		mCurFrameNumber = 0;
-	}
-	else
-	{
-		mCurFrameNumber += 1;
-	}
-}
-
-int Animation::getNextAnimationFrameNumber() { return mCurFrameNumber; }
-
-
-
-AnimationPreset::AnimationPreset(const EAnimationType type, const std::vector<std::vector<std::string>>& vvOutfitsWithFrameNames, const int maxImageWidth, const int maxImageHeight, 
-		const int imageOffsetX, const int imageOffsetY, const int frameRate, const bool mustFinish) : mType(type), mvvOutfitsWithFrameNames(vvOutfitsWithFrameNames), mFrameRate(frameRate),
-		mMustFinish(mustFinish), mMaxImageWidth(maxImageWidth), mMaxImageHeight(maxImageHeight), mImageOffsetX(imageOffsetX), mImageOffsetY(imageOffsetY) {; }
-
-AnimationPreset::AnimationPreset(const EAnimationType type, const std::vector<std::vector<std::string>>& vvOutfitsWithFrameNames, const int imageOffsetX, const int imageOffsetY, 
-		const int frameRate, const bool mustFinish) : mType(type), mvvOutfitsWithFrameNames(vvOutfitsWithFrameNames), mFrameRate(frameRate), mMustFinish(mustFinish), 
-		mMaxImageWidth(INT_MAX), mMaxImageHeight(INT_MAX), mImageOffsetX(imageOffsetX), mImageOffsetY(imageOffsetY) { ; }
-
-AnimationPreset::AnimationPreset(const EAnimationType type, const std::vector<std::string>& vFrameNames, const int maxImageWidth, const int maxImageHeight, 
-		const int imageOffsetX, const int imageOffsetY, const int frameRate, const bool mustFinish) : mType(type), mvvOutfitsWithFrameNames(std::vector<std::vector<std::string>>{vFrameNames}),
-		mFrameRate(frameRate), mMustFinish(mustFinish), mMaxImageWidth(maxImageWidth), mMaxImageHeight(maxImageHeight), mImageOffsetX(imageOffsetX), mImageOffsetY(imageOffsetY) {; }
-
-AnimationPreset::AnimationPreset(const EAnimationType type, const std::vector<std::string>& vFrameNames, int imageOffsetX, int imageOffsetY, int frameRate, bool mustFinish)
-		: mType(type), mvvOutfitsWithFrameNames(std::vector<std::vector<std::string>>{vFrameNames}), mFrameRate(frameRate), mMustFinish(mustFinish), 
-		mMaxImageWidth(INT_MAX), mMaxImageHeight(INT_MAX), mImageOffsetX(imageOffsetX), mImageOffsetY(imageOffsetY) { ; }
-
-AnimationPreset::AnimationPreset(const std::vector <std::string>& vFrameNames) : mType(EAnimationType_STATIONARY), mvvOutfitsWithFrameNames(std::vector<std::vector<std::string>>{vFrameNames}), 
-		mFrameRate(0), mMustFinish(false), mMaxImageWidth(INT_MAX), mMaxImageHeight(INT_MAX), mImageOffsetX(0), mImageOffsetY(0) {; }
-
-
 AnimationManager::AnimationManager()
 {
 	mpCurAnimation = nullptr;
@@ -72,10 +8,11 @@ AnimationManager::AnimationManager()
 
 AnimationManager::~AnimationManager()
 {
-	for (Animation* animation : mvpAnimations)
+	for (Animation* pAnimation : mvpAnimations)
 	{
-		delete animation;
+		delete pAnimation;
 	}
+	mvpAnimations.clear();
 	mpCurAnimation = nullptr;
 	mpCurImage = nullptr;
 }
@@ -184,6 +121,7 @@ void AnimationManager::setUpAnimation(const AnimationPreset& animationPreset, co
 			vpOutfits.push_back(pCurOutfit);
 			pCurOutfit = nullptr;
 		}
+		pSurface = nullptr;
 		break;
 
 	default:
@@ -204,6 +142,7 @@ void AnimationManager::setUpAnimation(const AnimationPreset& animationPreset, co
 	int curFrameNumber = 0;
 	mvpAnimations.push_back(new Animation(animationPreset.mType, vpOutfits, curFrameNumber, animationPreset.mFrameRate, animationPreset.mMustFinish));
 	mpCurImage = vpOutfits[0]->mvpFrames[0];
+	vpOutfits.clear();
 }
 
 void AnimationManager::setUpAllTextures(SDL_Renderer* pRenderer)

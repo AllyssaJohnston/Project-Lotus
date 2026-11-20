@@ -8,6 +8,7 @@ CombatManager::~CombatManager()
     }
     mpAllCombatCharacters.clear();
     mpCurAliveCombatCharacters.clear();
+    mpCurDeadCombatCharacters.clear();
     mpCharctersSpawningNextRound.clear();
     mpCharactersToSpawnInRound.clear();
 }

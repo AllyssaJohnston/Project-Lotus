@@ -6,6 +6,7 @@
 #include "helpers.h"
 #include "entityPresets.h"
 #include "movementHelpers.h"
+#include "movementState.h"
 #include "movementStanding.h"
 #include "movementWalk.h"
 #include "movementJump.h"
@@ -57,6 +58,8 @@ public:
 	
 
 	MovementManager();
+	~MovementManager();
+
 	void setupMovementManager(const Vect2 startPosition, const EntityPreset& preset);
 	void setupMovementManager(const Vect2 startPosition, const EntityPreset& preset, const EDirection curDirection);
 	void setupMovementManager(const Vect2 startPosition, const EntityPreset& preset, const int widthInput, const int heightInput);
