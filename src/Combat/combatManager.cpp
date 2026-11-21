@@ -36,6 +36,7 @@ void CombatManager::setRound(const int round)
     createCurCharacterLists();
 }
 
+// gets called each time character switches
 void CombatManager::postTick()
 {    
     // check if the cur alive character list needs to be updated
@@ -400,6 +401,16 @@ void CombatManager::attackInternal(CombatCharacter& attackingCharacter, CombatCh
         attackingCharacter.attack();
     }
     attackedCharacter.takeDamage(damageToTake);
+    if (attackedCharacter.isDead() && attackedCharacter.mType == ECombatCharacterType_ENEMY)
+    {
+        for (CombatCharacter* pEnemy : getCurAliveEnemies())
+        {
+            if (pEnemy->isAlive() && pEnemy != &attackedCharacter)
+            {
+                pEnemy->friendDied();
+            }
+        }
+    }
 }
 
 

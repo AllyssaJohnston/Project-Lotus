@@ -48,6 +48,7 @@ private:
 
     bool mAttackedThisTurn{ false };
     bool mWasAttackedInTurn{ false };
+    bool mFriendDied{ false };
 
     CharacterSnapshot mCurCharacterSnapshot;
 public:
@@ -170,6 +171,10 @@ public:
     bool didAttack() const;
 
     bool wasAttacked() const;
+
+    void friendDied();
+
+    bool didFriendDied() const;
 
 
     void resetSnapshot();

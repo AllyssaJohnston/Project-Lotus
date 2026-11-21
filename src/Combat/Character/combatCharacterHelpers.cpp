@@ -78,7 +78,7 @@ bool CharacterSnapshot::operator==(const CharacterSnapshot& other) const
 		&& hasSameContents(mvAddedHealthCapacityModifiers, other.mvAddedHealthCapacityModifiers) && hasSameContents(mvAddedDefenseCapacityModifiers, other.mvAddedDefenseCapacityModifiers)
 		&& hasSameContents(mvRemovedAttackDamageModifiers, other.mvRemovedAttackDamageModifiers) && hasSameContents(mvRemovedHealthModifiers, other.mvRemovedHealthModifiers)
 		&& hasSameContents(mvRemovedHealthCapacityModifiers, other.mvRemovedHealthCapacityModifiers) && hasSameContents(mvRemovedDefenseCapacityModifiers, other.mvRemovedDefenseCapacityModifiers)
-		&& mRageChange == other.mRageChange && mEnrageChange == other.mEnrageChange && mAttackedThisTurn == other.mAttackedThisTurn && mWasAttackedInTurn == other.mWasAttackedInTurn;
+		&& mRageChange == other.mRageChange && mEnrageChange == other.mEnrageChange && mAttackedThisTurn == other.mAttackedThisTurn && mWasAttackedInTurn == other.mWasAttackedInTurn && mFriendDied == other.mFriendDied;
 }
 
 bool CharacterSnapshot::operator!=(const CharacterSnapshot& other) const { return !(*this == other); }

@@ -38,6 +38,7 @@ struct CharacterSnapshot
 
     bool mAttackedThisTurn{     false };
     bool mWasAttackedInTurn{    false };
+    bool mFriendDied{           false };
 
     bool didHealthModifierChange() const;
 

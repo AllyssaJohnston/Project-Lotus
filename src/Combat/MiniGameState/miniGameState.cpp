@@ -74,6 +74,10 @@ void MiniGameState::postTickCharacter(CombatCharacter& character)
 	{
 		rage = 3;
 	}
+	else if (character.didFriendDied())
+	{
+		rage = 1;
+	}
 	else
 	{
 		bool shouldDerage = false;

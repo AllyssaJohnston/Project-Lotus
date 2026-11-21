@@ -55,6 +55,7 @@ void CombatCharacter::postTickRound(int rageAmount)
         }
         mWasAttackedInTurn = false;
         mAttackedThisTurn = false;
+        mFriendDied = false;
     }
 }
 
@@ -62,6 +63,7 @@ void CombatCharacter::resetStats()
 {
     mAttackedThisTurn   = false;
     mWasAttackedInTurn  = false;
+    mFriendDied         = false;
     mState              = ECombatCharacterState_NOT_STARTED;
     mCurRage            = mStartingRage;
     mEnraged            = false;
@@ -215,6 +217,9 @@ void CombatCharacter::revive()
     setStuns(0);
     clearAllModifiers();
     mCurCharacterSnapshot.mRevived = true;
+    mWasAttackedInTurn = false;
+    mAttackedThisTurn = false;
+    mFriendDied = false;
 }
 
 
@@ -312,6 +317,14 @@ bool CombatCharacter::didAttack() const { return mAttackedThisTurn; }
 
 bool CombatCharacter::wasAttacked() const { return mWasAttackedInTurn; }
 
+void CombatCharacter::friendDied()
+{
+    mFriendDied = true;
+    mCurCharacterSnapshot.mFriendDied = true;
+}
+
+bool CombatCharacter::didFriendDied() const { return mFriendDied; }
+
 
 void CombatCharacter::resetSnapshot() 
 { 
@@ -360,6 +373,7 @@ void CombatCharacter::revertToState(const CharacterSnapshot& prevState)
 
     mAttackedThisTurn = prevState.mAttackedThisTurn;
     mWasAttackedInTurn = prevState.mWasAttackedInTurn;
+    mFriendDied = prevState.mFriendDied;
 
     resetSnapshot(prevState.mSpawned, prevState.mDied, prevState.mSurrendered, prevState.mRevived);
 }
@@ -375,6 +389,7 @@ bool CombatCharacter::operator==(const CombatCharacter& other) const
         && mTurnsToPass == other.mTurnsToPass
         && mAttackedThisTurn == other.mAttackedThisTurn
         && mWasAttackedInTurn == other.mWasAttackedInTurn
+        && mFriendDied == other.mFriendDied
         && mCurCharacterSnapshot == other.mCurCharacterSnapshot;
 }
 
