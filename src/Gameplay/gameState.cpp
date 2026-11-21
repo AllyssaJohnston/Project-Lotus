@@ -16,7 +16,6 @@ void GameState::useInput(GameStateManagerData& gameStateManagerData)
 	{
 		if (mKeyboardData.mKeyState[countEvent])
 		{
-			bool found = true;
 			const EKeyboardInput& curKey = static_cast<EKeyboardInput>(countEvent);
 			switch (curKey)
 			{
@@ -68,9 +67,9 @@ void GameState::useInput(GameStateManagerData& gameStateManagerData)
 					LoggingManager::get().Log(ELogType_INFO, ELogCategory_KEYBOARD, "rush mode" + str);
 				}
 				break;
+
 			case EKeyboardInput_DELETE: gameStateManagerData.mRunGame = false; break;
 			default: 
-				found = false;
 				break;
 			}
 		}
@@ -518,6 +517,21 @@ void GameStatePlayMiniGame::tick(GameStateManagerData& gameStateManagerData, Min
 	{
 		LOTUS_PIX_EVENT(PixColors::MiniGameRender, "MiniGameRender");
 		render(gameStateManagerData.mCurStateEnum);
+	}
+}
+
+void GameStatePlayMiniGame::useInput(GameStateManagerData& gameStateManagerData)
+{
+	GameState::useInput(gameStateManagerData);
+	if (mKeyboardData.mKeyState[int(SettingsManager::skipLevel)] && !mKeyboardData.mLastFrameKeyState[int(SettingsManager::skipLevel)])
+	{
+		LoggingManager::get().Log(ELogType_INFO, ELogCategory_KEYBOARD, "skip level");
+		mMiniGameStateManager.mWorldData.mLevelManager.mpNextLevelData = mMiniGameStateManager.mWorldData.getNextLevelData();
+	}
+	if (mKeyboardData.mKeyState[int(SettingsManager::resetLevel)] && !mKeyboardData.mLastFrameKeyState[int(SettingsManager::resetLevel)])
+	{
+		LoggingManager::get().Log(ELogType_INFO, ELogCategory_KEYBOARD, "reset combat level");
+		mMiniGameStateManager.resetStats();
 	}
 }
 

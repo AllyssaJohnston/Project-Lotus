@@ -89,6 +89,8 @@ public:
 
     void tick(GameStateManagerData& gameStateManagerData, MiniGameStateManager& miniGameStateManager) override;
 
+    void useInput(GameStateManagerData& gameStateManagerData) override;
+
     void useMouseCursor() override;
 
     void render(EGameState curState) override;

@@ -148,6 +148,27 @@ void MiniGameStateManager::undo()
 	mData.mTicksSinceUndo = 0;
 }
 
+void MiniGameStateManager::resetStats()
+{
+	mMouseObjects.reset();
+	mWorldData.resetStage();
+	mData.mStateData.reset();
+	CombatCharacter* pCharacter = mWorldData.getStage()->mCombatManager.getFromAllCharacters(0);
+	mData.mStateData.setCharacter(pCharacter, 0);
+	pCharacter->preTick();
+	mData.mLastFrameStateEnum = EMiniGameState_INVALID;
+	mData.mCurStateEnum = EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT;
+	mpCurState = mvpStates[mData.mCurStateEnum];
+	while (!mData.msPreviousStateDatas.empty())
+	{
+		mData.msPreviousStateDatas.top().second.~MiniGameStateData();
+		mData.msPreviousStateDatas.pop();
+		mData.msvPreTickCharacters.pop();
+	}
+	mData.mStateData.mDebugLine = " ";
+	pCharacter = nullptr;
+}
+
 void MiniGameStateManager::printBoard(const ScreenObject& screenObject)
 {
 	updateTileColors();

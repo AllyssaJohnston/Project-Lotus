@@ -5,14 +5,7 @@ MiniGameState::MiniGameState(KeyboardData& keyboardData, MiniGameStateData& data
 		: mKeyboardData(keyboardData), mData(data), mWorldData(worldData), mMouseObjects(mouseObjects), mLevelManager(levelManager){}
 
 void MiniGameState::useInput(const EMiniGameState curStateEnum, const ScreenObject& screenObject) 
-{
-	if (mKeyboardData.mKeyState[int(SettingsManager::skipLevel)] && !mKeyboardData.mLastFrameKeyState[int(SettingsManager::skipLevel)])
-	{
-		LoggingManager::get().Log(ELogType_INFO, ELogCategory_KEYBOARD, "skip level");
-		mLevelManager.mpNextLevelData = mWorldData.getNextLevelData();
-		return;
-	}
-	
+{	
 	if (curStateEnum == EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT or curStateEnum == EMiniGameState_PLAYER_WAIT_FOR_ATTACK_TILE_INPUT)
 	{
 		highlightTile(mMouseObjects.mpMouseTile);

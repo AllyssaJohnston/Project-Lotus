@@ -42,6 +42,8 @@ public:
 
     void undo();
 
+    void resetStats();
+
     void printBoard(const ScreenObject& screenObject);
 
     void printCharacters(const ScreenObject& screenObject);
