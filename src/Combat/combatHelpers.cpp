@@ -142,13 +142,14 @@ EDirection getNextExplorationDirection(const EDirection lastDirection, const EDi
 			break;
 		}
 	case EExplorationBehavior_SPIRAL:
+		SDL_assert(false);
+		break;
 	default:
 		SDL_assert(false);
 		break;
 	}
 	return EDirection_INVALID;
 }
-
 
 
 Pattern::Pattern(const ECombatActionGridPattern patternType, const int patternSize, const int patternOut) : mPatternType(patternType), 

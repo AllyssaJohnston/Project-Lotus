@@ -328,8 +328,7 @@ void MiniGameStateManager::createDebugLog()
 		break;
 
 	case EMiniGameState_ENEMY_MOVE_CHARACTER:
-		line = mData.mStateData.getCharacter()->mName + " moved to " + std::to_string(mData.mStateData.mpTileLastMovedTo->mRow) + ", " + std::to_string(mData.mStateData.mpTileLastMovedTo->mCol)
-				+ (mData.mStateData.mpTargetCharacter == nullptr ? "." : + " to target " + mData.mStateData.mpTargetCharacter->mName + ".");
+		line = getExplanationOfMoveString(*mData.mStateData.getCharacter(), mData.mStateData.mpTargetCharacter, *mData.mStateData.mpTileLastMovedTo, mData.mStateData.mExplorationDirection);
 		break;
 	case EMiniGameState_BUFFER:
 		if (mData.mStateData.mNextMiniGameState == EMiniGameState_CHARACTER_STUNNED)

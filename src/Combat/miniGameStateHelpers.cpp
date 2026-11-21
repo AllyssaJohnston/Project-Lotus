@@ -203,6 +203,40 @@ std::vector <Tile*> returnTilesWithoutCharacters(const CombatManager& combatMana
 	return pTilesWithoutCharacters;
 }
 
+std::string getExplanationOfMoveString(const CombatCharacter& movingCharacter, CombatCharacter* pTargetCharacter, const Tile& tileMovedTo, const EDirection explorationDirection)
+{
+	if (movingCharacter.mType == ECombatCharacterType_ENEMY)
+	{
+		// enemy
+		if (pTargetCharacter == nullptr)
+		{
+			return movingCharacter.mName + " moved to " + std::to_string(tileMovedTo.mRow) + ", " + std::to_string(tileMovedTo.mCol) + " to explore " + directionToString(explorationDirection);
+		}
+		switch (movingCharacter.mCombatMovementManager.getCurActionBehavior())
+		{
+		case EActionBehavior_AGGRESSIVE_MELEE:
+		case EActionBehavior_AGGRESSIVE_RANGED:
+			return movingCharacter.mName + " moved to " + std::to_string(tileMovedTo.mRow) + ", " + std::to_string(tileMovedTo.mCol) + " to aggressively target " + pTargetCharacter->mName + ".";
+			break;
+		case EActionBehavior_DEFENSIVE_MELEE:
+		case EActionBehavior_DEFENSIVE_RANGED:
+			return movingCharacter.mName + " moved to " + std::to_string(tileMovedTo.mRow) + ", " + std::to_string(tileMovedTo.mCol) + " to defensively target " + pTargetCharacter->mName + ".";
+			break;
+		case EActionBehavior_PACT_TACTICS:
+			return movingCharacter.mName + " moved to " + std::to_string(tileMovedTo.mRow) + ", " + std::to_string(tileMovedTo.mCol) + " to join in targeting " + pTargetCharacter->mName + ".";
+			break;
+		case EActionBehavior_SUPPORTIVE:
+			return movingCharacter.mName + " moved to " + std::to_string(tileMovedTo.mRow) + ", " + std::to_string(tileMovedTo.mCol) + " to target " + pTargetCharacter->mName + ".";
+			break;
+		default:
+			SDL_assert(false);
+			break;
+		}
+	}
+	// player or no known action behavior
+	return movingCharacter.mName + " moved to " + std::to_string(tileMovedTo.mRow) + ", " + std::to_string(tileMovedTo.mCol) + ".";
+}
+
 EMiniGameState getPostBufferState(const CombatCharacter& character)
 {
 	if (character.getStuns() > 0)

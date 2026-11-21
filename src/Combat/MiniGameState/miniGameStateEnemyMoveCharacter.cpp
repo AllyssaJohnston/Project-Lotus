@@ -246,7 +246,6 @@ Tile* MiniGameEnemyMoveCharacter::getBestMoveTowardsCharacterType(const std::vec
 		if (!grid.withinPattern(*movementManager.getCurTile(), *pCurCharacter->mCombatMovementManager.getCurTile(), movementManager.mVisionPattern, EDirection_ALL))
 		{
 			LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Character " + pCurCharacter->mName + " is not in vision range"));
-			// TODO go in random-ish directions until you find something
 			continue;
 		}
 		const float curDistanceFromCharacterType = getDistanceBetweenTiles(*movementManager.getCurTile(), *pCurCharacter->mCombatMovementManager.getCurTile());
@@ -286,6 +285,7 @@ Tile* MiniGameEnemyMoveCharacter::getBestExploreTile(const std::vector <Tile*>& 
 	EDirection curExplorationDirection = getNextExplorationDirection(curCharacter.mCombatMovementManager.getLastExplorationDirection(), curCharacter.mCombatMovementManager.getCurExplorationDirection(), vWallsSeen, curCharacter.mCombatMovementManager.getCurExplorationBehavior());
 	curCharacter.mCombatMovementManager.setCurExplorationDirection(curExplorationDirection);
 	Tile* pBestExploreTile = goInDirection(curExplorationDirection, vpAllPossibleMoveTiles, *curCharacter.mCombatMovementManager.getCurTile());
+	mData.mExplorationDirection = curExplorationDirection;
 	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Exploring " + directionToString(curExplorationDirection) + " to " + pBestExploreTile->mName));
 	return pBestExploreTile;
 }

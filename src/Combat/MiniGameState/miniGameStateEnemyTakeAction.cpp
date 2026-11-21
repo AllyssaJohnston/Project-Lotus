@@ -189,6 +189,7 @@ void MiniGameEnemyTakeAction::performAttack() { mWorldData.getStage()->mCombatMa
 void MiniGameEnemyTakeAction::postTick()
 {
 	mData.mpTileLastMovedTo = nullptr;
+	mData.mExplorationDirection = EDirection_INVALID;
 	mData.getCharacter()->mCombatMovementManager.cycleActionBehavior();
 	setUpForBufferState();
 }
