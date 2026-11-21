@@ -232,7 +232,7 @@ void GameStatePlay::tick(GameStateManagerData& gameStateManagerData, MiniGameSta
 {
 	mTicksSinceInput += 1;
 	{
-		LOTUS_PIX_EVENT(PixColors::LevelChunk, "LevelChunk");
+		LOTUS_PIX_EVENT(PixColors::PlayTick, "PlayTick");
 		mWorldData.updateCurLevelChunk();
 	}
 
@@ -587,10 +587,6 @@ void GameStatePlayMiniGame::render(EGameState curState)
 	SDL_GetMouseState(&rawX, &rawY);
 	SDL_FRect rect{ rawX - 10.0f, rawY - 10.0f, 20.0f, 20.0f };
 	SDL_RenderFillRect(mScreen.mpRenderer, &rect);
-
-	SDL_SetRenderDrawColor(mScreen.mpRenderer, 10, 100, 100, 1);
-	SDL_FRect rect2{ (10.0f / (mTicksSinceInput + 1)), 700.0f, 20.0f, 20.0f };
-	SDL_RenderFillRect(mScreen.mpRenderer, &rect2);
 }
 
 AudioDetails GameStatePlayMiniGame::getAudioDetails() { return AudioDetails(); }

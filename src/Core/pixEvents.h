@@ -15,7 +15,7 @@ namespace PixColors
 	constexpr uint64_t RenderPresent = 0xFFB450DCu;
 	constexpr uint64_t PostTick = 0xFFE6C83Cu;
 	constexpr uint64_t FrameLimit = 0xFF5A5A5Au;
-	constexpr uint64_t LevelChunk = 0xFF20B2AAu;
+	constexpr uint64_t PlayTick = 0xFF20B2AAu;
 	constexpr uint64_t Input = 0xFF3DDCFFu;
 	constexpr uint64_t Movement = 0xFF7CFC00u;
 	constexpr uint64_t Collisions = 0xFFE04040u;
