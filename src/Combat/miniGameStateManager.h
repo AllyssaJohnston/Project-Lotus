@@ -44,9 +44,8 @@ public:
 
     void resetStats();
 
+    //TODO, rename "render"
     void printBoard(const ScreenObject& screenObject);
-
-    void printCharacters(const ScreenObject& screenObject);
 
     void updateCurState(const EMiniGameState state);
 
@@ -54,7 +53,13 @@ private:
     
     bool mSetUp{ false };
 
+    std::set<Tile*> mvpCombinedCharacterVisionRangeTiles;
+
+    void setCombinedPlayerVisionTiles();
+
     void updateTileColors();
+
+    void printCharacters(const ScreenObject& screenObject);
 
     void createDebugLog();
 

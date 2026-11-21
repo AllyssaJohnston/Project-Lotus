@@ -167,10 +167,12 @@ void MiniGameStateManager::resetStats()
 	}
 	mData.mStateData.mDebugLine = " ";
 	pCharacter = nullptr;
+	mvpCombinedCharacterVisionRangeTiles.clear();
 }
 
 void MiniGameStateManager::printBoard(const ScreenObject& screenObject)
 {
+	setCombinedPlayerVisionTiles();
 	updateTileColors();
 	mWorldData.getStage()->mGrid.printGrid(screenObject);
 	printCharacters(screenObject);
@@ -185,8 +187,12 @@ void MiniGameStateManager::printCharacters(const ScreenObject& screenObject)
 	std::sort(vpCharactersInPrintOrder.begin(), vpCharactersInPrintOrder.end(), SortCharacterByTileRow());
 	for (CombatCharacter* pCurCombatCharacter : vpCharactersInPrintOrder)
 	{
-		const SDL_FRect curEntityPositionToPrintTo = hitboxToScreenRect(pCurCombatCharacter->mCombatMovementManager.mHitbox, screenObject);
-		SDL_RenderTextureRotated(screenObject.mpRenderer, pCurCombatCharacter->mModel.getTexture(), NULL, &curEntityPositionToPrintTo, NULL, NULL, SDL_FLIP_NONE);
+		bool inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(pCurCombatCharacter->mCombatMovementManager.getCurTile()) != mvpCombinedCharacterVisionRangeTiles.end();
+		if (inVisionRange)
+		{
+			const SDL_FRect curEntityPositionToPrintTo = hitboxToScreenRect(pCurCombatCharacter->mCombatMovementManager.mHitbox, screenObject);
+			SDL_RenderTextureRotated(screenObject.mpRenderer, pCurCombatCharacter->mModel.getTexture(), NULL, &curEntityPositionToPrintTo, NULL, NULL, SDL_FLIP_NONE);
+		}
 	}
 
 	// ghost enemies
@@ -195,11 +201,28 @@ void MiniGameStateManager::printCharacters(const ScreenObject& screenObject)
 	const Uint8 alpha = 128; // 50% transparency
 	for (CombatCharacter* pCurCombatCharacter : vpCharactersInPrintOrder)
 	{
-		// center x and align with bottom
-		const SDL_FRect curEntityPositionToPrintTo = hitboxToScreenRect(pCurCombatCharacter->mCombatMovementManager.mHitbox, screenObject);
-		const Uint8 setAlpha = SDL_SetTextureAlphaMod(pCurCombatCharacter->mModel.getTexture(), alpha);
-		SDL_RenderTextureRotated(screenObject.mpRenderer, pCurCombatCharacter->mModel.getTexture(), NULL, &curEntityPositionToPrintTo, NULL, NULL, SDL_FLIP_NONE);
-		SDL_SetTextureAlphaMod(pCurCombatCharacter->mModel.getTexture(), 255); // set it back so that it doesn't stay at 50% forever
+		bool inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(pCurCombatCharacter->mCombatMovementManager.getCurTile()) != mvpCombinedCharacterVisionRangeTiles.end();
+		if (inVisionRange)
+		{
+			// center x and align with bottom
+			const SDL_FRect curEntityPositionToPrintTo = hitboxToScreenRect(pCurCombatCharacter->mCombatMovementManager.mHitbox, screenObject);
+			const Uint8 setAlpha = SDL_SetTextureAlphaMod(pCurCombatCharacter->mModel.getTexture(), alpha);
+			SDL_RenderTextureRotated(screenObject.mpRenderer, pCurCombatCharacter->mModel.getTexture(), NULL, &curEntityPositionToPrintTo, NULL, NULL, SDL_FLIP_NONE);
+			SDL_SetTextureAlphaMod(pCurCombatCharacter->mModel.getTexture(), 255); // set it back so that it doesn't stay at 50% forever
+		}
+	}
+}
+
+void MiniGameStateManager::setCombinedPlayerVisionTiles()
+{
+	Grid& grid = mWorldData.getStage()->mGrid;
+	CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
+	mvpCombinedCharacterVisionRangeTiles.clear();
+	for (CombatCharacter* pCharacter : combatManager.getCurAlivePlayers())
+	{
+		std::vector<Tile*> vpTiles = grid.getPatternTiles(*pCharacter->mCombatMovementManager.getCurTile(), pCharacter->mCombatMovementManager.mVisionPattern, EDirection_ALL);
+		mvpCombinedCharacterVisionRangeTiles.insert(vpTiles.begin(), vpTiles.end());
+		mvpCombinedCharacterVisionRangeTiles.insert(pCharacter->mCombatMovementManager.getCurTile());
 	}
 }
 
@@ -212,7 +235,8 @@ void MiniGameStateManager::updateTileColors()
 	// figure out if SELECTED OR HIGHLIGHTED
 	for (Tile* pCurTile : grid.getAllTiles())
 	{
-		const SDL_Color curColor = pCurTile->mCurColor;
+		bool inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(pCurTile) != mvpCombinedCharacterVisionRangeTiles.end();
+		const SDL_Color curColor = inVisionRange ? pCurTile->mCurColor : StyleManager::darkGreen;
 		float alpha = 0.0f;
 		if (pCurTile->getMode() == ECombatTileMode_SELECTED)
 		{
@@ -260,7 +284,8 @@ void MiniGameStateManager::updateTileColors()
 
 	for (Tile* pTile : vpTileList)
 	{
-		if (isPlayableTile(*pTile) && (tileType != EMiniGameStateAction_MOVE || tileType == EMiniGameStateAction_MOVE && !combatManager.isCharacterOnTile(*pTile)))
+		bool inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(pTile) != mvpCombinedCharacterVisionRangeTiles.end();
+		if (inVisionRange && isPlayableTile(*pTile) && (tileType != EMiniGameStateAction_MOVE || tileType == EMiniGameStateAction_MOVE && !combatManager.isCharacterOnTile(*pTile)))
 		{
 			pTile->setCurColor(blendColors(&pTile->mCurColor, &otherColor, .30f));
 		}
@@ -276,7 +301,11 @@ void MiniGameStateManager::updateTileColors()
 		vpTileList = grid.getPatternTiles(*pMouseCharacter->mCombatMovementManager.getCurTile(), pMouseCharacter->mCombatMovementManager.mVisionPattern, EDirection_ALL);
 		for (Tile* pTile : vpTileList)
 		{
-			pTile->setCurColor(blendColors(&pTile->mCurColor, &otherColor, .10f));
+			bool inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(pTile) != mvpCombinedCharacterVisionRangeTiles.end();
+			if (inVisionRange)
+			{
+				pTile->setCurColor(blendColors(&pTile->mCurColor, &otherColor, .10f));
+			}
 		}
 	}
 	pMouseCharacter = nullptr;
@@ -302,7 +331,7 @@ void MiniGameStateManager::createDebugLog()
 	const MiniGameStateData& preTickStateData = mData.msPreviousStateDatas.top().second;
 	// current state data is post tick
 	std::string line = "";
-
+	bool inVisionRange = true;
 	switch (mData.mCurStateEnum)
 	{
 	case EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT:
@@ -349,7 +378,8 @@ void MiniGameStateManager::createDebugLog()
 		break;
 
 	case EMiniGameState_ENEMY_MOVE_CHARACTER:
-		line = getExplanationOfMoveString(*mData.mStateData.getCharacter(), mData.mStateData.mpTargetCharacter, *mData.mStateData.mpTileLastMovedTo, mData.mStateData.mExplorationDirection);
+		inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(mData.mStateData.getCharacter()->mCombatMovementManager.getCurTile()) != mvpCombinedCharacterVisionRangeTiles.end();
+		line = getExplanationOfMoveString(*mData.mStateData.getCharacter(), mData.mStateData.mpTargetCharacter, *mData.mStateData.mpTileLastMovedTo, mData.mStateData.mExplorationDirection, inVisionRange);
 		break;
 	case EMiniGameState_BUFFER:
 		if (mData.mStateData.mNextMiniGameState == EMiniGameState_CHARACTER_STUNNED)

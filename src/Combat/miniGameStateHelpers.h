@@ -50,7 +50,7 @@ bool encirclingTile(const std::vector<CombatCharacter*> vpPackMembers, const flo
 std::vector<bool> wallsSeen(const Grid& grid, const std::vector<Tile*>& vpVisionTiles);
 
 
-std::string getExplanationOfMoveString(const CombatCharacter& movingCharacter, CombatCharacter* pTargetCharacter, const Tile& tileMovedTo, const EDirection explorationDirection);
+std::string getExplanationOfMoveString(const CombatCharacter& movingCharacter, CombatCharacter* pTargetCharacter, const Tile& tileMovedTo, const EDirection explorationDirection, bool visible);
 
 
 EMiniGameState getPostBufferState(const CombatCharacter& character);

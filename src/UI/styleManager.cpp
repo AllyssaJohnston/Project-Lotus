@@ -20,6 +20,7 @@ const SDL_Color StyleManager::gold			= {181, 160, 0,   1};
 const SDL_Color StyleManager::green			= {0,	166, 44,  1};
 const SDL_Color StyleManager::blue			= {0,	34,  184, 1};
 const SDL_Color StyleManager::purple		= {112, 0,	 181, 1};
+const SDL_Color StyleManager::darkGreen		= {3,   31,  2,   1};
 const SDL_Color StyleManager::clear         = {0,   0,   0,   0};
 
 

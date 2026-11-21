@@ -203,11 +203,15 @@ std::vector <Tile*> returnTilesWithoutCharacters(const CombatManager& combatMana
 	return pTilesWithoutCharacters;
 }
 
-std::string getExplanationOfMoveString(const CombatCharacter& movingCharacter, CombatCharacter* pTargetCharacter, const Tile& tileMovedTo, const EDirection explorationDirection)
+std::string getExplanationOfMoveString(const CombatCharacter& movingCharacter, CombatCharacter* pTargetCharacter, const Tile& tileMovedTo, const EDirection explorationDirection, const bool visible)
 {
 	if (movingCharacter.mType == ECombatCharacterType_ENEMY)
 	{
 		// enemy
+		if (!visible)
+		{
+			return movingCharacter.mName + "'s location is unknown.";
+		}
 		if (pTargetCharacter == nullptr)
 		{
 			return movingCharacter.mName + " moved to " + std::to_string(tileMovedTo.mRow) + ", " + std::to_string(tileMovedTo.mCol) + " to explore " + directionToString(explorationDirection);
