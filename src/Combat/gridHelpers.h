@@ -1,6 +1,6 @@
 #pragma once
-#include "tile.h"
-#include "tileHelpers.h"
+#include "Tile/tile.h"
+#include "Tile/tileHelpers.h"
 
 struct PatternLookup
 {

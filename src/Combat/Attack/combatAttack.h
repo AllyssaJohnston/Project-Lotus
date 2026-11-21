@@ -5,7 +5,7 @@
 
 #include "combatHelpers.h"
 #include "combatAttackPresets.h"
-#include "combatCharacterHelpers.h"
+#include "Character/combatCharacterHelpers.h"
 
 struct SpecialEffect
 {

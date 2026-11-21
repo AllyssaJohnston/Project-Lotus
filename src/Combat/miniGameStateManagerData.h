@@ -1,6 +1,6 @@
 #pragma once
 #include "miniGameStateHelpers.h"
-#include "miniGameStateData.h"
+#include "MiniGameState/miniGameStateData.h"
 
 struct MiniGameStateManagerData
 {

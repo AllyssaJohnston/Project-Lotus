@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
-#include "combatAttack.h"
-#include "combatAttackHelpers.h"
+#include "Attack/combatAttack.h"
+#include "Attack/combatAttackHelpers.h"
 #include "UIBlock.h"
 #include "uiBox.h"
 #include "textBox.h"

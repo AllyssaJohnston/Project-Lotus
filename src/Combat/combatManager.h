@@ -1,9 +1,10 @@
 #pragma once
 #include <vector>
 #include <set>
-#include "combatCharacter.h"
-#include "combatAttack.h"
-#include "combatAttackHelpers.h"
+#include "Character/combatCharacter.h"
+#include "Attack/combatAttack.h"
+#include "Attack/combatAttackHelpers.h"
+#include "Tile/tileHelpers.h"
 #include "combatHelpers.h"
 #include "gtest/gtest_prod.h"
 

@@ -5,7 +5,7 @@
 #include "helpers.h"
 #include "miniGameWorldData.h"
 #include "miniGameLevel.h"
-#include "miniGameState.h"
+#include "MiniGameState/miniGameState.h"
 #include "miniGameStateManager.h"
 #include "worldData.h"
 #include "collisionManager.h"

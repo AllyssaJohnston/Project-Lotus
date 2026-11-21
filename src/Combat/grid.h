@@ -3,8 +3,8 @@
 #include <map>
 #include <set>
 #include <SDL3/SDL.h>
-#include "tile.h"
-#include "tileHelpers.h"
+#include "Tile/tile.h"
+#include "Tile/tileHelpers.h"
 #include "uiHelpers.h"
 #include "gridHelpers.h"
 

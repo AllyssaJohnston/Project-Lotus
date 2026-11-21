@@ -1,6 +1,6 @@
 #pragma once
-#include "combatAttack.h"
-#include "combatAttackPresets.h"
+#include "Attack/combatAttack.h"
+#include "Attack/combatAttackPresets.h"
 #include "combatHelpers.h"
 #include <vector>
 

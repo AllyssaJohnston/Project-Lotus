@@ -1,8 +1,8 @@
 #pragma once
-#include "combatCharacter.h"
-#include "tile.h"
+#include "Character/combatCharacter.h"
+#include "Tile/tile.h"
 #include "combatHelpers.h"
-#include "combatAttack.h"
+#include "Attack/combatAttack.h"
 
 class MiniGameStateData
 {

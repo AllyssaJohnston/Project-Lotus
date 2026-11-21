@@ -1,12 +1,12 @@
 #pragma once
 #include <vector>
 #include <queue>
-#include "combatAttack.h"
+#include "Attack/combatAttack.h"
 #include "combatHelpers.h"
-#include "combatCharacterPresets.h"
-#include "combatCharacterHelpers.h"
-#include "tile.h"
-#include "tileHelpers.h"
+#include "Character/combatCharacterPresets.h"
+#include "Character/combatCharacterHelpers.h"
+#include "Tile/tile.h"
+#include "Tile/tileHelpers.h"
 
 class CombatMovementManager
 {

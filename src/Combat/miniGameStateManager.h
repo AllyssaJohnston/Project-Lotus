@@ -2,7 +2,7 @@
 #include <vector>
 #include <stack>
 #include <algorithm>
-#include "miniGameState.h"
+#include "MiniGameState/miniGameState.h"
 #include "miniGameStateManagerData.h"
 #include "combatManager.h"
 #include "helpers.h"
@@ -10,15 +10,15 @@
 #include "miniGameStateHelpers.h"
 #include "miniGameWorldData.h"
 #include "lotusAdventureMenus.h"
-#include "miniGameStateBuffer.h"
-#include "miniGameStateCharacterStunned.h"
-#include "miniGameStateEnemyMoveCharacter.h"
-#include "miniGameStateEnemyTakeAction.h"
-#include "miniGameStateExit.h"
-#include "miniGameStatePlayerCompleteAction.h"
-#include "miniGameStatePlayerMoveCharacter.h"
-#include "miniGameStatePlayerWaitForActionInput.h"
-#include "miniGameStatePlayerWaitForMoveInput.h"
+#include "MiniGameState/MiniGameStateBuffer.h"
+#include "MiniGameState/miniGameStateCharacterStunned.h"
+#include "MiniGameState/miniGameStateEnemyMoveCharacter.h"
+#include "MiniGameState/miniGameStateEnemyTakeAction.h"
+#include "MiniGameState/miniGameStateExit.h"
+#include "MiniGameState/miniGameStatePlayerCompleteAction.h"
+#include "MiniGameState/miniGameStatePlayerMoveCharacter.h"
+#include "MiniGameState/miniGameStatePlayerWaitForActionInput.h"
+#include "MiniGameState/miniGameStatePlayerWaitForMoveInput.h"
 
 
 class MiniGameStateManager

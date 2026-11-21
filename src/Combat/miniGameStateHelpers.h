@@ -4,9 +4,9 @@
 #include <stack>
 #include <algorithm>
 
-#include "tile.h"
-#include "combatCharacter.h"
-#include "combatCharacterHelpers.h"
+#include "Tile/tile.h"
+#include "Character/combatCharacter.h"
+#include "Character/combatCharacterHelpers.h"
 #include "miniGameWorldData.h"
 #include "settingsManager.h"
 #include "loggingManager.h"
