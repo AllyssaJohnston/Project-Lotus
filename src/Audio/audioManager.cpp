@@ -11,6 +11,7 @@ bool AudioManager::start()
 {
 	if (mDevice != 0)
 	{
+		mValid = true;
 		return true;
 	}
 
@@ -19,6 +20,7 @@ bool AudioManager::start()
 		if (SDL_InitSubSystem(SDL_INIT_AUDIO) < 0)
 		{
 			LoggingManager::get().Log(ELogType_WARN, ELogCategory_AUDIO, std::string("audio init failed: ") + SDL_GetError());
+			mValid = false;
 			return false;
 		}
 		mSubsystem = true;
@@ -37,6 +39,7 @@ bool AudioManager::start()
 	if (device == 0)
 	{
 		LoggingManager::get().Log(ELogType_WARN, ELogCategory_AUDIO, std::string("audio device open failed: ") + SDL_GetError());
+		mValid = false;
 		return false;
 	}
 
@@ -53,6 +56,7 @@ bool AudioManager::start()
 		{
 			LoggingManager::get().Log(ELogType_WARN, ELogCategory_AUDIO, std::string("audio stream create failed: ") + SDL_GetError());
 			SDL_CloseAudioDevice(device);
+			mValid = false;
 			return false;
 		}
 	}
@@ -63,11 +67,13 @@ bool AudioManager::start()
 	{
 		LoggingManager::get().Log(ELogType_WARN, ELogCategory_AUDIO, std::string("audio device start failed: ") + SDL_GetError());
 		shutdown();
+		mValid = false;
 		return false;
 	}
 
 	const char* driver = SDL_GetCurrentAudioDriver();
 	LoggingManager::get().Log(ELogType_INFO, ELogCategory_AUDIO, std::string("audio device opened driver=") + (driver != nullptr ? driver : "none"));
+	mValid = true;
 	return true;
 }
 
@@ -94,6 +100,10 @@ void AudioManager::shutdown()
 
 bool AudioManager::preload(const std::string& path)
 {
+	if (!mValid)
+	{
+		return false;
+	}
 	if (findClip(path) != nullptr)
 	{
 		return true;
@@ -108,6 +118,10 @@ bool AudioManager::preload(const std::string& path)
 
 bool AudioManager::preloadSamples(const std::string& name, const float* interleavedStereo, int frameCount)
 {
+	if (!mValid)
+	{
+		return false;
+	}
 	if (findClip(name) != nullptr)
 	{
 		return true;
@@ -130,6 +144,10 @@ bool AudioManager::preloadSamples(const std::string& name, const float* interlea
 
 void AudioManager::freeClip(const std::string& path)
 {
+	if (!mValid)
+	{
+		return;
+	}
 	AudioDeviceLock lock(mDevice);
 	for (Voice& voice : mVoices)
 	{
@@ -151,6 +169,10 @@ void AudioManager::freeClip(const std::string& path)
 
 void AudioManager::flush()
 {
+	if (!mValid)
+	{
+		return;
+	}
 	AudioDeviceLock lock(mDevice);
 	for (Voice& voice : mVoices)
 	{
@@ -162,6 +184,10 @@ void AudioManager::flush()
 
 SoundHandle AudioManager::play(const std::string& path, int priority, bool loop, float volume)
 {
+	if (!mValid)
+	{
+		return SoundHandle();
+	}
 	volume = clamp(volume, 0.0f, 1.0f);
 
 	AudioClip* pClip = findClip(path);
@@ -219,6 +245,10 @@ SoundHandle AudioManager::play(const std::string& path, int priority, bool loop,
 
 void AudioManager::stop(SoundHandle handle)
 {
+	if (!mValid)
+	{
+		return;
+	}
 	if (!handle.isValid() || handle.mSlot >= (uint32_t)kMaxVoices)
 	{
 		return;
@@ -235,6 +265,10 @@ void AudioManager::stop(SoundHandle handle)
 
 void AudioManager::stopAll(const std::string& path)
 {
+	if (!mValid)
+	{
+		return;
+	}
 	AudioDeviceLock lock(mDevice);
 	for (Voice& voice : mVoices)
 	{
@@ -248,6 +282,10 @@ void AudioManager::stopAll(const std::string& path)
 
 void AudioManager::stopAll()
 {
+	if (!mValid)
+	{
+		return;
+	}
 	AudioDeviceLock lock(mDevice);
 	for (Voice& voice : mVoices)
 	{
@@ -264,6 +302,10 @@ void AudioManager::setMasterVolume(float volume)
 
 void AudioManager::mix(float* dstInterleavedStereo, int frameCount)
 {
+	if (!mValid)
+	{
+		return;
+	}
 	if (dstInterleavedStereo == nullptr || frameCount <= 0)
 	{
 		return;
@@ -331,6 +373,10 @@ void AudioManager::mix(float* dstInterleavedStereo, int frameCount)
 
 void AudioManager::pump()
 {
+	if (!mValid)
+	{
+		return;
+	}
 	if (mDevice != 0)
 	{
 		return;
@@ -373,6 +419,10 @@ AudioClip* AudioManager::findClip(const std::string& path)
 
 bool AudioManager::loadWav(const std::string& path)
 {
+	if (!mValid)
+	{
+		return false;
+	}
 	SDL_AudioSpec spec = {};
 	Uint8* wav = nullptr;
 	Uint32 wavLen = 0;
@@ -402,6 +452,10 @@ bool AudioManager::loadWav(const std::string& path)
 
 void AudioManager::storeClip(const std::string& path, float* samples, int frameCount)
 {
+	if (!mValid)
+	{
+		return;
+	}
 	std::unique_ptr<AudioClip> clip = std::make_unique<AudioClip>();
 	clip->mPath = path;
 	clip->mpSamples = samples;

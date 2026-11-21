@@ -10,6 +10,15 @@
 #include "miniGameStateHelpers.h"
 #include "miniGameWorldData.h"
 #include "lotusAdventureMenus.h"
+#include "miniGameStateBuffer.h"
+#include "miniGameStateCharacterStunned.h"
+#include "miniGameStateEnemyMoveCharacter.h"
+#include "miniGameStateEnemyTakeAction.h"
+#include "miniGameStateExit.h"
+#include "miniGameStatePlayerCompleteAction.h"
+#include "miniGameStatePlayerMoveCharacter.h"
+#include "miniGameStatePlayerWaitForActionInput.h"
+#include "miniGameStatePlayerWaitForMoveInput.h"
 
 
 class MiniGameStateManager

@@ -52,6 +52,7 @@ public:
 	void pump();
 
 private:
+	bool mValid = false;
 	static constexpr int kMaxVoices = 24;
 	static constexpr float kDuckGain = 0.25f;
 	static constexpr int kMixRate = 44100;

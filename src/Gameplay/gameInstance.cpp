@@ -8,7 +8,7 @@ GameInstance::GameInstance()
 void GameInstance::start()
 {
 	LoggingManager::get().Log(ELogType_INFO, ELogCategory_SYSTEM, "Game start");
-	mAudioManager.start();
+	bool startResult = mAudioManager.start();
 }
 
 

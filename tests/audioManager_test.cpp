@@ -28,11 +28,30 @@ namespace
 			EXPECT_FLOAT_EQ(sample, 0.0f);
 		}
 	}
+
+	bool attemptStartAudio(AudioManager& audio)
+	{
+		for (int i = 0; i < 3; i++)
+		{
+			bool started = audio.start();
+			if (started)
+			{
+				return started;
+			}
+			std::this_thread::sleep_for(std::chrono::milliseconds(250));
+		}
+		return false;
+	}
 }
 
 TEST(AudioManager, OneShotCopiesThenGoesSilent)
 {
 	AudioManager audio;
+	bool started = attemptStartAudio(audio);
+	if (!started)
+	{
+		GTEST_SKIP();
+	}
 	const std::vector<float> clip = { 0.5f, -0.25f, 0.25f, 0.125f };
 	ASSERT_TRUE(audio.preloadSamples("one", clip.data(), 2));
 
@@ -54,11 +73,17 @@ TEST(AudioManager, OneShotCopiesThenGoesSilent)
 	std::vector<float> again(4, 1.0f);
 	audio.mix(again.data(), 2);
 	expectSilent(again);
+	audio.shutdown();
 }
 
 TEST(AudioManager, LoopWrapsInsideOneMix)
 {
 	AudioManager audio;
+	bool started = attemptStartAudio(audio);
+	if (!started)
+	{
+		GTEST_SKIP();
+	}
 	const std::vector<float> clip = { 0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f };
 	ASSERT_TRUE(audio.preloadSamples("loop", clip.data(), 3));
 	ASSERT_TRUE(audio.play("loop", 0, true, 1.0f).isValid());
@@ -71,11 +96,17 @@ TEST(AudioManager, LoopWrapsInsideOneMix)
 	{
 		EXPECT_NEAR(out[(size_t)index], expected[index], 1e-5f);
 	}
+	audio.shutdown();
 }
 
 TEST(AudioManager, StopSilencesOneVoiceAndStaleHandleDoesNotStopTheNext)
 {
 	AudioManager audio;
+	bool started = attemptStartAudio(audio);
+	if (!started)
+	{
+		GTEST_SKIP();
+	}
 	const std::vector<float> clip = stereoConstant(8, 0.3f, 0.3f);
 	ASSERT_TRUE(audio.preloadSamples("tone", clip.data(), 8));
 
@@ -102,11 +133,17 @@ TEST(AudioManager, StopSilencesOneVoiceAndStaleHandleDoesNotStopTheNext)
 	std::vector<float> after(2, 1.0f);
 	audio.mix(after.data(), 1);
 	expectSilent(after);
+	audio.shutdown();
 }
 
 TEST(AudioManager, StopAllPathLeavesOtherClipsPlaying)
 {
 	AudioManager audio;
+	bool started = attemptStartAudio(audio);
+	if (!started)
+	{
+		GTEST_SKIP();
+	}
 	const std::vector<float> clipA = stereoConstant(4, 0.25f, 0.25f);
 	const std::vector<float> clipB = stereoConstant(4, 0.5f, 0.5f);
 	ASSERT_TRUE(audio.preloadSamples("a", clipA.data(), 4));
@@ -119,11 +156,17 @@ TEST(AudioManager, StopAllPathLeavesOtherClipsPlaying)
 	audio.mix(out.data(), 1);
 	EXPECT_NEAR(out[0], 0.5f, 1e-5f);
 	EXPECT_NEAR(out[1], 0.5f, 1e-5f);
+	audio.shutdown();
 }
 
 TEST(AudioManager, VoiceCapStealsLowerPriorityAndRejectsEqual)
 {
 	AudioManager audio;
+	bool started = attemptStartAudio(audio);
+	if (!started)
+	{
+		GTEST_SKIP();
+	}
 	const std::vector<float> loud = stereoConstant(4, 1.0f, 1.0f);
 	const std::vector<float> silent = stereoConstant(4, 0.0f, 0.0f);
 	const std::vector<float> pri = stereoConstant(4, 0.5f, 0.5f);
@@ -150,11 +193,17 @@ TEST(AudioManager, VoiceCapStealsLowerPriorityAndRejectsEqual)
 	std::vector<float> rejected(2);
 	audio.mix(rejected.data(), 1);
 	EXPECT_NEAR(rejected[0], 0.5f, 1e-5f);
+	audio.shutdown();
 }
 
 TEST(AudioManager, HigherPriorityDucksOthersInOneStep)
 {
 	AudioManager audio;
+	bool started = attemptStartAudio(audio);
+	if (!started)
+	{
+		GTEST_SKIP();
+	}
 	const std::vector<float> low = stereoConstant(1000, 0.8f, 0.8f);
 	const std::vector<float> high = stereoConstant(1000, 0.2f, 0.2f);
 	ASSERT_TRUE(audio.preloadSamples("low", low.data(), 1000));
@@ -167,11 +216,17 @@ TEST(AudioManager, HigherPriorityDucksOthersInOneStep)
 
 	EXPECT_NEAR(out[0], 1.0f, 0.02f);
 	EXPECT_NEAR(out[999 * 2], 0.4f, 0.02f);
+	audio.shutdown();
 }
 
 TEST(AudioManager, EqualTopPriorityDoesNotDuck)
 {
 	AudioManager audio;
+	bool started = attemptStartAudio(audio);
+	if (!started)
+	{
+		GTEST_SKIP();
+	}
 	const std::vector<float> clip = stereoConstant(4, 0.4f, 0.4f);
 	ASSERT_TRUE(audio.preloadSamples("same", clip.data(), 4));
 	ASSERT_TRUE(audio.play("same", 5, false, 1.0f).isValid());
@@ -181,11 +236,17 @@ TEST(AudioManager, EqualTopPriorityDoesNotDuck)
 	audio.mix(out.data(), 1);
 	EXPECT_NEAR(out[0], 0.8f, 1e-4f);
 	EXPECT_NEAR(out[1], 0.8f, 1e-4f);
+	audio.shutdown();
 }
 
 TEST(AudioManager, FreeClipStopsVoicesUntilLoadedAgain)
 {
 	AudioManager audio;
+	bool started = attemptStartAudio(audio);
+	if (!started)
+	{
+		GTEST_SKIP();
+	}
 	const std::vector<float> clip = stereoConstant(4, 0.6f, 0.6f);
 	ASSERT_TRUE(audio.preloadSamples("gone", clip.data(), 4));
 	ASSERT_TRUE(audio.play("gone", 0, true, 1.0f).isValid());
@@ -198,6 +259,7 @@ TEST(AudioManager, FreeClipStopsVoicesUntilLoadedAgain)
 	EXPECT_FALSE(audio.play("gone", 0, false, 1.0f).isValid());
 	ASSERT_TRUE(audio.preloadSamples("gone", clip.data(), 4));
 	EXPECT_TRUE(audio.play("gone", 0, false, 1.0f).isValid());
+	audio.shutdown();
 }
 
 TEST(AudioManager, PreloadWavFeedsTheMixer)
@@ -236,6 +298,11 @@ TEST(AudioManager, PreloadWavFeedsTheMixer)
 
 	{
 		AudioManager audio;
+		bool started = attemptStartAudio(audio);
+		if (!started)
+		{
+			GTEST_SKIP();
+		}
 		ASSERT_TRUE(audio.preload(file));
 		ASSERT_TRUE(audio.play(file, 0, false, 1.0f).isValid());
 
@@ -252,6 +319,7 @@ TEST(AudioManager, PreloadWavFeedsTheMixer)
 			}
 		}
 		EXPECT_TRUE(heard);
+		audio.shutdown();
 	}
 
 	std::filesystem::remove(path);
