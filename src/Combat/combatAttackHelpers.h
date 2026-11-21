@@ -1,3 +1,4 @@
+#pragma once
 #include "combatHelpers.h"
 #include "combatAttack.h"
 
@@ -14,3 +15,14 @@ std::string getActionCurCooldown(const Action& attack);
 std::string getActionCooldownAmount(const Action& attack);
 
 std::string getSpecialEffectAndNotes(const Action& attack);
+
+struct PreAttackResults
+{
+    int mDamageOutput{ 0 };
+    int mGoodSpecialEffectBonus{ 0 };
+    int mBadSpecialEffectPenalty{ 0 };
+
+    PreAttackResults() { ; }
+
+    PreAttackResults(int damageOutput, int goodSpecialEffectsBonus, int badSpecialEffectPenalty);
+};

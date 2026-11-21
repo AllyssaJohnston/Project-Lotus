@@ -24,3 +24,6 @@ std::string getSpecialEffectAndNotes(const Action& attack)
 	}
 	return message;
 }
+
+PreAttackResults::PreAttackResults(int damageOutput, int goodSpecialEffectsBonus, int badSpecialEffectPenalty)
+	: mDamageOutput(damageOutput), mGoodSpecialEffectBonus(goodSpecialEffectsBonus), mBadSpecialEffectPenalty(badSpecialEffectPenalty) { ; }

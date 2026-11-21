@@ -61,6 +61,11 @@ public:
 
     int getCharacterIndex(const CombatCharacter& givenCharacter) const;
 
+    void preAttack(CombatCharacter& attackingCharacter, const Tile& givenTile, Action& attack, PreAttackResults& results) const;
+    void preAttack(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, Action& attack, PreAttackResults& results) const;
+    void preAttackMultipleTiles(CombatCharacter& attackingCharacter, const std::vector <Tile*>& vpTilesToAttack, Action& attack, PreAttackResults& results) const;
+
+
     void attack(CombatCharacter& attackingCharacter, const Tile& givenTile, Action& attack);
     void attack(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, Action& attack);
     void attackMultipleTiles(CombatCharacter& attackingCharacter, const std::vector <Tile*>& vpTilesToAttack, Action& attack);
@@ -85,10 +90,16 @@ public:
 private:
     void createCurCharacterLists();
 
+    void preAttackInternal(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Action& attack, PreAttackResults& results) const;
+
     void attackInternal(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Action& attack);
+
+    void getNumCharacterTileSpecialEffectsSucceed(const CombatCharacter& attackingCharacter, const CombatCharacter& attackCharacter, const Action& attack, PreAttackResults& results) const;
 
     // special effects that happen per attacked character/ tile
     void characterTileSpecialEffect(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Action& attack);
+
+    void getNumGenericSpecialEffectsSucceed(const CombatCharacter& attackingCharacter, const Action& attack, PreAttackResults& results) const;
 
     // special effects that happen once, per the attack
     void genericSpecialEffect(CombatCharacter& attackingCharacter, const Action& attack);

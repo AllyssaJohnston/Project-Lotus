@@ -106,6 +106,8 @@ public:
 
     int getBaseHealthCapacity() const;
 
+    bool returnIsFullHealth() const;
+
     bool returnIsLowHealth() const;
 
     float getHealthRatio() const;

@@ -177,6 +177,8 @@ int CombatCharacter::getBaseHealthCapacity() const { return mStandardHealthCapac
 
 bool CombatCharacter::returnIsLowHealth() const { return ((mCurHealth / getCurHealthCapacity()) * 100 <= 10); }
 
+bool CombatCharacter::returnIsFullHealth() const { return mCurHealth == getCurHealthCapacity(); }
+
 float CombatCharacter::getHealthRatio() const { return (float)mCurHealth / (float)getCurHealthCapacity(); }
 
 void CombatCharacter::addHealthCapacityModifier(const float multiplier, const int numTurns) 

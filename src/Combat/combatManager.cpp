@@ -285,9 +285,87 @@ int CombatManager::getCharacterIndex(const CombatCharacter& givenCharacter) cons
     return -1;
 }
 
-void CombatManager::attackMultipleTiles(CombatCharacter& attackingCharacter, const std::vector <Tile*>& pTilesToAttack, Action& characterAttack)
+void CombatManager::preAttack(CombatCharacter& attackingCharacter, const Tile& givenTile, Action& attack, PreAttackResults& results) const
 {
-    for (Tile* pTile : pTilesToAttack)
+    for (CombatCharacter* pCurCharacter : mpAllCombatCharacters)
+    {
+        if (pCurCharacter->mCombatMovementManager.getCurTile() == &givenTile)
+        {
+            preAttackInternal(attackingCharacter, *pCurCharacter, attack, results);
+            getNumCharacterTileSpecialEffectsSucceed(attackingCharacter, *pCurCharacter, attack, results);
+        }
+    }
+    getNumGenericSpecialEffectsSucceed(attackingCharacter, attack, results);
+}
+
+void CombatManager::preAttack(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, Action& attack, PreAttackResults& results) const
+{
+    preAttackInternal(attackingCharacter, attackedCharacter, attack, results);
+    getNumCharacterTileSpecialEffectsSucceed(attackingCharacter, attackedCharacter, attack, results);
+    getNumGenericSpecialEffectsSucceed(attackingCharacter, attack, results);
+}
+
+void CombatManager::preAttackMultipleTiles(CombatCharacter& attackingCharacter, const std::vector <Tile*>& vpTilesToAttack, Action& attack, PreAttackResults& results) const
+{
+    for (Tile* pTile : vpTilesToAttack)
+    {
+        for (CombatCharacter* pCurCharacter : mpAllCombatCharacters)
+        {
+            if (pCurCharacter->mCombatMovementManager.getCurTile() == pTile)
+            {
+                preAttackInternal(attackingCharacter, *pCurCharacter, attack, results);
+                getNumCharacterTileSpecialEffectsSucceed(attackingCharacter, *pCurCharacter, attack, results);
+            }
+        }
+    }
+    getNumGenericSpecialEffectsSucceed(attackingCharacter, attack, results);
+}
+
+void CombatManager::preAttackInternal(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Action& attack, PreAttackResults& results) const
+{
+    if (!characterTypeFit(attack.mActionTargetType, attack.mActionTargetState, attackedCharacter.mType, attackedCharacter.getState()))
+    {
+        return;
+    }
+    int damageToTake = (int)getDamageOutput(attack, attackingCharacter.getCurDamage());
+    if (damageToTake > 0 && attack.mDamageDropOff > 0)
+    {
+        const Tile* pAttackingCharacterTile = attackingCharacter.mCombatMovementManager.getCurTile();
+        const float distance = getDistanceBetweenTiles(*attackedCharacter.mCombatMovementManager.getCurTile(), *pAttackingCharacterTile);
+
+        damageToTake -= int(attack.mDamageDropOff * distance);
+        damageToTake = std::max(damageToTake, 0);
+    }
+    results.mDamageOutput = damageToTake;
+}
+
+
+
+void CombatManager::attack(CombatCharacter& attackingCharacter, const Tile& givenTile, Action& attack)
+{
+    for (CombatCharacter* pCurCharacter : mpAllCombatCharacters)
+    {
+        if (pCurCharacter->mCombatMovementManager.getCurTile() == &givenTile)
+        {
+            attackInternal(attackingCharacter, *pCurCharacter, attack);
+            characterTileSpecialEffect(attackingCharacter, *pCurCharacter, attack);
+        }
+    }
+    genericSpecialEffect(attackingCharacter, attack);
+    attack.use();
+}
+
+void CombatManager::attack(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, Action& attack)
+{
+    attackInternal(attackingCharacter, attackedCharacter, attack);
+    characterTileSpecialEffect(attackingCharacter, attackedCharacter, attack);
+    genericSpecialEffect(attackingCharacter, attack);
+    attack.use();
+}
+
+void CombatManager::attackMultipleTiles(CombatCharacter& attackingCharacter, const std::vector <Tile*>& vpTilesToAttack, Action& characterAttack)
+{
+    for (Tile* pTile : vpTilesToAttack)
     {
         for (CombatCharacter* pCurCharacter : mpAllCombatCharacters)
         {
@@ -298,28 +376,6 @@ void CombatManager::attackMultipleTiles(CombatCharacter& attackingCharacter, con
             }
         }
     }
-    genericSpecialEffect(attackingCharacter, characterAttack);
-    characterAttack.use();
-}
-
-void CombatManager::attack(CombatCharacter& attackingCharacter, const Tile& givenTile, Action& characterAttack)
-{
-    for (CombatCharacter* pCurCharacter : mpAllCombatCharacters)
-    {
-        if (pCurCharacter->mCombatMovementManager.getCurTile() == &givenTile)
-        {
-            attackInternal(attackingCharacter, *pCurCharacter, characterAttack);
-            characterTileSpecialEffect(attackingCharacter, *pCurCharacter, characterAttack);
-        }
-    }
-    genericSpecialEffect(attackingCharacter, characterAttack);
-    characterAttack.use();
-}
-
-void CombatManager::attack(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, Action& characterAttack)
-{
-    attackInternal(attackingCharacter, attackedCharacter, characterAttack);
-    characterTileSpecialEffect(attackingCharacter, attackedCharacter, characterAttack);
     genericSpecialEffect(attackingCharacter, characterAttack);
     characterAttack.use();
 }
@@ -346,6 +402,40 @@ void CombatManager::attackInternal(CombatCharacter& attackingCharacter, CombatCh
     attackedCharacter.takeDamage(damageToTake);
 }
 
+
+
+void CombatManager::getNumCharacterTileSpecialEffectsSucceed(const CombatCharacter& attackingCharacter, const CombatCharacter& attackedCharacter, const Action& attack, PreAttackResults& results) const
+{
+    
+    for (const SpecialEffect& specialEffect : attack.mvCharacterTileSpecialEffects)
+    {
+        if (!characterTypeFit(specialEffect.mActionTargetType, attack.mActionTargetState, attackedCharacter.mType, attackedCharacter.getState()))
+        {
+            continue;
+        }
+
+        switch (specialEffect.mType)
+        {
+        case ECombatSpecialEffectTypes_STUN:        results.mGoodSpecialEffectBonus++; break;
+        case ECombatSpecialEffectTypes_POISON:      results.mGoodSpecialEffectBonus++; break;
+        case ECombatSpecialEffectTypes_HEAL:
+        case ECombatSpecialEffectTypes_FULL_HEAL:
+            if (!attackedCharacter.returnIsFullHealth())
+            {
+                results.mGoodSpecialEffectBonus++;
+            } 
+        break;
+        case ECombatSpecialEffectTypes_REVIVE: 
+            if (mpCurAliveCombatCharacters.size() < mMaxCharactersInPlay)
+            {
+                results.mGoodSpecialEffectBonus++;
+            }
+            break;
+        default: SDL_assert(false); break;
+        }
+    }
+}
+
 void CombatManager::characterTileSpecialEffect(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Action& attack)
 {
     for (const SpecialEffect& specialEffect : attack.mvCharacterTileSpecialEffects)
@@ -363,6 +453,29 @@ void CombatManager::characterTileSpecialEffect(CombatCharacter& attackingCharact
         case ECombatSpecialEffectTypes_FULL_HEAL:   attackedCharacter.fullHeal();                                                               break;
         case ECombatSpecialEffectTypes_REVIVE:      attackedCharacter.revive();                                                                 break;
         default: SDL_assert(false); break;
+        }
+    }
+}
+
+void CombatManager::getNumGenericSpecialEffectsSucceed(const CombatCharacter& attackingCharacter, const Action& attack, PreAttackResults& results) const
+{
+    int numCharacters = 0;
+    for (const SpecialEffect& specialEffect : attack.mvGenericSpecialEffects)
+    {
+        switch (specialEffect.mType)
+        {
+        case ECombatSpecialEffectTypes_LOSE_TURN: /*self stun*/ results.mBadSpecialEffectPenalty++; break;
+
+        default:
+            switch (specialEffect.mActionTargetType)
+            {
+            case ECombatCharacterType_CHARACTER:    numCharacters = (int)getCurAliveCharacters().size(); break;
+            case ECombatCharacterType_PLAYER:       numCharacters = (int)getCurAlivePlayers().size();    break;
+            case ECombatCharacterType_ENEMY:        numCharacters = (int)getCurAliveEnemies().size();    break;
+            default: SDL_assert(false); break;
+            }
+            results.mGoodSpecialEffectBonus += numCharacters;
+            break;
         }
     }
 }
@@ -405,6 +518,8 @@ void CombatManager::genericSpecialEffect(CombatCharacter& attackingCharacter, co
         }
     }
 }
+
+
 
 std::vector<FullCharacterSnapshot> CombatManager::createCombatCharacterSnapShots()
 {
