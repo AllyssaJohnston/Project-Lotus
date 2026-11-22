@@ -182,8 +182,18 @@ bool encirclingTile(const std::vector<CombatCharacter*> vpPackMembers, const flo
 }
 
 
-std::vector<bool> wallsSeen(const Grid& grid, const std::vector<Tile*>& vpVisionTiles)
-	{ return { isRowColInTiles(vpVisionTiles, -1, 0), isRowColInTiles(vpVisionTiles, -1, grid.mNumCols - 1), isRowColInTiles(vpVisionTiles, 0, -1), isRowColInTiles(vpVisionTiles, grid.mNumRows - 1, -1) }; }
+
+std::vector<int> getChunksSeen(const CombatCharacter& character, const Grid& grid)
+{
+	std::vector<Tile*> vpVisionTiles = grid.getPatternTiles(*character.mCombatMovementManager.getCurTile(), character.mCombatMovementManager.mVisionPattern, EDirection_ALL);
+	std::set<int> visionChunks{ };
+	for (Tile* pTile : vpVisionTiles)
+	{
+		visionChunks.insert(grid.getChunkIndex(pTile));
+	}
+	return { visionChunks.begin(), visionChunks.end() };
+}
+
 
 
 std::vector <Tile*> returnTilesWithoutCharacters(const CombatManager& combatManager, const std::vector <Tile*>& listOfTiles)

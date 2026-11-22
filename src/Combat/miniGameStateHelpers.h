@@ -47,7 +47,10 @@ std::vector <Tile*> returnTilesWithoutCharacters(const CombatManager& pCombatMan
 // tile needs to be at least rangeFromPack away from packMembers
 bool encirclingTile(const std::vector<CombatCharacter*> vpPackMembers, const float rangeFromPack, const Tile& tile);
 
-std::vector<bool> wallsSeen(const Grid& grid, const std::vector<Tile*>& vpVisionTiles);
+
+
+std::vector<int> getChunksSeen(const CombatCharacter& character, const Grid& grid);
+
 
 
 std::string getExplanationOfMoveString(const CombatCharacter& movingCharacter, CombatCharacter* pTargetCharacter, const Tile& tileMovedTo, const EDirection explorationDirection, bool visible);

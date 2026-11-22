@@ -5,7 +5,7 @@
 #include "combatCharacterPresets.h"
 #include "combatMovementManager.h"
 #include "image.h"
-
+#include "combatCharacterChunkMemory.h"
 
 class CombatCharacter
 {
@@ -17,6 +17,7 @@ public:
     const std::string mIconFileName;
 
     CombatMovementManager mCombatMovementManager;
+    CombatCharacterChunkMemory mCombatCharacterChunkMemory;
     ImageObject mModel{ ImageObject() };
 
 private:
@@ -40,7 +41,7 @@ private:
     bool mEnraged{      false };
 
     int mCurDefense{                0 };
-    int mStandardDefenseCapacity{   -1 };
+    int mStandardDefenseCapacity{  -1 };
     std::vector<std::pair<float, int>> mvDefenseCapacityModifiers{};  // multiplier amount, num turns
 
     int mTurnsToPass{       0 };
@@ -60,6 +61,8 @@ public:
     void start();
 
     void preTick() { ; }
+
+    void preTickRound(std::vector<int> curChunksSeen);
 
     void postTick();
 

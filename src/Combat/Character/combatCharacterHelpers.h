@@ -71,8 +71,6 @@ struct ActionSnapshot
 struct CombatMovementManagerSnapshot
 {
     bool mTickedActionBehaviors{            false };
-    EDirection mLastExplorationDirection{   EDirection_INVALID };
-    EDirection mCurExplorationDirection{    EDirection_INVALID };
     bool mMovedTiles{ false };
     Tile* mpCurTile{ nullptr };
 
@@ -80,9 +78,18 @@ struct CombatMovementManagerSnapshot
     bool operator!=(const CombatMovementManagerSnapshot& other) const;
 };
 
+struct CombatCharacterChunkMemorySnapshot
+{
+    std::vector<int> mvChunkMemory{};
+
+    bool operator==(const CombatCharacterChunkMemorySnapshot& other) const;
+    bool operator!=(const CombatCharacterChunkMemorySnapshot& other) const;
+};
+
 struct FullCharacterSnapshot
 {
     CharacterSnapshot mCharacterSnapshot{ CharacterSnapshot() };
     CombatMovementManagerSnapshot mMovementManagerSnapshot{ CombatMovementManagerSnapshot() };
+    CombatCharacterChunkMemorySnapshot mChunkMemorySnapshot{ CombatCharacterChunkMemorySnapshot() };
     std::vector<ActionSnapshot> mvActionSnapshots{};
 };

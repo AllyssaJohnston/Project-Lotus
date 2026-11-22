@@ -29,7 +29,7 @@ public:
 
     ~CombatManager();
 
-    void start();
+    void start(int numChunks);
 
     // gets called when returning to the first alive player
     void endRound();

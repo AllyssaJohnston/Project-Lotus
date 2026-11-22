@@ -75,6 +75,7 @@ void CombatCharacter::resetStats()
     mvHealthCapacityModifiers.clear();
     mvDefenseCapacityModifiers.clear();
     mCombatMovementManager.resetStats();
+    mCombatCharacterChunkMemory.resetStats();
     resetSnapshot();
 }
 
@@ -380,7 +381,7 @@ void CombatCharacter::revertToState(const CharacterSnapshot& prevState)
 
 bool CombatCharacter::operator==(const CombatCharacter& other) const
 {
-    return mName == other.mName && mCombatMovementManager == other.mCombatMovementManager && mState == other.mState
+    return mName == other.mName && mCombatMovementManager == other.mCombatMovementManager && mCombatCharacterChunkMemory == other.mCombatCharacterChunkMemory && mState == other.mState
         && mStandardAttackDamage == other.mStandardAttackDamage && hasSameContents(mvAttackDamageModifiers, other.mvAttackDamageModifiers)
         && mHealAmount == other.mHealAmount && mCurHealth == other.mCurHealth && hasSameContents(mvHealthModifiers, other.mvHealthModifiers)
         && mStandardHealthCapacity == other.mStandardHealthCapacity && hasSameContents(mvHealthCapacityModifiers, other.mvHealthCapacityModifiers)

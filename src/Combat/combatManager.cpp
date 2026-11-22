@@ -13,10 +13,14 @@ CombatManager::~CombatManager()
     mpCharactersToSpawnInRound.clear();
 }
 
-void CombatManager::start()
+void CombatManager::start(int numChunks)
 {
-    if (mRounds == 0 && (int)mpAllCombatCharacters.size() == 0)
+    if (mRounds == 0)
     {
+        for (CombatCharacter* pCharacter : mpAllCombatCharacters)
+        {
+            pCharacter->mCombatCharacterChunkMemory.start(numChunks);
+        }
         createCurCharacterLists();
     }
 }
@@ -544,6 +548,7 @@ std::vector<FullCharacterSnapshot> CombatManager::createCombatCharacterSnapShots
     {
         FullCharacterSnapshot snapshot;
         snapshot.mCharacterSnapshot       = pCharacter->getSnapshot();
+        snapshot.mChunkMemorySnapshot     = pCharacter->mCombatCharacterChunkMemory.mSnapshot;
         snapshot.mMovementManagerSnapshot = pCharacter->mCombatMovementManager.getSnapshot();
         for (Action& action : pCharacter->mCombatMovementManager.getActions())
         {

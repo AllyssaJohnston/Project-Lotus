@@ -594,6 +594,7 @@ TEST(MiniGameUndoTest, TestStatusEffectUndo)
 
     // player complete attack
     stateManager.preTick();
+    CombatCharacter enemyCharacter2 = *stateManager.mWorldData.getStage()->mCombatManager.getFromAllCharacters(1);
     ASSERT_EQ(stateManager.mData.mCurStateEnum, EMiniGameState_PLAYER_COMPLETE_ACTION_ATTACK);
     for (int i = 0; i <= stateManager.mData.mStateData.mTicksBeforeAction; i++)
     {
@@ -613,7 +614,6 @@ TEST(MiniGameUndoTest, TestStatusEffectUndo)
 
     // enemy move character
     stateManager.preTick();
-    CombatCharacter enemyCharacter2 = *stateManager.mWorldData.getStage()->mCombatManager.getFromAllCharacters(1);
     ASSERT_EQ(stateManager.mData.mCurStateEnum, EMiniGameState_ENEMY_MOVE_CHARACTER);
     for (int i = 0; i <= stateManager.mData.mStateData.mTicksBeforeAction; i++)
     {

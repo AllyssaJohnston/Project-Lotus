@@ -106,7 +106,6 @@ RatCombatPreset::RatCombatPreset() : CombatCharacterPreset(Pattern(ECombatAction
     mvActions.push_back(attack3);
 
     mvActionBehaviors = { EActionBehavior_AGGRESSIVE_MELEE, EActionBehavior_AGGRESSIVE_MELEE, EActionBehavior_SUPPORTIVE };
-    mExplorationBehavior = EExplorationBehavior_SNAKE;
 
     mAttackDamage       = 8;
     mHealthCapacity     = 36;
@@ -134,7 +133,6 @@ BouncyRatCombatPreset::BouncyRatCombatPreset() : CombatCharacterPreset(Pattern(E
     mvActions.push_back(attack2);
 
     mvActionBehaviors = { EActionBehavior_PACT_TACTICS };
-    mExplorationBehavior = EExplorationBehavior_SNAKE;
 
     mAttackDamage = 8;
     mHealthCapacity = 48;
@@ -163,7 +161,6 @@ FrogCombatPreset::FrogCombatPreset() : CombatCharacterPreset(Pattern(ECombatActi
     mvActions.push_back(attack2);
 
     mvActionBehaviors = { EActionBehavior_AGGRESSIVE_RANGED };
-    mExplorationBehavior = EExplorationBehavior_SNAKE;
 
     mAttackDamage = 5;
     mHealthCapacity = 40;
@@ -195,7 +192,6 @@ BouncyFrogCombatPreset::BouncyFrogCombatPreset() : CombatCharacterPreset(Pattern
     mvActions.push_back(attack2);
 
     mvActionBehaviors = { EActionBehavior_DEFENSIVE_MELEE };
-    mExplorationBehavior = EExplorationBehavior_SNAKE;
 
     mAttackDamage = 12;
     mHealthCapacity = 24;
@@ -225,7 +221,6 @@ HidingRatCombatPreset::HidingRatCombatPreset() : CombatCharacterPreset(Pattern(E
     mvActions.push_back(attack2);
 
     mvActionBehaviors = { EActionBehavior_AGGRESSIVE_MELEE, EActionBehavior_PACT_TACTICS };
-    mExplorationBehavior = EExplorationBehavior_SNAKE;
 
     mAttackDamage = 6;
     mHealthCapacity = 20;
@@ -264,7 +259,6 @@ FastRatCombatPreset::FastRatCombatPreset() : CombatCharacterPreset(Pattern(EComb
     mvActions.push_back(attack3);
 
     mvActionBehaviors = { EActionBehavior_SUPPORTIVE };
-    mExplorationBehavior = EExplorationBehavior_SNAKE;
 
     mAttackDamage = 2;
     mHealthCapacity = 24;

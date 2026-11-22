@@ -27,6 +27,7 @@ void MiniGameState::highlightTile(Tile* pTile)
 
 void MiniGameState::setUpForBufferState()
 {
+	Grid& grid = mWorldData.getStage()->mGrid;
 	CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 	int oldIndex = mData.getCharacterIndex();
 	int index = -1;
@@ -46,6 +47,7 @@ void MiniGameState::setUpForBufferState()
 		pNextCharacter = combatManager.returnNextAliveCharacter(*mData.getCharacter(), index);
 	}
 	mData.setCharacter(pNextCharacter, index);	
+	pNextCharacter->mCombatCharacterChunkMemory.preTickRound(getChunksSeen(*pNextCharacter, grid));
 
 	mData.mPostBufferGameState = pNextCharacter == nullptr ? EMiniGameState_INVALID : getPostBufferState(*pNextCharacter);
 	mData.mNextMiniGameState = EMiniGameState_BUFFER;

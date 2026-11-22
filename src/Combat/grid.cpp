@@ -25,6 +25,31 @@ std::vector <Tile*> Grid::getAllTiles() const { return mvpTiles; }
 
 int Grid::getIndex(const int x, const int y) const { return (x * mNumCols) + y; }
 
+Tile* Grid::getCenterChunkTile(int chunkIndex) const
+{
+    int chunksInRow = (mNumCols / mChunkSize) + 1;
+    int yChunk = chunkIndex / chunksInRow;
+    int xChunk = chunkIndex % chunksInRow;
+    int col = std::min(xChunk * mChunkSize + mChunkSize / 2 + 1, mNumCols - 1);
+    int row = std::min(yChunk * mChunkSize + mChunkSize / 2 + 1, mNumRows - 1);
+
+    return mvpTiles[getIndex(row, col)];
+}
+
+int Grid::getChunkIndex(Tile* pTile) const
+{
+    int yChunk = pTile->mRow / mChunkSize;
+    int xChunk = pTile->mCol / mChunkSize;
+    int chunksInRow = (mNumCols / mChunkSize) + 1;
+    return xChunk + chunksInRow * yChunk;
+}
+
+bool Grid::inChunk(Tile* pTile, int chunkIndex) const { return getChunkIndex(pTile) == chunkIndex; }
+
+bool Grid::inChunk(Tile* pTile1, Tile* pTile2) const { return getChunkIndex(pTile1) == getChunkIndex(pTile2); }
+
+int Grid::getNumChunks() const { return getChunkIndex(mvpTiles[mNumRows * mNumCols - 1]) + 1; }
+
 Tile* Grid::findTile(const int row, const int col) const
 {
     if (isLegalCoords(row, col))

@@ -31,6 +31,8 @@ public:
     int   mNumRows{ -1 };
     int   mNumCols{ -1 };
 
+    const int   mChunkSize = 5;
+
     const int   mStartX{ 20 };
     const int   mStartY{ 375 };
     const int   mTileWidth{  25 };
@@ -48,6 +50,16 @@ public:
     void preTick();
 
     std::vector <Tile*> getAllTiles() const;
+
+    Tile* getCenterChunkTile(int chunkIndex) const;
+
+    int getChunkIndex(Tile* pTile) const;
+
+    bool inChunk(Tile* pTile, int chunkIndex) const;
+
+    bool inChunk(Tile* pTile1, Tile* pTile2) const;
+
+    int getNumChunks() const;
 
     Tile* findTile(const int row, const int col) const;
 

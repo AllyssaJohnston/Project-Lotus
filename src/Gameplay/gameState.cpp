@@ -491,10 +491,12 @@ void GameStatePlayMiniGame::tick(GameStateManagerData& gameStateManagerData, Min
 		LOTUS_PIX_EVENT(PixColors::MiniGameInput, "MiniGameInput");
 		SDL_PumpEvents();
 		CombatManager& combatManager = mMiniGameStateManager.mWorldData.getStage()->mCombatManager;
+		Grid& grid = mMiniGameStateManager.mWorldData.getStage()->mGrid;
 		if ((int)combatManager.getAllCharacters().size() == 0)
 		{
-			combatManager.start();
+			combatManager.start(grid.getNumChunks());
 			mMiniGameStateManager.mData.mStateData.setCharacter(combatManager.getFromAllCharacters(0), 0);
+			mMiniGameStateManager.mData.mStateData.getCharacter()->mCombatCharacterChunkMemory.preTickRound(getChunksSeen(*mMiniGameStateManager.mData.mStateData.getCharacter(), grid));
 		}
 		getInput();
 		useMouseCursor();

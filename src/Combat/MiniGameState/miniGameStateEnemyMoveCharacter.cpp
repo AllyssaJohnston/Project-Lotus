@@ -216,7 +216,6 @@ Tile* MiniGameEnemyMoveCharacter::getMostDamageTile(const std::vector <Tile*>& v
 }
 
 
-
 // if moveCloser, attempt to move closer to the given character type by
 // moving closest to the closest character of the given character type within vision range
 // if !moveCloser, attempt to further away from the given character type by
@@ -278,15 +277,77 @@ Tile* MiniGameEnemyMoveCharacter::getBestExploreTile(const std::vector <Tile*>& 
 {
 	Grid& grid = mWorldData.getStage()->mGrid;
 	CombatCharacter& curCharacter = *mData.getCharacter();
-	std::vector<Tile*> vpVisionTiles = grid.getPatternTiles(*curCharacter.mCombatMovementManager.getCurTile(), curCharacter.mCombatMovementManager.mVisionPattern, EDirection_ALL);
+	// get the chunks that haven't been seen longest
+	std::vector<int> unknownChunks = curCharacter.mCombatCharacterChunkMemory.getLastChunksSeen();
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found " + std::to_string(unknownChunks.size()) + " chunks that were explored the latest ago."));
+	if ((int)unknownChunks.size() == 0)
+	{
+		// TODO move within chunk
+		return vpAllPossibleMoveTiles[0];
+	}
+	Tile* pBestExploreTile = nullptr;
+	int closestChunk = -1;
+	int furthestChunk = -1;
+	float closestDistance = FLT_MAX;
+	float furthestDistance = 0;
+	for (int chunkIndex : unknownChunks)
+	{
+		Tile* pCenterTile = grid.getCenterChunkTile(chunkIndex);
+		float distanceToChunk = getDistanceBetweenTiles(*curCharacter.mCombatMovementManager.getCurTile(), *pCenterTile);
+		if (distanceToChunk > furthestDistance)
+		{
+			furthestChunk = chunkIndex;
+			furthestDistance = distanceToChunk;
+		}
+		if (distanceToChunk < closestDistance)
+		{
+			closestChunk = chunkIndex;
+			closestDistance = distanceToChunk;
+		}
+	}
 
-	// set the exploration direction
-	std::vector<bool> vWallsSeen = wallsSeen(grid, vpVisionTiles);
-	EDirection curExplorationDirection = getNextExplorationDirection(curCharacter.mCombatMovementManager.getLastExplorationDirection(), curCharacter.mCombatMovementManager.getCurExplorationDirection(), vWallsSeen, curCharacter.mCombatMovementManager.getCurExplorationBehavior());
-	curCharacter.mCombatMovementManager.setCurExplorationDirection(curExplorationDirection);
-	Tile* pBestExploreTile = goInDirection(curExplorationDirection, vpAllPossibleMoveTiles, *curCharacter.mCombatMovementManager.getCurTile());
-	mData.mExplorationDirection = curExplorationDirection;
-	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Exploring " + directionToString(curExplorationDirection) + " to " + pBestExploreTile->mName));
+	int bestChunk = -1;
+	switch (curCharacter.mCombatMovementManager.getCurActionBehavior())
+	{
+		// TODO
+		// agressive goes towards furthest
+		// defensive goes towards closest
+		// ranged prefers walls/impassible
+		// pack tactics go towards closest and other enemies
+		// supportive goes towards closest, other enemies, and walls
+	case EActionBehavior_AGGRESSIVE_MELEE:
+	case EActionBehavior_AGGRESSIVE_RANGED:
+		bestChunk = furthestChunk;
+		break;
+
+	case EActionBehavior_DEFENSIVE_MELEE:
+	case EActionBehavior_DEFENSIVE_RANGED:
+	case EActionBehavior_PACT_TACTICS:
+	case EActionBehavior_SUPPORTIVE:
+		bestChunk = closestChunk;
+		break;
+	}
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Exploring chunk " + std::to_string(bestChunk) + "."));
+
+	Tile* pBestCenterTile = grid.getCenterChunkTile(bestChunk);
+	float closestToChunk = FLT_MAX;
+	for (Tile* pTile : vpAllPossibleMoveTiles)
+	{
+		float distanceToChunk = getDistanceBetweenTiles(*pTile, *pBestCenterTile);
+		if (distanceToChunk < closestToChunk)
+		{
+			closestToChunk = distanceToChunk;
+			pBestExploreTile = pTile;
+		}
+	}
+
+	if (pBestExploreTile == nullptr)
+	{
+		SDL_assert(false);
+		return curCharacter.mCombatMovementManager.getCurTile();
+	}
+
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Best explore tile " + pBestExploreTile->mName + "."));
 	return pBestExploreTile;
 }
 

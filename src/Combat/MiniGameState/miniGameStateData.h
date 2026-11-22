@@ -12,7 +12,6 @@ private:
 public:
     Tile* mpTileToMoveTo = nullptr;
     Tile* mpTileLastMovedTo = nullptr;
-    EDirection mExplorationDirection = EDirection_INVALID;
 
     EMiniGameStateAction        mActionPlan = EMiniGameStateAction_INVALID;
     std::vector <Tile*>         mvpTilesToAttack = {};

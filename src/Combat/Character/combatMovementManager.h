@@ -17,9 +17,6 @@ private:
     int                             mNumActions{ 0 };
     std::vector<EActionBehavior>    mvOrgAttackBehaviors{};
     std::deque<EActionBehavior>     mvAttackBehaviors{};
-    EExplorationBehavior            mExplorationBehavior{ EExplorationBehavior_INVALID };
-    EDirection                      mCurExplorationDirection{   EDirection_UP };
-    EDirection                      mLastExplorationDirection{  EDirection_INVALID };
     Tile& mStartingTile;
     Tile* mpCurTile = nullptr;
 

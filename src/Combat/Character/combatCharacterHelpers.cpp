@@ -90,6 +90,14 @@ bool ActionSnapshot::operator==(const ActionSnapshot& other) const { return mCoo
 bool ActionSnapshot::operator!=(const ActionSnapshot& other) const { return !(*this == other); }
 
 
+
 bool CombatMovementManagerSnapshot::operator==(const CombatMovementManagerSnapshot& other) const { return mTickedActionBehaviors == other.mTickedActionBehaviors && mMovedTiles == other.mMovedTiles && mpCurTile == other.mpCurTile; }
 
 bool CombatMovementManagerSnapshot::operator!=(const CombatMovementManagerSnapshot& other) const { return !(*this == other); }
+
+
+
+
+bool CombatCharacterChunkMemorySnapshot::operator==(const CombatCharacterChunkMemorySnapshot& other) const { return mvChunkMemory == other.mvChunkMemory; }
+
+bool CombatCharacterChunkMemorySnapshot::operator!=(const CombatCharacterChunkMemorySnapshot& other) const { return !(*this == other); }
