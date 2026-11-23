@@ -38,17 +38,33 @@ public:
 
     void setCurTile(Tile* pTileInput);
 
+
     std::vector<Action>& getActions();
 
     Action& getActionRef(const int index);
 
     Action getActionCopy(const int index) const;
 
+    int getNumActions() const;
+
     std::vector<Action*>& getAttacks();
+    
+
+    Action& getAttackRef(const int index);
+
+    Action getAttackCopy(const int index) const;
+
+    int getNumAttacks() const;
+
 
     std::vector<Action*>& getSupports();
 
-    int getNumActions() const;
+    Action& getSupportRef(const int index);
+
+    Action getSupportCopy(const int index) const;
+
+    int getNumSupports() const;
+
 
     Tile* getCurTile() const;
 

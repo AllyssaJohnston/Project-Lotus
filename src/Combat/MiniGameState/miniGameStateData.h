@@ -18,7 +18,6 @@ public:
     Action*                     mpCurAttack = nullptr;
     ECombatActionCategoryType   mActionCategory = ECombatActionCategoryType_INVALID;
     EDirection                  mCurAttackDirection = EDirection_INVALID;
-    int                         mNumReachableCharacters = 0;
 
     ECombatCharacterType mTargetCharacterType = ECombatCharacterType_INVALID;
     CombatCharacter* mpTargetCharacter = nullptr;

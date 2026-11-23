@@ -13,6 +13,7 @@
 #include "loggingManager.h"
 #include "gtest/gtest_prod.h"
 
+#include "derageManager.h"
 
 struct MiniGameState
 {
@@ -22,6 +23,7 @@ struct MiniGameState
 protected:
     MouseObjects& mMouseObjects;
     LevelManager& mLevelManager;
+    DerageManager mDerageManager;
 public:
 
     MiniGameState(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, MouseObjects& mouseObjects, LevelManager& levelManager);
@@ -41,16 +43,4 @@ protected:
 private:
 
     void postTickCharacter(CombatCharacter& character);
-
-    bool shouldDerageAggressiveCharacter(const CombatCharacter& character);
-
-    bool shouldDerageDefensiveCharacter(const CombatCharacter& character);
-
-    bool shouldDerageMeleeCharacter(const CombatCharacter& character);
-
-    bool shouldDerageRangedCharacter(const CombatCharacter& character);
-
-    bool shouldDeragePackTacticsCharacter(const CombatCharacter& character);
-
-    bool shouldDerageSupportiveCharacter(const CombatCharacter& character);
 };

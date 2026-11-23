@@ -72,11 +72,27 @@ Action& CombatMovementManager::getActionRef(const int index) { return mvActions[
 
 Action CombatMovementManager::getActionCopy(const int index) const { return mvActions[index]; }
 
+int CombatMovementManager::getNumActions() const { return mNumActions; }
+
+
 std::vector<Action*>& CombatMovementManager::getAttacks() { return mvpAttacks; }
+
+Action& CombatMovementManager::getAttackRef(const int index) { return *mvpAttacks[index]; }
+
+Action CombatMovementManager::getAttackCopy(const int index) const { return *mvpAttacks[index]; }
+
+int CombatMovementManager::getNumAttacks() const { return (int)mvpAttacks.size(); }
+
 
 std::vector<Action*>& CombatMovementManager::getSupports() { return mvpSupports; }
 
-int CombatMovementManager::getNumActions() const { return mNumActions; }
+Action& CombatMovementManager::getSupportRef(const int index) { return *mvpSupports[index]; }
+
+Action CombatMovementManager::getSupportCopy(const int index) const { return *mvpSupports[index]; }
+
+int CombatMovementManager::getNumSupports() const { return (int)mvpSupports.size(); }
+
+
 
 EActionBehavior CombatMovementManager::getLastActionBehavior() const { return mvAttackBehaviors.empty() ? EActionBehavior_INVALID : mvAttackBehaviors.back(); }
 

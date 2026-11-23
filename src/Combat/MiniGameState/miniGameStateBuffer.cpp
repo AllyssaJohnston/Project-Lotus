@@ -24,7 +24,6 @@ void MiniGameBuffer::postTick()
 	mData.mvpTilesToAttack.clear();
 	mData.mpTargetCharacter = nullptr;
 	mData.mCurAttackDirection = EDirection_NONE;
-	mData.mNumReachableCharacters = false;
 
 	// check if game is over
 	const MiniGameLevel& level = *mWorldData.getLevel();

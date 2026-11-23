@@ -47,18 +47,19 @@ TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveTile)
     combatManager.addCharacter(0, pEnemy);
     setUpState(stateManager, pEnemy);
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
+    EnemyMovementSystemManagerResults results{};
    
     // find tile that can attack the player from
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(1, 1), mgLotusPreset));
     combatManager.createCurCharacterLists();
-    Tile* pTile = pState->getMostAggressiveTile(getPlayableMoveTiles(*pEnemy, grid, combatManager), true);
+    Tile* pTile = pState->mEnemyMovementSystemManager.aggressiveMeleeMove(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager), results);
     ASSERT_EQ(pTile, grid.findTile(1, 3));
 
     // find tile that can attack most players from
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(4, 5), mgLotusPreset));
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(5, 5), mgLotusPreset));
     combatManager.createCurCharacterLists();
-    pTile = pState->getMostAggressiveTile(getPlayableMoveTiles(*pEnemy, grid, combatManager), true);
+    pTile = pState->mEnemyMovementSystemManager.aggressiveMeleeMove(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager), results);
     ASSERT_EQ(pTile, grid.findTile(3, 5));
 
     pTile = nullptr;
@@ -79,23 +80,27 @@ TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveMeleeTileWithUnreachablePl
     combatManager.addCharacter(0, pEnemy);
     setUpState(stateManager, pEnemy);
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
+    EnemyMovementSystemManagerResults results{};
 
+   
     // can't attack player from any move tiles, can't see player move towards furthest chunk
-    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(7, 0), mgLotusPreset)); // unreachable player
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(7, 0), mgLotusPreset)); // unreachable unvisible player
     combatManager.createCurCharacterLists();
-    Tile* pTile = pState->getMostAggressiveTile(getPlayableMoveTiles(*pEnemy, grid, combatManager), true);
+    bool playerInRange = pState->mEnemyMovementSystemManager.playersInSight(*pEnemy);
+    ASSERT_FALSE(playerInRange);
+    Tile* pTile = pState->mEnemyMovementSystemManager.getBestExploreTile(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager));
     ASSERT_EQ(pTile, grid.findTile(3, 5));
 
     // can't attack player from any move tiles, move closer to player
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(5, 2), mgLotusPreset)); // unreachable player
     combatManager.createCurCharacterLists();
-    pTile = pState->getMostAggressiveTile(getPlayableMoveTiles(*pEnemy, grid, combatManager), true);
+    pTile = pState->mEnemyMovementSystemManager.aggressiveMeleeMove(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager), results);
     ASSERT_EQ(pTile, grid.findTile(3, 5));
 
     // can't attack players from any move tiles, move closer to closest player
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(1, 0), mgLotusPreset)); // unreachable player
     combatManager.createCurCharacterLists();
-    pTile = pState->getMostAggressiveTile(getPlayableMoveTiles(*pEnemy, grid, combatManager), true);
+    pTile = pState->mEnemyMovementSystemManager.aggressiveMeleeMove(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager), results);
     ASSERT_EQ(pTile, grid.findTile(1, 3));
 
     pTile = nullptr;
@@ -116,24 +121,25 @@ TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveRangedTileWithUnreachableP
     combatManager.addCharacter(0, pEnemy);
     setUpState(stateManager, pEnemy);
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
+    EnemyMovementSystemManagerResults results{};
 
     // can't attack player from any move tiles, can't see player, move towards furthest chunk
-    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(7, 0), mgLotusPreset)); // unreachable player
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(7, 0), mgLotusPreset)); // unreachable unvisible player
     combatManager.createCurCharacterLists();
-    Tile* pTile = pState->getMostAggressiveTile(getPlayableMoveTiles(*pEnemy, grid, combatManager), false);
+    Tile* pTile = pState->mEnemyMovementSystemManager.getBestExploreTile(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager));
     ASSERT_EQ(pTile, grid.findTile(3, 5));
 
     // can't attack player from any move tiles, move further from player
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(5, 2), mgLotusPreset)); // unreachable player
     combatManager.createCurCharacterLists();
-    pTile = pState->getMostAggressiveTile(getPlayableMoveTiles(*pEnemy, grid, combatManager), false);
+    pTile = pState->mEnemyMovementSystemManager.aggressiveRangedMove(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager), results);
     ASSERT_EQ(pTile, grid.findTile(1, 7));
 
 
     // can't attack player from any move tiles, move further from closest player
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(6, 5), mgLotusPreset)); // unreachable player
     combatManager.createCurCharacterLists();
-    pTile = pState->getMostAggressiveTile(getPlayableMoveTiles(*pEnemy, grid, combatManager), false);
+    pTile = pState->mEnemyMovementSystemManager.aggressiveRangedMove(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager), results);
     ASSERT_EQ(pTile, grid.findTile(2, 5));
 
     pTile = nullptr;
@@ -156,22 +162,23 @@ TEST(MiniGameEnemyMoveCharacterTest, GetMostDefensiveTile)
     combatManager.addCharacter(0, pEnemy);
     setUpState(stateManager, pEnemy);
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
+    EnemyMovementSystemManagerResults results{};
 
     // valid defensive tiles
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(1, 0), mgLotusPreset));
     combatManager.createCurCharacterLists();
-    Tile* pTile = pState->getMostDefensiveTile(getPlayableMoveTiles(*pEnemy, grid, combatManager), true);
+    Tile* pTile = pState->mEnemyMovementSystemManager.defensiveMeleeMove(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager), results);
     ASSERT_EQ(pTile, grid.findTile(1, 3));
 
-    pTile = pState->getMostDefensiveTile(getPlayableMoveTiles(*pEnemy, grid, combatManager), false);
+    pTile = pState->mEnemyMovementSystemManager.defensiveRangedMove(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager), results);
     ASSERT_EQ(pTile, grid.findTile(1, 7));
 
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(4, 5), mgLotusPreset));
     combatManager.createCurCharacterLists();
-    pTile = pState->getMostDefensiveTile(getPlayableMoveTiles(*pEnemy, grid, combatManager), true);
+    pTile = pState->mEnemyMovementSystemManager.defensiveMeleeMove(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager), results);
     ASSERT_EQ(pTile, grid.findTile(2, 5));
 
-    pTile = pState->getMostDefensiveTile(getPlayableMoveTiles(*pEnemy, grid, combatManager), false);
+    pTile = pState->mEnemyMovementSystemManager.defensiveRangedMove(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager), results);
     ASSERT_EQ(pTile, grid.findTile(0, 5));
 
     pTile = nullptr;
@@ -192,17 +199,18 @@ TEST(MiniGameEnemyMoveCharacterTest, GetMostDefensiveTileWhenNoSafeTiles)
     combatManager.addCharacter(0, pEnemy);
     setUpState(stateManager, pEnemy);
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
+    EnemyMovementSystemManagerResults results{};
 
     // no safe tile to move to, move towards closest player
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(1, 2), mgLotusPreset));
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(4, 2), mgLotusPreset));
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(4, 5), mgLotusPreset));
     combatManager.createCurCharacterLists();
-    Tile* pTile = pState->getMostDefensiveTile(getPlayableMoveTiles(*pEnemy, grid, combatManager), true);
+    Tile* pTile = pState->mEnemyMovementSystemManager.defensiveMeleeMove(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager), results);
     ASSERT_EQ(pTile, grid.findTile(3, 2));
 
     // no safe tile to move to, move away from closest player
-    pTile = pState->getMostDefensiveTile(getPlayableMoveTiles(*pEnemy, grid, combatManager), false);
+    pTile = pState->mEnemyMovementSystemManager.defensiveRangedMove(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager), results);
     ASSERT_EQ(pTile, grid.findTile(1, 3));
 
 
@@ -210,6 +218,82 @@ TEST(MiniGameEnemyMoveCharacterTest, GetMostDefensiveTileWhenNoSafeTiles)
     pEnemy = nullptr;
     pState = nullptr;
 }
+
+
+TEST(MiniGameEnemyMoveCharacterTest, GetMostSupportiveTile)
+{
+    MiniGameWorldData mgWorldData = MiniGameWorldData(levelManager);
+    MiniGameStateManager stateManager = MiniGameStateManager(keyboardData, mgWorldData, levelManager);
+
+    setUpStage(mgWorldData);
+    CombatManager& combatManager = mgWorldData.getStage()->mCombatManager;
+    Grid& grid = mgWorldData.getStage()->mGrid;
+    grid.createGrid(8, 8);
+    CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(1, 5), mgRatPreset);
+    combatManager.addCharacter(0, pEnemy);
+    setUpState(stateManager, pEnemy);
+    MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
+    EnemyMovementSystemManagerResults results{};
+
+    // find tile that can support from
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(1, 1), mgLotusPreset));
+    combatManager.createCurCharacterLists();
+    Tile* pTile = pState->mEnemyMovementSystemManager.supportiveMove(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager), results);
+    ASSERT_EQ(pTile, grid.findTile(1, 7));
+
+    // find tile that can suport from
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(4, 5), mgLotusPreset));
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(5, 5), mgLotusPreset));
+    combatManager.createCurCharacterLists();
+    pTile = pState->mEnemyMovementSystemManager.supportiveMove(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager), results);
+    ASSERT_EQ(pTile, grid.findTile(0, 5));
+
+    pTile = nullptr;
+    pEnemy = nullptr;
+    pState = nullptr;
+}
+
+TEST(MiniGameEnemyMoveCharacterTest, GetMostSupportiveTileWithUnreachablePlayers)
+{
+    MiniGameWorldData mgWorldData = MiniGameWorldData(levelManager);
+    MiniGameStateManager stateManager = MiniGameStateManager(keyboardData, mgWorldData, levelManager);
+
+    setUpStage(mgWorldData);
+    CombatManager& combatManager = mgWorldData.getStage()->mCombatManager;
+    Grid& grid = mgWorldData.getStage()->mGrid;
+    grid.createGrid(8, 8);
+    CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(1, 5), mgRatPreset);
+    combatManager.addCharacter(0, pEnemy);
+    setUpState(stateManager, pEnemy);
+    MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
+    EnemyMovementSystemManagerResults results{};
+
+
+    // can't attack player from any move tiles, can't see player move towards furthest chunk
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(7, 0), mgLotusPreset)); // unreachable unvisible player
+    combatManager.createCurCharacterLists();
+    bool playerInRange = pState->mEnemyMovementSystemManager.playersInSight(*pEnemy);
+    ASSERT_FALSE(playerInRange);
+    Tile* pTile = pState->mEnemyMovementSystemManager.getBestExploreTile(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager));
+    ASSERT_EQ(pTile, grid.findTile(3, 5));
+
+    // can't attack player from any move tiles, move closer to player
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(5, 2), mgLotusPreset)); // unreachable player
+    combatManager.createCurCharacterLists();
+    pTile = pState->mEnemyMovementSystemManager.aggressiveMeleeMove(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager), results);
+    ASSERT_EQ(pTile, grid.findTile(3, 5));
+
+    // can't attack players from any move tiles, move closer to closest player
+    combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(1, 0), mgLotusPreset)); // unreachable player
+    combatManager.createCurCharacterLists();
+    pTile = pState->mEnemyMovementSystemManager.aggressiveMeleeMove(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager), results);
+    ASSERT_EQ(pTile, grid.findTile(1, 3));
+
+    pTile = nullptr;
+    pEnemy = nullptr;
+    pState = nullptr;
+}
+
 
 TEST(MiniGameEnemyMoveCharacterTest, GetMaxActionDist)
 {
@@ -226,7 +310,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetMaxActionDist)
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
 
     // find no tiles for target too far away
-    float maxActionDist = pState->getMaxActionDist();
+    float maxActionDist = pState->mEnemyMovementSystemManager.getMaxActionDist(*pEnemy);
     float expectedMaxActionDist = FLT_MAX;
     ASSERT_TRUE(std::abs(maxActionDist - expectedMaxActionDist) < .05f);
 
@@ -235,13 +319,13 @@ TEST(MiniGameEnemyMoveCharacterTest, GetMaxActionDist)
     pState->mData.setCharacter(pEnemy, 1);
 
     // different enemy with different action ranges
-    maxActionDist = pState->getMaxActionDist();
+    maxActionDist = pState->mEnemyMovementSystemManager.getMaxActionDist(*pEnemy);
     expectedMaxActionDist = 2.0f;
     ASSERT_TRUE(std::abs(maxActionDist - expectedMaxActionDist) < .05f);
 
     // ignore actions that aren't usuable
     pEnemy->mCombatMovementManager.getActionRef(0).use();
-    maxActionDist = pState->getMaxActionDist();
+    maxActionDist = pState->mEnemyMovementSystemManager.getMaxActionDist(*pEnemy);
     expectedMaxActionDist = 1.0f;
     ASSERT_TRUE(std::abs(maxActionDist - expectedMaxActionDist) < .05f);
 
@@ -266,13 +350,13 @@ TEST(MiniGameEnemyMoveCharacterTest, ReturnEncirclingTiles)
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
 
     // find tiles 4.5 units from the target
-    std::vector<Tile*> vpCircleTiles = pState->returnEncirclingTiles(*pTarget, getPlayableMoveTiles(*pEnemy, grid, combatManager));
+    std::vector<Tile*> vpCircleTiles = pState->mEnemyMovementSystemManager.returnEncirclingTiles(*pEnemy, *pTarget, getPlayableMoveTiles(*pEnemy, grid, combatManager));
     std::vector<Tile*> vpExpectedTiles = { grid.findTile(0, 4), grid.findTile(2, 3), grid.findTile(4, 4)};
     ASSERT_EQ(vpCircleTiles, vpExpectedTiles);
 
     // find no tiles for target too far away
     pEnemy->mCombatMovementManager.setCurTile(grid.findTile(2, 0));
-    vpCircleTiles = pState->returnEncirclingTiles(*pTarget, getPlayableMoveTiles(*pEnemy, grid, combatManager));
+    vpCircleTiles = pState->mEnemyMovementSystemManager.returnEncirclingTiles(*pEnemy, *pTarget, getPlayableMoveTiles(*pEnemy, grid, combatManager));
     vpExpectedTiles.clear();
     ASSERT_EQ(vpCircleTiles, vpExpectedTiles);
 
@@ -301,7 +385,7 @@ TEST(MiniGameEnemyMoveCharacterTest, FindEncirclingPackMembers)
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
 
     // find encircling pack members
-    std::vector<CombatCharacter*> vpPackMembers = pState->findEncirclingPackMembers(*pTarget);
+    std::vector<CombatCharacter*> vpPackMembers = pState->mEnemyMovementSystemManager.findEncirclingPackMembers(*pEnemy, *pTarget);
     std::vector<CombatCharacter*> vpExpectedPackMembers = { combatManager.getFromAllCharacters(2), combatManager.getFromAllCharacters(4) };
     ASSERT_EQ(vpPackMembers, vpExpectedPackMembers);
 
@@ -330,7 +414,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetBestEncircleTile)
     std::vector<Tile*> vpCircleTiles = { grid.findTile(2, 3), grid.findTile(0, 4), grid.findTile(4, 4) };
     std::vector<CombatCharacter*> vpPackMembers = { combatManager.getFromAllCharacters(2), combatManager.getFromAllCharacters(3) };
 
-    Tile* pEncircleTile = pState->getBestEncircleTile(vpCircleTiles, vpPackMembers);
+    Tile* pEncircleTile = pState->mEnemyMovementSystemManager.getBestEncircleTile(*pEnemy, vpCircleTiles, vpPackMembers);
     Tile* pExpectedEncircleTile = grid.findTile(2, 3);
     ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
    
@@ -354,8 +438,9 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsTile)
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(6, 7), mgRatPreset));
     setUpState(stateManager, pEnemy);
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
+    EnemyMovementSystemManagerResults results{};
 
-    Tile* pEncircleTile = pState->getPackTacticsTile(getPlayableMoveTiles(*pEnemy, grid, combatManager));
+    Tile* pEncircleTile = pState->mEnemyMovementSystemManager.getPackTacticsTile(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager), results);
     Tile* pExpectedEncircleTile = grid.findTile(2, 3);
     ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
 
@@ -377,9 +462,10 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsTileWithUnreachablePlayers)
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 7), mgLotusPreset));
     setUpState(stateManager, pEnemy);
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
+    EnemyMovementSystemManagerResults results{};
 
     // can't encircle player, and can't see player so towards futhest chunk
-    Tile* pEncircleTile = pState->getPackTacticsTile(getPlayableMoveTiles(*pEnemy, grid, combatManager));
+    Tile* pEncircleTile = pState->mEnemyMovementSystemManager.getBestExploreTile(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager));
     Tile* pExpectedEncircleTile = grid.findTile(3, 1);
     ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
 
@@ -387,7 +473,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsTileWithUnreachablePlayers)
     combatManager.createCurCharacterLists();
 
     // can't encircle player, so move closer to it
-    pEncircleTile = pState->getPackTacticsTile(getPlayableMoveTiles(*pEnemy, grid, combatManager));
+    pEncircleTile = pState->mEnemyMovementSystemManager.getPackTacticsTile(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager), results);
     pExpectedEncircleTile = grid.findTile(2, 1);
     ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
 
@@ -409,9 +495,10 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsTileWhenNoPackMembers)
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 5), mgLotusPreset));
     setUpState(stateManager, pEnemy);
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
+    EnemyMovementSystemManagerResults results{};
 
     // no pack members to encircle with, so pick closest encircling tile
-    Tile* pEncircleTile = pState->getPackTacticsTile(getPlayableMoveTiles(*pEnemy, grid, combatManager));
+    Tile* pEncircleTile = pState->mEnemyMovementSystemManager.getPackTacticsTile(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager), results);
     Tile* pExpectedEncircleTile = grid.findTile(2, 1);
     ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
 
@@ -436,9 +523,10 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsTileWhenNoSpacing)
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(5, 11), mgRatPreset));
     setUpState(stateManager, pEnemy);
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
+    EnemyMovementSystemManagerResults results{};
 
     // can't space between all pack members, so move further away from closest one to attempt to space out
-    Tile* pEncircleTile = pState->getPackTacticsTile(getPlayableMoveTiles(*pEnemy, grid, combatManager));
+    Tile* pEncircleTile = pState->mEnemyMovementSystemManager.getPackTacticsTile(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager), results);
     Tile* pExpectedEncircleTile = grid.findTile(5, 2);
     ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
 
@@ -461,7 +549,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetExplorationTiles)
     setUpState(stateManager, pEnemy);
     MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
 
-    Tile* pTile = pState->getBestExploreTile(getPlayableMoveTiles(*pEnemy, grid, combatManager)); // move towards furthest chunk
+    Tile* pTile = pState->mEnemyMovementSystemManager.getBestExploreTile(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager)); // move towards furthest chunk
     ASSERT_EQ(pTile, grid.findTile(3, 8));
     pEnemy->mCombatMovementManager.setCurTile(pTile);
  
