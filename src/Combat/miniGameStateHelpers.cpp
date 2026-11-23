@@ -195,6 +195,26 @@ std::vector<int> getChunksSeen(const CombatCharacter& character, const Grid& gri
 }
 
 
+int distToWall(const Tile* pTile, const Grid& grid) { return std::min({ pTile->mRow, grid.mNumRows - 1 - pTile->mRow, pTile->mCol, grid.mNumCols - 1 - pTile->mCol }); }
+
+float distFromOtherEnemies(const CombatCharacter& curEnemy, const Tile& refTile, const CombatManager& combatManager)
+{
+	float distFromEnemies = FLT_MAX;
+	for (CombatCharacter* pPotentialTarget : combatManager.getCurCharactersOfType(ECombatCharacterType_ENEMY, ECombatCharacterState_ALIVE))
+	{
+		if (&curEnemy == pPotentialTarget)
+		{
+			continue;
+		}
+		const float curDistFromEnemies = getDistanceBetweenTiles(refTile, *pPotentialTarget->mCombatMovementManager.getCurTile());
+		if (curDistFromEnemies < distFromEnemies)
+		{
+			distFromEnemies = curDistFromEnemies;
+		}
+	}
+	return distFromEnemies;
+}
+
 
 std::vector <Tile*> returnTilesWithoutCharacters(const CombatManager& combatManager, const std::vector <Tile*>& listOfTiles)
 {

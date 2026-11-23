@@ -1,4 +1,5 @@
 #include <vector>
+#include <algorithm>
 #include "Tile/tile.h"
 #include "Character/combatCharacter.h"
 #include "miniGameWorldData.h"
@@ -14,9 +15,11 @@ struct EnemyMovementSystemManagerResults
 class EnemyMovementSystemManager
 {
     const MiniGameWorldData& mWorldData;
+    const float mCloseToEnemies = 3.0f;
     const float mIdealRangeFromPlayer = 4.0f;
     const float mIdealRangeFromPack = 2.0f;
     const float mMargin = .5f;
+    const int mNumCandidatesToConsider = 5;
 
 public:
     EnemyMovementSystemManager(const MiniGameWorldData& worldData);
@@ -47,9 +50,9 @@ private:
     Tile* getPackTacticsTile(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles, EnemyMovementSystemManagerResults& results);
 
     
-
-
     Tile* getBestMoveTowardsCharacterType(const CombatCharacter& character, const std::vector <Tile*>& vpValidMoveTiles, const ECombatCharacterType targetCharacterType, const bool moveCloser, EnemyMovementSystemManagerResults& results);
+
+
 
 
     // get explore tile
@@ -59,7 +62,27 @@ private:
 
     int getClosestLastExploredChunk(const CombatCharacter& character);
 
-    Tile* getTileClosestToChunk(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles, int chunkIndex);
+    // get the top 5 tiles closest to the chunk
+    std::vector<Tile*> getTilesClosestToChunk(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles, int chunkIndex);
+
+    std::vector<Tile*> getTilesCloseToEnemies(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    Tile* getTileClosestToUnexploredChunk(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    Tile* chooseExploreTile(const CombatCharacter& character, const std::vector <Tile*>& vpTiles, float wallMultiplier, float enemyMultiplier);
+
+
+    Tile* exploreAggressiveMelee(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    Tile* exploreAggressiveRanged(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    Tile* exploreDefensiveMelee(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    Tile* exploreDefensiveRanged(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    Tile* explorePackTactics(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    Tile* exploreSupportive(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles);
 
 
     float getMaxActionDist(const CombatCharacter& character) const;
@@ -90,4 +113,10 @@ private:
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsTileWhenNoSpacing);
 
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetExplorationTiles);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, ExploreAgressiveMelee);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, ExploreAgressiveRanged);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, ExploreDefensiveMelee);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, ExploreDefensiveRanged);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, ExplorePackTactics);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, ExploreSupportive);
 };

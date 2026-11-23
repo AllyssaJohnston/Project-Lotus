@@ -275,36 +275,19 @@ Tile* EnemyMovementSystemManager::getBestMoveTowardsCharacterType(const CombatCh
 
 Tile* EnemyMovementSystemManager::getBestExploreTile(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles)
 {
-	Grid& grid = mWorldData.getStage()->mGrid;
-	// get the chunks that haven't been seen longest
-	std::vector<int> unknownChunks = curEnemy.mCombatCharacterChunkMemory.getLastChunksSeen();
-	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found " + std::to_string(unknownChunks.size()) + " chunks that were explored the latest ago."));
-
-	int bestChunkIndex = -1;
 	switch (curEnemy.mCombatMovementManager.getCurActionBehavior())
 	{
-		// agressive goes towards furthest
-		// defensive goes towards closest
-		// ranged prefers walls/impassible
-		// pack tactics go towards closest and other enemies
-		// supportive goes towards closest, other enemies, and walls
-	case EActionBehavior_AGGRESSIVE_MELEE:
-	case EActionBehavior_AGGRESSIVE_RANGED:
-		bestChunkIndex = getFurthestLastExploredChunk(curEnemy);
-		break;
-
-	case EActionBehavior_DEFENSIVE_MELEE:
-	case EActionBehavior_DEFENSIVE_RANGED:
-	case EActionBehavior_PACT_TACTICS:
-	case EActionBehavior_SUPPORTIVE:
-		bestChunkIndex = getClosestLastExploredChunk(curEnemy);
+	case EActionBehavior_AGGRESSIVE_MELEE:		return exploreAggressiveMelee(curEnemy, vpAllPossibleMoveTiles);
+	case EActionBehavior_AGGRESSIVE_RANGED:		return exploreAggressiveRanged(curEnemy, vpAllPossibleMoveTiles);
+	case EActionBehavior_DEFENSIVE_MELEE:		return exploreDefensiveMelee(curEnemy, vpAllPossibleMoveTiles);
+	case EActionBehavior_DEFENSIVE_RANGED:		return exploreDefensiveRanged(curEnemy, vpAllPossibleMoveTiles);
+	case EActionBehavior_PACT_TACTICS:			return explorePackTactics(curEnemy, vpAllPossibleMoveTiles);
+	case EActionBehavior_SUPPORTIVE:			return exploreSupportive(curEnemy, vpAllPossibleMoveTiles);
+	default:
+		SDL_assert(false);
+		return curEnemy.mCombatMovementManager.getCurTile();
 		break;
 	}
-	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Exploring chunk " + std::to_string(bestChunkIndex) + "."));
-
-	Tile* pBestExploreTile = getTileClosestToChunk(curEnemy, vpAllPossibleMoveTiles, bestChunkIndex);
-	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Best explore tile " + pBestExploreTile->mName + "."));
-	return pBestExploreTile;
 }
 
 int EnemyMovementSystemManager::getFurthestLastExploredChunk(const CombatCharacter& curEnemy)
@@ -345,28 +328,168 @@ int EnemyMovementSystemManager::getClosestLastExploredChunk(const CombatCharacte
 	return closestChunk;
 }
 
-Tile* EnemyMovementSystemManager::getTileClosestToChunk(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles, int chunkIndex)
+std::vector<Tile*> EnemyMovementSystemManager::getTilesClosestToChunk(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles, int chunkIndex)
 {
 	Grid& grid = mWorldData.getStage()->mGrid;
 
-	Tile* pBestExploreTile = nullptr;
-	float closestToChunk = FLT_MAX;
+	std::queue<Tile*> vpTilesClosestToChunk;
+	vpTilesClosestToChunk.push(curEnemy.mCombatMovementManager.getCurTile());
+	float closestToChunk = getDistanceBetweenTiles(*curEnemy.mCombatMovementManager.getCurTile(), *grid.getCenterChunkTile(chunkIndex));
 	for (Tile* pTile : vpAllPossibleMoveTiles)
 	{
 		float distanceToChunk = getDistanceBetweenTiles(*pTile, *grid.getCenterChunkTile(chunkIndex));
 		if (distanceToChunk < closestToChunk)
 		{
 			closestToChunk = distanceToChunk;
-			pBestExploreTile = pTile;
+			if (vpTilesClosestToChunk.size() <= mNumCandidatesToConsider)
+			{
+				vpTilesClosestToChunk.pop();
+			}
+			vpTilesClosestToChunk.push(pTile);
 		}
 	}
-
-	if (pBestExploreTile == nullptr)
+	std::vector<Tile*> vpTilesClosestToChunkVec(vpTilesClosestToChunk.size());
+	while (!vpTilesClosestToChunk.empty())
 	{
-		SDL_assert(false);
-		return curEnemy.mCombatMovementManager.getCurTile();
+		vpTilesClosestToChunkVec[vpTilesClosestToChunk.size() - 1] = vpTilesClosestToChunk.front();
+		vpTilesClosestToChunk.pop();
 	}
-	return pBestExploreTile;
+	return vpTilesClosestToChunkVec;
+}
+
+std::vector<Tile*> EnemyMovementSystemManager::getTilesCloseToEnemies(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles)
+{
+	Grid& grid = mWorldData.getStage()->mGrid;
+	CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
+
+	std::queue<Tile*> vpTilesCloseToEnemies;
+	vpTilesCloseToEnemies.push(curEnemy.mCombatMovementManager.getCurTile());
+	for (Tile* pTile : vpAllPossibleMoveTiles)
+	{
+		float distanceToOtherEnemies = distFromOtherEnemies(curEnemy, *pTile, combatManager);
+		if (distanceToOtherEnemies < mCloseToEnemies)
+		{
+			if (vpTilesCloseToEnemies.size() <= mNumCandidatesToConsider)
+			{
+				vpTilesCloseToEnemies.pop();
+			}
+			vpTilesCloseToEnemies.push(pTile);
+		}
+	}
+	std::vector<Tile*> vpTilesClosestToEnemiesVec(vpTilesCloseToEnemies.size());
+	while (!vpTilesCloseToEnemies.empty())
+	{
+		vpTilesClosestToEnemiesVec[vpTilesCloseToEnemies.size() - 1] = vpTilesCloseToEnemies.front();
+		vpTilesCloseToEnemies.pop();
+	}
+	return vpTilesClosestToEnemiesVec;
+}
+
+Tile* EnemyMovementSystemManager::getTileClosestToUnexploredChunk(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles)
+{
+	// get the chunks that haven't been seen longest
+	std::vector<int> unknownChunks = curEnemy.mCombatCharacterChunkMemory.getLastChunksSeen();
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found " + std::to_string(unknownChunks.size()) + " chunks that were explored the latest ago."));
+
+	int bestChunkIndex = -1;
+	Tile* pBestTile = nullptr;
+	float closestDistance = FLT_MAX;
+	for (int chunkIndex : unknownChunks)
+	{
+		for (Tile* pTile : vpAllPossibleMoveTiles)
+		{
+			float distanceToChunk = getDistanceBetweenTiles(*pTile, *mWorldData.getStage()->mGrid.getCenterChunkTile(chunkIndex));
+			if (distanceToChunk < closestDistance)
+			{
+				bestChunkIndex = chunkIndex;
+				closestDistance = distanceToChunk;
+				pBestTile = pTile;
+			}
+		}
+	}
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Exploring chunk " + std::to_string(bestChunkIndex) + "."));
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Moving to " + pBestTile->mName + "."));
+	return pBestTile;
+}
+
+Tile* EnemyMovementSystemManager::chooseExploreTile(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpTiles, float wallMultiplier, float enemyMultiplier)
+{
+	Tile* pBestTile = nullptr;
+	float bestScore = FLT_MIN;
+	for (Tile* pTile : vpTiles)
+	{
+		float score = ((float)distToWall(pTile, mWorldData.getStage()->mGrid) * wallMultiplier) + (distFromOtherEnemies(curEnemy, *pTile, mWorldData.getStage()->mCombatManager) * enemyMultiplier);
+		if (score > bestScore)
+		{
+			pBestTile = pTile;
+			bestScore = score;
+		}
+	}
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Moving to " + pBestTile->mName + "."));
+	return pBestTile;
+}
+
+
+Tile* EnemyMovementSystemManager::exploreAggressiveMelee(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles)
+{
+	int bestChunkIndex = getFurthestLastExploredChunk(curEnemy);
+	float wallMultiplier = 1.0f;
+	float enemiesMultiplier = 1.0f;
+	std::vector<Tile*> vpTilesToConsider = getTilesClosestToChunk(curEnemy, vpAllPossibleMoveTiles, bestChunkIndex);
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Exploring chunk " + std::to_string(bestChunkIndex) + "."));
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found " + std::to_string(vpTilesToConsider.size()) + " tiles closest to chunk."));
+	return chooseExploreTile(curEnemy, vpTilesToConsider, wallMultiplier, enemiesMultiplier);
+}
+
+Tile* EnemyMovementSystemManager::exploreAggressiveRanged(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles)
+{
+	int bestChunkIndex = getFurthestLastExploredChunk(curEnemy);
+	float wallMultiplier = 3.0f;
+	float enemiesMultiplier = 0.0f;
+	std::vector<Tile*> vpTilesToConsider = getTilesClosestToChunk(curEnemy, vpAllPossibleMoveTiles, bestChunkIndex);
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Exploring chunk " + std::to_string(bestChunkIndex) + "."));
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found " + std::to_string(vpTilesToConsider.size()) + " tiles closest to chunk."));
+	return chooseExploreTile(curEnemy, vpTilesToConsider, wallMultiplier, enemiesMultiplier);
+}
+
+Tile* EnemyMovementSystemManager::exploreDefensiveMelee(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles)
+{
+	int bestChunkIndex = getClosestLastExploredChunk(curEnemy);
+	float wallMultiplier = 1.0f;
+	float enemiesMultiplier = 0.0f;
+	std::vector<Tile*> vpTilesToConsider = getTilesClosestToChunk(curEnemy, vpAllPossibleMoveTiles, bestChunkIndex);
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Exploring chunk " + std::to_string(bestChunkIndex) + "."));
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found " + std::to_string(vpTilesToConsider.size()) + " tiles closest to chunk."));
+	return chooseExploreTile(curEnemy, vpTilesToConsider, wallMultiplier, enemiesMultiplier);
+}
+
+Tile* EnemyMovementSystemManager::exploreDefensiveRanged(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles)
+{
+	int bestChunkIndex = getClosestLastExploredChunk(curEnemy);
+	float wallMultiplier = 3.0f;
+	float enemiesMultiplier = 1.0f;
+	std::vector<Tile*> vpTilesToConsider = getTilesClosestToChunk(curEnemy, vpAllPossibleMoveTiles, bestChunkIndex);
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Exploring chunk " + std::to_string(bestChunkIndex) + "."));
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found " + std::to_string(vpTilesToConsider.size()) + " tiles closest to chunk."));
+	return chooseExploreTile(curEnemy, vpTilesToConsider, wallMultiplier, enemiesMultiplier);
+}
+
+Tile* EnemyMovementSystemManager::explorePackTactics(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles)
+{
+	std::vector<Tile*> vpTilesToConsider = getTilesCloseToEnemies(curEnemy, vpAllPossibleMoveTiles);
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found " + std::to_string(vpTilesToConsider.size()) + " tiles closest to enemies."));
+	return getTileClosestToUnexploredChunk(curEnemy, vpAllPossibleMoveTiles);
+}
+
+Tile* EnemyMovementSystemManager::exploreSupportive(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles)
+{
+	int bestChunkIndex = getClosestLastExploredChunk(curEnemy);
+	float enemiesMultiplier = 3.0f;
+	float wallMultiplier = 1.0f;
+	std::vector<Tile*> vpTilesToConsider = getTilesClosestToChunk(curEnemy, vpAllPossibleMoveTiles, bestChunkIndex);
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Exploring chunk " + std::to_string(bestChunkIndex) + "."));
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found " + std::to_string(vpTilesToConsider.size()) + " tiles closest to chunk."));
+	return chooseExploreTile(curEnemy, vpTilesToConsider, wallMultiplier, enemiesMultiplier);
 }
 
 
