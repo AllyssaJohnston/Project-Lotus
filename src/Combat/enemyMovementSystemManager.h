@@ -53,8 +53,13 @@ private:
 
 
     // get explore tile
-
     Tile* getBestExploreTile(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    int getFurthestLastExploredChunk(const CombatCharacter& character);
+
+    int getClosestLastExploredChunk(const CombatCharacter& character);
+
+    Tile* getTileClosestToChunk(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles, int chunkIndex);
 
 
     float getMaxActionDist(const CombatCharacter& character) const;
