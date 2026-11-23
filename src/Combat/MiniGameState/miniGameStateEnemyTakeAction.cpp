@@ -121,6 +121,10 @@ void MiniGameEnemyTakeAction::planAggressiveAction()
 	{
 		mData.mActionPlan = EMiniGameStateAction_DEFEND;
 	}
+	else if (shouldSupport())
+	{
+		mData.mActionPlan = EMiniGameStateAction_ATTACK;
+	}
 	else
 	{
 		mData.mActionPlan = EMiniGameStateAction_PASS;
@@ -138,6 +142,10 @@ void MiniGameEnemyTakeAction::planDefensiveAction()
 		mData.mActionPlan = EMiniGameStateAction_DEFEND;
 	}
 	else if (shouldAttack())
+	{
+		mData.mActionPlan = EMiniGameStateAction_ATTACK;
+	}
+	else if (shouldSupport())
 	{
 		mData.mActionPlan = EMiniGameStateAction_ATTACK;
 	}
