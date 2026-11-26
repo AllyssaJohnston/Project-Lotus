@@ -104,14 +104,24 @@ private:
 
     // special effects that happen once, per the attack
     void genericSpecialEffect(CombatCharacter& attackingCharacter, const Action& attack);
+    FRIEND_TEST(MiniGameStateHelpersTest, GetClosestCharacterType);
 
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveTile);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveMeleeTileWithUnreachablePlayers);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveRangedTileWithUnreachablePlayers);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetAggressiveExploreTile);
+
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostDefensiveTile);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostDefensiveTileWhenNoSafeTiles);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetDefenseExploreTile);
+
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostSupportiveTile);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostSupportiveTileWithUnreachablePlayers);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetSupportiveExploreTile);
+
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsTileWithUnreachablePlayers);
-    FRIEND_TEST(MiniGameStateHelpersTest, GetClosestCharacterType);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsExploreTile);
+
+
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetExplorationTiles);
 };

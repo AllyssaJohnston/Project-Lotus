@@ -17,12 +17,15 @@ private:
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveTile);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveMeleeTileWithUnreachablePlayers);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostAggressiveRangedTileWithUnreachablePlayers);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetAggressiveExploreTile);
 
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostDefensiveTile);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostDefensiveTileWhenNoSafeTiles);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetDefenseExploreTile);
 
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostSupportiveTile);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMostSupportiveTileWithUnreachablePlayers);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetSupportiveExploreTile);
 
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetMaxActionDist);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, ReturnEncirclingTiles);
@@ -32,6 +35,7 @@ private:
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsTileWithUnreachablePlayers);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsTileWhenNoPackMembers);
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsTileWhenNoSpacing);
+    FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsExploreTile);
 
     FRIEND_TEST(MiniGameEnemyMoveCharacterTest, GetExplorationTiles);
 };

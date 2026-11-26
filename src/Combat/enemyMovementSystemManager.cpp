@@ -220,8 +220,6 @@ Tile* EnemyMovementSystemManager::getPackTacticsTile(const CombatCharacter& curE
 	return pBestTile;
 }
 
-
-
 // if moveCloser, attempt to move closer to the given character type by
 // moving closest to the closest character of the given character type within vision range
 // if !moveCloser, attempt to further away from the given character type by
@@ -272,6 +270,8 @@ Tile* EnemyMovementSystemManager::getBestMoveTowardsCharacterType(const CombatCh
 	}
 	return pCurTileToMoveTo;
 }
+
+
 
 Tile* EnemyMovementSystemManager::getBestExploreTile(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles)
 {
@@ -333,63 +333,77 @@ int EnemyMovementSystemManager::getClosestLastExploredChunk(const CombatCharacte
 std::vector<Tile*> EnemyMovementSystemManager::getTilesClosestToChunk(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles, int chunkIndex)
 {
 	Grid& grid = mWorldData.getStage()->mGrid;
+	std::vector<float> vTileDists(vpAllPossibleMoveTiles.size() + 1, 0);
 
-	std::queue<Tile*> vpTilesClosestToChunk;
-	vpTilesClosestToChunk.push(curEnemy.mCombatMovementManager.getCurTile());
 	float closestToChunk = getDistanceBetweenTiles(*curEnemy.mCombatMovementManager.getCurTile(), *grid.getCenterChunkTile(chunkIndex));
+	vTileDists[vpAllPossibleMoveTiles.size()] = closestToChunk;
+	int i = 0;
 	for (Tile* pTile : vpAllPossibleMoveTiles)
 	{
 		float distanceToChunk = getDistanceBetweenTiles(*pTile, *grid.getCenterChunkTile(chunkIndex));
+		vTileDists[i] = distanceToChunk;
 		if (distanceToChunk < closestToChunk)
 		{
 			closestToChunk = distanceToChunk;
-			if (vpTilesClosestToChunk.size() >= mNumCandidatesToConsider)
-			{
-				vpTilesClosestToChunk.pop();
-			}
-			vpTilesClosestToChunk.push(pTile);
 		}
+		i++;
 	}
-	float mTolerance = 1.2f;
-	std::vector<Tile*> vpTilesClosestToChunkVec{};
-	while (!vpTilesClosestToChunk.empty())
+
+	float mTolerance = 2.5f;
+	std::vector<Tile*> vpTilesClosestToChunk{};
+
+	i = 0;
+	for (Tile* pTile : vpAllPossibleMoveTiles)
 	{
-		float distanceToChunk = getDistanceBetweenTiles(*vpTilesClosestToChunk.front(), *grid.getCenterChunkTile(chunkIndex));
-		if (abs(distanceToChunk - closestToChunk) <= mTolerance)
+		if (abs(vTileDists[i] - closestToChunk) <= mTolerance)
 		{
-			vpTilesClosestToChunkVec.push_back(vpTilesClosestToChunk.front());
+			vpTilesClosestToChunk.push_back(pTile);
 		}
-		vpTilesClosestToChunk.pop();
+		i++;
 	}
-	return vpTilesClosestToChunkVec;
+	if (abs(vTileDists[i] - closestToChunk) <= mTolerance)
+	{
+		vpTilesClosestToChunk.push_back(curEnemy.mCombatMovementManager.getCurTile());
+	}
+	return vpTilesClosestToChunk;
 }
 
 std::vector<Tile*> EnemyMovementSystemManager::getTilesCloseToEnemies(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles)
 {
-	Grid& grid = mWorldData.getStage()->mGrid;
 	CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
+	std::vector<float> vTileDists(vpAllPossibleMoveTiles.size() + 1, 0);
 
-	std::queue<Tile*> vpTilesCloseToEnemies;
-	vpTilesCloseToEnemies.push(curEnemy.mCombatMovementManager.getCurTile());
+	float closestToEnemies = distFromOtherEnemies(curEnemy, *curEnemy.mCombatMovementManager.getCurTile(), combatManager);
+	vTileDists[vpAllPossibleMoveTiles.size()] = closestToEnemies;
+	int i = 0;
 	for (Tile* pTile : vpAllPossibleMoveTiles)
 	{
 		float distanceToOtherEnemies = distFromOtherEnemies(curEnemy, *pTile, combatManager);
-		if (distanceToOtherEnemies < mCloseToEnemies)
+		vTileDists[i] = distanceToOtherEnemies;
+		if (distanceToOtherEnemies < closestToEnemies)
 		{
-			if (vpTilesCloseToEnemies.size() <= mNumCandidatesToConsider)
-			{
-				vpTilesCloseToEnemies.pop();
-			}
-			vpTilesCloseToEnemies.push(pTile);
+			closestToEnemies = distanceToOtherEnemies;
 		}
+		i++;
 	}
-	std::vector<Tile*> vpTilesClosestToEnemiesVec(vpTilesCloseToEnemies.size());
-	while (!vpTilesCloseToEnemies.empty())
+
+	float mTolerance = 2.5f;
+	std::vector<Tile*> vpTilesClosestToChunk{};
+
+	i = 0;
+	for (Tile* pTile : vpAllPossibleMoveTiles)
 	{
-		vpTilesClosestToEnemiesVec[vpTilesCloseToEnemies.size() - 1] = vpTilesCloseToEnemies.front();
-		vpTilesCloseToEnemies.pop();
+		if (abs(vTileDists[i] - closestToEnemies) <= mTolerance)
+		{
+			vpTilesClosestToChunk.push_back(pTile);
+		}
+		i++;
 	}
-	return vpTilesClosestToEnemiesVec;
+	if (abs(vTileDists[i] - closestToEnemies) <= mTolerance)
+	{
+		vpTilesClosestToChunk.push_back(curEnemy.mCombatMovementManager.getCurTile());
+	}
+	return vpTilesClosestToChunk;
 }
 
 Tile* EnemyMovementSystemManager::getTileClosestToUnexploredChunk(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles)
@@ -422,11 +436,11 @@ Tile* EnemyMovementSystemManager::getTileClosestToUnexploredChunk(const CombatCh
 Tile* EnemyMovementSystemManager::chooseExploreTile(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpTiles, const float wallMultiplier, const float enemyMultiplier, const float distMultiplier, const int chunkIndex)
 {
 	Tile* pBestTile = nullptr;
-	float bestScore = FLT_MIN;
+	float bestScore = -FLT_MAX;
 	int maxDim = std::max(mWorldData.getStage()->mGrid.mNumRows, mWorldData.getStage()->mGrid.mNumCols);
 	for (Tile* pTile : vpTiles)
 	{
-		const float wallScore = ((float)distToWall(pTile, mWorldData.getStage()->mGrid) * wallMultiplier);
+		const float wallScore = (maxDim - (float)distToWall(pTile, mWorldData.getStage()->mGrid)) * wallMultiplier;
 		const float enemyScore = std::min(distFromOtherEnemies(curEnemy, *pTile, mWorldData.getStage()->mCombatManager), (float)maxDim) * enemyMultiplier;
 		const float distScore = -1 * getDistanceBetweenTiles(*pTile, *mWorldData.getStage()->mGrid.getCenterChunkTile(chunkIndex)) * distMultiplier;
 		const float totalScore = wallScore + enemyScore + distScore;
@@ -450,7 +464,7 @@ Tile* EnemyMovementSystemManager::chooseExploreTile(const CombatCharacter& curEn
 Tile* EnemyMovementSystemManager::exploreAggressiveMelee(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles)
 {
 	int bestChunkIndex = getFurthestLastExploredChunk(curEnemy);
-	float wallMultiplier = 1.0f;
+	float wallMultiplier = 0.2f;
 	float enemiesMultiplier = 1.0f;
 	float distMultiplier = 1.0f;
 	std::vector<Tile*> vpTilesToConsider = getTilesClosestToChunk(curEnemy, vpAllPossibleMoveTiles, bestChunkIndex);
@@ -462,7 +476,7 @@ Tile* EnemyMovementSystemManager::exploreAggressiveMelee(const CombatCharacter& 
 Tile* EnemyMovementSystemManager::exploreAggressiveRanged(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles)
 {
 	int bestChunkIndex = getFurthestLastExploredChunk(curEnemy);
-	float wallMultiplier = 3.0f;
+	float wallMultiplier = 0.75f;
 	float enemiesMultiplier = 0.0f;
 	float distMultiplier = 1.0f;
 	std::vector<Tile*> vpTilesToConsider = getTilesClosestToChunk(curEnemy, vpAllPossibleMoveTiles, bestChunkIndex);
@@ -474,7 +488,7 @@ Tile* EnemyMovementSystemManager::exploreAggressiveRanged(const CombatCharacter&
 Tile* EnemyMovementSystemManager::exploreDefensiveMelee(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles)
 {
 	int bestChunkIndex = getClosestLastExploredChunk(curEnemy);
-	float wallMultiplier = 1.0f;
+	float wallMultiplier = 0.2f;
 	float enemiesMultiplier = 0.0f;
 	float distMultiplier = 1.0f;
 	std::vector<Tile*> vpTilesToConsider = getTilesClosestToChunk(curEnemy, vpAllPossibleMoveTiles, bestChunkIndex);
@@ -486,7 +500,7 @@ Tile* EnemyMovementSystemManager::exploreDefensiveMelee(const CombatCharacter& c
 Tile* EnemyMovementSystemManager::exploreDefensiveRanged(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles)
 {
 	int bestChunkIndex = getClosestLastExploredChunk(curEnemy);
-	float wallMultiplier = 3.0f;
+	float wallMultiplier = 0.75f;
 	float enemiesMultiplier = 1.0f;
 	float distMultiplier = 1.0f;
 	std::vector<Tile*> vpTilesToConsider = getTilesClosestToChunk(curEnemy, vpAllPossibleMoveTiles, bestChunkIndex);
@@ -506,7 +520,7 @@ Tile* EnemyMovementSystemManager::exploreSupportive(const CombatCharacter& curEn
 {
 	int bestChunkIndex = getClosestLastExploredChunk(curEnemy);
 	float enemiesMultiplier = 3.0f;
-	float wallMultiplier = 1.0f;
+	float wallMultiplier = 0.5f;
 	float distMultiplier = 1.0f;
 	std::vector<Tile*> vpTilesToConsider = getTilesClosestToChunk(curEnemy, vpAllPossibleMoveTiles, bestChunkIndex);
 	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Exploring chunk " + std::to_string(bestChunkIndex) + "."));

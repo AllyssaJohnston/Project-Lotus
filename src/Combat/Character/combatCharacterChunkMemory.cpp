@@ -12,7 +12,11 @@ int CombatCharacterChunkMemory::getMemSize() const { return mSize; }
 
 std::vector<int> CombatCharacterChunkMemory::getChunkMemory() const { return mvChunkMemory; }
 
-void CombatCharacterChunkMemory::setChunkMemory(std::vector<int>& chunkMemory) { mvChunkMemory = chunkMemory; }
+void CombatCharacterChunkMemory::setChunkMemory(std::vector<int>& chunkMemory) 
+{ 
+    mvChunkMemory = chunkMemory; 
+    mSnapshot.mvChunkMemory = chunkMemory;
+}
 
 CombatCharacterChunkMemorySnapshot CombatCharacterChunkMemory::getSnapshot() { return mSnapshot; }
 
