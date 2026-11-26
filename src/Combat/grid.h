@@ -27,6 +27,9 @@ private:
 
     // for each pattern, direction, and reference tile, there is a list of tiles
     std::map <PatternLookup, std::vector<Tile*>> mvTilePatternLookup{};
+
+    int mNumChunks{ -1 };
+    int mChunksInRow{ -1 };
 public:
     int   mNumRows{ -1 };
     int   mNumCols{ -1 };
@@ -39,7 +42,6 @@ public:
     const int   mTileHeight{ 25 };
     const int   mSpacing{ 5 };
 
-    Grid() { ; }
 
     ~Grid();
 
@@ -52,8 +54,6 @@ public:
     std::vector <Tile*> getAllTiles() const;
 
     Tile* getCenterChunkTile(int chunkIndex) const;
-
-    int getChunkIndex(Tile* pTile) const;
 
     bool inChunk(Tile* pTile, int chunkIndex) const;
 

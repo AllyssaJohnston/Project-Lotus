@@ -47,7 +47,7 @@ void MiniGameState::setUpForBufferState()
 		pNextCharacter = combatManager.returnNextAliveCharacter(*mData.getCharacter(), index);
 	}
 	mData.setCharacter(pNextCharacter, index);	
-	pNextCharacter->mCombatCharacterChunkMemory.preTickRound(getChunksSeen(*pNextCharacter, grid));
+	updateChunksSeen(*pNextCharacter, grid);
 
 	mData.mPostBufferGameState = pNextCharacter == nullptr ? EMiniGameState_INVALID : getPostBufferState(*pNextCharacter);
 	mData.mNextMiniGameState = EMiniGameState_BUFFER;

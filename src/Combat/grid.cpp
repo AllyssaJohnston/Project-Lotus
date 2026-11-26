@@ -27,28 +27,15 @@ int Grid::getIndex(const int x, const int y) const { return (x * mNumCols) + y; 
 
 Tile* Grid::getCenterChunkTile(int chunkIndex) const
 {
-    int chunksInRow = (mNumCols / mChunkSize) + 1;
-    int yChunk = chunkIndex / chunksInRow;
-    int xChunk = chunkIndex % chunksInRow;
+    int yChunk = chunkIndex / mChunksInRow;
+    int xChunk = chunkIndex % mChunksInRow;
     int col = std::min(xChunk * mChunkSize + mChunkSize / 2 + 1, mNumCols - 1);
     int row = std::min(yChunk * mChunkSize + mChunkSize / 2 + 1, mNumRows - 1);
 
     return mvpTiles[getIndex(row, col)];
 }
 
-int Grid::getChunkIndex(Tile* pTile) const
-{
-    int yChunk = pTile->mRow / mChunkSize;
-    int xChunk = pTile->mCol / mChunkSize;
-    int chunksInRow = (mNumCols / mChunkSize) + 1;
-    return xChunk + chunksInRow * yChunk;
-}
-
-bool Grid::inChunk(Tile* pTile, int chunkIndex) const { return getChunkIndex(pTile) == chunkIndex; }
-
-bool Grid::inChunk(Tile* pTile1, Tile* pTile2) const { return getChunkIndex(pTile1) == getChunkIndex(pTile2); }
-
-int Grid::getNumChunks() const { return getChunkIndex(mvpTiles[mNumRows * mNumCols - 1]) + 1; }
+int Grid::getNumChunks() const { return mNumChunks; }
 
 Tile* Grid::findTile(const int row, const int col) const
 {
@@ -64,19 +51,29 @@ void Grid::createGrid(const int numRows, const int numCols)
     mvpTiles.clear();
     mNumRows = numRows;
     mNumCols = numCols;
+
+    mChunksInRow = (mNumCols / mChunkSize) + (mNumCols % mChunkSize == 0 ? 0 : 1);
+    int chunksInCol = (mNumRows / mChunkSize) + (mNumRows % mChunkSize == 0 ? 0 : 1);
+    mNumChunks = mChunksInRow * chunksInCol;
+
     int curY = mStartY;
     int curX = 0;
     RegularTilePreset preset = RegularTilePreset();
     for (int row = 0; row < mNumRows; row++)
     {
+        int yChunk = row / mChunkSize;
+        
         curX = mStartX;
         for (int col = 0; col < mNumCols; col++)
         {
-            mvpTiles.push_back(new Tile(createTileName(row, col), row, col, CoordsX1Y1WidthHeight(curX, curY, mTileWidth, mTileHeight), preset));
+            int xChunk = col / mChunkSize;
+            int chunk = xChunk + mChunksInRow * yChunk;
+            mvpTiles.push_back(new Tile(createTileName(row, col), row, col, chunk, CoordsX1Y1WidthHeight(curX, curY, mTileWidth, mTileHeight), preset));
             curX += mTileWidth + mSpacing;
         }
         curY += mTileHeight + mSpacing;
     }
+
     mSetupState = EGridState_TILES_CREATED;
 }
 

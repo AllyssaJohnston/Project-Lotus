@@ -496,7 +496,7 @@ void GameStatePlayMiniGame::tick(GameStateManagerData& gameStateManagerData, Min
 		{
 			combatManager.start(grid.getNumChunks());
 			mMiniGameStateManager.mData.mStateData.setCharacter(combatManager.getFromAllCharacters(0), 0);
-			mMiniGameStateManager.mData.mStateData.getCharacter()->mCombatCharacterChunkMemory.preTickRound(getChunksSeen(*mMiniGameStateManager.mData.mStateData.getCharacter(), grid));
+			updateChunksSeen(*mMiniGameStateManager.mData.mStateData.getCharacter(), grid);
 		}
 		getInput();
 		useMouseCursor();

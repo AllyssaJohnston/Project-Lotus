@@ -548,7 +548,7 @@ std::vector<FullCharacterSnapshot> CombatManager::createCombatCharacterSnapShots
     {
         FullCharacterSnapshot snapshot;
         snapshot.mCharacterSnapshot       = pCharacter->getSnapshot();
-        snapshot.mChunkMemorySnapshot     = pCharacter->mCombatCharacterChunkMemory.mSnapshot;
+        snapshot.mChunkMemorySnapshot     = pCharacter->mCombatCharacterChunkMemory.getSnapshot();
         snapshot.mMovementManagerSnapshot = pCharacter->mCombatMovementManager.getSnapshot();
         for (Action& action : pCharacter->mCombatMovementManager.getActions())
         {

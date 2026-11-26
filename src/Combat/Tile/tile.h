@@ -18,11 +18,12 @@ public:
    
     const int               mRow;
     const int               mCol;
+    const int               mChunk;
     Hitbox                  mHitbox;
 
     SDL_Color               mCurColor;
 
-    Tile(const std::string name, const int row, const int col, const CoordsX1Y1WidthHeight coords, const TilePreset& preset);
+    Tile(const std::string name, const int row, const int col, const int chunk, const CoordsX1Y1WidthHeight coords, const TilePreset& preset);
 
     void preTick();
 

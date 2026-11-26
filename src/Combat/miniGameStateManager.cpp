@@ -45,7 +45,7 @@ void MiniGameStateManager::start()
 	CombatCharacter* pCharacter = combatManager.getFromAllCharacters(0);
 	mData.mStateData.setCharacter(pCharacter, 0);
 	pCharacter->preTick();
-	pCharacter->mCombatCharacterChunkMemory.preTickRound(getChunksSeen(*pCharacter, grid));
+	updateChunksSeen(*pCharacter, grid);
 	mData.mLastFrameStateEnum = EMiniGameState_INVALID;
 	mData.mCurStateEnum = EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT;
 	mpCurState = mvpStates[mData.mCurStateEnum];
@@ -381,7 +381,7 @@ void MiniGameStateManager::createDebugLog()
 
 	case EMiniGameState_ENEMY_MOVE_CHARACTER:
 		inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(mData.mStateData.getCharacter()->mCombatMovementManager.getCurTile()) != mvpCombinedCharacterVisionRangeTiles.end();
-		line = getExplanationOfMoveString(*mData.mStateData.getCharacter(), mData.mStateData.mpTargetCharacter, *mData.mStateData.mpTileLastMovedTo, EDirection_INVALID, inVisionRange);
+		line = getExplanationOfMoveString(*mData.mStateData.getCharacter(), mData.mStateData.mpTargetCharacter, *mData.mStateData.mpTileLastMovedTo, inVisionRange);
 		break;
 	case EMiniGameState_BUFFER:
 		if (mData.mStateData.mNextMiniGameState == EMiniGameState_CHARACTER_STUNNED)

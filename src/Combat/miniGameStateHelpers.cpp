@@ -183,15 +183,23 @@ bool encirclingTile(const std::vector<CombatCharacter*> vpPackMembers, const flo
 
 
 
-std::vector<int> getChunksSeen(const CombatCharacter& character, const Grid& grid)
+void updateChunksSeen(CombatCharacter& character, const Grid& grid)
 {
 	std::vector<Tile*> vpVisionTiles = grid.getPatternTiles(*character.mCombatMovementManager.getCurTile(), character.mCombatMovementManager.mVisionPattern, EDirection_ALL);
-	std::set<int> visionChunks{ };
+	std::vector<int> chunkMem = character.mCombatCharacterChunkMemory.getChunkMemory();
+	for (int& memory : chunkMem)
+	{
+		if (memory != INT_MAX)
+		{
+			memory++;
+		}
+	}
 	for (Tile* pTile : vpVisionTiles)
 	{
-		visionChunks.insert(grid.getChunkIndex(pTile));
+		chunkMem[pTile->mChunk] = 0;
 	}
-	return { visionChunks.begin(), visionChunks.end() };
+	chunkMem[character.mCombatMovementManager.getCurTile()->mChunk] = -1;
+	character.mCombatCharacterChunkMemory.setChunkMemory(chunkMem);
 }
 
 
@@ -233,7 +241,7 @@ std::vector <Tile*> returnTilesWithoutCharacters(const CombatManager& combatMana
 	return pTilesWithoutCharacters;
 }
 
-std::string getExplanationOfMoveString(const CombatCharacter& movingCharacter, CombatCharacter* pTargetCharacter, const Tile& tileMovedTo, const EDirection explorationDirection, const bool visible)
+std::string getExplanationOfMoveString(const CombatCharacter& movingCharacter, CombatCharacter* pTargetCharacter, const Tile& tileMovedTo, const bool visible)
 {
 	if (movingCharacter.mType == ECombatCharacterType_ENEMY)
 	{
@@ -244,7 +252,7 @@ std::string getExplanationOfMoveString(const CombatCharacter& movingCharacter, C
 		}
 		if (pTargetCharacter == nullptr)
 		{
-			return movingCharacter.mName + " moved to " + std::to_string(tileMovedTo.mRow) + ", " + std::to_string(tileMovedTo.mCol) + " to explore " + directionToString(explorationDirection);
+			return movingCharacter.mName + " moved to " + std::to_string(tileMovedTo.mRow) + ", " + std::to_string(tileMovedTo.mCol) + " to explore.";
 		}
 		switch (movingCharacter.mCombatMovementManager.getCurActionBehavior())
 		{

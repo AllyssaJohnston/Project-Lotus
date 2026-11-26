@@ -466,16 +466,14 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsTileWithUnreachablePlayers)
 
     // can't encircle player, and can't see player so towards futhest chunk
     Tile* pEncircleTile = pState->mEnemyMovementSystemManager.getBestExploreTile(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager));
-    Tile* pExpectedEncircleTile = grid.findTile(3, 1);
-    ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
+    ASSERT_EQ(pEncircleTile, grid.findTile(3, 1));
 
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(2, 6), mgLotusPreset));
     combatManager.createCurCharacterLists();
 
     // can't encircle player, so move closer to it
     pEncircleTile = pState->mEnemyMovementSystemManager.getPackTacticsTile(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager), results);
-    pExpectedEncircleTile = grid.findTile(2, 1);
-    ASSERT_EQ(pEncircleTile, pExpectedEncircleTile);
+    ASSERT_EQ(pEncircleTile, grid.findTile(2, 1));
 
     pEnemy = nullptr;
     pState = nullptr;

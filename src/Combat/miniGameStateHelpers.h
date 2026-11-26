@@ -49,14 +49,14 @@ bool encirclingTile(const std::vector<CombatCharacter*> vpPackMembers, const flo
 
 
 
-std::vector<int> getChunksSeen(const CombatCharacter& character, const Grid& grid);
+void updateChunksSeen(CombatCharacter& character, const Grid& grid);
 
 int distToWall(const Tile* pTile, const Grid& grid);
 
 float distFromOtherEnemies(const CombatCharacter& curEnemy, const Tile& refTile, const CombatManager& combatManager);
 
 
-std::string getExplanationOfMoveString(const CombatCharacter& movingCharacter, CombatCharacter* pTargetCharacter, const Tile& tileMovedTo, const EDirection explorationDirection, bool visible);
+std::string getExplanationOfMoveString(const CombatCharacter& movingCharacter, CombatCharacter* pTargetCharacter, const Tile& tileMovedTo, bool visible);
 
 
 EMiniGameState getPostBufferState(const CombatCharacter& character);

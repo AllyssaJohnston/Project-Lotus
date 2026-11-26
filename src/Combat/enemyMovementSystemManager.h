@@ -69,7 +69,7 @@ private:
 
     Tile* getTileClosestToUnexploredChunk(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles);
 
-    Tile* chooseExploreTile(const CombatCharacter& character, const std::vector <Tile*>& vpTiles, float wallMultiplier, float enemyMultiplier);
+    Tile* chooseExploreTile(const CombatCharacter& character, const std::vector <Tile*>& vpTiles, const float wallMultiplier, const float enemyMultiplier, const float distMultiplier, const int chunkIndex);
 
 
     Tile* exploreAggressiveMelee(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles);

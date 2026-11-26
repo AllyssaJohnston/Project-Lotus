@@ -1,7 +1,7 @@
 #include "tile.h"
 
-Tile::Tile(const std::string name, int row, int col, const CoordsX1Y1WidthHeight coords, const TilePreset& preset)
-    : mName(name), mType(preset.mType), mRow(row), mCol(col), mRegularColor(preset.mRegularColor), 
+Tile::Tile(const std::string name, int row, int col, const int chunk, const CoordsX1Y1WidthHeight coords, const TilePreset& preset)
+    : mName(name), mType(preset.mType), mRow(row), mCol(col), mChunk(chunk), mRegularColor(preset.mRegularColor), 
     mCurColor(preset.mRegularColor), mHitbox(coords) { ; }
 
 void Tile::preTick() { mLastFrameMode = mCurMode; }

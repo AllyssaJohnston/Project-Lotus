@@ -8,6 +8,15 @@ void CombatCharacterChunkMemory::start(int numChunks)
     mSnapshot.mvChunkMemory = mvChunkMemory;
 }
 
+int CombatCharacterChunkMemory::getMemSize() const { return mSize; }
+
+std::vector<int> CombatCharacterChunkMemory::getChunkMemory() const { return mvChunkMemory; }
+
+void CombatCharacterChunkMemory::setChunkMemory(std::vector<int>& chunkMemory) { mvChunkMemory = chunkMemory; }
+
+CombatCharacterChunkMemorySnapshot CombatCharacterChunkMemory::getSnapshot() { return mSnapshot; }
+
+
 // set up the chunk memory 
 void CombatCharacterChunkMemory::resetStats()
 {
@@ -21,23 +30,6 @@ void CombatCharacterChunkMemory::revertToState(const CombatCharacterChunkMemoryS
     mSnapshot.mvChunkMemory = mvChunkMemory;
 }
 
-// update the status of when each chunk was last seen
-void CombatCharacterChunkMemory::preTickRound(std::vector<int> curChunksSeen)
-{
-    for (int& lastSeen : mvChunkMemory)
-    {
-        if (lastSeen != INT_MAX)
-        {
-            lastSeen++;
-        }
-    }
-    for (int& i : curChunksSeen)
-    {
-        mvChunkMemory[i] = 0;
-    }
-    mSnapshot.mvChunkMemory = mvChunkMemory;
-}
-
 // return all chunks that have been seen the most number of turns ago
 std::vector<int> CombatCharacterChunkMemory::getLastChunksSeen() const
 {
@@ -48,6 +40,7 @@ std::vector<int> CombatCharacterChunkMemory::getLastChunksSeen() const
         if (mvChunkMemory[i] > latestSeen)
         {
             latestSeen = mvChunkMemory[i];
+            lastChunksSeen.clear();
             lastChunksSeen.push_back(i);
         }
         else if (mvChunkMemory[i] == latestSeen)
