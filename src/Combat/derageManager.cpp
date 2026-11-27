@@ -3,12 +3,13 @@
 DerageManager::DerageManager(const MiniGameWorldData& worldData) : mWorldData(worldData) { ; }
 
 
-bool DerageManager::shouldDerage(const CombatCharacter & character)
+bool DerageManager::shouldDerage(const CombatCharacter& character)
 {
 	if (character.mType != ECombatCharacterType_ENEMY)
 	{
 		return false;
 	}
+
 	switch (character.mCombatMovementManager.getLastActionBehavior())
 	{
 	case EActionBehavior_AGGRESSIVE_MELEE:		return !didPlayerAttack(character) || !playersInVisionRange(character);
@@ -17,6 +18,8 @@ bool DerageManager::shouldDerage(const CombatCharacter & character)
 	case EActionBehavior_DEFENSIVE_RANGED:		return closeToEnemy(character) || canMoveAwayFromPlayers(character);
 	case EActionBehavior_PACT_TACTICS:			return closeToEnemy(character) || !arePlayersClose(character);
 	case EActionBehavior_SUPPORTIVE:			return canSeeEnemy(character) || canMoveAwayFromPlayers(character);
+	case EActionBehavior_CURIOUS:				return playersInVisionRange(character) || didPlayerAttack(character);
+	case EActionBehavior_LONER:					return !canSeeEnemy(character) || !didPlayerAttack(character);
 	case EActionBehavior_INVALID:
 	default:
 		SDL_assert(false);

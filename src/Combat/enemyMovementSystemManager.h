@@ -30,6 +30,9 @@ private:
     // have target
     bool playersInSight(const CombatCharacter& character);
 
+
+    Tile* getBestTargetInSightTile(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles, EnemyMovementSystemManagerResults& results);
+
     Tile* aggressiveMeleeMove(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles, EnemyMovementSystemManagerResults& results);
 
     Tile* aggressiveRangedMove(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles, EnemyMovementSystemManagerResults& results);
@@ -41,6 +44,10 @@ private:
     Tile* packTacticsMove(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles, EnemyMovementSystemManagerResults& results);
 
     Tile* supportiveMove(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles, EnemyMovementSystemManagerResults& results);
+
+    Tile* curiousMove(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles, EnemyMovementSystemManagerResults& results);
+
+    Tile* lonerMove(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles, EnemyMovementSystemManagerResults& results);
 
 
     Tile* getMostDamageTile(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatActionCategoryType actionType, const bool melee, EnemyMovementSystemManagerResults& results);
@@ -65,7 +72,7 @@ private:
     // get the top 5 tiles closest to the chunk
     std::vector<Tile*> getTilesClosestToChunk(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles, int chunkIndex);
 
-    std::vector<Tile*> getTilesCloseToEnemies(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles);
+    std::vector<Tile*> getTilesBasedOnEnemies(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles, bool wantClose);
 
     Tile* getTileClosestToUnexploredChunk(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles);
 
@@ -83,6 +90,12 @@ private:
     Tile* explorePackTactics(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles);
 
     Tile* exploreSupportive(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    Tile* exploreCurious(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+    Tile* exploreLoner(const CombatCharacter& character, const std::vector <Tile*>& vpAllPossibleMoveTiles);
+
+
 
 
     float getMaxActionDist(const CombatCharacter& character) const;

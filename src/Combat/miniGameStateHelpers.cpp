@@ -270,6 +270,12 @@ std::string getExplanationOfMoveString(const CombatCharacter& movingCharacter, C
 		case EActionBehavior_SUPPORTIVE:
 			return movingCharacter.mName + " moved to " + std::to_string(tileMovedTo.mRow) + ", " + std::to_string(tileMovedTo.mCol) + " to target " + pTargetCharacter->mName + ".";
 			break;
+		case EActionBehavior_CURIOUS:
+			return movingCharacter.mName + " moved to " + std::to_string(tileMovedTo.mRow) + ", " + std::to_string(tileMovedTo.mCol) + " to explore around " + pTargetCharacter->mName + ".";
+			break;
+		case EActionBehavior_LONER:
+			return movingCharacter.mName + " moved to " + std::to_string(tileMovedTo.mRow) + ", " + std::to_string(tileMovedTo.mCol) + " to target " + pTargetCharacter->mName + ".";
+			break;
 		default:
 			SDL_assert(false);
 			break;

@@ -117,6 +117,8 @@ enum EActionBehavior
     EActionBehavior_DEFENSIVE_RANGED,
     EActionBehavior_PACT_TACTICS,
     EActionBehavior_SUPPORTIVE,
+    EActionBehavior_CURIOUS,
+    EActionBehavior_LONER,
     EActionBehavior_MAX
 };
 

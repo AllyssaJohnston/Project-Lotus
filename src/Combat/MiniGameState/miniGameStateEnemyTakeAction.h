@@ -11,6 +11,10 @@ struct MiniGameEnemyTakeAction : public MiniGameState
 private:
     void planAction();
 
+    void planUltraAggressiveAction();
+
+    void planUltraDefensiveAction();
+
     void planAggressiveAction();
 
     void planDefensiveAction();

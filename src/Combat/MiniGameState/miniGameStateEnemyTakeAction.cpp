@@ -36,6 +36,12 @@ void MiniGameEnemyTakeAction::planAction()
 	case EActionBehavior_SUPPORTIVE:
 		planSupportiveAction();
 		break;
+	case EActionBehavior_CURIOUS:
+		planUltraDefensiveAction();
+		break;
+	case EActionBehavior_LONER:
+		planUltraAggressiveAction();
+		break;
 	default:
 		SDL_assert(false);
 		break;
@@ -106,6 +112,54 @@ bool MiniGameEnemyTakeAction::shouldDefend()
 // can only heal if heal amount is greater than zero
 bool MiniGameEnemyTakeAction::shouldHeal() { return mData.getCharacter()->getHealAmount() > 0 && mData.getCharacter()->returnIsLowHealth(); }
 
+
+void MiniGameEnemyTakeAction::planUltraAggressiveAction()
+{
+	if (shouldAttack())
+	{
+		mData.mActionPlan = EMiniGameStateAction_ATTACK;
+	}
+	else if (shouldDefend())
+	{
+		mData.mActionPlan = EMiniGameStateAction_DEFEND;
+	}
+	else if (shouldHeal())
+	{
+		mData.mActionPlan = EMiniGameStateAction_HEAL;
+	}
+	else if (shouldSupport())
+	{
+		mData.mActionPlan = EMiniGameStateAction_ATTACK;
+	}
+	else
+	{
+		mData.mActionPlan = EMiniGameStateAction_PASS;
+	}
+}
+
+void MiniGameEnemyTakeAction::planUltraDefensiveAction()
+{
+	if (shouldDefend())
+	{
+		mData.mActionPlan = EMiniGameStateAction_DEFEND;
+	}
+	else if (shouldHeal())
+	{
+		mData.mActionPlan = EMiniGameStateAction_HEAL;
+	}
+	else if (shouldAttack())
+	{
+		mData.mActionPlan = EMiniGameStateAction_ATTACK;
+	}
+	else if (shouldSupport())
+	{
+		mData.mActionPlan = EMiniGameStateAction_ATTACK;
+	}
+	else
+	{
+		mData.mActionPlan = EMiniGameStateAction_PASS;
+	}
+}
 
 void MiniGameEnemyTakeAction::planAggressiveAction()
 {

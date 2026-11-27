@@ -19,21 +19,7 @@ Tile* EnemyMovementSystemManager::getTileToMoveTo(const CombatCharacter& curEnem
 
 	if (playersInSight(curEnemy))
 	{
-		EActionBehavior enemyBehavior = curEnemy.mCombatMovementManager.getCurActionBehavior();
-
-		LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, (curEnemy.mName + " is acting " + getActionBehaviorString(enemyBehavior)));
-		switch (enemyBehavior)
-		{
-		case EActionBehavior_AGGRESSIVE_MELEE:	pMoveTile = aggressiveMeleeMove(curEnemy, vpAllPossibleMoveTiles, results);		break;
-		case EActionBehavior_AGGRESSIVE_RANGED:	pMoveTile = aggressiveRangedMove(curEnemy, vpAllPossibleMoveTiles, results);	break;
-		case EActionBehavior_DEFENSIVE_MELEE:	pMoveTile = defensiveMeleeMove(curEnemy, vpAllPossibleMoveTiles, results);		break;
-		case EActionBehavior_DEFENSIVE_RANGED:	pMoveTile = defensiveRangedMove(curEnemy, vpAllPossibleMoveTiles, results);		break;
-		case EActionBehavior_SUPPORTIVE:		pMoveTile = supportiveMove(curEnemy, vpAllPossibleMoveTiles, results);			break;
-		case EActionBehavior_PACT_TACTICS:		pMoveTile = packTacticsMove(curEnemy, vpAllPossibleMoveTiles, results);			break;
-		default:
-			SDL_assert(false);
-			break;
-		}
+		pMoveTile = getBestTargetInSightTile(curEnemy, vpAllPossibleMoveTiles, results);
 	}
 	else
 	{
@@ -60,9 +46,27 @@ bool EnemyMovementSystemManager::playersInSight(const CombatCharacter& curEnemy)
 	return false;
 }
 
-// try in the following order
-// 1. get a tile to attack from that will do the most good for enemies
-// 2. move towards players
+
+Tile* EnemyMovementSystemManager::getBestTargetInSightTile(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles, EnemyMovementSystemManagerResults& results)
+{
+	EActionBehavior enemyBehavior = curEnemy.mCombatMovementManager.getCurActionBehavior();
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, (curEnemy.mName + " is acting " + getActionBehaviorString(enemyBehavior)));
+	switch (enemyBehavior)
+	{
+	case EActionBehavior_AGGRESSIVE_MELEE:	return aggressiveMeleeMove(curEnemy, vpAllPossibleMoveTiles, results);
+	case EActionBehavior_AGGRESSIVE_RANGED:	return aggressiveRangedMove(curEnemy, vpAllPossibleMoveTiles, results);
+	case EActionBehavior_DEFENSIVE_MELEE:	return defensiveMeleeMove(curEnemy, vpAllPossibleMoveTiles, results);
+	case EActionBehavior_DEFENSIVE_RANGED:	return defensiveRangedMove(curEnemy, vpAllPossibleMoveTiles, results);
+	case EActionBehavior_SUPPORTIVE:		return supportiveMove(curEnemy, vpAllPossibleMoveTiles, results);
+	case EActionBehavior_PACT_TACTICS:		return packTacticsMove(curEnemy, vpAllPossibleMoveTiles, results);
+	case EActionBehavior_CURIOUS:			return curiousMove(curEnemy, vpAllPossibleMoveTiles, results);
+	case EActionBehavior_LONER:				return lonerMove(curEnemy, vpAllPossibleMoveTiles, results);
+	default:
+		SDL_assert(false);
+		return curEnemy.mCombatMovementManager.getCurTile();
+	}
+}
+
 Tile* EnemyMovementSystemManager::aggressiveMeleeMove(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles, EnemyMovementSystemManagerResults& results)
 { 
 	const bool melee = true;
@@ -71,12 +75,8 @@ Tile* EnemyMovementSystemManager::aggressiveMeleeMove(const CombatCharacter& cur
 	return pBestTileToMoveTo;
 }
 
-// try in the following order
-// 1. get a tile to attack from that will do the most good for enemies
-// 2. move away from players
 Tile* EnemyMovementSystemManager::aggressiveRangedMove(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles, EnemyMovementSystemManagerResults& results)
 {
-
 	const bool melee = false;
 	Tile* pBestTileToMoveTo = getMostDamageTile(curEnemy, vpAllPossibleMoveTiles, ECombatActionCategoryType_ATTACK, melee, results);
 	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, "Most damaging tile: " + pBestTileToMoveTo->mName);
@@ -100,8 +100,29 @@ Tile* EnemyMovementSystemManager::supportiveMove(const CombatCharacter& curEnemy
 	return pBestTileToMoveTo;
 }
 
+Tile* EnemyMovementSystemManager::curiousMove(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles, EnemyMovementSystemManagerResults& results)
+{
+	// try in the following order
+	// 1. explore
+	// 2. find a defensive tile
+	// 3. stay away from players
+	int bestChunkIndex = getFurthestLastExploredChunk(curEnemy);
+	std::vector<Tile*> vpTilesToConsider = getTilesClosestToChunk(curEnemy, vpAllPossibleMoveTiles, bestChunkIndex);
+	return getMostDefensiveTile(curEnemy, vpTilesToConsider, false, results);
+}
+
+Tile* EnemyMovementSystemManager::lonerMove(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles, EnemyMovementSystemManagerResults& results)
+{
+	const bool melee = false;
+	Tile* pBestTileToMoveTo = getMostDamageTile(curEnemy, vpAllPossibleMoveTiles, ECombatActionCategoryType_ATTACK, melee, results);
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, "Most damaging tile: " + pBestTileToMoveTo->mName);
+	return pBestTileToMoveTo;
+}
 
 
+// try in the following order
+// 1. get a tile to attack from that will do the most good for enemies
+// 2. move away or closer from players based on melee
 Tile* EnemyMovementSystemManager::getMostDamageTile(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles, const ECombatActionCategoryType actionType, const bool melee, EnemyMovementSystemManagerResults& results)
 {
 	const CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
@@ -137,6 +158,9 @@ Tile* EnemyMovementSystemManager::getMostDamageTile(const CombatCharacter& curEn
 	return pCharacterTypeTile;
 }
 
+// try in the following order
+// 1. get a tile that is safe from all players
+// 2. move away or closer from players based on melee
 Tile* EnemyMovementSystemManager::getMostDefensiveTile(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles, const bool melee, EnemyMovementSystemManagerResults& results)
 {
 	// find tile can't get attack from
@@ -168,6 +192,9 @@ Tile* EnemyMovementSystemManager::getMostDefensiveTile(const CombatCharacter& cu
 	return pBestTileToMoveTo;
 }
 
+// try in the following order
+// 1. get a tile to encirlces a player and spaces around enemies
+// 2. move closer to players
 Tile* EnemyMovementSystemManager::getPackTacticsTile(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles, EnemyMovementSystemManagerResults& results)
 {
 	// attempt to encircle the players
@@ -285,6 +312,8 @@ Tile* EnemyMovementSystemManager::getBestExploreTile(const CombatCharacter& curE
 	case EActionBehavior_DEFENSIVE_RANGED:		return exploreDefensiveRanged(curEnemy, vpAllPossibleMoveTiles);
 	case EActionBehavior_PACT_TACTICS:			return explorePackTactics(curEnemy, vpAllPossibleMoveTiles);
 	case EActionBehavior_SUPPORTIVE:			return exploreSupportive(curEnemy, vpAllPossibleMoveTiles);
+	case EActionBehavior_CURIOUS:				return exploreCurious(curEnemy, vpAllPossibleMoveTiles);
+	case EActionBehavior_LONER:					return exploreLoner(curEnemy, vpAllPossibleMoveTiles);
 	default:
 		SDL_assert(false);
 		return curEnemy.mCombatMovementManager.getCurTile();
@@ -368,21 +397,21 @@ std::vector<Tile*> EnemyMovementSystemManager::getTilesClosestToChunk(const Comb
 	return vpTilesClosestToChunk;
 }
 
-std::vector<Tile*> EnemyMovementSystemManager::getTilesCloseToEnemies(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles)
+std::vector<Tile*> EnemyMovementSystemManager::getTilesBasedOnEnemies(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles, bool wantClose)
 {
 	CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 	std::vector<float> vTileDists(vpAllPossibleMoveTiles.size() + 1, 0);
 
-	float closestToEnemies = distFromOtherEnemies(curEnemy, *curEnemy.mCombatMovementManager.getCurTile(), combatManager);
-	vTileDists[vpAllPossibleMoveTiles.size()] = closestToEnemies;
+	float bestDistanceFromEnemies = distFromOtherEnemies(curEnemy, *curEnemy.mCombatMovementManager.getCurTile(), combatManager);
+	vTileDists[vpAllPossibleMoveTiles.size()] = bestDistanceFromEnemies;
 	int i = 0;
 	for (Tile* pTile : vpAllPossibleMoveTiles)
 	{
-		float distanceToOtherEnemies = distFromOtherEnemies(curEnemy, *pTile, combatManager);
-		vTileDists[i] = distanceToOtherEnemies;
-		if (distanceToOtherEnemies < closestToEnemies)
+		float distanceFromEnemies = distFromOtherEnemies(curEnemy, *pTile, combatManager);
+		vTileDists[i] = distanceFromEnemies;
+		if ((wantClose && distanceFromEnemies < bestDistanceFromEnemies) || (!wantClose && distanceFromEnemies > bestDistanceFromEnemies))
 		{
-			closestToEnemies = distanceToOtherEnemies;
+			bestDistanceFromEnemies = distanceFromEnemies;
 		}
 		i++;
 	}
@@ -393,7 +422,7 @@ std::vector<Tile*> EnemyMovementSystemManager::getTilesCloseToEnemies(const Comb
 	i = 0;
 	for (Tile* pTile : vpAllPossibleMoveTiles)
 	{
-		if (abs(vTileDists[i] - closestToEnemies) <= mTolerance)
+		if (abs(vTileDists[i] - bestDistanceFromEnemies) <= mTolerance)
 		{
 			vpTilesClosestToEnemies.push_back(pTile);
 		}
@@ -511,7 +540,7 @@ Tile* EnemyMovementSystemManager::exploreDefensiveRanged(const CombatCharacter& 
 
 Tile* EnemyMovementSystemManager::explorePackTactics(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles)
 {
-	std::vector<Tile*> vpTilesToConsider = getTilesCloseToEnemies(curEnemy, vpAllPossibleMoveTiles);
+	std::vector<Tile*> vpTilesToConsider = getTilesBasedOnEnemies(curEnemy, vpAllPossibleMoveTiles, true);
 	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found " + std::to_string(vpTilesToConsider.size()) + " tiles closest to enemies."));
 	return getTileClosestToUnexploredChunk(curEnemy, vpAllPossibleMoveTiles);
 }
@@ -526,6 +555,25 @@ Tile* EnemyMovementSystemManager::exploreSupportive(const CombatCharacter& curEn
 	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Exploring chunk " + std::to_string(bestChunkIndex) + "."));
 	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found " + std::to_string(vpTilesToConsider.size()) + " tiles closest to chunk."));
 	return chooseExploreTile(curEnemy, vpTilesToConsider, wallMultiplier, enemiesMultiplier, distMultiplier, bestChunkIndex);
+}
+
+Tile* EnemyMovementSystemManager::exploreCurious(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles)
+{
+	int bestChunkIndex = getFurthestLastExploredChunk(curEnemy);
+	float wallMultiplier = 0.0f;
+	float enemiesMultiplier = -1.0f;
+	float distMultiplier = 1.2f;
+	std::vector<Tile*> vpTilesToConsider = getTilesClosestToChunk(curEnemy, vpAllPossibleMoveTiles, bestChunkIndex);
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Exploring chunk " + std::to_string(bestChunkIndex) + "."));
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found " + std::to_string(vpTilesToConsider.size()) + " tiles closest to chunk."));
+	return chooseExploreTile(curEnemy, vpTilesToConsider, wallMultiplier, enemiesMultiplier, distMultiplier, bestChunkIndex);
+}
+
+Tile* EnemyMovementSystemManager::exploreLoner(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles)
+{
+	std::vector<Tile*> vpTilesToConsider = getTilesBasedOnEnemies(curEnemy, vpAllPossibleMoveTiles, false);
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found " + std::to_string(vpTilesToConsider.size()) + " tiles furthest from enemies."));
+	return getTileClosestToUnexploredChunk(curEnemy, vpAllPossibleMoveTiles);
 }
 
 

@@ -56,8 +56,10 @@ std::string getActionBehaviorString(const EActionBehavior attackBehavior)
 	case EActionBehavior_AGGRESSIVE_RANGED: return "aggressive ranged";
 	case EActionBehavior_DEFENSIVE_MELEE:	return "defensive melee";
 	case EActionBehavior_DEFENSIVE_RANGED:	return "defensive ranged";
-	case EActionBehavior_PACT_TACTICS:		return "pact tactics";
+	case EActionBehavior_PACT_TACTICS:		return "pack tactics";
 	case EActionBehavior_SUPPORTIVE:		return "supportive";
+	case EActionBehavior_CURIOUS:			return "curious";
+	case EActionBehavior_LONER:				return "loner";
 	case EActionBehavior_INVALID:
 	default:
 		return "unknown";
