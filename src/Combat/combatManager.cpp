@@ -290,7 +290,7 @@ int CombatManager::getCharacterIndex(const CombatCharacter& givenCharacter) cons
     return -1;
 }
 
-void CombatManager::preAttack(CombatCharacter& attackingCharacter, const Tile& givenTile, Action& attack, PreAttackResults& results) const
+void CombatManager::preAttack(const CombatCharacter& attackingCharacter, const Tile& givenTile, Action& attack, PreAttackResults& results) const
 {
     for (CombatCharacter* pCurCharacter : mpAllCombatCharacters)
     {
@@ -303,14 +303,14 @@ void CombatManager::preAttack(CombatCharacter& attackingCharacter, const Tile& g
     getNumGenericSpecialEffectsSucceed(attackingCharacter, attack, results);
 }
 
-void CombatManager::preAttack(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, Action& attack, PreAttackResults& results) const
+void CombatManager::preAttack(const CombatCharacter& attackingCharacter, const CombatCharacter& attackedCharacter, Action& attack, PreAttackResults& results) const
 {
     preAttackInternal(attackingCharacter, attackedCharacter, attack, results);
     getNumCharacterTileSpecialEffectsSucceed(attackingCharacter, attackedCharacter, attack, results);
     getNumGenericSpecialEffectsSucceed(attackingCharacter, attack, results);
 }
 
-void CombatManager::preAttackMultipleTiles(CombatCharacter& attackingCharacter, const std::vector <Tile*>& vpTilesToAttack, Action& attack, PreAttackResults& results) const
+void CombatManager::preAttackMultipleTiles(const CombatCharacter& attackingCharacter, const std::vector <Tile*>& vpTilesToAttack, Action& attack, PreAttackResults& results) const
 {
     for (Tile* pTile : vpTilesToAttack)
     {
@@ -326,7 +326,7 @@ void CombatManager::preAttackMultipleTiles(CombatCharacter& attackingCharacter, 
     getNumGenericSpecialEffectsSucceed(attackingCharacter, attack, results);
 }
 
-void CombatManager::preAttackInternal(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Action& attack, PreAttackResults& results) const
+void CombatManager::preAttackInternal(const CombatCharacter& attackingCharacter, const CombatCharacter& attackedCharacter, const Action& attack, PreAttackResults& results) const
 {
     if (!characterTypeFit(attack.mActionTargetType, attack.mActionTargetState, attackedCharacter.mType, attackedCharacter.getState()))
     {

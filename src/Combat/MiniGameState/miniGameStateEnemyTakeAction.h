@@ -1,4 +1,5 @@
 #include "miniGameState.h"
+#include "enemyActionManager.h"
 
 struct MiniGameEnemyTakeAction : public MiniGameState
 {
@@ -9,29 +10,7 @@ struct MiniGameEnemyTakeAction : public MiniGameState
     void postTick();
 
 private:
-    void planAction();
-
-    void planUltraAggressiveAction();
-
-    void planUltraDefensiveAction();
-
-    void planAggressiveAction();
-
-    void planDefensiveAction();
-
-    void planSupportiveAction();
-
-    bool shouldAction(const std::vector<Action*>& actions, float damageMultipler, float goodEffectsMultipler, float badEffectsMultipler);
-
-    bool shouldAttack();
-
-    bool shouldSupport();
-
-    bool shouldDefend();
-
-    bool shouldHeal();
-
-
+    EnemyActionManager mEnemyActionManager;
 
     void performAction();
 

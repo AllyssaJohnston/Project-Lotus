@@ -62,9 +62,9 @@ public:
 
     int getCharacterIndex(const CombatCharacter& givenCharacter) const;
 
-    void preAttack(CombatCharacter& attackingCharacter, const Tile& givenTile, Action& attack, PreAttackResults& results) const;
-    void preAttack(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, Action& attack, PreAttackResults& results) const;
-    void preAttackMultipleTiles(CombatCharacter& attackingCharacter, const std::vector <Tile*>& vpTilesToAttack, Action& attack, PreAttackResults& results) const;
+    void preAttack(const CombatCharacter& attackingCharacter, const Tile& givenTile, Action& attack, PreAttackResults& results) const;
+    void preAttack(const CombatCharacter& attackingCharacter, const CombatCharacter& attackedCharacter, Action& attack, PreAttackResults& results) const;
+    void preAttackMultipleTiles(const CombatCharacter& attackingCharacter, const std::vector <Tile*>& vpTilesToAttack, Action& attack, PreAttackResults& results) const;
 
 
     void attack(CombatCharacter& attackingCharacter, const Tile& givenTile, Action& attack);
@@ -91,7 +91,7 @@ public:
 private:
     void createCurCharacterLists();
 
-    void preAttackInternal(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Action& attack, PreAttackResults& results) const;
+    void preAttackInternal(const CombatCharacter& attackingCharacter, const CombatCharacter& attackedCharacter, const Action& attack, PreAttackResults& results) const;
 
     void attackInternal(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Action& attack);
 
