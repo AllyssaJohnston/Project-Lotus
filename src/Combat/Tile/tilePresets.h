@@ -12,5 +12,7 @@ struct TilePreset
 };
 
 struct RegularTilePreset : public TilePreset { RegularTilePreset(); };
+static RegularTilePreset gStaticRegularTilePreset;
 
 struct ImpassableTilePreset : public TilePreset { ImpassableTilePreset(); };
+static ImpassableTilePreset gStaticImpassibleTilePreset;

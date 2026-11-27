@@ -34,7 +34,7 @@ public:
     int   mNumRows{ -1 };
     int   mNumCols{ -1 };
 
-    const int   mChunkSize = 5;
+    const int   mChunkSize = 3;
 
     const int   mStartX{ 20 };
     const int   mStartY{ 375 };
@@ -54,10 +54,6 @@ public:
     std::vector <Tile*> getAllTiles() const;
 
     Tile* getCenterChunkTile(int chunkIndex) const;
-
-    bool inChunk(Tile* pTile, int chunkIndex) const;
-
-    bool inChunk(Tile* pTile1, Tile* pTile2) const;
 
     int getNumChunks() const;
 

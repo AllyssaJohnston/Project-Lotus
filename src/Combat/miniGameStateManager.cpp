@@ -189,8 +189,8 @@ void MiniGameStateManager::printCharacters(const ScreenObject& screenObject)
 	std::sort(vpCharactersInPrintOrder.begin(), vpCharactersInPrintOrder.end(), SortCharacterByTileRow());
 	for (CombatCharacter* pCurCombatCharacter : vpCharactersInPrintOrder)
 	{
-		bool inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(pCurCombatCharacter->mCombatMovementManager.getCurTile()) != mvpCombinedCharacterVisionRangeTiles.end();
-		if (inVisionRange)
+		const bool inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(pCurCombatCharacter->mCombatMovementManager.getCurTile()) != mvpCombinedCharacterVisionRangeTiles.end();
+		if (inVisionRange || SettingsManager::miniGamePlayerVisionMode)
 		{
 			const SDL_FRect curEntityPositionToPrintTo = hitboxToScreenRect(pCurCombatCharacter->mCombatMovementManager.mHitbox, screenObject);
 			SDL_RenderTextureRotated(screenObject.mpRenderer, pCurCombatCharacter->mModel.getTexture(), NULL, &curEntityPositionToPrintTo, NULL, NULL, SDL_FLIP_NONE);
@@ -203,8 +203,8 @@ void MiniGameStateManager::printCharacters(const ScreenObject& screenObject)
 	const Uint8 alpha = 128; // 50% transparency
 	for (CombatCharacter* pCurCombatCharacter : vpCharactersInPrintOrder)
 	{
-		bool inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(pCurCombatCharacter->mCombatMovementManager.getCurTile()) != mvpCombinedCharacterVisionRangeTiles.end();
-		if (inVisionRange)
+		const bool inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(pCurCombatCharacter->mCombatMovementManager.getCurTile()) != mvpCombinedCharacterVisionRangeTiles.end();
+		if (inVisionRange || SettingsManager::miniGamePlayerVisionMode)
 		{
 			// center x and align with bottom
 			const SDL_FRect curEntityPositionToPrintTo = hitboxToScreenRect(pCurCombatCharacter->mCombatMovementManager.mHitbox, screenObject);
@@ -235,10 +235,11 @@ void MiniGameStateManager::updateTileColors()
 	bool colorWholeGrid = false;
 
 	// figure out if SELECTED OR HIGHLIGHTED
+	const SDL_Color darkTileColor = blendColors(&gStaticRegularTilePreset.mRegularColor, &StyleManager::darkNavy, .60f);
 	for (Tile* pCurTile : grid.getAllTiles())
 	{
 		bool inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(pCurTile) != mvpCombinedCharacterVisionRangeTiles.end();
-		const SDL_Color curColor = inVisionRange ? pCurTile->mCurColor : StyleManager::darkGreen;
+		const SDL_Color curColor = inVisionRange ? pCurTile->mCurColor : (SettingsManager::miniGamePlayerVisionMode ? blendColors(&pCurTile->mCurColor, &StyleManager::darkNavy, .40f) : darkTileColor);
 		float alpha = 0.0f;
 		if (pCurTile->getMode() == ECombatTileMode_SELECTED)
 		{
@@ -286,8 +287,9 @@ void MiniGameStateManager::updateTileColors()
 
 	for (Tile* pTile : vpTileList)
 	{
-		bool inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(pTile) != mvpCombinedCharacterVisionRangeTiles.end();
-		if (inVisionRange && isPlayableTile(*pTile) && (tileType != EMiniGameStateAction_MOVE || tileType == EMiniGameStateAction_MOVE && !combatManager.isCharacterOnTile(*pTile)))
+		const bool inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(pTile) != mvpCombinedCharacterVisionRangeTiles.end();
+		if ((inVisionRange || SettingsManager::miniGamePlayerVisionMode) && isPlayableTile(*pTile) 
+				&& (tileType != EMiniGameStateAction_MOVE || tileType == EMiniGameStateAction_MOVE && !combatManager.isCharacterOnTile(*pTile)))
 		{
 			pTile->setCurColor(blendColors(&pTile->mCurColor, &otherColor, .30f));
 		}
@@ -303,8 +305,8 @@ void MiniGameStateManager::updateTileColors()
 		vpTileList = grid.getPatternTiles(*pMouseCharacter->mCombatMovementManager.getCurTile(), pMouseCharacter->mCombatMovementManager.mVisionPattern, EDirection_ALL);
 		for (Tile* pTile : vpTileList)
 		{
-			bool inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(pTile) != mvpCombinedCharacterVisionRangeTiles.end();
-			if (inVisionRange)
+			const bool inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(pTile) != mvpCombinedCharacterVisionRangeTiles.end();
+			if (inVisionRange || SettingsManager::miniGamePlayerVisionMode)
 			{
 				pTile->setCurColor(blendColors(&pTile->mCurColor, &otherColor, .10f));
 			}

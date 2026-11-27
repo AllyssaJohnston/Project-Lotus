@@ -64,7 +64,15 @@ void GameState::useInput(GameStateManagerData& gameStateManagerData)
 				{
 					SettingsManager::miniGameRushMode = !SettingsManager::miniGameRushMode;
 					std::string str = (SettingsManager::miniGameRushMode ? "true" : "false");
-					LoggingManager::get().Log(ELogType_INFO, ELogCategory_KEYBOARD, "rush mode" + str);
+					LoggingManager::get().Log(ELogType_INFO, ELogCategory_KEYBOARD, "mini game rush mode" + str);
+				}
+				break;
+			case SettingsManager::toggleVisionMode:
+				if (!mKeyboardData.mLastFrameKeyState[countEvent])
+				{
+					SettingsManager::miniGamePlayerVisionMode = !SettingsManager::miniGamePlayerVisionMode;
+					std::string str = (SettingsManager::miniGamePlayerVisionMode ? "true" : "false");
+					LoggingManager::get().Log(ELogType_INFO, ELogCategory_KEYBOARD, "mini game player vision mode" + str);
 				}
 				break;
 

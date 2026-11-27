@@ -361,7 +361,7 @@ std::vector<Tile*> EnemyMovementSystemManager::getTilesClosestToChunk(const Comb
 		}
 		i++;
 	}
-	if (abs(vTileDists[i] - closestToChunk) <= mTolerance)
+	if ((int)vpTilesClosestToChunk.size() == 0)
 	{
 		vpTilesClosestToChunk.push_back(curEnemy.mCombatMovementManager.getCurTile());
 	}
@@ -388,22 +388,22 @@ std::vector<Tile*> EnemyMovementSystemManager::getTilesCloseToEnemies(const Comb
 	}
 
 	float mTolerance = 2.5f;
-	std::vector<Tile*> vpTilesClosestToChunk{};
+	std::vector<Tile*> vpTilesClosestToEnemies{};
 
 	i = 0;
 	for (Tile* pTile : vpAllPossibleMoveTiles)
 	{
 		if (abs(vTileDists[i] - closestToEnemies) <= mTolerance)
 		{
-			vpTilesClosestToChunk.push_back(pTile);
+			vpTilesClosestToEnemies.push_back(pTile);
 		}
 		i++;
 	}
-	if (abs(vTileDists[i] - closestToEnemies) <= mTolerance)
+	if ((int)vpTilesClosestToEnemies.size() == 0)
 	{
-		vpTilesClosestToChunk.push_back(curEnemy.mCombatMovementManager.getCurTile());
+		vpTilesClosestToEnemies.push_back(curEnemy.mCombatMovementManager.getCurTile());
 	}
-	return vpTilesClosestToChunk;
+	return vpTilesClosestToEnemies;
 }
 
 Tile* EnemyMovementSystemManager::getTileClosestToUnexploredChunk(const CombatCharacter& curEnemy, const std::vector <Tile*>& vpAllPossibleMoveTiles)

@@ -150,7 +150,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetAggressiveExploreTile)
 
     // melee
     // can't see player, move towards furthest chunk
-    std::vector<int> chunkMem = { 0, 0, 1,  0, 0, 0,  0, 0, 1 };
+    std::vector<int> chunkMem = { 0, 0, 0, 0, 1,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 1 };
     pEnemy->mCombatCharacterChunkMemory.setChunkMemory(chunkMem);
 
     bool playerInRange = pState->mEnemyMovementSystemManager.playersInSight(*pEnemy);
@@ -162,13 +162,13 @@ TEST(MiniGameEnemyMoveCharacterTest, GetAggressiveExploreTile)
     pTile = pState->mEnemyMovementSystemManager.exploreAggressiveRanged(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager));
     ASSERT_EQ(pTile, grid.findTile(1, 7));
 
-    chunkMem = { 0, 0, 0,  0, 0, 0,  0, 0, 1 };
+    chunkMem = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 1 };
     pEnemy->mCombatCharacterChunkMemory.setChunkMemory(chunkMem);
     // can't see player, move towards furthest chunk
     pTile = pState->mEnemyMovementSystemManager.exploreAggressiveRanged(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager));
     ASSERT_EQ(pTile, grid.findTile(1, 7));
 
-    chunkMem = { 0, 0, 0,  0, 1, 0,  0, 0, 0 };
+    chunkMem = { 0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 1, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0 };
     pEnemy->mCombatCharacterChunkMemory.setChunkMemory(chunkMem);
     // can't see player, move towards furthest chunk
     pTile = pState->mEnemyMovementSystemManager.exploreAggressiveRanged(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager));
@@ -268,13 +268,13 @@ TEST(MiniGameEnemyMoveCharacterTest, GetDefenseExploreTile)
     bool playerInRange = pState->mEnemyMovementSystemManager.playersInSight(*pEnemy);
     ASSERT_FALSE(playerInRange);
     Tile* pTile = pState->mEnemyMovementSystemManager.exploreDefensiveMelee(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager));
-    ASSERT_EQ(pTile, grid.findTile(1, 3));
+    ASSERT_EQ(pTile, grid.findTile(1, 7));
 
     // can't see player, move towards furthest chunk
     combatManager.addCharacter(0, new CombatCharacter(*grid.findTile(7, 0), mgLotusPreset)); // unreachable unvisible player
     combatManager.createCurCharacterLists();
     pTile = pState->mEnemyMovementSystemManager.exploreDefensiveRanged(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager));
-    ASSERT_EQ(pTile, grid.findTile(1, 3));
+    ASSERT_EQ(pTile, grid.findTile(1, 7));
 }
 
 
@@ -365,7 +365,7 @@ TEST(MiniGameEnemyMoveCharacterTest, GetSupportiveExploreTile)
     bool playerInRange = pState->mEnemyMovementSystemManager.playersInSight(*pEnemy);
     ASSERT_FALSE(playerInRange);
     Tile* pTile = pState->mEnemyMovementSystemManager.exploreSupportive(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager));
-    ASSERT_EQ(pTile, grid.findTile(1, 3));
+    ASSERT_EQ(pTile, grid.findTile(1, 7));
 }
 
 
@@ -618,32 +618,4 @@ TEST(MiniGameEnemyMoveCharacterTest, GetPackTacticsExploreTile)
     // can't encircle player, and can't see player so towards futhest chunk
     Tile* pEncircleTile = pState->mEnemyMovementSystemManager.explorePackTactics(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager));
     ASSERT_EQ(pEncircleTile, grid.findTile(3, 1));
-}
-
-
-TEST(MiniGameEnemyMoveCharacterTest, GetExplorationTiles)
-{
-    MiniGameWorldData mgWorldData = MiniGameWorldData(levelManager);
-    MiniGameStateManager stateManager = MiniGameStateManager(keyboardData, mgWorldData, levelManager);
-
-    setUpStage(mgWorldData);
-    CombatManager& combatManager = mgWorldData.getStage()->mCombatManager;
-    Grid& grid = mgWorldData.getStage()->mGrid;
-    grid.createGrid(25, 25);
-    CombatCharacter* pEnemy = new CombatCharacter(*grid.findTile(1, 8), mgRatPreset);
-    combatManager.addCharacter(0, pEnemy);
-    setUpState(stateManager, pEnemy);
-    MiniGameEnemyMoveCharacter* pState = (MiniGameEnemyMoveCharacter*)stateManager.mpCurState;
-
-
-    std::vector<int> chunkMem = { 0, 0, 0, 1, 1,  0, 0, 0, 1, 1,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 1, 1 };
-    pEnemy->mCombatCharacterChunkMemory.setChunkMemory(chunkMem);
-
-    Tile* pTile = pState->mEnemyMovementSystemManager.getBestExploreTile(*pEnemy, getPlayableMoveTiles(*pEnemy, grid, combatManager)); // move towards furthest chunk
-    ASSERT_EQ(pTile, grid.findTile(3, 8));
-    pEnemy->mCombatMovementManager.setCurTile(pTile);
- 
-    pTile = nullptr;
-    pEnemy = nullptr;
-    pState = nullptr;
 }

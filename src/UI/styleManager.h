@@ -27,7 +27,7 @@ struct StyleManager
 	const static SDL_Color blue;
 	const static SDL_Color purple;
 	const static SDL_Color clear;
-	const static SDL_Color darkGreen;
+	const static SDL_Color darkNavy;
 
 	// combat menus
 	const static int panelX1			= 880;
