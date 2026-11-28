@@ -31,6 +31,10 @@ public:
 
     virtual void tick() { ; }
 
+    void preTick();
+
+    void resetState();
+
     void useInput(const EMiniGameState curStateEnum, const ScreenObject& screenObject);
 
 protected:
@@ -41,6 +45,8 @@ protected:
     void setUpForBufferState();
 
 private:
+
+    void setCombinedPlayerVisionTiles();
 
     void postTickCharacter(CombatCharacter& character);
 };

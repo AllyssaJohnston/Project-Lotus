@@ -21,34 +21,34 @@ void CombatManager::start(int numChunks)
         {
             pCharacter->mCombatCharacterChunkMemory.start(numChunks);
         }
-        createCurCharacterLists();
+        createCurCharacterLists({}); // spawn the first round of characters regardless of vision range
     }
 }
 
-void CombatManager::endRound()
+void CombatManager::endRound(const std::vector<Tile*>& vpCombinedPlayerVisionTiles)
 {
     mRounds++;
     if ((int)mpCharctersSpawningNextRound.size() > 0 || (int)mpCharactersToSpawnInRound[mRounds].size() > 0 || (int)mpCharactersToSpawnInRound[mRounds + 1].size() > 0)
     {
-        createCurCharacterLists();
+        createCurCharacterLists(vpCombinedPlayerVisionTiles);
     }
 }
 
-void CombatManager::setRound(const int round) 
+void CombatManager::setRound(const int round, const std::vector<Tile*>& vpCombinedPlayerVisionTiles)
 {
     mRounds = round;
-    createCurCharacterLists();
+    createCurCharacterLists(vpCombinedPlayerVisionTiles);
 }
 
 // gets called each time character switches
-void CombatManager::postTick()
+void CombatManager::postTick(const std::vector<Tile*>& vpCombinedPlayerVisionTiles)
 {    
     // check if the cur alive character list needs to be updated
     for (CombatCharacter* pCharacter : mpCurAliveCombatCharacters)
     {
         if (pCharacter->isDone())
         {
-            createCurCharacterLists();
+            createCurCharacterLists(vpCombinedPlayerVisionTiles);
             return;
         }
     }
@@ -56,7 +56,7 @@ void CombatManager::postTick()
     {
         if (pCharacter->isAlive())
         {
-            createCurCharacterLists();
+            createCurCharacterLists(vpCombinedPlayerVisionTiles);
             return;
         }
     }
@@ -75,22 +75,24 @@ void CombatManager::addCharacter(const int roundNum, CombatCharacter* pCharacter
     }
 }
 
-void CombatManager::createCurCharacterLists()
+void CombatManager::createCurCharacterLists(const std::vector<Tile*>& vpCombinedPlayerVisionTiles)
 {
-    bool done = false;
     mpCurAliveCombatCharacters.clear();
     mpCurDeadCombatCharacters.clear();
     mpCharctersSpawningNextRound.clear();
+    bool done = false;
     for (int i = 0; i <= mRounds; i++)
     {
         for (CombatCharacter* pCharacter : mpCharactersToSpawnInRound[i])
         {
             if (!pCharacter->isStarted())
             {
-                if (isCharacterOnTile(*pCharacter->mCombatMovementManager.getCurTile()) || done)
+                if (done || isCharacterOnTile(*pCharacter->mCombatMovementManager.getCurTile()) 
+                    || ((std::find(vpCombinedPlayerVisionTiles.begin(), vpCombinedPlayerVisionTiles.end(), pCharacter->mCombatMovementManager.getCurTile()) == vpCombinedPlayerVisionTiles.end()) && (i != 0)))
                 {
+                    // can't spawn due to something being on the tile or being out of vision range
+                    // note the first round of characters to spawn bypasses vision range
                     mpCharctersSpawningNextRound.push_back(pCharacter);
-                    done = true;
                 }
                 else
                 {
@@ -290,7 +292,7 @@ int CombatManager::getCharacterIndex(const CombatCharacter& givenCharacter) cons
     return -1;
 }
 
-void CombatManager::preAttack(const CombatCharacter& attackingCharacter, const Tile& givenTile, Action& attack, PreAttackResults& results) const
+void CombatManager::preAttack(const CombatCharacter& attackingCharacter, const Tile& givenTile, const Action& attack, PreAttackResults& results) const
 {
     for (CombatCharacter* pCurCharacter : mpAllCombatCharacters)
     {
@@ -303,14 +305,14 @@ void CombatManager::preAttack(const CombatCharacter& attackingCharacter, const T
     getNumGenericSpecialEffectsSucceed(attackingCharacter, attack, results);
 }
 
-void CombatManager::preAttack(const CombatCharacter& attackingCharacter, const CombatCharacter& attackedCharacter, Action& attack, PreAttackResults& results) const
+void CombatManager::preAttack(const CombatCharacter& attackingCharacter, const CombatCharacter& attackedCharacter, const Action& attack, PreAttackResults& results) const
 {
     preAttackInternal(attackingCharacter, attackedCharacter, attack, results);
     getNumCharacterTileSpecialEffectsSucceed(attackingCharacter, attackedCharacter, attack, results);
     getNumGenericSpecialEffectsSucceed(attackingCharacter, attack, results);
 }
 
-void CombatManager::preAttackMultipleTiles(const CombatCharacter& attackingCharacter, const std::vector <Tile*>& vpTilesToAttack, Action& attack, PreAttackResults& results) const
+void CombatManager::preAttackMultipleTiles(const CombatCharacter& attackingCharacter, const std::vector <Tile*>& vpTilesToAttack, const Action& attack, PreAttackResults& results) const
 {
     for (Tile* pTile : vpTilesToAttack)
     {
@@ -634,7 +636,7 @@ void CombatManager::resetStats()
     {
         pCharacter->resetStats();
     }
-    createCurCharacterLists();
+    createCurCharacterLists({}); // spawn the first round of characters regardless of vision range
 }
 
 void CombatManager::resetAllSnapshots()

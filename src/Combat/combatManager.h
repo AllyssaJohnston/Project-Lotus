@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <set>
+#include <algorithm>
 #include "Character/combatCharacter.h"
 #include "Attack/combatAttack.h"
 #include "Attack/combatAttackHelpers.h"
@@ -31,16 +32,20 @@ public:
 
     void start(int numChunks);
 
-    // gets called when returning to the first alive player
-    void endRound();
+    // gets called when returning to the first alive character
+    void endRound(const std::vector<Tile*>& vpCombinedPlayerVisionTiles);
 
     // for undo
-    void setRound(const int round);
+    void setRound(const int round, const std::vector<Tile*>& vpCombinedPlayerVisionTiles);
 
-    // gets called each character switch
-    void postTick();
+    // gets called each character switch (except when returning to first alive char, in which
+    // end round is called instead
+    void postTick(const std::vector<Tile*>& vpCombinedPlayerVisionTiles);
+
+
 
     void addCharacter(const int roundNum, CombatCharacter* pCharacter);
+
 
     std::vector <CombatCharacter*> getAllCharacters() const;
     CombatCharacter* getFromAllCharacters(const int index) const;
@@ -62,9 +67,9 @@ public:
 
     int getCharacterIndex(const CombatCharacter& givenCharacter) const;
 
-    void preAttack(const CombatCharacter& attackingCharacter, const Tile& givenTile, Action& attack, PreAttackResults& results) const;
-    void preAttack(const CombatCharacter& attackingCharacter, const CombatCharacter& attackedCharacter, Action& attack, PreAttackResults& results) const;
-    void preAttackMultipleTiles(const CombatCharacter& attackingCharacter, const std::vector <Tile*>& vpTilesToAttack, Action& attack, PreAttackResults& results) const;
+    void preAttack(const CombatCharacter& attackingCharacter, const Tile& givenTile, const Action& attack, PreAttackResults& results) const;
+    void preAttack(const CombatCharacter& attackingCharacter, const CombatCharacter& attackedCharacter, const Action& attack, PreAttackResults& results) const;
+    void preAttackMultipleTiles(const CombatCharacter& attackingCharacter, const std::vector <Tile*>& vpTilesToAttack, const Action& attack, PreAttackResults& results) const;
 
 
     void attack(CombatCharacter& attackingCharacter, const Tile& givenTile, Action& attack);
@@ -89,7 +94,7 @@ public:
     void resetAllSnapshots();
 
 private:
-    void createCurCharacterLists();
+    void createCurCharacterLists(const std::vector<Tile*>& vpCombinedPlayerVisionTiles);
 
     void preAttackInternal(const CombatCharacter& attackingCharacter, const CombatCharacter& attackedCharacter, const Action& attack, PreAttackResults& results) const;
 

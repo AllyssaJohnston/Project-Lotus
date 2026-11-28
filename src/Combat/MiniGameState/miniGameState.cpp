@@ -4,6 +4,16 @@
 MiniGameState::MiniGameState(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, MouseObjects& mouseObjects, LevelManager& levelManager)
 		: mKeyboardData(keyboardData), mData(data), mWorldData(worldData), mMouseObjects(mouseObjects), mLevelManager(levelManager), mDerageManager(worldData) {}
 
+void MiniGameState::preTick()
+{
+	setCombinedPlayerVisionTiles();
+}
+
+void MiniGameState::resetState()
+{
+	setCombinedPlayerVisionTiles();
+}
+
 void MiniGameState::useInput(const EMiniGameState curStateEnum, const ScreenObject& screenObject) 
 {	
 	if (curStateEnum == EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT or curStateEnum == EMiniGameState_PLAYER_WAIT_FOR_ATTACK_TILE_INPUT)
@@ -29,6 +39,9 @@ void MiniGameState::setUpForBufferState()
 {
 	Grid& grid = mWorldData.getStage()->mGrid;
 	CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
+
+	setCombinedPlayerVisionTiles();
+	// switch characters
 	int oldIndex = mData.getCharacterIndex();
 	int index = -1;
 	CombatCharacter* pNextCharacter = combatManager.returnNextAliveCharacter(*mData.getCharacter(), index);
@@ -39,9 +52,9 @@ void MiniGameState::setUpForBufferState()
 		{
 			postTickCharacter(*pCharacter);
 		}
-		combatManager.endRound();
+		combatManager.endRound(mData.mvpCombinedCharacterVisionRangeTiles);
 	}
-	combatManager.postTick();
+	combatManager.postTick(mData.mvpCombinedCharacterVisionRangeTiles);
 	if (!pNextCharacter->isAlive())
 	{
 		pNextCharacter = combatManager.returnNextAliveCharacter(*mData.getCharacter(), index);
@@ -78,4 +91,19 @@ void MiniGameState::postTickCharacter(CombatCharacter& character)
 		rage = -1;
 	}
 	character.postTickRound(rage);
+}
+
+void MiniGameState::setCombinedPlayerVisionTiles()
+{
+	Grid& grid = mWorldData.getStage()->mGrid;
+	CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
+	std::set<Tile*> combinedCharacterVisionRangeTiles{};
+	for (CombatCharacter* pCharacter : combatManager.getCurAlivePlayers())
+	{
+		std::vector<Tile*> vpTiles = grid.getPatternTiles(*pCharacter->mCombatMovementManager.getCurTile(), pCharacter->mCombatMovementManager.mVisionPattern, EDirection_ALL);
+		combinedCharacterVisionRangeTiles.insert(vpTiles.begin(), vpTiles.end());
+		combinedCharacterVisionRangeTiles.insert(pCharacter->mCombatMovementManager.getCurTile());
+	}
+	mData.mvpCombinedCharacterVisionRangeTiles.clear();
+	mData.mvpCombinedCharacterVisionRangeTiles.assign(combinedCharacterVisionRangeTiles.begin(), combinedCharacterVisionRangeTiles.end());
 }

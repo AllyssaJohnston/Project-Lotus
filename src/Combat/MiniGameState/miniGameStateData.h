@@ -1,4 +1,5 @@
 #pragma once
+#include <set>
 #include "Character/combatCharacter.h"
 #include "Tile/tile.h"
 #include "combatHelpers.h"
@@ -18,6 +19,8 @@ public:
     Action*                     mpCurAttack = nullptr;
     ECombatActionCategoryType   mActionCategory = ECombatActionCategoryType_INVALID;
     EDirection                  mCurAttackDirection = EDirection_INVALID;
+
+    std::vector<Tile*> mvpCombinedCharacterVisionRangeTiles{};
 
     ECombatCharacterType mTargetCharacterType = ECombatCharacterType_INVALID;
     CombatCharacter* mpTargetCharacter = nullptr;

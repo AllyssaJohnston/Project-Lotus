@@ -81,10 +81,10 @@ bool DerageManager::playersInVisionRange(const CombatCharacter& character)
 		const Tile& characterTile = *pCurCharacterToTest->mCombatMovementManager.getCurTile();
 		if (mWorldData.getStage()->mGrid.withinPattern(*character.mCombatMovementManager.getCurTile(), characterTile, character.mCombatMovementManager.mVisionPattern, EDirection_ALL))
 		{
-			return true;
+			return false;
 		}
 	}
-	return false;
+	return true;
 }
 
 bool DerageManager::canMoveAwayFromPlayers(const CombatCharacter& character)

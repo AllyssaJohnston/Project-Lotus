@@ -10,6 +10,8 @@
 struct EnemyMovementSystemManagerResults
 {
     CombatCharacter* mpTargetCharacter = nullptr;
+
+    ~EnemyMovementSystemManagerResults();
 };
 
 class EnemyMovementSystemManager

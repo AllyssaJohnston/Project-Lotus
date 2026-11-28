@@ -53,10 +53,6 @@ private:
     
     bool mSetUp{ false };
 
-    std::set<Tile*> mvpCombinedCharacterVisionRangeTiles;
-
-    void setCombinedPlayerVisionTiles();
-
     void updateTileColors();
 
     void printCharacters(const ScreenObject& screenObject);

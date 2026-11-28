@@ -8,6 +8,7 @@ MiniGameStateData::~MiniGameStateData()
 	mpTileLastMovedTo = nullptr;
 	mvpTilesToAttack.clear();
 	mpCurAttack = nullptr;
+	mvpCombinedCharacterVisionRangeTiles.clear();
 }
 
 CombatCharacter* MiniGameStateData::getCharacter() const { return mpCharacter; }
@@ -32,4 +33,5 @@ void MiniGameStateData::reset()
 	mNextMiniGameState = EMiniGameState_INVALID;
 	mPostBufferGameState = EMiniGameState_INVALID;
 	mTicks = 0;
+	mvpCombinedCharacterVisionRangeTiles.clear();
 }

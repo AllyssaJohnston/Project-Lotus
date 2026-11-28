@@ -1,5 +1,11 @@
 #include "enemyMovementSystemManager.h"
 
+EnemyMovementSystemManagerResults::~EnemyMovementSystemManagerResults()
+{
+	mpTargetCharacter = nullptr;
+}
+
+
 EnemyMovementSystemManager::EnemyMovementSystemManager(const MiniGameWorldData& worldData) : mWorldData(worldData){}
 
 Tile* EnemyMovementSystemManager::getTileToMoveTo(const CombatCharacter& curEnemy, EnemyMovementSystemManagerResults& results)

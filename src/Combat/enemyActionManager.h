@@ -11,6 +11,8 @@ struct EnemyActionManagerResults
     Action* mpCurAttack = nullptr;
     std::vector<Tile*> mvpTilesToAttack{};
     EDirection mCurAttackDirection = EDirection_INVALID;
+
+    ~EnemyActionManagerResults();
 };
 
 class EnemyActionManager

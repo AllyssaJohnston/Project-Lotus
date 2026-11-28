@@ -35,17 +35,27 @@ MiniGameStateManager::~MiniGameStateManager()
 
 void MiniGameStateManager::start()
 {
+	mData.mStateData.reset();
+	mWorldData.resetStage();
 	mMouseObjects.reset();
 	CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 	Grid& grid = mWorldData.getStage()->mGrid;
+
+	// set up grid
 	grid.createPatternLookup(combatManager.getPatternsInPlay());
+
+	// set up combat manager
 	combatManager.start(grid.getNumChunks());
-	mWorldData.resetStage();
-	mData.mStateData.reset();
+	
+	// set up state data
 	CombatCharacter* pCharacter = combatManager.getFromAllCharacters(0);
 	mData.mStateData.setCharacter(pCharacter, 0);
+
+	// set up character
 	pCharacter->preTick();
 	updateChunksSeen(*pCharacter, grid);
+	
+	// set up manager data
 	mData.mLastFrameStateEnum = EMiniGameState_INVALID;
 	mData.mCurStateEnum = EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT;
 	mpCurState = mvpStates[mData.mCurStateEnum];
@@ -57,6 +67,7 @@ void MiniGameStateManager::start()
 	}
 	mData.mStateData.mDebugLine = " ";
 	mSetUp = true;
+
 	pCharacter = nullptr;
 }
 
@@ -73,7 +84,7 @@ void MiniGameStateManager::preTick()
 		mWorldData.getStage()->mCombatManager.resetAllSnapshots();
 	}
 	mData.mLastFrameStateEnum = mData.mCurStateEnum;
-
+	mpCurState->preTick();
 	stage.preTick();
 }
 
@@ -143,7 +154,8 @@ void MiniGameStateManager::undo()
 			pCharacter->revertToState(characterSnapshot.mCharacterSnapshot);
 		}
 		mData.msvPreTickCharacters.pop();
-		combatManager.setRound(mData.msRoundNum.top());
+		mpCurState->resetState();
+		combatManager.setRound(mData.msRoundNum.top(), mpCurState->mData.mvpCombinedCharacterVisionRangeTiles);
 		mData.msRoundNum.pop();
 	}
 	updateCurState(mData.mCurStateEnum);
@@ -169,12 +181,11 @@ void MiniGameStateManager::resetStats()
 	}
 	mData.mStateData.mDebugLine = " ";
 	pCharacter = nullptr;
-	mvpCombinedCharacterVisionRangeTiles.clear();
+	mpCurState->resetState();
 }
 
 void MiniGameStateManager::printBoard(const ScreenObject& screenObject)
 {
-	setCombinedPlayerVisionTiles();
 	updateTileColors();
 	mWorldData.getStage()->mGrid.printGrid(screenObject);
 	printCharacters(screenObject);
@@ -189,7 +200,7 @@ void MiniGameStateManager::printCharacters(const ScreenObject& screenObject)
 	std::sort(vpCharactersInPrintOrder.begin(), vpCharactersInPrintOrder.end(), SortCharacterByTileRow());
 	for (CombatCharacter* pCurCombatCharacter : vpCharactersInPrintOrder)
 	{
-		const bool inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(pCurCombatCharacter->mCombatMovementManager.getCurTile()) != mvpCombinedCharacterVisionRangeTiles.end();
+		const bool inVisionRange = std::find(mpCurState->mData.mvpCombinedCharacterVisionRangeTiles.begin(), mpCurState->mData.mvpCombinedCharacterVisionRangeTiles.end(), pCurCombatCharacter->mCombatMovementManager.getCurTile()) != mpCurState->mData.mvpCombinedCharacterVisionRangeTiles.end();
 		if (inVisionRange || SettingsManager::miniGamePlayerVisionMode)
 		{
 			const SDL_FRect curEntityPositionToPrintTo = hitboxToScreenRect(pCurCombatCharacter->mCombatMovementManager.mHitbox, screenObject);
@@ -203,7 +214,7 @@ void MiniGameStateManager::printCharacters(const ScreenObject& screenObject)
 	const Uint8 alpha = 128; // 50% transparency
 	for (CombatCharacter* pCurCombatCharacter : vpCharactersInPrintOrder)
 	{
-		const bool inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(pCurCombatCharacter->mCombatMovementManager.getCurTile()) != mvpCombinedCharacterVisionRangeTiles.end();
+		const bool inVisionRange = std::find(mpCurState->mData.mvpCombinedCharacterVisionRangeTiles.begin(), mpCurState->mData.mvpCombinedCharacterVisionRangeTiles.end(), pCurCombatCharacter->mCombatMovementManager.getCurTile()) != mpCurState->mData.mvpCombinedCharacterVisionRangeTiles.end();
 		if (inVisionRange || SettingsManager::miniGamePlayerVisionMode)
 		{
 			// center x and align with bottom
@@ -215,19 +226,6 @@ void MiniGameStateManager::printCharacters(const ScreenObject& screenObject)
 	}
 }
 
-void MiniGameStateManager::setCombinedPlayerVisionTiles()
-{
-	Grid& grid = mWorldData.getStage()->mGrid;
-	CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
-	mvpCombinedCharacterVisionRangeTiles.clear();
-	for (CombatCharacter* pCharacter : combatManager.getCurAlivePlayers())
-	{
-		std::vector<Tile*> vpTiles = grid.getPatternTiles(*pCharacter->mCombatMovementManager.getCurTile(), pCharacter->mCombatMovementManager.mVisionPattern, EDirection_ALL);
-		mvpCombinedCharacterVisionRangeTiles.insert(vpTiles.begin(), vpTiles.end());
-		mvpCombinedCharacterVisionRangeTiles.insert(pCharacter->mCombatMovementManager.getCurTile());
-	}
-}
-
 void MiniGameStateManager::updateTileColors()
 {
 	Grid& grid = mWorldData.getStage()->mGrid;
@@ -235,10 +233,10 @@ void MiniGameStateManager::updateTileColors()
 	bool colorWholeGrid = false;
 
 	// figure out if SELECTED OR HIGHLIGHTED
-	const SDL_Color darkTileColor = blendColors(&gStaticRegularTilePreset.mRegularColor, &StyleManager::darkNavy, .60f);
+	const SDL_Color darkTileColor = blendColors(&gStaticRegularTilePreset.mRegularColor, &StyleManager::darkNavy, 0.60f);
 	for (Tile* pCurTile : grid.getAllTiles())
 	{
-		bool inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(pCurTile) != mvpCombinedCharacterVisionRangeTiles.end();
+		bool inVisionRange = find(mpCurState->mData.mvpCombinedCharacterVisionRangeTiles.begin(), mpCurState->mData.mvpCombinedCharacterVisionRangeTiles.end(), pCurTile) != mpCurState->mData.mvpCombinedCharacterVisionRangeTiles.end();
 		const SDL_Color curColor = inVisionRange ? pCurTile->mCurColor : (SettingsManager::miniGamePlayerVisionMode ? blendColors(&pCurTile->mCurColor, &StyleManager::darkNavy, .40f) : darkTileColor);
 		float alpha = 0.0f;
 		if (pCurTile->getMode() == ECombatTileMode_SELECTED)
@@ -287,7 +285,7 @@ void MiniGameStateManager::updateTileColors()
 
 	for (Tile* pTile : vpTileList)
 	{
-		const bool inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(pTile) != mvpCombinedCharacterVisionRangeTiles.end();
+		const bool inVisionRange = std::find(mpCurState->mData.mvpCombinedCharacterVisionRangeTiles.begin(), mpCurState->mData.mvpCombinedCharacterVisionRangeTiles.end(), pTile) != mpCurState->mData.mvpCombinedCharacterVisionRangeTiles.end();
 		if ((inVisionRange || SettingsManager::miniGamePlayerVisionMode) && isPlayableTile(*pTile) 
 				&& (tileType != EMiniGameStateAction_MOVE || tileType == EMiniGameStateAction_MOVE && !combatManager.isCharacterOnTile(*pTile)))
 		{
@@ -305,7 +303,7 @@ void MiniGameStateManager::updateTileColors()
 		vpTileList = grid.getPatternTiles(*pMouseCharacter->mCombatMovementManager.getCurTile(), pMouseCharacter->mCombatMovementManager.mVisionPattern, EDirection_ALL);
 		for (Tile* pTile : vpTileList)
 		{
-			const bool inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(pTile) != mvpCombinedCharacterVisionRangeTiles.end();
+			const bool inVisionRange = std::find(mpCurState->mData.mvpCombinedCharacterVisionRangeTiles.begin(), mpCurState->mData.mvpCombinedCharacterVisionRangeTiles.end(), pTile) != mpCurState->mData.mvpCombinedCharacterVisionRangeTiles.end();
 			if (inVisionRange || SettingsManager::miniGamePlayerVisionMode)
 			{
 				pTile->setCurColor(blendColors(&pTile->mCurColor, &otherColor, .10f));
@@ -382,7 +380,7 @@ void MiniGameStateManager::createDebugLog()
 		break;
 
 	case EMiniGameState_ENEMY_MOVE_CHARACTER:
-		inVisionRange = mvpCombinedCharacterVisionRangeTiles.find(mData.mStateData.getCharacter()->mCombatMovementManager.getCurTile()) != mvpCombinedCharacterVisionRangeTiles.end();
+		inVisionRange = std::find(mpCurState->mData.mvpCombinedCharacterVisionRangeTiles.begin(), mpCurState->mData.mvpCombinedCharacterVisionRangeTiles.end(), mData.mStateData.getCharacter()->mCombatMovementManager.getCurTile()) != mpCurState->mData.mvpCombinedCharacterVisionRangeTiles.end();
 		line = getExplanationOfMoveString(*mData.mStateData.getCharacter(), mData.mStateData.mpTargetCharacter, *mData.mStateData.mpTileLastMovedTo, inVisionRange);
 		break;
 	case EMiniGameState_BUFFER:

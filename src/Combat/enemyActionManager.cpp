@@ -1,5 +1,12 @@
 #include "enemyActionManager.h"
 
+EnemyActionManagerResults::~EnemyActionManagerResults()
+{
+	mpCurAttack = nullptr;
+	mvpTilesToAttack.clear();
+}
+
+
 EMiniGameStateAction EnemyActionManager::planAction(CombatCharacter& curEnemy, const Grid& grid, const CombatManager& combatManager, EnemyActionManagerResults& results)
 {
 	switch (curEnemy.mCombatMovementManager.getCurActionBehavior())
