@@ -48,6 +48,8 @@ std::vector <Tile*> returnTilesWithoutCharacters(const CombatManager& pCombatMan
 bool encirclingTile(const std::vector<CombatCharacter*> vpPackMembers, const float rangeFromPack, const Tile& tile);
 
 
+bool inPlayerVisionRange(const CombatCharacter& characterToSee, const CombatManager& combatManager, const Grid& grid);
+
 
 void updateChunksSeen(CombatCharacter& character, const Grid& grid);
 

@@ -182,6 +182,24 @@ bool encirclingTile(const std::vector<CombatCharacter*> vpPackMembers, const flo
 }
 
 
+bool inPlayerVisionRange(const CombatCharacter& characterToSee, const CombatManager& combatManager, const Grid& grid)
+{
+	const Tile& tileToTest = *characterToSee.mCombatMovementManager.getCurTile();
+	for (const CombatCharacter* pPlayer : combatManager.getCurAlivePlayers())
+	{
+		if (&characterToSee == pPlayer)
+		{
+			return true;
+		}
+		const Tile& characterTile = *pPlayer->mCombatMovementManager.getCurTile();
+		if (grid.withinPattern(characterTile, tileToTest, pPlayer->mCombatMovementManager.mVisionPattern, EDirection_ALL))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 
 void updateChunksSeen(CombatCharacter& character, const Grid& grid)
 {

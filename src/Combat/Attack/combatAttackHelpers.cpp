@@ -10,6 +10,10 @@ std::string getActionCurCooldown(const Action& attack) { return std::to_string(a
 
 std::string getActionCooldownAmount(const Action& attack) { return std::to_string(attack.mCooldownAmount); }
 
+std::string getActionLimitAmount(const Action& attack) { return std::to_string(attack.mLimit); }
+
+std::string getActionNumUses(const Action& attack) { return std::to_string(attack.getTotalUses()); }
+
 std::string getSpecialEffectAndNotes(const Action& attack)
 {
 	std::string message = returnDescriptionCharacterAction(attack.mNumTilesAffected, attack.mActionTargetType) + ". ";

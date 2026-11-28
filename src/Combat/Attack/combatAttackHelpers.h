@@ -14,6 +14,10 @@ std::string getActionCurCooldown(const Action& attack);
 
 std::string getActionCooldownAmount(const Action& attack);
 
+std::string getActionLimitAmount(const Action& attack);
+
+std::string getActionNumUses(const Action& attack);
+
 std::string getSpecialEffectAndNotes(const Action& attack);
 
 struct PreAttackResults

@@ -216,6 +216,9 @@ void GameState::takeMenuAction(MiniGameStateManager& miniStateManager)
 		}
 		break;
 
+	case ETextBoxFunction_MINI_GAME_RESET_BOX:
+		miniStateManager.resetStats();
+		break;
 	case ETextBoxFunction_MINI_GAME_UNDO_BOX:
 		miniStateManager.undo();
 		break;
@@ -554,31 +557,35 @@ void GameStatePlayMiniGame::useMouseCursor()
 
 	int outIndex = -1;
 	CombatCharacter* pMouseCharacter = mMiniGameStateManager.mWorldData.getStage()->mCombatManager.returnMouseCharacter(mMouseHitbox, outIndex);
-	if (pMouseCharacter != mMiniGameStateManager.mMouseObjects.mpMouseCharacter)
+	bool inVisionRange = SettingsManager::miniGamePlayerVisionMode || pMouseCharacter == nullptr || inPlayerVisionRange(*pMouseCharacter, mMiniGameStateManager.mWorldData.getStage()->mCombatManager, mMiniGameStateManager.mWorldData.getStage()->mGrid);
+	if (inVisionRange)
 	{
-		mMiniGameStateManager.mMouseObjects.mCharacterEnter = std::chrono::high_resolution_clock::now(); // changed characters
-		mMiniGameStateManager.mMouseObjects.mpMouseCharacter = pMouseCharacter;
-	}
-	if (isPlayerState(mMiniGameStateManager.mData.mCurStateEnum) || (mMiniGameStateManager.mData.mCurStateEnum == EMiniGameState_BUFFER && isPlayerState(mMiniGameStateManager.mData.mStateData.mNextMiniGameState)))
-	{
-		TimeInfo timeInfo = TimeInfo(mMiniGameStateManager.mMouseObjects.mCharacterEnter);
-		if (pMouseCharacter != nullptr && pMouseCharacter != mMiniGameStateManager.mMouseObjects.mpLastValidMouseCharacter && timerDone(timeInfo.mDuration, .25f))
+		if (pMouseCharacter != mMiniGameStateManager.mMouseObjects.mpMouseCharacter)
 		{
-			mMiniGameStateManager.mMouseObjects.mpLastValidMouseCharacter = pMouseCharacter;
-			mMiniGameStateManager.mMouseObjects.mLastValidCharacterEnter = mMiniGameStateManager.mMouseObjects.mCharacterEnter; // changed characters
+			mMiniGameStateManager.mMouseObjects.mCharacterEnter = std::chrono::high_resolution_clock::now(); // changed characters
+			mMiniGameStateManager.mMouseObjects.mpMouseCharacter = pMouseCharacter;
 		}
-	}
-	else 
-	{
-		mMiniGameStateManager.mMouseObjects.mpLastValidMouseCharacter = nullptr;
-	}
-	
-	Vect2 tooltipVect2 = Vect2();
-	if (pMouseCharacter != nullptr)
-	{
-		tooltipVect2 = Vect2(pMouseCharacter->mCombatMovementManager.mHitbox.getBottomRight().getX(), pMouseCharacter->mCombatMovementManager.mHitbox.getTopLeft().getY());
-	}
-	mMenuManager.mpCurMenuPage->setToolTip(outIndex, tooltipVect2);
+		if (isPlayerState(mMiniGameStateManager.mData.mCurStateEnum) || (mMiniGameStateManager.mData.mCurStateEnum == EMiniGameState_BUFFER && isPlayerState(mMiniGameStateManager.mData.mStateData.mNextMiniGameState)))
+		{
+			TimeInfo timeInfo = TimeInfo(mMiniGameStateManager.mMouseObjects.mCharacterEnter);
+			if (pMouseCharacter != nullptr && pMouseCharacter != mMiniGameStateManager.mMouseObjects.mpLastValidMouseCharacter && timerDone(timeInfo.mDuration, .25f))
+			{
+				mMiniGameStateManager.mMouseObjects.mpLastValidMouseCharacter = pMouseCharacter;
+				mMiniGameStateManager.mMouseObjects.mLastValidCharacterEnter = mMiniGameStateManager.mMouseObjects.mCharacterEnter; // changed characters
+			}
+		}
+		else
+		{
+			mMiniGameStateManager.mMouseObjects.mpLastValidMouseCharacter = nullptr;
+		}
+
+		Vect2 tooltipVect2 = Vect2();
+		if (pMouseCharacter != nullptr)
+		{
+			tooltipVect2 = Vect2(pMouseCharacter->mCombatMovementManager.mHitbox.getBottomRight().getX(), pMouseCharacter->mCombatMovementManager.mHitbox.getTopLeft().getY());
+		}
+		mMenuManager.mpCurMenuPage->setToolTip(outIndex, tooltipVect2);
+	}	
 }
 
 void GameStatePlayMiniGame::render(EGameState curState)

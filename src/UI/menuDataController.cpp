@@ -268,7 +268,7 @@ std::string MenuDataController::updateGameStatBoxCurTextBoxMessage(const TextBox
 {
 	switch (textBox.mData.mGameStatToDisplay)
 	{
-	case EUIBoxValueToDisplay_CUR_LEVEL_NUMBER:			return "CUR LEVEL: " + std::to_string(mWorldData.mCurWorldNumber) + " - " + std::to_string(mWorldData.mCurLevelNumber);
+	case EUIBoxValueToDisplay_CUR_LEVEL_NUMBER:			return "LEVEL: " + std::to_string(mWorldData.mCurWorldNumber) + " - " + std::to_string(mWorldData.mCurLevelNumber);
 	case EUIBoxValueToDisplay_CUR_ENEMIES_LEFT:			return std::to_string(mWorldData.mvpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber]->mvpActiveEnemies.size());
 	case EUIBoxValueToDisplay_CUR_KEYS:					return std::to_string(mWorldData.mPlayer.mKeys);
 	case EUIBoxValueToDisplay_CUR_TARGETS:				return std::to_string(mWorldData.mPlayer.mTargets);
@@ -357,8 +357,34 @@ std::string MenuDataController::updateCharacterStatBoxCurTextBoxMessage(const Te
 		{
 			return getActionCooldownAmount(*pCharacterAction) + " TURN COOLDOWN";
 		}
+	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_LIMIT:
+		if (pCharacterAction == nullptr)
+		{
+			return "null action";
+		}
+		else if (pCharacterAction->mLimit > 0)
+		{
+			return getActionLimitAmount(*pCharacterAction) + " LIMIT";
+		}
+		else
+		{
+			return "UNLIMITED";
+		}
+	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_NUM_USES:
+		if (pCharacterAction == nullptr)
+		{
+			return "null action";
+		}
+		else if (pCharacterAction->mLimit > 0)
+		{
+			return "USED " + getActionNumUses(*pCharacterAction) + "/" + getActionLimitAmount(*pCharacterAction) + " TIMES";
+		}
+		else
+		{
+			return "USED " + getActionNumUses(*pCharacterAction) + " TIMES";
+		}
 	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_COOLDOWN_AMOUNT:				return pCharacterAction == nullptr ? "null action" : getActionCooldownAmount(*pCharacterAction) + " TURN COOLDOWN";
-	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_DAMAGE:						return pCharacterAction == nullptr ? "null action" : getActionDamage(*pCharacterAction, pCharacter->getBaseDamage());
+	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_DAMAGE:						return pCharacterAction == nullptr ? "null action" : getActionDamage(*pCharacterAction, pCharacter->getCurDamage());
 	case EUIBoxValueToDisplay_CHARACTER_ATTACK_OPTION_SPECIAL_EFFECTS_AND_NOTES:	return pCharacterAction == nullptr ? "null action" : getSpecialEffectAndNotes(*pCharacterAction);
 
 	case EUIBoxValueToDisplay_CHARACTER_CUR_ATTACK_NAME:	return (mMiniGameStateManagerData.mStateData.mpCurAttack == nullptr) ? "null attack" : mMiniGameStateManagerData.mStateData.mpCurAttack->mName;

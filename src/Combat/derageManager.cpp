@@ -76,16 +76,15 @@ bool DerageManager::closeToEnemy(const CombatCharacter& character)
 
 bool DerageManager::playersInVisionRange(const CombatCharacter& character)
 {
-	// if no players in vision range
 	for (const CombatCharacter* pCurCharacterToTest : mWorldData.getStage()->mCombatManager.getCurAlivePlayers())
 	{
 		const Tile& characterTile = *pCurCharacterToTest->mCombatMovementManager.getCurTile();
 		if (mWorldData.getStage()->mGrid.withinPattern(*character.mCombatMovementManager.getCurTile(), characterTile, character.mCombatMovementManager.mVisionPattern, EDirection_ALL))
 		{
-			return false;
+			return true;
 		}
 	}
-	return true;
+	return false;
 }
 
 bool DerageManager::canMoveAwayFromPlayers(const CombatCharacter& character)
