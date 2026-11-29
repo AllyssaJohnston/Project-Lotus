@@ -44,7 +44,7 @@ void MiniGameState::setUpForBufferState()
 	// switch characters
 	int oldIndex = mData.getCharacterIndex();
 	int index = -1;
-	CombatCharacter* pNextCharacter = combatManager.returnNextAliveCharacter(*mData.getCharacter(), index);
+	CombatCharacter* pNextCharacter = combatManager.returnNextAliveCharacter(*mData.getCharacter(), index); // used to update index
 	if (index < oldIndex)
 	{
 		// wrapped back around to the start, ended a round
