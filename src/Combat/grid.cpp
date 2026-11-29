@@ -9,6 +9,7 @@ Grid::~Grid()
     mvpTiles.clear();
     mvTilePatternLookup.clear();
     mpMouseTile = nullptr;
+    mpFocalPoint = nullptr;
 }
 
 void Grid::preTick()
@@ -57,13 +58,12 @@ void Grid::createGrid(const int numRows, const int numCols)
     mNumChunks = mChunksInRow * chunksInCol;
 
     int curY = mStartY;
-    int curX = 0;
     RegularTilePreset preset = RegularTilePreset();
     for (int row = 0; row < mNumRows; row++)
     {
         int yChunk = row / mChunkSize;
         
-        curX = mStartX;
+        int curX = mStartX;
         for (int col = 0; col < mNumCols; col++)
         {
             int xChunk = col / mChunkSize;
@@ -74,6 +74,8 @@ void Grid::createGrid(const int numRows, const int numCols)
         curY += mTileHeight + mSpacing;
     }
 
+    setFocalPoint(mvpTiles[0]);
+
     mSetupState = EGridState_TILES_CREATED;
 }
 
@@ -83,8 +85,13 @@ Tile* Grid::useMouseInput(const int mouseX, const int mouseY)
     {
         mpMouseTile->setMode(ECombatTileMode_NOT_SELECTED);
     }
-    int row = (mouseY - mStartY) / (mTileHeight + mSpacing);
-    int col = (mouseX - mStartX) / (mTileWidth + mSpacing);
+
+    const int rowOffset = (mouseY - mStartY) / (mTileHeight + mSpacing);
+    const int colOffset = (mouseX - mStartX) / (mTileWidth + mSpacing);
+
+    const int row = mFirstVisRow + rowOffset;
+    const int col = mFirstVisCol + colOffset;
+
     if (isLegalCoords(row, col))
     {
         mpMouseTile = mvpTiles[getIndex(row, col)];
@@ -350,6 +357,12 @@ bool Grid::withinPattern(const Tile& refTile, const Tile& givenTile, const Patte
 
 std::vector <Tile*> Grid::getPatternTiles(const Tile& refTile, const Pattern& pattern, const EDirection direction) const { return mvTilePatternLookup.find(PatternLookup(refTile, pattern, direction))->second; }
 
+void Grid::resetStats()
+{
+    mpMouseTile = nullptr;
+    setFocalPoint(mvpTiles[0]);
+}
+
 void Grid::resetTileColors()
 {
     for (Tile* pTile : mvpTiles)
@@ -371,12 +384,51 @@ void Grid::resetAllTilesModes(const ECombatTileMode tileMode)
 
 bool Grid::isLegalCoords(const int row, const int col) const { return (row >= 0 and row < mNumRows and col >= 0 and col < mNumCols); }
 
+void Grid::setFocalPoint(Tile* pFocalTile) 
+{ 
+    mpFocalPoint = pFocalTile; 
+    mVirtVisCol = (mpFocalPoint == nullptr ? 0 : mpFocalPoint->mCol) - (mMaxColsOnScreen / 2);
+    mVirtVisRow = (mpFocalPoint == nullptr ? 0 : mpFocalPoint->mRow) - (mMaxRowsOnScreen / 2);
+    mFirstVisCol = std::max(std::min(mVirtVisCol, mNumCols - mMaxColsOnScreen), 0);
+    mFirstVisRow = std::max(std::min(mVirtVisRow, mNumRows - mMaxRowsOnScreen), 0);
+
+    mLastVisCol = std::min(mFirstVisCol + mMaxColsOnScreen, mNumCols);
+    mLastVisRow = std::min(mFirstVisRow + mMaxRowsOnScreen, mNumRows);
+
+    int curY = mStartY - (mFirstVisRow * (mTileHeight + mSpacing));
+    for (int row = 0; row < mNumRows; row++)
+    {
+        int curX = mStartX - (mFirstVisCol * (mTileWidth + mSpacing));
+        for (int col = 0; col < mNumCols; col++)
+        {
+            Tile* pTile = findTile(row, col);
+            pTile->mHitbox.setTopLeft(Vect2(curX, curY));
+            curX += mTileWidth + mSpacing;
+        }
+        curY += mTileHeight + mSpacing;
+    }
+    LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, "Grid focal point: " + std::to_string(pFocalTile->mRow) + ", " + std::to_string(pFocalTile->mCol) + ". First: "
+        + std::to_string(mFirstVisRow) + ", " + std::to_string(mFirstVisCol) + ". Last: " + std::to_string(mLastVisRow) + ", " + std::to_string(mLastVisCol));
+}
+
 void Grid::printGrid(const ScreenObject& screen) const
 {
-    for (const Tile* pCurTile : mvpTiles)
+    for (int row = mFirstVisRow; row < mLastVisRow; row++)
     {
-        drawRect(pCurTile->mHitbox, pCurTile->mCurColor, screen);
+        for (int col = mFirstVisCol; col < mLastVisCol; col++)
+        {
+            const Tile* pTile = findTile(row, col);
+            SDL_Color printColor = pTile->mCurColor;
+            const bool softEdge = ((row == mFirstVisRow && mFirstVisRow != 0)         || (col == mFirstVisCol && mFirstVisCol != 0) 
+                             || (row == mLastVisRow - 1 && mLastVisRow != mNumRows) || (col == mLastVisCol - 1 && mLastVisCol != mNumCols));
+            if (softEdge)
+            {
+                printColor = blendColors(&printColor, &StyleManager::black, .50);
+            }
+            drawRect(pTile->mHitbox, printColor, screen);
+        }
     }
 }
+
 
 EGridState Grid::isSetUp() const { return mSetupState; }

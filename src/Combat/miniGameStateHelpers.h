@@ -61,6 +61,9 @@ float distFromOtherEnemies(const CombatCharacter& curEnemy, const Tile& refTile,
 std::string getExplanationOfMoveString(const CombatCharacter& movingCharacter, CombatCharacter* pTargetCharacter, const Tile& tileMovedTo, bool visible);
 
 
+void changeGridFocalPoint(CombatManager& combatManager, Grid& grid, CombatCharacter& focalCharacter, std::vector<Tile*>& vpPlayerVisionTiles);
+
+
 EMiniGameState getPostBufferState(const CombatCharacter& character);
 
 

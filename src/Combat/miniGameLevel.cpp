@@ -4,7 +4,11 @@ MiniGameStage::MiniGameStage(const LevelData levelData, const LevelData nextLeve
 
 void MiniGameStage::preTick() { mGrid.preTick(); }
 
-void MiniGameStage::resetStats() { mCombatManager.resetStats(); }
+void MiniGameStage::resetStats() 
+{ 
+    mGrid.resetStats();
+    mCombatManager.resetStats(); 
+}
 
 MiniGameLevel::MiniGameLevel(const int levelNumber) : mLevelNumber(levelNumber) { ; }
 

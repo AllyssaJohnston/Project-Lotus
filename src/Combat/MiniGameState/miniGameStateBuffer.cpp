@@ -41,11 +41,12 @@ void MiniGameBuffer::postTick()
 		{
 			mLevelManager.mpNextLevelData = mWorldData.getNextLevelData(); // get next level
 		}
-		stage.mCombatManager.resetStats();
+		stage.resetStats();
 	}
 	else
 	{
 		mData.mNextMiniGameState = mData.mPostBufferGameState;
+		changeGridFocalPoint(stage.mCombatManager, stage.mGrid, *mData.getCharacter(), mData.mvpCombinedCharacterVisionRangeTiles);
 	}
 	// continue game / set up for next time
 	mData.mPostBufferGameState = EMiniGameState_INVALID;

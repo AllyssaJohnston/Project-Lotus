@@ -303,6 +303,23 @@ std::string getExplanationOfMoveString(const CombatCharacter& movingCharacter, C
 	return movingCharacter.mName + " moved to " + std::to_string(tileMovedTo.mRow) + ", " + std::to_string(tileMovedTo.mCol) + ".";
 }
 
+void changeGridFocalPoint(CombatManager& combatManager, Grid& grid, CombatCharacter& focalCharacter, std::vector<Tile*>& vpPlayerVisionTiles)
+{
+	if (std::find(vpPlayerVisionTiles.begin(), vpPlayerVisionTiles.end(), focalCharacter.mCombatMovementManager.getCurTile()) != vpPlayerVisionTiles.end())
+	{
+		// in vision range of players
+		// focus grid view on this character
+		grid.setFocalPoint(focalCharacter.mCombatMovementManager.getCurTile());
+	}
+	else
+	{
+		// the character is not in the vision range of players
+		// focus on the first player instead to not reveal the secret location
+		grid.setFocalPoint(combatManager.getFromAllCharacters(0)->mCombatMovementManager.getCurTile());
+	}
+	combatManager.updateAllCharacterLocs();
+}
+
 EMiniGameState getPostBufferState(const CombatCharacter& character)
 {
 	if (character.getStuns() > 0)

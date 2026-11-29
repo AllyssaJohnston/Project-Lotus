@@ -32,11 +32,15 @@ public:
 
     ~CombatMovementManager();
 
+    void preTick();
+
     void postTick();
 
     void resetStats();
 
     void setCurTile(Tile* pTileInput);
+
+    void updateHitboxLoc();
 
 
     std::vector<Action>& getActions();

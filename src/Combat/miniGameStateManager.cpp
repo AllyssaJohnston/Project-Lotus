@@ -52,7 +52,7 @@ void MiniGameStateManager::start()
 	mData.mStateData.setCharacter(pCharacter, 0);
 
 	// set up character
-	pCharacter->preTick();
+	pCharacter->preTickTurn();
 	updateChunksSeen(*pCharacter, grid);
 	
 	// set up manager data
@@ -86,6 +86,7 @@ void MiniGameStateManager::preTick()
 	mData.mLastFrameStateEnum = mData.mCurStateEnum;
 	mpCurState->preTick();
 	stage.preTick();
+	
 }
 
 void MiniGameStateManager::tick()
@@ -155,7 +156,9 @@ void MiniGameStateManager::undo()
 		}
 		mData.msvPreTickCharacters.pop();
 		mpCurState->resetState();
+
 		combatManager.setRound(mData.msRoundNum.top(), mpCurState->mData.mvpCombinedCharacterVisionRangeTiles);
+		changeGridFocalPoint(mWorldData.getStage()->mCombatManager, mWorldData.getStage()->mGrid, *mpCurState->mData.getCharacter(), mpCurState->mData.mvpCombinedCharacterVisionRangeTiles);
 		mData.msRoundNum.pop();
 	}
 	updateCurState(mData.mCurStateEnum);
@@ -169,7 +172,7 @@ void MiniGameStateManager::resetStats()
 	mData.mStateData.reset();
 	CombatCharacter* pCharacter = mWorldData.getStage()->mCombatManager.getFromAllCharacters(0);
 	mData.mStateData.setCharacter(pCharacter, 0);
-	pCharacter->preTick();
+	pCharacter->preTickTurn();
 	mData.mLastFrameStateEnum = EMiniGameState_INVALID;
 	mData.mCurStateEnum = EMiniGameState_PLAYER_WAIT_FOR_MOVE_INPUT;
 	mpCurState = mvpStates[mData.mCurStateEnum];

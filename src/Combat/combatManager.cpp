@@ -62,6 +62,16 @@ void CombatManager::postTick(const std::vector<Tile*>& vpCombinedPlayerVisionTil
     }
 }
 
+
+void CombatManager::updateAllCharacterLocs()
+{
+    for (CombatCharacter* pCharacter : mpAllCombatCharacters)
+    {
+        pCharacter->mCombatMovementManager.updateHitboxLoc();
+    }
+}
+
+
 void CombatManager::addCharacter(const int roundNum, CombatCharacter* pCharacter)
 {
     mpAllCombatCharacters.push_back(pCharacter);
@@ -254,7 +264,7 @@ CombatCharacter* CombatManager::returnNextAliveCharacter(const CombatCharacter& 
         
     // figure out the range between the old character and the new
     int indexOfOldCharacter = getCharacterIndex(curCharacter);
-    mpAllCombatCharacters[indexOfOldCharacter]->postTick();
+    mpAllCombatCharacters[indexOfOldCharacter]->postTickTurn();
 
     int indexOfNewCharacter = indexOfOldCharacter + 1;
     if (indexOfNewCharacter >= mpAllCombatCharacters.size())
@@ -264,16 +274,16 @@ CombatCharacter* CombatManager::returnNextAliveCharacter(const CombatCharacter& 
 
     while (!mpAllCombatCharacters[indexOfNewCharacter]->isAlive() || !mpAllCombatCharacters[indexOfNewCharacter]->isStarted())
     {
-        mpAllCombatCharacters[indexOfNewCharacter]->preTick();
-        mpAllCombatCharacters[indexOfNewCharacter]->postTick();
+        mpAllCombatCharacters[indexOfNewCharacter]->preTickTurn();
+        mpAllCombatCharacters[indexOfNewCharacter]->postTickTurn();
         indexOfNewCharacter++;
-        // don't choose a character that is spawned yet
+        // don't choose a character that isn't spawned yet
         if (indexOfNewCharacter >= mpAllCombatCharacters.size())
         {
             indexOfNewCharacter = 0;
         }
     }
-    mpAllCombatCharacters[indexOfNewCharacter]->preTick();
+    mpAllCombatCharacters[indexOfNewCharacter]->preTickTurn();
 
     outAllIndex = indexOfNewCharacter;
     return mpAllCombatCharacters[indexOfNewCharacter];
@@ -637,6 +647,7 @@ void CombatManager::resetStats()
         pCharacter->resetStats();
     }
     createCurCharacterLists({}); // spawn the first round of characters regardless of vision range
+    updateAllCharacterLocs();
 }
 
 void CombatManager::resetAllSnapshots()

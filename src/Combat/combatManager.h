@@ -43,6 +43,8 @@ public:
     void postTick(const std::vector<Tile*>& vpCombinedPlayerVisionTiles);
 
 
+    void updateAllCharacterLocs();
+
 
     void addCharacter(const int roundNum, CombatCharacter* pCharacter);
 

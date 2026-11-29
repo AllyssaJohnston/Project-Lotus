@@ -60,11 +60,9 @@ public:
 
     void start();
 
-    void preTick() { ; }
+    void preTickTurn() { ; }
 
-    void preTickRound(std::vector<int> curChunksSeen);
-
-    void postTick();
+    void postTickTurn();
 
     void postTickRound(int rageAmount);
 

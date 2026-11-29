@@ -7,6 +7,7 @@
 #include "Tile/tileHelpers.h"
 #include "uiHelpers.h"
 #include "gridHelpers.h"
+#include "loggingManager.h"
 
 enum EGridState
 {
@@ -24,6 +25,7 @@ private:
     EGridState mSetupState{ EGridState_NOT_SETUP };
 
     std::vector <Tile*> mvpTiles{};  // the actual 'grid' of tiles
+    Tile* mpFocalPoint{ nullptr }; // middle tile that is printed
 
     // for each pattern, direction, and reference tile, there is a list of tiles
     std::map <PatternLookup, std::vector<Tile*>> mvTilePatternLookup{};
@@ -42,7 +44,16 @@ public:
     const int   mTileHeight{ 25 };
     const int   mSpacing{ 5 };
 
-
+    int mVirtVisRow{ 0 };
+    int mVirtVisCol{ 0 };
+    int mFirstVisRow{ 0 };
+    int mFirstVisCol{ 0 };
+    const int mMaxRowsOnScreen{ 16 }; // 15
+    const int mMaxColsOnScreen{ 16 }; // 22
+    int mLastVisRow{ mMaxRowsOnScreen };
+    int mLastVisCol{ mMaxColsOnScreen };
+    
+   
     ~Grid();
 
     void createGrid(const int numRows, const int numCols);
@@ -63,6 +74,8 @@ public:
 
     bool isLegalCoords(const int row, const int col) const;
 
+    void setFocalPoint(Tile* pFocalTile);
+
     void printGrid(const ScreenObject& screen) const;
 
     EGridState isSetUp() const;
@@ -70,6 +83,8 @@ public:
     bool withinPattern(const Tile& refTile, const Tile& givenTile, const Pattern& pattern, const EDirection direction) const;
 
     std::vector <Tile*> getPatternTiles(const Tile& refTile, const Pattern& pattern, const EDirection direction) const;
+
+    void resetStats();
 
 private:
     int getIndex(const int row, const int col) const;

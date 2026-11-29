@@ -27,7 +27,7 @@ void CombatCharacter::start()
     mCurCharacterSnapshot.mvDefenseCapacityModifiersPreTick = mvDefenseCapacityModifiers;
 }
 
-void CombatCharacter::postTick()
+void CombatCharacter::postTickTurn()
 {
     if (mState == ECombatCharacterState_ALIVE)
     {
@@ -325,6 +325,7 @@ void CombatCharacter::friendDied()
 }
 
 bool CombatCharacter::didFriendDied() const { return mFriendDied; }
+
 
 
 void CombatCharacter::resetSnapshot() 

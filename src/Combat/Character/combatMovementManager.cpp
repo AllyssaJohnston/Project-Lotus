@@ -32,6 +32,12 @@ CombatMovementManager::~CombatMovementManager()
     mvpSupports.clear();
 }
 
+void CombatMovementManager::CombatMovementManager::preTick()
+{
+    mHitbox.setCenter(mpCurTile->mHitbox.getCenter());
+    mHitbox.setTopLeftY(mpCurTile->mHitbox.getBottomRight().getY() - mHitbox.getHeight());
+}
+
 void CombatMovementManager::CombatMovementManager::postTick()
 {
     for (Action& action : mvActions)
@@ -63,6 +69,13 @@ void CombatMovementManager::setCurTile(Tile* pTileInput)
     mHitbox.setCenter(mpCurTile->mHitbox.getCenter());
     mHitbox.setTopLeftY(mpCurTile->mHitbox.getBottomRight().getY() - mHitbox.getHeight());
 }
+
+void CombatMovementManager::updateHitboxLoc()
+{
+    mHitbox.setCenter(mpCurTile->mHitbox.getCenter());
+    mHitbox.setTopLeftY(mpCurTile->mHitbox.getBottomRight().getY() - mHitbox.getHeight());
+}
+
 
 Tile* CombatMovementManager::getCurTile() const { return mpCurTile; }
 
