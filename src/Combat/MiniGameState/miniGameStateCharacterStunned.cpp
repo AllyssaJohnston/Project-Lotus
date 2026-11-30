@@ -4,6 +4,7 @@ MiniGameCharacterStunned::MiniGameCharacterStunned(KeyboardData& keyboardData, M
 
 void MiniGameCharacterStunned::tick()
 {
+	MiniGameState::tick();
 	if (mData.mTicks < mData.mTicksBeforeAction)
 	{
 		mData.mTicks++;

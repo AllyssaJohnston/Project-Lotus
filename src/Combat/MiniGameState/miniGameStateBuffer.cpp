@@ -4,6 +4,7 @@ MiniGameBuffer::MiniGameBuffer(KeyboardData& keyboardData, MiniGameStateData& da
 
 void MiniGameBuffer::tick()
 {
+	MiniGameState::tick();
 	if (mData.mTicks < (mData.mTicksBeforeAction * 2))
 	{
 		mData.mTicks++;
@@ -42,7 +43,7 @@ void MiniGameBuffer::postTick()
 	else
 	{
 		mData.mNextMiniGameState = mData.mPostBufferGameState;
-		changeGridFocalPoint(stage.mCombatManager, stage.mGrid, *mData.getCharacter(), mData.mvpCombinedCharacterVisionRangeTiles);
+		switchFocalCharacter(mData.getCharacter());
 	}
 	// continue game / set up for next time
 	mData.mPostBufferGameState = EMiniGameState_INVALID;

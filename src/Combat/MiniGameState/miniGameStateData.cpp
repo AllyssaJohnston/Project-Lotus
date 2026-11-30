@@ -8,6 +8,7 @@ MiniGameStateData::~MiniGameStateData()
 	mpTileLastMovedTo = nullptr;
 	mvpTilesToAttack.clear();
 	mpCurAttack = nullptr;
+	mpFocalCharacter = nullptr;
 	mvpCombinedCharacterVisionRangeTiles.clear();
 }
 
@@ -25,6 +26,8 @@ void MiniGameStateData::reset()
 {
 	mpCharacter = nullptr;
 	mCharacterIndex = -1;
+	mpTargetCharacter = nullptr;
+	mpFocalCharacter = nullptr;
 	mpTileToMoveTo = nullptr;
 	mvpTilesToAttack.clear();
 	mpCurAttack = nullptr;

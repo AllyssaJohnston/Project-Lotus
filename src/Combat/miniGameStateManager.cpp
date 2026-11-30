@@ -45,6 +45,7 @@ void MiniGameStateManager::start()
 	grid.createPatternLookup(combatManager.getPatternsInPlay());
 
 	// set up combat manager
+	mpCurState->start();
 	combatManager.start(grid.getNumChunks());
 	
 	// set up state data
@@ -109,13 +110,14 @@ void MiniGameStateManager::postTick()
 			start();
 			return;
 		}
-		if (mData.mCurStateEnum != mData.mStateData.mNextMiniGameState && mData.mStateData.mNextMiniGameState != EMiniGameState_EXIT)
+		if (mData.mCurStateEnum != mData.mStateData.mNextMiniGameState)
 		{
-			createDebugLog();
+			if (mData.mStateData.mNextMiniGameState != EMiniGameState_EXIT)
+			{
+				createDebugLog();
+			}
+			updateCurState(mData.mStateData.mNextMiniGameState);
 		}
-
-		mData.mCurStateEnum = mData.mStateData.mNextMiniGameState;
-		mpCurState = mvpStates[mData.mStateData.mNextMiniGameState];
 	}
 }
 
@@ -159,7 +161,7 @@ void MiniGameStateManager::undo()
 		mpCurState->resetState();
 
 		combatManager.setRound(mData.msRoundNum.top(), mpCurState->mData.mvpCombinedCharacterVisionRangeTiles);
-		changeGridFocalPoint(mWorldData.getStage()->mCombatManager, mWorldData.getStage()->mGrid, *mpCurState->mData.getCharacter(), mpCurState->mData.mvpCombinedCharacterVisionRangeTiles);
+		mpCurState->switchFocalCharacter(mpCurState->mData.getCharacter());
 		mData.msRoundNum.pop();
 	}
 	updateCurState(mData.mCurStateEnum);
@@ -188,12 +190,14 @@ void MiniGameStateManager::resetStats()
 	mpCurState->resetState();
 }
 
-void MiniGameStateManager::printBoard(const ScreenObject& screenObject)
+void MiniGameStateManager::render(const ScreenObject& screenObject)
 {
 	updateTileColors();
-	mWorldData.getStage()->mGrid.printGrid(screenObject);
+	printBoard(screenObject);
 	printCharacters(screenObject);
 }
+
+void MiniGameStateManager::printBoard(const ScreenObject& screenObject) { mWorldData.getStage()->mGrid.printGrid(screenObject); }
 
 void MiniGameStateManager::printCharacters(const ScreenObject& screenObject)
 {
@@ -323,6 +327,7 @@ void MiniGameStateManager::updateCurState(const EMiniGameState state)
 	mData.mCurStateEnum = state;
 	mpCurState = mvpStates[state];
 	mpCurState->mData.mNextMiniGameState = EMiniGameState_INVALID;
+	mpCurState->start();
 }
 
 void MiniGameStateManager::createDebugLog()

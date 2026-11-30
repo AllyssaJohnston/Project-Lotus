@@ -4,9 +4,14 @@
 MiniGameState::MiniGameState(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, MouseObjects& mouseObjects, LevelManager& levelManager)
 		: mKeyboardData(keyboardData), mData(data), mWorldData(worldData), mMouseObjects(mouseObjects), mLevelManager(levelManager), mDerageManager(worldData) {}
 
-void MiniGameState::preTick()
+void MiniGameState::start()
 {
 	setCombinedPlayerVisionTiles();
+}
+
+void MiniGameState::tick()
+{
+	mCurTicksBeforeFocalInput = std::max(mCurTicksBeforeFocalInput - 1, 0);
 }
 
 void MiniGameState::resetState()
@@ -23,6 +28,24 @@ void MiniGameState::useInput(const EMiniGameState curStateEnum, const ScreenObje
 		{
 			selectTile(mMouseObjects.mpMouseTile);
 		}
+	}
+	if		((( (mKeyboardData.mKeyState[int(EKeyboardInput_A)]		&& mKeyboardData.mKeyStateRepeat[int(EKeyboardInput_A)]		>= 2)
+			|| (mKeyboardData.mKeyState[int(EKeyboardInput_LEFT)]	&& mKeyboardData.mKeyStateRepeat[int(EKeyboardInput_LEFT)]	>= 2)) 
+			&& mCurTicksBeforeFocalInput == 0) // key held
+			|| (mKeyboardData.mKeyState[int(EKeyboardInput_A)]		&& !mKeyboardData.mLastFrameKeyState[int(EKeyboardInput_A)])
+			|| (mKeyboardData.mKeyState[int(EKeyboardInput_LEFT)]	&& !mKeyboardData.mLastFrameKeyState[int(EKeyboardInput_LEFT)])) // key tapped
+	{
+		mCurTicksBeforeFocalInput = mTicksBeforeFocalInput;
+		rotateFocalCharacter(EDirection_LEFT);
+	}
+	else if ((((mKeyboardData.mKeyState[int(EKeyboardInput_D)]		&& mKeyboardData.mKeyStateRepeat[int(EKeyboardInput_D)]		>= 2)
+			|| (mKeyboardData.mKeyState[int(EKeyboardInput_RIGHT)]	&& mKeyboardData.mKeyStateRepeat[int(EKeyboardInput_RIGHT)] >= 2))
+			&& mCurTicksBeforeFocalInput == 0) // key held
+			|| (mKeyboardData.mKeyState[int(EKeyboardInput_D)]		&& !mKeyboardData.mLastFrameKeyState[int(EKeyboardInput_D)])
+			|| (mKeyboardData.mKeyState[int(EKeyboardInput_RIGHT)]	&& !mKeyboardData.mLastFrameKeyState[int(EKeyboardInput_RIGHT)])) // key tapped
+	{
+		mCurTicksBeforeFocalInput = mTicksBeforeFocalInput;
+		rotateFocalCharacter(EDirection_RIGHT);
 	}
 };
 
@@ -44,7 +67,7 @@ void MiniGameState::setUpForBufferState()
 
 	int oldIndex = mData.getCharacterIndex();
 	int index = -1;
-	CombatCharacter* pNextCharacter = combatManager.returnNextAliveCharacter(*mData.getCharacter(), index); // used to update index
+	CombatCharacter* pNextCharacter = combatManager.tickToNextAliveCharacter(*mData.getCharacter(), index); // used to update index
 	if (index < oldIndex)
 	{
 		// wrapped back around to the start, ended a round
@@ -57,7 +80,7 @@ void MiniGameState::setUpForBufferState()
 	combatManager.postTick(mData.mvpCombinedCharacterVisionRangeTiles);
 	if (!pNextCharacter->isAlive())
 	{
-		pNextCharacter = combatManager.returnNextAliveCharacter(*mData.getCharacter(), index);
+		pNextCharacter = combatManager.tickToNextAliveCharacter(*mData.getCharacter(), index);
 	}
 	mData.setCharacter(pNextCharacter, index);	
 	updateChunksSeen(*pNextCharacter, grid);
@@ -106,4 +129,37 @@ void MiniGameState::setCombinedPlayerVisionTiles()
 	}
 	mData.mvpCombinedCharacterVisionRangeTiles.clear();
 	mData.mvpCombinedCharacterVisionRangeTiles.assign(combinedCharacterVisionRangeTiles.begin(), combinedCharacterVisionRangeTiles.end());
+}
+
+void MiniGameState::switchFocalCharacter(CombatCharacter* pCharacter)
+{
+	mData.mpFocalCharacter = pCharacter;
+	changeGridFocalPoint(mWorldData.getStage()->mCombatManager, mWorldData.getStage()->mGrid, *pCharacter, mData.mvpCombinedCharacterVisionRangeTiles);
+}
+
+void MiniGameState::rotateFocalCharacter(EDirection direction)
+{
+	if (mData.mpFocalCharacter == nullptr)
+	{
+		mData.mpFocalCharacter = mData.getCharacter();
+		SDL_assert(mData.getCharacter() != nullptr);
+		if (mData.getCharacter() == nullptr)
+		{
+			return;
+		}
+	}
+	CombatCharacter* pCharacter = nullptr;
+	switch (direction)
+	{
+	case EDirection_LEFT:
+		pCharacter = mWorldData.getStage()->mCombatManager.returnPrevAliveCharacter(*mData.mpFocalCharacter);
+		break;
+	case EDirection_RIGHT:
+		pCharacter = mWorldData.getStage()->mCombatManager.returnNextAliveCharacter(*mData.mpFocalCharacter);
+		break;
+	default:
+		SDL_assert(false);
+		break;
+	}
+	switchFocalCharacter(pCharacter);
 }

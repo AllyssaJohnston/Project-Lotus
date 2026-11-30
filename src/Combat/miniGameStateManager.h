@@ -44,7 +44,9 @@ public:
 
     void resetStats();
 
-    void printBoard(const ScreenObject& screenObject);
+    void render(const ScreenObject& screenObject);
+        
+   
 
     void updateCurState(const EMiniGameState state);
 
@@ -53,6 +55,8 @@ private:
     bool mSetUp{ false };
 
     void updateTileColors();
+
+    void printBoard(const ScreenObject& screenObject);
 
     void printCharacters(const ScreenObject& screenObject);
 

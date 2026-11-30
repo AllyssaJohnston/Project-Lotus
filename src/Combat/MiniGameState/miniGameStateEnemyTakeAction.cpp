@@ -5,6 +5,7 @@ MiniGameEnemyTakeAction::MiniGameEnemyTakeAction(KeyboardData& keyboardData, Min
 
 void MiniGameEnemyTakeAction::tick()
 {
+	MiniGameState::tick();
 	if (mData.mTicks < mData.mTicksBeforeAction)
 	{
 		mData.mTicks += 1;

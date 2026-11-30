@@ -4,6 +4,7 @@ MiniGameEnemyMoveCharacter::MiniGameEnemyMoveCharacter(KeyboardData& keyboardDat
 
 void MiniGameEnemyMoveCharacter::tick()
 {
+	MiniGameState::tick();
 	if (mData.mTicks <= 0)
 	{
 		EnemyMovementSystemManagerResults results = EnemyMovementSystemManagerResults();

@@ -64,8 +64,9 @@ public:
 
     std::vector <CombatCharacter*> getCurCharactersOfType(ECombatCharacterType characterType, ECombatCharacterState state) const;
 
+    CombatCharacter* tickToNextAliveCharacter(const CombatCharacter& curCharacter, int& outIndex);
     CombatCharacter* returnNextAliveCharacter(const CombatCharacter& curCharacter);
-    CombatCharacter* returnNextAliveCharacter(const CombatCharacter& curCharacter, int& outIndex);
+    CombatCharacter* returnPrevAliveCharacter(const CombatCharacter& curCharacter);
 
     int getCharacterIndex(const CombatCharacter& givenCharacter) const;
 
@@ -96,6 +97,8 @@ public:
     void resetAllSnapshots();
 
 private:
+    CombatCharacter* returnNextAliveCharacterInternal(const CombatCharacter& curCharacter, int& outIndex, const bool tickTurns);
+
     void createCurCharacterLists(const std::vector<Tile*>& vpCombinedPlayerVisionTiles);
 
     void preAttackInternal(const CombatCharacter& attackingCharacter, const CombatCharacter& attackedCharacter, const Action& attack, PreAttackResults& results) const;

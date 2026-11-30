@@ -4,6 +4,7 @@ MiniGamePlayerMoveCharacter::MiniGamePlayerMoveCharacter(KeyboardData& keyboardD
 
 void MiniGamePlayerMoveCharacter::tick()
 {
+	MiniGameState::tick();
 	mData.getCharacter()->mCombatMovementManager.setCurTile(mData.mpTileToMoveTo);
 	postTick();
 }

@@ -247,24 +247,58 @@ std::vector <CombatCharacter*> CombatManager::getCurCharactersOfType(ECombatChar
 }
 
 
-CombatCharacter* CombatManager::returnNextAliveCharacter(const CombatCharacter& curCharacter)
-{
-    int i = -1;
-    return returnNextAliveCharacter(curCharacter, i);
-}
-
 // out all index is the index of the new character im the all character list
 // find the next alive character, preticking and posticking characters as neccessary
-CombatCharacter* CombatManager::returnNextAliveCharacter(const CombatCharacter& curCharacter, int& outAllIndex)
+CombatCharacter* CombatManager::tickToNextAliveCharacter(const CombatCharacter& curCharacter, int& outAllIndex) { return returnNextAliveCharacterInternal(curCharacter, outAllIndex, true); }
+
+// finds and returns the next alive character, without ticking characters
+CombatCharacter* CombatManager::returnNextAliveCharacter(const CombatCharacter& curCharacter)
+{
+    int i = 0;
+    return returnNextAliveCharacterInternal(curCharacter, i, false);
+}
+
+CombatCharacter* CombatManager::returnPrevAliveCharacter(const CombatCharacter& curCharacter)
 {
     if ((int)getCurAliveCharacters().size() == 0)
     {
         return nullptr;
     }
-        
-    // figure out the range between the old character and the new
+
     int indexOfOldCharacter = getCharacterIndex(curCharacter);
-    mpAllCombatCharacters[indexOfOldCharacter]->postTickTurn();
+
+    int indexOfNewCharacter = indexOfOldCharacter - 1;
+    if (indexOfNewCharacter < 0)
+    {
+        indexOfNewCharacter = (int)mpAllCombatCharacters.size() - 1;
+    }
+
+    while (!mpAllCombatCharacters[indexOfNewCharacter]->isAlive() || !mpAllCombatCharacters[indexOfNewCharacter]->isStarted())
+    {
+        indexOfNewCharacter--;
+        // don't choose a character that isn't spawned yet
+        if (indexOfNewCharacter < 0)
+        {
+            indexOfNewCharacter = (int)mpAllCombatCharacters.size() - 1;
+        }
+    }
+
+    return mpAllCombatCharacters[indexOfNewCharacter];
+}
+
+CombatCharacter* CombatManager::returnNextAliveCharacterInternal(const CombatCharacter& curCharacter, int& outAllIndex, const bool tickTurns)
+{
+    if ((int)getCurAliveCharacters().size() == 0)
+    {
+        return nullptr;
+    }
+
+    int indexOfOldCharacter = getCharacterIndex(curCharacter);
+    if (tickTurns)
+    {
+        mpAllCombatCharacters[indexOfOldCharacter]->postTickTurn();
+    }
+   
 
     int indexOfNewCharacter = indexOfOldCharacter + 1;
     if (indexOfNewCharacter >= mpAllCombatCharacters.size())
@@ -274,8 +308,11 @@ CombatCharacter* CombatManager::returnNextAliveCharacter(const CombatCharacter& 
 
     while (!mpAllCombatCharacters[indexOfNewCharacter]->isAlive() || !mpAllCombatCharacters[indexOfNewCharacter]->isStarted())
     {
-        mpAllCombatCharacters[indexOfNewCharacter]->preTickTurn();
-        mpAllCombatCharacters[indexOfNewCharacter]->postTickTurn();
+        if (tickTurns)
+        {
+            mpAllCombatCharacters[indexOfNewCharacter]->preTickTurn();
+            mpAllCombatCharacters[indexOfNewCharacter]->postTickTurn();
+        }
         indexOfNewCharacter++;
         // don't choose a character that isn't spawned yet
         if (indexOfNewCharacter >= mpAllCombatCharacters.size())
@@ -283,7 +320,10 @@ CombatCharacter* CombatManager::returnNextAliveCharacter(const CombatCharacter& 
             indexOfNewCharacter = 0;
         }
     }
-    mpAllCombatCharacters[indexOfNewCharacter]->preTickTurn();
+    if (tickTurns)
+    {
+        mpAllCombatCharacters[indexOfNewCharacter]->preTickTurn();
+    }
 
     outAllIndex = indexOfNewCharacter;
     return mpAllCombatCharacters[indexOfNewCharacter];

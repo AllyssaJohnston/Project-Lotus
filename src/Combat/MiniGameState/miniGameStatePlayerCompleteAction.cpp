@@ -4,6 +4,7 @@ MiniGamePlayerCompleteActionAttack::MiniGamePlayerCompleteActionAttack(KeyboardD
 
 void MiniGamePlayerCompleteActionAttack::tick()
 {
+	MiniGameState::tick();
 	if (mData.mTicks < mData.mTicksBeforeAction)
 	{
 		mData.mTicks += 1;

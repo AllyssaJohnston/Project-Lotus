@@ -29,13 +29,17 @@ public:
     MiniGameState(KeyboardData& keyboardData, MiniGameStateData& data, MiniGameWorldData& worldData, MouseObjects& mouseObjects, LevelManager& levelManager);
     ~MiniGameState() { ; }
 
-    virtual void tick() { ; }
+    virtual void start();
 
-    void preTick();
+    virtual void preTick() { ; }
+
+    virtual void tick();
 
     void resetState();
 
     void useInput(const EMiniGameState curStateEnum, const ScreenObject& screenObject);
+
+    void switchFocalCharacter(CombatCharacter* pFocalCharacter);
 
 protected:
     void highlightTile(Tile* pTile);
@@ -45,8 +49,11 @@ protected:
     void setUpForBufferState();
 
 private:
-
+    const int mTicksBeforeFocalInput = 30;
+    int mCurTicksBeforeFocalInput = 0;
     void setCombinedPlayerVisionTiles();
 
     void postTickCharacter(CombatCharacter& character);
+
+    void rotateFocalCharacter(EDirection direction);
 };

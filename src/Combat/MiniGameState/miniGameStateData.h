@@ -19,7 +19,8 @@ public:
     Action*                     mpCurAttack = nullptr;
     ECombatActionCategoryType   mActionCategory = ECombatActionCategoryType_INVALID;
     EDirection                  mCurAttackDirection = EDirection_INVALID;
-
+   
+    CombatCharacter* mpFocalCharacter = nullptr;
     std::vector<Tile*> mvpCombinedCharacterVisionRangeTiles{};
 
     ECombatCharacterType mTargetCharacterType = ECombatCharacterType_INVALID;

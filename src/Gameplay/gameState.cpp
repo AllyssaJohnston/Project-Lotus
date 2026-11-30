@@ -549,6 +549,11 @@ void GameStatePlayMiniGame::useInput(GameStateManagerData& gameStateManagerData)
 		LoggingManager::get().Log(ELogType_INFO, ELogCategory_KEYBOARD, "reset combat level");
 		mMiniGameStateManager.resetStats();
 	}
+	if (mKeyboardData.mKeyState[int(SettingsManager::resetCheckpoint)] && !mKeyboardData.mLastFrameKeyState[int(SettingsManager::resetCheckpoint)])
+	{
+		LoggingManager::get().Log(ELogType_INFO, ELogCategory_KEYBOARD, "undo in combat level");
+		mMiniGameStateManager.undo();
+	}
 }
 
 void GameStatePlayMiniGame::useMouseCursor() 
@@ -596,7 +601,7 @@ void GameStatePlayMiniGame::render(EGameState curState)
 	SDL_SetRenderDrawColor(mScreen.mpRenderer, 0, 0, 0, 1);
 	SDL_FRect screenRect{ 0.0f, 0.0f, float(mScreen.mGameScreenWidth), float(mScreen.mGameScreenHeight) };
 	SDL_RenderFillRect(mScreen.mpRenderer, &screenRect);
-	mMiniGameStateManager.printBoard(mScreen);
+	mMiniGameStateManager.render(mScreen);
 
 	mMenuDataController.getUpdatedMenuBoxes(curState, mTicks <= 1);
 	mMenuManager.renderMenus();
