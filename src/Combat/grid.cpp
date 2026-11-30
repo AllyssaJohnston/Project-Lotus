@@ -431,4 +431,4 @@ void Grid::printGrid(const ScreenObject& screen) const
 }
 
 
-EGridState Grid::isSetUp() const { return mSetupState; }
+bool Grid::isSetUp() const { return mSetupState != EGridState_NOT_SETUP; }

@@ -91,6 +91,7 @@ void MiniGameStateManager::preTick()
 
 void MiniGameStateManager::tick()
 {
+	SDL_assert(mSetUp);
 	if (!mSetUp)
 	{
 		start();

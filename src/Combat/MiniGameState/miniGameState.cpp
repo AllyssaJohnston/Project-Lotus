@@ -41,7 +41,7 @@ void MiniGameState::setUpForBufferState()
 	CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 
 	setCombinedPlayerVisionTiles();
-	// switch characters
+
 	int oldIndex = mData.getCharacterIndex();
 	int index = -1;
 	CombatCharacter* pNextCharacter = combatManager.returnNextAliveCharacter(*mData.getCharacter(), index); // used to update index

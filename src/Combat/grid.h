@@ -20,7 +20,28 @@ enum EGridState
 
 class Grid
 {
+public:
+    int mNumRows{ -1 };
+    int mNumCols{ -1 };
+
 private:
+    const int mChunkSize{ 3 };
+
+    const int mStartX{ 20 };
+    const int mStartY{ 375 };
+    const int mTileWidth{  25 };
+    const int mTileHeight{ 25 };
+    const int mSpacing{ 5 };
+
+    int mVirtVisRow{ 0 };
+    int mVirtVisCol{ 0 };
+    int mFirstVisRow{ 0 };
+    int mFirstVisCol{ 0 };
+    const int mMaxRowsOnScreen{ 16 }; // 15
+    const int mMaxColsOnScreen{ 16 }; // 22
+    int mLastVisRow{ mMaxRowsOnScreen };
+    int mLastVisCol{ mMaxColsOnScreen };
+
     Tile* mpMouseTile{ nullptr }; // tile under mouse pointer
     EGridState mSetupState{ EGridState_NOT_SETUP };
 
@@ -32,28 +53,8 @@ private:
 
     int mNumChunks{ -1 };
     int mChunksInRow{ -1 };
+
 public:
-    int   mNumRows{ -1 };
-    int   mNumCols{ -1 };
-
-    const int   mChunkSize = 3;
-
-    const int   mStartX{ 20 };
-    const int   mStartY{ 375 };
-    const int   mTileWidth{  25 };
-    const int   mTileHeight{ 25 };
-    const int   mSpacing{ 5 };
-
-    int mVirtVisRow{ 0 };
-    int mVirtVisCol{ 0 };
-    int mFirstVisRow{ 0 };
-    int mFirstVisCol{ 0 };
-    const int mMaxRowsOnScreen{ 16 }; // 15
-    const int mMaxColsOnScreen{ 16 }; // 22
-    int mLastVisRow{ mMaxRowsOnScreen };
-    int mLastVisCol{ mMaxColsOnScreen };
-    
-   
     ~Grid();
 
     void createGrid(const int numRows, const int numCols);
@@ -78,7 +79,7 @@ public:
 
     void printGrid(const ScreenObject& screen) const;
 
-    EGridState isSetUp() const;
+    bool isSetUp() const;
 
     bool withinPattern(const Tile& refTile, const Tile& givenTile, const Pattern& pattern, const EDirection direction) const;
 

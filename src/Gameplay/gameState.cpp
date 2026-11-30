@@ -498,17 +498,18 @@ void GameStatePlayMiniGame::tick(GameStateManagerData& gameStateManagerData, Min
 	mTicks += 1;
 	mTicksSinceInput += 1;
 
+	// setup
+	const int numChars = (int)mMiniGameStateManager.mWorldData.getStage()->mCombatManager.getAllCharacters().size();
+	SDL_assert(numChars > 0);
+	if (numChars == 0)
 	{
+		mMiniGameStateManager.start();
+	}
+
+	{
+		// input
 		LOTUS_PIX_EVENT(PixColors::MiniGameInput, "MiniGameInput");
-		SDL_PumpEvents();
-		CombatManager& combatManager = mMiniGameStateManager.mWorldData.getStage()->mCombatManager;
-		Grid& grid = mMiniGameStateManager.mWorldData.getStage()->mGrid;
-		if ((int)combatManager.getAllCharacters().size() == 0)
-		{
-			combatManager.start(grid.getNumChunks());
-			mMiniGameStateManager.mData.mStateData.setCharacter(combatManager.getFromAllCharacters(0), 0);
-			updateChunksSeen(*mMiniGameStateManager.mData.mStateData.getCharacter(), grid);
-		}
+		SDL_PumpEvents();	
 		getInput();
 		useMouseCursor();
 		useInput(gameStateManagerData);
@@ -517,6 +518,7 @@ void GameStatePlayMiniGame::tick(GameStateManagerData& gameStateManagerData, Min
 	}
 
 	{
+		// tick
 		LOTUS_PIX_EVENT(PixColors::MiniGameUpdate, "MiniGameUpdate");
 		mMiniGameStateManager.preTick();
 		mMiniGameStateManager.tick();
@@ -528,6 +530,7 @@ void GameStatePlayMiniGame::tick(GameStateManagerData& gameStateManagerData, Min
 	}
 
 	{
+		//render
 		LOTUS_PIX_EVENT(PixColors::MiniGameRender, "MiniGameRender");
 		render(gameStateManagerData.mCurStateEnum);
 	}

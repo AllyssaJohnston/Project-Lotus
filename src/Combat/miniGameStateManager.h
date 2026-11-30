@@ -44,7 +44,6 @@ public:
 
     void resetStats();
 
-    //TODO, rename "render"
     void printBoard(const ScreenObject& screenObject);
 
     void updateCurState(const EMiniGameState state);
@@ -60,12 +59,4 @@ private:
     void createDebugLog();
 
     std::string getCharacterChangesString();
-
-    bool shouldDerageAggressiveCharacter(CombatCharacter& character);
-
-    bool shouldDerageDefensiveCharacter(CombatCharacter& character);
-
-    bool shouldDerageMeleeCharacter(CombatCharacter& character);
-
-    bool shouldDerageRangedCharacter(CombatCharacter& character);
 };

@@ -17,19 +17,15 @@ void MiniGameBuffer::tick()
 void MiniGameBuffer::postTick()
 {
 	mData.mTicks = 0;
-
 	mData.mActionPlan = EMiniGameStateAction_INVALID;
-
 	mData.mpCurAttack = nullptr;
 	mData.mvpTilesToAttack.clear();
 	mData.mpTargetCharacter = nullptr;
 	mData.mCurAttackDirection = EDirection_NONE;
 
 	// check if game is over
-	const MiniGameLevel& level = *mWorldData.getLevel();
 	MiniGameStage& stage = *mWorldData.getStage();
 	const GameOverStats& stats = stage.mCombatManager.getGameOverStats();
-
 	if (stats.mGameOver)
 	{
 		mData.mNextMiniGameState = EMiniGameState_EXIT;
