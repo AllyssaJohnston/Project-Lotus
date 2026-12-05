@@ -50,6 +50,7 @@ void createMainMenu(MenuManager& menuManager, const ScreenObject& screen)
 	//MAIN MENU PAGE
 	const int blockSize = 600;
 	MenuPage* pMainMenuPage = new MenuPage(menuManager.getAudio());
+	pMainMenuPage->setSoundtrack("LotusTheme.wav");
 	pMainMenuPage->addBox(new ImageBox(ImageBoxPreset(), UIPositionInfo(0, EUIPositionAlign_LEFT, EUIPositionAlign_BOTTOM, Hitbox(CoordsX1Y1WidthHeight(0, levelChunkHeight - blockSize, blockSize, blockSize)), Edges()), "Menu/TitleScreenModel.bmp"));
 
 	const int titleImageWidth = 200;
@@ -887,6 +888,7 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 void createLevelSelectionMenu(MenuManager& menuManager, const ScreenObject& screen, WorldData& worldData, MiniGameWorldData& miniGameWorldData)
 {
 	MenuPage* pLevelSelectionPage = new MenuPage(menuManager.getAudio());
+	pLevelSelectionPage->setSoundtrack("LotusTheme.wav");
 	menuManager.mvpMenuPages.push_back(pLevelSelectionPage);
 	const std::string& fontFileName = StyleManager::fontName;
 	const bool fill = true;
@@ -964,6 +966,7 @@ void createKeyboardMappingsMenu(MenuManager& menuManager, const ScreenObject& sc
 
 	//MAIN GAME MENU PAGE
 	MenuPage* pKeyboardMappingMenuPage = new MenuPage(menuManager.getAudio());
+	pKeyboardMappingMenuPage->setSoundtrack("LotusTheme.wav");
 
 	if (DEBUG == 1)
 	{

@@ -144,6 +144,10 @@ void MenuPage::addBlock(UIBlock* pBlock)
 	}
 }
 
+void MenuPage::setSoundtrack(const std::string soundtrackName) { mSoundtrackAudioDetails.mPath = soundtrackName; }
+
+AudioDetails MenuPage::getSoundtrack() const { return mSoundtrackAudioDetails; }
+
 void MenuPage::goToPreviousBox()
 {
 	// go backwards in the selectable text box list 

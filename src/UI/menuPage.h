@@ -27,8 +27,9 @@ private:
 	UIBlock* mpCurHoverTooltip = nullptr;	// tooltip hovering over
 	UIBlock* mpLastTooltip = nullptr;
 	AudioManager& mAudioManager;
-
-	const std::string mMenuMovePath = "menuMove.wav";
+	
+	AudioDetails mSoundtrackAudioDetails{ AudioDetails("", 0, true, 0.2f) };
+	const std::string mMenuMovePath = "menuHover.wav";
 	const std::string mMenuSelectPath = "menuSelect.wav";
 	const int mMenuMovePriority = 2;
 	const float mMenuMoveVolume = 0.8f;
@@ -64,6 +65,10 @@ public:
 
 	void goToPreviousBox();
 	void goToNextBox();
+
+	void setSoundtrack(const std::string soundtrackName);
+
+	AudioDetails getSoundtrack() const;
 
 	void scroll(const float mouseScroll, std::chrono::nanoseconds duration);
 

@@ -78,7 +78,6 @@ void GameStateManager::postTick()
 		mData.mRunGame = false;
 	}
 	mpCurState->postTick(mData, mMiniGameStateManager);
-	syncBackgroundMusic(mData.mCurStateEnum, mGameStateData.mNextGameState);
 	if (mGameStateData.mLevelManager.mpNextLevelData != nullptr)
 	{
 		bool reset = mGameStateData.mLevelManager.mpNextLevelData->mRestart;
@@ -98,6 +97,7 @@ void GameStateManager::postTick()
 			}
 		}
 		mGameStateData.mNextGameState = EGameState_INVALID;
+		syncBackgroundMusic(mData.mLastFrameStateEnum, mData.mCurStateEnum, true);
 		return;
 	}
 	if (mGameStateData.mNextGameState != EGameState_INVALID)
@@ -108,6 +108,7 @@ void GameStateManager::postTick()
 		}
 		mGameStateData.mNextGameState = EGameState_INVALID;
 	}
+	syncBackgroundMusic(mData.mLastFrameStateEnum, mData.mCurStateEnum, false);
 }
 
 GameState* GameStateManager::getState(EGameState stateEnum)
@@ -129,11 +130,11 @@ void GameStateManager::switchToMiniGame()
 	mpCurState->mMenuManager.mpCurMenuPage->mSetUp = false;
 }
 
-void GameStateManager::syncBackgroundMusic(EGameState oldGameState, EGameState nextGameState)
+void GameStateManager::syncBackgroundMusic(EGameState oldGameState, EGameState nextGameState, bool forceReset)
 {
-	bool changeState = nextGameState != EGameState_INVALID;
-	GameState* pCurState = getState(oldGameState);
-	if (changeState && pCurState != nullptr)
+	bool changeState = oldGameState != nextGameState;
+	GameState* pCurState = getState(nextGameState);
+	if ((changeState || forceReset) && pCurState != nullptr)
 	{
 		mAudioManager.stop(mCurBackgroundMusicHandle);
 		mCurBackgroundMusicHandle = {};

@@ -52,5 +52,5 @@ private:
 
     void switchToMiniGame();
 
-    void syncBackgroundMusic(EGameState oldGameState, EGameState nextGameState);
+    void syncBackgroundMusic(EGameState oldGameState, EGameState nextGameState, bool forceReset);
 };

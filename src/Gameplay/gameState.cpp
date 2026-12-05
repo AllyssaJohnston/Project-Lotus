@@ -482,7 +482,10 @@ void GameStatePlay::render(EGameState curState)
 	mMenuManager.renderMenus();
 }
 
-AudioDetails GameStatePlay::getAudioDetails() { return mWorldData.mvpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber]->mAudioDetails; }
+AudioDetails GameStatePlay::getAudioDetails() 
+{ 
+	return mWorldData.mvpWorlds[mWorldData.mCurWorldNumber]->mvpLevels[mWorldData.mCurLevelNumber]->mAudioDetails; 
+}
 
 
 
@@ -614,7 +617,10 @@ void GameStatePlayMiniGame::render(EGameState curState)
 	SDL_RenderFillRect(mScreen.mpRenderer, &rect);
 }
 
-AudioDetails GameStatePlayMiniGame::getAudioDetails() { return AudioDetails(); }
+AudioDetails GameStatePlayMiniGame::getAudioDetails() 
+{ 
+	return AudioDetails(); 
+}
 
 
 // GAME MENU
@@ -658,4 +664,7 @@ void GameStateMenu::render(EGameState curState)
 	SDL_RenderFillRect(mScreen.mpRenderer, &rect);
 }
 
-AudioDetails GameStateMenu::getAudioDetails() { return AudioDetails(); }
+AudioDetails GameStateMenu::getAudioDetails() 
+{ 
+	return mMenuManager.mpCurMenuPage->getSoundtrack(); 
+}
