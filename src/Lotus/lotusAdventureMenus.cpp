@@ -65,7 +65,7 @@ void createMainMenu(MenuManager& menuManager, const ScreenObject& screen)
 	}
 	pMainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("LEVEL SELECTION"),		ETextBoxFunction_GO_TO_LEVEL_SELECTION_BOX,			posInfo, fontFileName,	fontSize, optionBox), true,	pTitleText);
 	pMainMenuPage->addBox(		new TextBox(StandardTextBoxPreset("KEYBOARD MAPPINGS"),		ETextBoxFunction_GO_TO_KEYBOARD_MAPPING_MENU_BOX,	posInfo, fontFileName,	fontSize, optionBox), true,	pTitleText);
-	if (DEMO == 0)
+	if (DEBUG == 1 and DEMO == 0)
 	{
 		pMainMenuPage->addBox(	new TextBox(StandardTextBoxPreset("TEST MENU"),				ETextBoxFunction_GO_TO_TEST_MENU_BOX,				posInfo, fontFileName,	fontSize, optionBox), true,	pTitleText);
 	
