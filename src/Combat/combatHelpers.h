@@ -87,16 +87,6 @@ enum ECombatCharacterState
     ECombatCharacterState_MAX
 };
 
-// tile properties
-enum ECombatTileType
-{
-    ECombatTileType_INVALID = -1,
-    ECombatTileType_NORMAL,
-    ECombatTileType_IMPASSABLE,
-    ECombatTileType_TELEPORTER,
-    ECombatTileType_MAX
-};
-   
 // mouse on tile?
 enum ECombatTileMode
 {
@@ -122,12 +112,46 @@ enum EActionBehavior
     EActionBehavior_MAX
 };
 
-enum EExplorationBehavior
+// tile elemental modifier properities
+enum ECombatTileElementModifier
 {
-    EExplorationBehavior_INVALID = -1,
-    EExplorationBehavior_SNAKE,
-    EExplorationBehavior_SPIRAL,
-    EExplorationBehavior_MAX
+    ECombatTileElementModifier_INVALID = -1,
+    ECombatTileElementModifier_NONE,
+    ECombatTileElementModifier_EARTH,
+    ECombatTileElementModifier_FIRE,
+    ECombatTileElementModifier_WATER,
+    ECombatTileElementModifier_AIR,
+    ECombatTileElementModifier_LIGHT,
+    ECombatTileElementModifier_DARK,
+    ECombatTileElementModifier_MAX
+};
+
+// tile combat attribute modifier properties
+enum ECombatTileAttributeModifier
+{
+    ECombatTileAttributeModifier_INVALID = -1,
+    ECombatTileAttributeModifier_NONE,
+    ECombatTileAttributeModifier_ATTACK,
+    ECombatTileAttributeModifier_DEFENSE,
+    ECombatTileAttributeModifier_HEALTH,
+    ECombatTileAttributeModifier_STUN,
+    ECombatTileAttributeModifier_HIDE,
+    ECombatTileAttributeModifier_POISON,
+    ECombatTileAttributeModifier_MAX
+};
+
+// tile behavior properties
+enum ECombatTileBehaviorType
+{
+    ECombatTileBehaviorType_INVALID = -1,
+    ECombatTileBehaviorType_NORMAL,
+    ECombatTileBehaviorType_IMPASSABLE,
+    ECombatTileBehaviorType_TELEPORTER,
+    ECombatTileBehaviorType_BURNING,
+    ECombatTileBehaviorType_ICY,
+    ECombatTileBehaviorType_GUSTY,
+    ECombatTileBehaviorType_GLOWING,
+    ECombatTileBehaviorType_MAX
 };
 
 struct GameOverStats

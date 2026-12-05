@@ -9,9 +9,11 @@ class Tile
 {
 private:
     SDL_Color mRegularColor;
-    ECombatTileMode mLastFrameMode{ ECombatTileMode_NOT_SELECTED };
-    ECombatTileMode mCurMode{       ECombatTileMode_NOT_SELECTED };
-    ECombatTileType mType{          ECombatTileType_INVALID };
+    ECombatTileMode mLastFrameMode{                 ECombatTileMode_NOT_SELECTED };
+    ECombatTileMode mCurMode{                       ECombatTileMode_NOT_SELECTED };
+    ECombatTileBehaviorType mBehaviorType;
+    ECombatTileElementModifier mElementType{        ECombatTileElementModifier_NONE };
+    ECombatTileAttributeModifier mAttributeType{    ECombatTileAttributeModifier_NONE };
 
 public:
     const std::string       mName;
@@ -23,26 +25,27 @@ public:
 
     SDL_Color               mCurColor;
 
-    Tile(const std::string name, const int row, const int col, const int chunk, const CoordsX1Y1WidthHeight coords, const TilePreset& preset);
+    Tile(const std::string name, const int row, const int col, const int chunk, const CoordsX1Y1WidthHeight coords);
 
     void preTick();
 
     void setMode(const ECombatTileMode newMode);
-
     ECombatTileMode getLastFrameMode() const;
-
     ECombatTileMode getMode() const;
 
-    void setType(const TilePreset& preset);
-    void setType(const ECombatTileType type, const SDL_Color& regularColor);
+    void setBehaviorType(const TilePreset& preset);
+    ECombatTileBehaviorType getBehaviorType() const;
 
-    ECombatTileType getType() const;
+    void setElementType(const ECombatTileElementModifier elemType);
+    ECombatTileElementModifier getElementType() const;
+
+    void setAttributeModifier(const ECombatTileAttributeModifier attributeModif);
+    ECombatTileAttributeModifier getAttributeModifier() const;
+
 
     void setCurColor(const SDL_Color& newColor);
-
     void resetCurColor();
 
     bool operator==(const Tile& other) const;
-
     bool operator!=(const Tile& other) const;
 };

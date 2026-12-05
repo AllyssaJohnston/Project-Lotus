@@ -2,10 +2,10 @@
 
 bool isPlayableTile(const Tile& givenTile)
 {
-    switch (givenTile.getType())
+    switch (givenTile.getBehaviorType())
     {
-    case ECombatTileType_IMPASSABLE: return false;
-    case ECombatTileType_TELEPORTER:
+    case ECombatTileBehaviorType_IMPASSABLE: return false;
+    case ECombatTileBehaviorType_TELEPORTER:
         //TODO
         break;
     default: return true;

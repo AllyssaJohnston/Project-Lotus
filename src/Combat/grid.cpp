@@ -58,7 +58,6 @@ void Grid::createGrid(const int numRows, const int numCols)
     mNumChunks = mChunksInRow * chunksInCol;
 
     int curY = mStartY;
-    RegularTilePreset preset = RegularTilePreset();
     for (int row = 0; row < mNumRows; row++)
     {
         int yChunk = row / mChunkSize;
@@ -68,7 +67,7 @@ void Grid::createGrid(const int numRows, const int numCols)
         {
             int xChunk = col / mChunkSize;
             int chunk = xChunk + mChunksInRow * yChunk;
-            mvpTiles.push_back(new Tile(createTileName(row, col), row, col, chunk, CoordsX1Y1WidthHeight(curX, curY, mTileWidth, mTileHeight), preset));
+            mvpTiles.push_back(new Tile(createTileName(row, col), row, col, chunk, CoordsX1Y1WidthHeight(curX, curY, mTileWidth, mTileHeight)));
             curX += mTileWidth + mSpacing;
         }
         curY += mTileHeight + mSpacing;

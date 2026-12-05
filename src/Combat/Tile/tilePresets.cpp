@@ -2,12 +2,12 @@
 
 RegularTilePreset::RegularTilePreset() : TilePreset()
 {
-    mType           = ECombatTileType_NORMAL;
+    mType           = ECombatTileBehaviorType_NORMAL;
     mRegularColor   = StyleManager::oliveGreen;
 }
 
 ImpassableTilePreset::ImpassableTilePreset() : TilePreset()
 {
-    mType           = ECombatTileType_IMPASSABLE;
+    mType           = ECombatTileBehaviorType_IMPASSABLE;
     mRegularColor   = StyleManager::gray;
 }

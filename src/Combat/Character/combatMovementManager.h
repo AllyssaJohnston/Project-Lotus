@@ -76,23 +76,17 @@ public:
 
     EActionBehavior getCurActionBehavior() const;
 
-    EExplorationBehavior getCurExplorationBehavior() const;
-
-    EDirection getLastExplorationDirection() const;
-
-    EDirection getCurExplorationDirection() const;
-
-    void setCurExplorationDirection(EDirection direction);
-
     void cycleActionBehavior();
 
     int getNumActionBehaviors() const;
+
 
     void resetSnapshot();
 
     CombatMovementManagerSnapshot getSnapshot() const;
 
     void revertToState(const CombatMovementManagerSnapshot& prev);
+
 
     bool operator==(const CombatMovementManager& other) const;
 

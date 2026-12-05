@@ -1,10 +1,11 @@
 #include "tile.h"
 
-Tile::Tile(const std::string name, int row, int col, const int chunk, const CoordsX1Y1WidthHeight coords, const TilePreset& preset)
-    : mName(name), mType(preset.mType), mRow(row), mCol(col), mChunk(chunk), mRegularColor(preset.mRegularColor), 
-    mCurColor(preset.mRegularColor), mHitbox(coords) { ; }
+Tile::Tile(const std::string name, int row, int col, const int chunk, const CoordsX1Y1WidthHeight coords)
+    : mName(name), mBehaviorType(gStaticRegularTilePreset.mType), mRow(row), mCol(col), mChunk(chunk), mRegularColor(gStaticRegularTilePreset.mRegularColor),
+    mCurColor(gStaticRegularTilePreset.mRegularColor), mHitbox(coords) { ; }
 
 void Tile::preTick() { mLastFrameMode = mCurMode; }
+
 
 void Tile::setMode(const ECombatTileMode newMode) { mCurMode = newMode; }
 
@@ -12,25 +13,31 @@ ECombatTileMode Tile::getLastFrameMode() const { return mLastFrameMode; }
 
 ECombatTileMode Tile::getMode() const { return mCurMode; }
 
-void Tile::setType(const TilePreset& preset)
+
+void Tile::setBehaviorType(const TilePreset& preset)
 {
-    mRegularColor = preset.mRegularColor;
-    mCurColor = preset.mRegularColor;
-    mType = preset.mType;
+    mRegularColor   = preset.mRegularColor;
+    mCurColor       = preset.mRegularColor;
+    mBehaviorType   = preset.mType;
 }
 
-void Tile::setType(const ECombatTileType type, const SDL_Color& regularColor)
-{
-    mRegularColor = regularColor;
-    mCurColor = regularColor;
-    mType = type;
-}
+ECombatTileBehaviorType Tile::getBehaviorType() const { return mBehaviorType; }
 
-ECombatTileType Tile::getType() const { return mType; }
+
+void Tile::setElementType(const ECombatTileElementModifier elemType) { mElementType = elemType; }
+
+ECombatTileElementModifier Tile::getElementType() const { return mElementType; }
+
+
+void Tile::setAttributeModifier(const ECombatTileAttributeModifier attributeModif) { mAttributeType = attributeModif; }
+
+ECombatTileAttributeModifier Tile::getAttributeModifier() const { return mAttributeType; }
+
 
 void Tile::setCurColor(const SDL_Color& newColor) { mCurColor = newColor; }
 
 void Tile::resetCurColor() { mCurColor = mRegularColor; }
+
 
 bool Tile::operator==(const Tile& other) const { return mRow == other.mRow && mCol == other.mCol; }
 

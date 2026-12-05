@@ -5,7 +5,7 @@
 
 struct TilePreset
 {
-    ECombatTileType mType{ ECombatTileType_INVALID };
+    ECombatTileBehaviorType mType{ ECombatTileBehaviorType_INVALID };
     SDL_Color       mRegularColor{ SDL_Color() };
 
     TilePreset() { ; }

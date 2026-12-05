@@ -483,8 +483,8 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 5), mgRatPreset));
 		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(5, 1), mgRatPreset));
 
-		pGrid->findTile(1, 3)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 4)->setType(mgImpassiblePreset);
+		pGrid->findTile(1, 3)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 4)->setBehaviorType(mgImpassiblePreset);
 
 		// STAGE 2
 		mgStageNumber = 2;
@@ -498,9 +498,9 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(1, 6), mgRatPreset));
 		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(4, 1), mgFastRatPreset));
 
-		pGrid->findTile(1, 4)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 2)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 6)->setType(mgImpassiblePreset);
+		pGrid->findTile(1, 4)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 2)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 6)->setBehaviorType(mgImpassiblePreset);
 
 		// STAGE 3
 		mgStageNumber = 3;
@@ -519,9 +519,9 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pCombatManager->addCharacter(17, new CombatCharacter(*pGrid->findTile(6, 1), mgRatPreset));
 		pCombatManager->addCharacter(17, new CombatCharacter(*pGrid->findTile(1, 5), mgRatPreset));
 
-		pGrid->findTile(1, 4)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 2)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 6)->setType(mgImpassiblePreset);
+		pGrid->findTile(1, 4)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 2)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 6)->setBehaviorType(mgImpassiblePreset);
 	}
 
 	// LEVEL 3 (--> MG 1)
@@ -666,8 +666,8 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		
 		pCombatManager->addCharacter(12, new CombatCharacter(*pGrid->findTile(9, 9), mgFastRatPreset));
 
-		pGrid->findTile(1, 3)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 4)->setType(mgImpassiblePreset);
+		pGrid->findTile(1, 3)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 4)->setBehaviorType(mgImpassiblePreset);
 
 		// STAGE 2
 		mgStageNumber = 2;
@@ -687,10 +687,10 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		pCombatManager->addCharacter(20, new CombatCharacter(*pGrid->findTile(4, 5), mgRatPreset));
 
-		pGrid->findTile(3, 1)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 2)->setType(mgImpassiblePreset);
-		pGrid->findTile(7, 7)->setType(mgImpassiblePreset);
-		pGrid->findTile(8, 7)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 1)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 2)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(7, 7)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(8, 7)->setBehaviorType(mgImpassiblePreset);
 	}
 
 	// LEVEL 4 (--> OPT MG 2)
@@ -832,11 +832,11 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(0, 7), mgFastRatPreset));
 		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(7, 5), mgFrogPreset));
 
-		pGrid->findTile(4, 0)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 2)->setType(mgImpassiblePreset);
-		pGrid->findTile(1, 3)->setType(mgImpassiblePreset);
-		pGrid->findTile(0, 5)->setType(mgImpassiblePreset);
-		pGrid->findTile(5, 6)->setType(mgImpassiblePreset);
+		pGrid->findTile(4, 0)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 2)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(1, 3)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(0, 5)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(5, 6)->setBehaviorType(mgImpassiblePreset);
 	}
 
 	// LEVEL 5
@@ -1076,23 +1076,23 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pCombatManager->addCharacter(20, new CombatCharacter(*pGrid->findTile(4,  11), mgFastRatPreset));
 
 
-		pGrid->findTile(1, 4)->setType(mgImpassiblePreset);
-		pGrid->findTile(2, 4)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 4)->setType(mgImpassiblePreset);
-		pGrid->findTile(0, 7)->setType(mgImpassiblePreset);
-		pGrid->findTile(2, 7)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 10)->setType(mgImpassiblePreset);
-		pGrid->findTile(4, 10)->setType(mgImpassiblePreset);
-		pGrid->findTile(5, 10)->setType(mgImpassiblePreset);
-		pGrid->findTile(6, 10)->setType(mgImpassiblePreset);
-		pGrid->findTile(7, 7)->setType(mgImpassiblePreset);
-		pGrid->findTile(6, 2)->setType(mgImpassiblePreset);
-		pGrid->findTile(6, 3)->setType(mgImpassiblePreset);
-		pGrid->findTile(8, 3)->setType(mgImpassiblePreset);
-		pGrid->findTile(10, 3)->setType(mgImpassiblePreset);
-		pGrid->findTile(10, 4)->setType(mgImpassiblePreset);
-		pGrid->findTile(10, 5)->setType(mgImpassiblePreset);
-		pGrid->findTile(10, 6)->setType(mgImpassiblePreset);
+		pGrid->findTile(1, 4)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(2, 4)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 4)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(0, 7)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(2, 7)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 10)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(4, 10)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(5, 10)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(6, 10)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(7, 7)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(6, 2)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(6, 3)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(8, 3)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(10, 3)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(10, 4)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(10, 5)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(10, 6)->setBehaviorType(mgImpassiblePreset);
 	}
 
 	// MG LEVEL 4
@@ -1148,15 +1148,15 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(3, 9), mgBouncyRatPreset));
 		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(5, 0), mgBouncyFrogPreset));
 
-		pGrid->findTile(1, 5)->setType(mgImpassiblePreset);
-		pGrid->findTile(2, 6)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 5)->setType(mgImpassiblePreset);
-		pGrid->findTile(4, 6)->setType(mgImpassiblePreset);
-		pGrid->findTile(5, 5)->setType(mgImpassiblePreset);
-		pGrid->findTile(6, 6)->setType(mgImpassiblePreset);
-		pGrid->findTile(7, 5)->setType(mgImpassiblePreset);
-		pGrid->findTile(8, 6)->setType(mgImpassiblePreset);
-		pGrid->findTile(9, 5)->setType(mgImpassiblePreset);
+		pGrid->findTile(1, 5)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(2, 6)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 5)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(4, 6)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(5, 5)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(6, 6)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(7, 5)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(8, 6)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(9, 5)->setBehaviorType(mgImpassiblePreset);
 
 	}
 
@@ -1353,8 +1353,8 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(5, 1),  mgRatPreset));
 		pCombatManager->addCharacter(0,  new CombatCharacter(*pGrid->findTile(6, 7),  mgBouncyRatPreset));
 
-		pGrid->findTile(2, 2)->setType(mgImpassiblePreset);
-		pGrid->findTile(2, 5)->setType(mgImpassiblePreset);
+		pGrid->findTile(2, 2)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(2, 5)->setBehaviorType(mgImpassiblePreset);
 
 		// STAGE 1
 		mgStageNumber = 1;
@@ -1372,11 +1372,11 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		pCombatManager->addCharacter(5, new CombatCharacter(*pGrid->findTile(7, 1), mgBouncyRatPreset));
 
-		pGrid->findTile(4, 2)->setType(mgImpassiblePreset);
-		pGrid->findTile(4, 3)->setType(mgImpassiblePreset);
-		pGrid->findTile(4, 4)->setType(mgImpassiblePreset);
-		pGrid->findTile(4, 5)->setType(mgImpassiblePreset);
-		pGrid->findTile(4, 6)->setType(mgImpassiblePreset);
+		pGrid->findTile(4, 2)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(4, 3)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(4, 4)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(4, 5)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(4, 6)->setBehaviorType(mgImpassiblePreset);
 
 		// STAGE 2
 		mgStageNumber = 2;
@@ -1407,19 +1407,19 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		pCombatManager->addCharacter(30, new CombatCharacter(*pGrid->findTile(10, 8),  mgRatPreset));
 
-		pGrid->findTile(0,  5)->setType(mgImpassiblePreset);
-		pGrid->findTile(2,  1)->setType(mgImpassiblePreset);
-		pGrid->findTile(3,  10)->setType(mgImpassiblePreset);
-		pGrid->findTile(5,  12)->setType(mgImpassiblePreset);
-		pGrid->findTile(8,  5)->setType(mgImpassiblePreset);
-		pGrid->findTile(8,  6)->setType(mgImpassiblePreset);
-		pGrid->findTile(9,  1)->setType(mgImpassiblePreset);
-		pGrid->findTile(11, 8)->setType(mgImpassiblePreset);
-		pGrid->findTile(13, 14)->setType(mgImpassiblePreset);
-		pGrid->findTile(13, 5)->setType(mgImpassiblePreset);
-		pGrid->findTile(13, 12)->setType(mgImpassiblePreset);
-		pGrid->findTile(14, 2)->setType(mgImpassiblePreset);
-		pGrid->findTile(14, 9)->setType(mgImpassiblePreset);
+		pGrid->findTile(0,  5)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(2,  1)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3,  10)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(5,  12)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(8,  5)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(8,  6)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(9,  1)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(11, 8)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(13, 14)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(13, 5)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(13, 12)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(14, 2)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(14, 9)->setBehaviorType(mgImpassiblePreset);
 	}
 
 	// LEVEL 9
@@ -1657,11 +1657,11 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		pCombatManager->addCharacter(18, new CombatCharacter(*pGrid->findTile(11, 10), mgFastRatPreset));
 
-		pGrid->findTile(1, 9)->setType(mgImpassiblePreset);
-		pGrid->findTile(2, 8)->setType(mgImpassiblePreset);
-		pGrid->findTile(4, 9)->setType(mgImpassiblePreset);
-		pGrid->findTile(4, 10)->setType(mgImpassiblePreset);
-		pGrid->findTile(4, 11)->setType(mgImpassiblePreset);
+		pGrid->findTile(1, 9)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(2, 8)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(4, 9)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(4, 10)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(4, 11)->setBehaviorType(mgImpassiblePreset);
 
 		// STAGE 1
 		mgStageNumber = 1;
@@ -1682,16 +1682,16 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pCombatManager->addCharacter(8,  new CombatCharacter(*pGrid->findTile(2,  3),  mgBouncyRatPreset));
 		pCombatManager->addCharacter(8,  new CombatCharacter(*pGrid->findTile(8,  2),  mgRatPreset));
 
-		pGrid->findTile(0, 2)->setType(mgImpassiblePreset);
-		pGrid->findTile(1, 2)->setType(mgImpassiblePreset);
-		pGrid->findTile(2, 2)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 3)->setType(mgImpassiblePreset);
-		pGrid->findTile(4, 4)->setType(mgImpassiblePreset);
-		pGrid->findTile(5, 4)->setType(mgImpassiblePreset);
-		pGrid->findTile(6, 4)->setType(mgImpassiblePreset);
-		pGrid->findTile(7, 4)->setType(mgImpassiblePreset);
-		pGrid->findTile(8, 4)->setType(mgImpassiblePreset);
-		pGrid->findTile(9, 4)->setType(mgImpassiblePreset);
+		pGrid->findTile(0, 2)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(1, 2)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(2, 2)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 3)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(4, 4)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(5, 4)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(6, 4)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(7, 4)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(8, 4)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(9, 4)->setBehaviorType(mgImpassiblePreset);
 
 		// STAGE 2
 		mgStageNumber = 2;
@@ -1711,15 +1711,15 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		pCombatManager->addCharacter(8, new CombatCharacter(*pGrid->findTile(8, 14), mgFrogPreset));
 
-		pGrid->findTile(1, 4)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 2)->setType(mgImpassiblePreset);
-		pGrid->findTile(4, 2)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 4)->setType(mgImpassiblePreset);
-		pGrid->findTile(5, 6)->setType(mgImpassiblePreset);
-		pGrid->findTile(5, 8)->setType(mgImpassiblePreset);
-		pGrid->findTile(7, 14)->setType(mgImpassiblePreset);
-		pGrid->findTile(7, 8)->setType(mgImpassiblePreset);
-		pGrid->findTile(8, 10)->setType(mgImpassiblePreset);
+		pGrid->findTile(1, 4)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 2)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(4, 2)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 4)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(5, 6)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(5, 8)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(7, 14)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(7, 8)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(8, 10)->setBehaviorType(mgImpassiblePreset);
 	}
 
 	// LEVEL 11
@@ -2002,24 +2002,24 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(5, 1), mgBouncyFrogPreset));
 		pCombatManager->addCharacter(0, new CombatCharacter(*pGrid->findTile(6, 7), mgBouncyFrogPreset));
 
-		pGrid->findTile(2,  2)->setType(mgImpassiblePreset);
-		pGrid->findTile(2,  5)->setType(mgImpassiblePreset);
-		pGrid->findTile(4,  4)->setType(mgImpassiblePreset);
-		pGrid->findTile(5,  6)->setType(mgImpassiblePreset);
-		pGrid->findTile(7,  1)->setType(mgImpassiblePreset);
-		pGrid->findTile(5,  3)->setType(mgImpassiblePreset);
-		pGrid->findTile(4,  7)->setType(mgImpassiblePreset);
-		pGrid->findTile(3,  8)->setType(mgImpassiblePreset);
-		pGrid->findTile(1,  11)->setType(mgImpassiblePreset);
-		pGrid->findTile(3,  14)->setType(mgImpassiblePreset);
-		pGrid->findTile(5,  10)->setType(mgImpassiblePreset);
-		pGrid->findTile(7,  11)->setType(mgImpassiblePreset);
-		pGrid->findTile(3,  14)->setType(mgImpassiblePreset);
-		pGrid->findTile(11, 11)->setType(mgImpassiblePreset);
-		pGrid->findTile(10, 9)->setType(mgImpassiblePreset);
-		pGrid->findTile(15, 13)->setType(mgImpassiblePreset);
-		pGrid->findTile(10, 2)->setType(mgImpassiblePreset);
-		pGrid->findTile(11, 7)->setType(mgImpassiblePreset);
+		pGrid->findTile(2,  2)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(2,  5)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(4,  4)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(5,  6)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(7,  1)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(5,  3)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(4,  7)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3,  8)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(1,  11)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3,  14)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(5,  10)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(7,  11)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3,  14)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(11, 11)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(10, 9)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(15, 13)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(10, 2)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(11, 7)->setBehaviorType(mgImpassiblePreset);
 	}
 
 	// LEVEL 13 (--> MG 8)
@@ -2137,16 +2137,16 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->findTile(1, 2), mgHidingRatPreset));
 		pCombatManager->addCharacter(4, new CombatCharacter(*pGrid->findTile(4, 9), mgHidingRatPreset));
 
-		pGrid->findTile(0, 9)->setType(mgImpassiblePreset);
-		pGrid->findTile(1, 8)->setType(mgImpassiblePreset);
-		pGrid->findTile(2, 7)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 6)->setType(mgImpassiblePreset);
-		pGrid->findTile(4, 5)->setType(mgImpassiblePreset);
-		pGrid->findTile(5, 4)->setType(mgImpassiblePreset);
-		pGrid->findTile(6, 3)->setType(mgImpassiblePreset);
-		pGrid->findTile(7, 2)->setType(mgImpassiblePreset);
-		pGrid->findTile(8, 1)->setType(mgImpassiblePreset);
-		pGrid->findTile(9, 0)->setType(mgImpassiblePreset);
+		pGrid->findTile(0, 9)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(1, 8)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(2, 7)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 6)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(4, 5)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(5, 4)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(6, 3)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(7, 2)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(8, 1)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(9, 0)->setBehaviorType(mgImpassiblePreset);
 
 		// STAGE 1
 		mgStageNumber = 1;
@@ -2166,16 +2166,16 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 
 		pCombatManager->addCharacter(8, new CombatCharacter(*pGrid->findTile(5, 0), mgRatPreset));
 
-		pGrid->findTile(3, 9)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 8)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 7)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 6)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 5)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 4)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 3)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 2)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 1)->setType(mgImpassiblePreset);
-		pGrid->findTile(3, 0)->setType(mgImpassiblePreset);
+		pGrid->findTile(3, 9)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 8)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 7)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 6)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 5)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 4)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 3)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 2)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 1)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(3, 0)->setBehaviorType(mgImpassiblePreset);
 
 		// STAGE 2
 		mgStageNumber = 2;
@@ -2196,10 +2196,10 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		pCombatManager->addCharacter(8, new CombatCharacter(*pGrid->findTile(7, 7), mgRatPreset));
 		pCombatManager->addCharacter(8, new CombatCharacter(*pGrid->findTile(11, 2), mgFrogPreset));
 
-		pGrid->findTile(7, 10)->setType(mgImpassiblePreset);
-		pGrid->findTile(8, 10)->setType(mgImpassiblePreset);
-		pGrid->findTile(9, 11)->setType(mgImpassiblePreset);
-		pGrid->findTile(11, 7)->setType(mgImpassiblePreset);
+		pGrid->findTile(7, 10)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(8, 10)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(9, 11)->setBehaviorType(mgImpassiblePreset);
+		pGrid->findTile(11, 7)->setBehaviorType(mgImpassiblePreset);
 	}
 
 	// LEVEL 14
