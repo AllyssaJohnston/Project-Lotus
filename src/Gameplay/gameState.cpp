@@ -75,7 +75,14 @@ void GameState::useInput(GameStateManagerData& gameStateManagerData)
 					LoggingManager::get().Log(ELogType_INFO, ELogCategory_KEYBOARD, "mini game player vision mode" + str);
 				}
 				break;
-
+			case SettingsManager::toggleAudioMute:
+				if (!mKeyboardData.mLastFrameKeyState[countEvent])
+				{
+					SettingsManager::audioMute = !SettingsManager::audioMute;
+					std::string str = (SettingsManager::audioMute ? "true" : "false");
+					LoggingManager::get().Log(ELogType_INFO, ELogCategory_KEYBOARD, "audio muted: " + str);
+				}
+				break;
 			case EKeyboardInput_DELETE: gameStateManagerData.mRunGame = false; break;
 			default: 
 				break;
@@ -318,6 +325,14 @@ void GameStatePlay::useInput(GameStateManagerData& gameStateManagerData)
 					SettingsManager::miniGameRushMode = !SettingsManager::miniGameRushMode;
 					std::string str = (SettingsManager::miniGameRushMode ? "true" : "false");
 					LoggingManager::get().Log(ELogType_INFO, ELogCategory_KEYBOARD, "rush mode: " + str);
+				}
+				break;
+			case SettingsManager::toggleAudioMute:
+				if (!mKeyboardData.mLastFrameKeyState[countEvent])
+				{
+					SettingsManager::audioMute = !SettingsManager::audioMute;
+					std::string str = (SettingsManager::audioMute ? "true" : "false");
+					LoggingManager::get().Log(ELogType_INFO, ELogCategory_KEYBOARD, "audio muted: " + str);
 				}
 				break;
 			case EKeyboardInput_DELETE: gameStateManagerData.mRunGame = false;			break;

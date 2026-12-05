@@ -78,6 +78,7 @@ void GameStateManager::postTick()
 		mData.mRunGame = false;
 	}
 	mpCurState->postTick(mData, mMiniGameStateManager);
+	bool forceAudioReset = mpCurState->mKeyboardData.mLastFrameKeyState[SettingsManager::toggleAudioMute] != mpCurState->mKeyboardData.mKeyState[SettingsManager::toggleAudioMute];
 	if (mGameStateData.mLevelManager.mpNextLevelData != nullptr)
 	{
 		bool reset = mGameStateData.mLevelManager.mpNextLevelData->mRestart;
@@ -97,10 +98,9 @@ void GameStateManager::postTick()
 			}
 		}
 		mGameStateData.mNextGameState = EGameState_INVALID;
-		syncBackgroundMusic(mData.mLastFrameStateEnum, mData.mCurStateEnum, true);
-		return;
+		forceAudioReset = true;
 	}
-	if (mGameStateData.mNextGameState != EGameState_INVALID)
+	else if (mGameStateData.mNextGameState != EGameState_INVALID)
 	{
 		if (mGameStateData.mNextGameState != mData.mCurStateEnum) 
 		{
@@ -108,7 +108,7 @@ void GameStateManager::postTick()
 		}
 		mGameStateData.mNextGameState = EGameState_INVALID;
 	}
-	syncBackgroundMusic(mData.mLastFrameStateEnum, mData.mCurStateEnum, false);
+	syncBackgroundMusic(mData.mLastFrameStateEnum, mData.mCurStateEnum, forceAudioReset);
 }
 
 GameState* GameStateManager::getState(EGameState stateEnum)
@@ -134,7 +134,7 @@ void GameStateManager::syncBackgroundMusic(EGameState oldGameState, EGameState n
 {
 	bool changeState = oldGameState != nextGameState;
 	GameState* pCurState = getState(nextGameState);
-	if ((changeState || forceReset) && pCurState != nullptr)
+	if ((changeState || forceReset || SettingsManager::audioMute) && pCurState != nullptr)
 	{
 		mAudioManager.stop(mCurBackgroundMusicHandle);
 		mCurBackgroundMusicHandle = {};

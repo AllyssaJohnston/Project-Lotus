@@ -4,7 +4,9 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include "loggingManager.h"
 #include "loggingHelpers.h"
+#include "settingsManager.h"
 #include "helpers.h"
 #include "audioHelpers.h"
 #include "gtest/gtest_prod.h"
@@ -32,7 +34,7 @@ public:
 
 	void flush();
 
-
+	// higher value of priority can steal lower priority slots
 	SoundHandle play(const std::string& path, int priority, bool loop, float volume);
 
 	void stop(SoundHandle handle);

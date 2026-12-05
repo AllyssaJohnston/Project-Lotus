@@ -22,3 +22,4 @@ bool SettingsManager::singleSteppingMode    = false;
 bool SettingsManager::frameStepInputRequest = false;
 bool SettingsManager::miniGameRushMode      = false;
 bool SettingsManager::miniGamePlayerVisionMode = false;
+bool SettingsManager::audioMute = false;

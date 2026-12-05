@@ -1,5 +1,4 @@
 #include "audioManager.h"
-#include "loggingManager.h"
 
 #include <cmath>
 #include <cstring>
@@ -184,7 +183,7 @@ void AudioManager::flush()
 
 SoundHandle AudioManager::play(const std::string& path, int priority, bool loop, float volume)
 {
-	if (!mValid)
+	if (!mValid || SettingsManager::audioMute)
 	{
 		return SoundHandle();
 	}

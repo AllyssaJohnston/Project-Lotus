@@ -25,6 +25,7 @@ struct SettingsManager
 	static const EKeyboardInput skipLevel				= EKeyboardInput_P;
 	static const EKeyboardInput toggleRushMode			= EKeyboardInput_M;
 	static const EKeyboardInput toggleVisionMode		= EKeyboardInput_V;
+	static const EKeyboardInput toggleAudioMute			= EKeyboardInput_U;
 
 	// text scale
 	static float lastTextScale;
@@ -35,4 +36,5 @@ struct SettingsManager
 	static bool frameStepInputRequest;
 	static bool miniGameRushMode; // go between mini game levels
 	static bool miniGamePlayerVisionMode;
+	static bool audioMute;
 };
