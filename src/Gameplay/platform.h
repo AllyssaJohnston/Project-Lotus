@@ -173,6 +173,10 @@ public:
 	Hitbox		mAreaEffectHitbox; // Hitbox for area effect only
 	EDirection	mEffectDirection	= EDirection_INVALID;
 	int			mAreaEffectMovement	= -1;
+	int			mLaunchHeight = 0;
+	int			mLaunchDurationFrames = 0;
+
+	int launchHeight() const;
 
 	AnimationManager mAreaEffectAnimationManager; // animation for area effect only
 

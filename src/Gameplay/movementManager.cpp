@@ -170,6 +170,7 @@ void MovementManager::resetStats()
 	mReceivedInputThisFrame					=	false;
 	
 	mMovementData.reset();
+	clearAirVentLaunch();
 }
 
 void MovementManager::resetToCheckpoint()
@@ -189,6 +190,7 @@ void MovementManager::resetToCheckpoint()
 	mCollidedThisFrame							=	false;
 	mReceivedInputThisFrame						=	false;
 	mMovementData.reset();
+	clearAirVentLaunch();
 }
 
 
@@ -258,6 +260,12 @@ void MovementManager::calcMovement()
 	// Dynamic Entity
 	mvpMovementStates[mCurMovementState]->tickUpdate(mMoveHorizontal);
 
+	if (mAirVentPhase == AirVentPhase::Rising && !mAirVentFinishPending)
+	{
+		const int rise = consumeAirVentRise();
+		mAttemptMove.mWantToMoveTo.setY(mPositionData.mHitbox.getTopLeft().getY() - rise);
+	}
+
 
 	// Transition states if needed.
 	if (mMovementData.getCurMovementCode() == EEntityMovements_FLY)
@@ -284,9 +292,7 @@ void MovementManager::calcMovement()
 
 void MovementManager::move() { mPositionData.mHitbox.setTopLeft(mAttemptMove.mMoveTo); }
 
-#if COLLISION_SYSTEM == 0
 void MovementManager::moveToWantToMoveTo()  { mPositionData.mHitbox.setTopLeft(mAttemptMove.mWantToMoveTo); }
-#endif
 
 void MovementManager::push(const int changeMovement, const EDirection newDirection)
 {
@@ -313,6 +319,90 @@ void MovementManager::push(const int changeMovement, const EDirection newDirecti
 	}
 
 	mPositionData.mHitbox.updateTopLeft(Vect2(movementX, movementY));
+}
+
+void MovementManager::clearAirVentLaunch()
+{
+	mAirVentPhase = AirVentPhase::None;
+	mAirVentHeight = 0;
+	mAirVentFrames = 0;
+	mAirVentFrameIndex = 0;
+	mAirVentFinishPending = false;
+	mAirVentWaitForFall = false;
+}
+
+void MovementManager::releaseGroundForAirVent()
+{
+	setOnGroundFalse();
+	((JumpingState*)mvpMovementStates[EMovementStateIndex_JUMPING])->endJump();
+	mMovementData.mCurDirectionY = EDirection_UP;
+	setMovementState(EMovementStateIndex_FALLING);
+}
+
+void MovementManager::beginAirVentLaunch(const int height, const int frames)
+{
+	if (height <= 0 || frames <= 0 || mAirVentPhase == AirVentPhase::Rising || mAirVentFinishPending)
+	{
+		return;
+	}
+	mAirVentPhase = AirVentPhase::Rising;
+	mAirVentHeight = height;
+	mAirVentFrames = frames;
+	mAirVentFrameIndex = 0;
+	mAirVentFinishPending = false;
+	mAirVentWaitForFall = false;
+	releaseGroundForAirVent();
+}
+
+int MovementManager::consumeAirVentRise()
+{
+	if (mAirVentPhase != AirVentPhase::Rising || mAirVentFinishPending)
+	{
+		return 0;
+	}
+	const int rise = airVentRiseStep(mAirVentHeight, mAirVentFrameIndex, mAirVentFrames);
+	mAirVentFrameIndex += 1;
+	mMovementData.mCurDirectionY = EDirection_UP;
+	mPositionData.mOnGround = false;
+	if (mAirVentFrameIndex >= mAirVentFrames)
+	{
+		mAirVentFinishPending = true;
+	}
+	return rise;
+}
+
+bool MovementManager::finishAirVentRise()
+{
+	if (!mAirVentFinishPending)
+	{
+		return false;
+	}
+	mAirVentFinishPending = false;
+	mAirVentPhase = AirVentPhase::None;
+	mAirVentWaitForFall = true;
+	return true;
+}
+
+void MovementManager::clearAirVentWait(const bool touching, const bool onGround)
+{
+	if (mAirVentWaitForFall && (!touching || onGround))
+	{
+		mAirVentWaitForFall = false;
+	}
+}
+
+bool MovementManager::airVentWaitingToFall() const
+{
+	return mAirVentWaitForFall;
+}
+
+bool MovementManager::wantsAirVentLaunch() const
+{
+	if (mAirVentPhase == AirVentPhase::Rising || mAirVentFinishPending || mAirVentWaitForFall)
+	{
+		return false;
+	}
+	return true;
 }
 
 void MovementManager::useInput(const std::vector <KeyData>& vEventVect, const bool useHorizontalInput, const bool canWallJump)
@@ -382,44 +472,82 @@ void MovementManager::useInput(const std::vector <KeyData>& vEventVect, const bo
 
 void MovementManager::collided(const EDirection directionOfCollision)
 {
-	if (mMovementData.getCurMovementCode() != EEntityMovements_FALL && !mCollidedThisFrame)
+	if (mMovementData.getCurMovementCode() == EEntityMovements_FALL || mCollidedThisFrame)
 	{
-		mCollidedThisFrame = true;
-		switch (mMovementData.mPath) 
+		return;
+	}
+
+	// Face away from the blocked side. A toggle would reverse again on the next
+	// blocked frame, and two reversals inside a quarter second pause movement.
+	bool relevant = false;
+	switch (mMovementData.mPath)
+	{
+	case EEntityMovementPath_HORIZONTAL:
+	case EEntityMovementPath_HORIZONTAL_CAN_FALL:
+		if (directionOfCollision == EDirection_LEFT || directionOfCollision == EDirection_RIGHT)
 		{
-		case EEntityMovementPath_HORIZONTAL:
-		case EEntityMovementPath_HORIZONTAL_CAN_FALL:
-			if (directionOfCollision == EDirection_LEFT or directionOfCollision == EDirection_RIGHT) {
+			relevant = true;
+			const EDirection away = returnOppositeDirection(directionOfCollision);
+			if (mMovementData.mCurDirection != away)
+			{
 				mSwappedDirThisFrame = true;
-				mMovementData.mCurDirection = returnOppositeDirection(mMovementData.mCurDirection);
+				mMovementData.mCurDirection = away;
 			}
-			break;
+		}
+		break;
 
-		case EEntityMovementPath_VERTICAL:
-			mSwappedDirThisFrame = true;
-			mMovementData.mCurDirectionY = returnOppositeDirection(mMovementData.mCurDirectionY);
-			break;
-
-		case EEntityMovementPath_DIAGONAL:
-			switch (directionOfCollision) {
-			case EDirection_LEFT:
-			case EDirection_RIGHT:
-				mMovementData.mCurDirection = returnOppositeDirection(directionOfCollision);
-				break;
-			case EDirection_UP:
-			case EDirection_DOWN:
-				mMovementData.mCurDirectionY = returnOppositeDirection(directionOfCollision);
-				break;
-			default:
-				SDL_assert(false);
-				break;
+	case EEntityMovementPath_VERTICAL:
+		if (directionOfCollision == EDirection_UP || directionOfCollision == EDirection_DOWN)
+		{
+			relevant = true;
+			const EDirection away = returnOppositeDirection(directionOfCollision);
+			if (mMovementData.mCurDirectionY != away)
+			{
+				mSwappedDirThisFrame = true;
+				mMovementData.mCurDirectionY = away;
 			}
+		}
+		else if (directionOfCollision == EDirection_LEFT || directionOfCollision == EDirection_RIGHT)
+		{
+			// A side bump still reverses the patrol, once. Remember the horizontal
+			// facing so a body that does not travel on X is not bumped again next frame.
+			relevant = true;
+			const EDirection away = returnOppositeDirection(directionOfCollision);
+			if (mMovementData.mCurDirection != away)
+			{
+				mSwappedDirThisFrame = true;
+				mMovementData.mCurDirection = away;
+				mMovementData.mCurDirectionY = returnOppositeDirection(mMovementData.mCurDirectionY);
+			}
+		}
+		break;
 
+	case EEntityMovementPath_DIAGONAL:
+		switch (directionOfCollision)
+		{
+		case EDirection_LEFT:
+		case EDirection_RIGHT:
+			relevant = true;
+			mMovementData.mCurDirection = returnOppositeDirection(directionOfCollision);
 			break;
-
+		case EDirection_UP:
+		case EDirection_DOWN:
+			relevant = true;
+			mMovementData.mCurDirectionY = returnOppositeDirection(directionOfCollision);
+			break;
 		default:
+			SDL_assert(false);
 			break;
 		}
+		break;
+
+	default:
+		break;
+	}
+
+	if (relevant)
+	{
+		mCollidedThisFrame = true;
 	}
 }
 

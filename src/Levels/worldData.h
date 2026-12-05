@@ -16,6 +16,7 @@
 #include "movementHelpers.h"
 #include "slashManager.h"
 #include "levelmanager.h"
+#include "physicsWorld.h"
 
 
 class WorldData
@@ -26,6 +27,7 @@ public:
   
     int							mCurWorldNumber = -1;  //init in main
     int                         mCurLevelNumber = -1;  //init in main
+    PhysicsWorld				mPhysicsWorld;
     LevelChunk					mCurLevelChunk;
     std::vector <Projectile*>   mvpProjectiles;
     int                         mProjectileLimit      = 3;
@@ -56,9 +58,6 @@ public:
 
     void updateBackgroundEffects();
 
-// old collision system
-#if COLLISION_SYSTEM == 0
-
     void updateNonstaticMovement(std::vector<Entity*>& vpNonstaticEntities);
 
     void entityCollisions();
@@ -73,40 +72,7 @@ public:
 
     void collideWithEnemies(Entity& curEntity);
 
-    void checkIfOnEdgeOfPlatform(Enemy& curEnemy);
-
     void collectedCollectible(Collectible& collectible);
-
-// new collision system
-#elif COLLISION_SYSTEM == 1
-    void entityCollisions();
-
-    void collideWithWorld(Entity& curEntity);
-
-    void updateNonstaticCollisions();
-
-    void runNonstaticCollisions(std::vector<Entity*>& pNonstaticEntities, bool& interrupted);
-
-    void updateNonstaticMovement(std::vector<Entity*>& pEntitiesToMove);
-
-    bool updateNonstaticCollisionEffects(std::vector<Entity*>& pNonstaticEntities);
-
-    void collideWithPlayer(Collision& curCollision);
-
-    void collideWithPlatform(Collision& curCollision);
-
-    void collideWithNonStaticPlatform(Collision& curCollision);
-
-    void collideWithEnemy(Collision& curCollision);
-
-    void collideWithProjectile(Collision& curCollision);
-
-    void slashCollisions();
-
-    void checkIfOnEdgeOfPlatform(Collision& curCollision);
-
-    bool collectedCollectible(Collectible& curCollectible);
-#endif
 
     void playerShootProjectile(const EEntityMovementPath path);
 
@@ -135,6 +101,10 @@ public:
     CanGoToNextLevelResults canGoToNextLevel();
 
     void setNextLevel();
+
+    // Creates the Box2D world for the current level, fills it with static
+    // fixtures and sensors, and destroys the previous world.
+    void syncPhysicsWorld();
 
     void renderTexture(SDL_Texture* pHitboxTexture, const Hitbox& hitbox, const Vect2& imageOffset);
     void renderTexture(SDL_Texture* pHitboxTexture, const Hitbox& hitbox, const EImageOffset offsetType, const Vect2& imageOffset, const EDirection entityFacingDirection, 

@@ -135,6 +135,7 @@ int main(int argc, char* args[])
 
 	player.getMovementManager().setStartPosition(gameInstance.mWorldData.mvpWorlds[gameInstance.mWorldData.mCurWorldNumber]->mvpLevels[gameInstance.mWorldData.mCurLevelNumber]->mPlayerStartingPosition);
 	gameInstance.mWorldData.resetStats();
+	gameInstance.mWorldData.syncPhysicsWorld();
 	
 
 

@@ -526,6 +526,7 @@ PWindGustPlatformPreset::PWindGustPlatformPreset() : PAreaEffectPlatformPreset()
 	
 	mHitboxEdges			= HitboxEdges(EEntityEdgeType_NEUTRAL, EEntityEdgeType_NEUTRAL, EEntityEdgeType_NEUTRAL, EEntityEdgeType_NEUTRAL);
 	mAreaEffectMovement     = 5;
+	mLaunchDurationFrames   = 30;
 
 	setUpAnimationPresets();
 

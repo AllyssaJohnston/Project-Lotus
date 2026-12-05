@@ -397,6 +397,8 @@ AreaEffectPlatform::AreaEffectPlatform(const CoordsX1X2Y1Y2 hitboxCoords, const 
 	mAreaEffectHitbox = Hitbox(Vect2(areaEffectCoords.mX1, areaEffectCoords.mY1), areaEffectWidth, areaEffectHeight);
 
 	mAreaEffectMovement  = preset.mAreaEffectMovement;
+	mLaunchHeight = preset.mLaunchHeight;
+	mLaunchDurationFrames = preset.mLaunchDurationFrames;
 	mEffectDirection = effectDirection;
 	switch (effectDirection)
 	{
@@ -423,6 +425,19 @@ AreaEffectPlatform::AreaEffectPlatform(const CoordsX1X2Y1Y2 hitboxCoords, const 
 }
 
 AreaEffectPlatform::~AreaEffectPlatform() { Platform::~Platform(); }
+
+int AreaEffectPlatform::launchHeight() const
+{
+	if (mLaunchHeight > 0)
+	{
+		return mLaunchHeight;
+	}
+	if (mEffectDirection == EDirection_LEFT || mEffectDirection == EDirection_RIGHT)
+	{
+		return mAreaEffectHitbox.getWidth();
+	}
+	return mAreaEffectHitbox.getHeight();
+}
 
 void AreaEffectPlatform::setUpAllTextures(SDL_Renderer* pRenderer)
 {

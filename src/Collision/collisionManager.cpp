@@ -1,46 +1,7 @@
 #include "collisionManager.h"
 
-CollisionManager::~CollisionManager()
-{
-    for (Entity* crate : mvpCrateContacts)
-    {
-        delete crate;
-    }
-}
-
 void CollisionManager::postTick()
-{   
-    bool moveCrates = true;
-    for (Collision& curCollision : mvCollisionsToSeparate)
-    {
-        bool doSeparate = true;
-        EBoxSide separationPath = curCollision.mEntity1.getMovementManager().getHitbox().separate(curCollision.mEntity2.getMovementManager().getHitbox(), doSeparate);
-        if (separationPath == EBoxSide_TOP or separationPath == EBoxSide_BOTTOM)
-        {
-            moveCrates = false;
-        }
-    }
-    mvCollisionsToSeparate.clear();
-
-    if ((mCrateContactMovementIncrement != 0) and moveCrates)
-    {
-        mCrateInactiveFrames = 0;
-        for (Entity* pCurCrate : mvpCrateContacts)
-        {
-            pCurCrate->getMovementManager().getHitbox().updateTopLeftX(mCrateContactMovementIncrement);
-        }
-    } 
-    else
-    {
-        mCrateInactiveFrames += 1;
-        if (mCrateInactiveFrames > 5)
-        {
-            mvpCrateContacts.clear();
-            mCrateInactiveFrames = 0;
-        }
-    }
-
-    mCrateContactMovementIncrement = 0;
+{
     moveRidingIslands();
     updateLastFrameRidingIslands();
     mvRidingIslands.clear();
@@ -210,19 +171,6 @@ void CollisionManager::moveLastFrameRidingIslands()
         curRidingIsland.moveRidingContacts();
     }
 }
-
-void CollisionManager::addCrateContact(Entity& crate)
-{
-    if (std::find(mvpCrateContacts.begin(), mvpCrateContacts.end(), &crate) == mvpCrateContacts.end())
-    {
-        // not already in the list
-        mvpCrateContacts.push_back(&crate);
-    }
-}
-
-bool CollisionManager::isInCrateContacts(const Entity& crate) const { return std::find(mvpCrateContacts.begin(), mvpCrateContacts.end(), &crate) != mvpCrateContacts.end(); }
-
-void CollisionManager::setCrateContactMovementIncrement(int movementIncrementInput) { mCrateContactMovementIncrement = movementIncrementInput; }
 
 void CollisionManager::addRidingContact(Entity& ridingObject, Entity& objectToRide)
 {

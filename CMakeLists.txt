@@ -7,9 +7,12 @@
 #   Release - full optimization
 #   Demo    - same flags as Release, and the game is compiled with DEMO=1
 #
-# From the repo root:
-#   cmake -S . -B cmake-build -G "Visual Studio 17 2022" -A x64
-# Open cmake-build\LotusAdventureC.sln
+# From the repo root, generate a solution for the Visual Studio you have:
+#   BuildProjectFiles.bat 2022     cmake-build-2022\LotusAdventureC.sln
+#   BuildProjectFiles.bat 2026     cmake-build-2026\LotusAdventureC.slnx
+#   BuildProjectFiles.bat          newest installed of those two
+# The same choices are CMake presets: cmake --preset vs2022 or cmake --preset vs2026.
+# Visual Studio 2026 needs CMake 4.2 or newer. Visual Studio 2022 works on CMake 3.24 or newer.
 #
 # Libraries land in bin\<platform>-<config>\.
 # LotusAdventureC.exe and LotusAdventureC.Tests.exe land in Build\<platform>-<config>\.
@@ -19,8 +22,9 @@ cmake_minimum_required(VERSION 3.24)
 
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
 	message(FATAL_ERROR
-		"Out-of-source build required. From the repo root run:\n"
-		"  cmake -S . -B cmake-build -G \"Visual Studio 17 2022\" -A x64")
+		"Out-of-source build required. From the repo root run one of:\n"
+		"  cmake --preset vs2022\n"
+		"  cmake --preset vs2026")
 endif()
 
 # Must be set before project() so the compiler-flag variables for Profile and Demo are created.
@@ -145,6 +149,12 @@ set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
 set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 add_subdirectory(SDKs/googletest)
+
+# Box2D 3.2.0, https://github.com/erincatto/box2d/releases/tag/v3.2.0
+# Added as a subdirectory, so the samples, benchmarks, and unit tests stay out.
+# Validation checks compile in and run in builds that do not define NDEBUG.
+set(BOX2D_VALIDATE ON)
+add_subdirectory(SDKs/box2d)
 set(CMAKE_FOLDER "")
 
 if(NOT TARGET SDL3::SDL3)
@@ -153,34 +163,36 @@ endif()
 if(NOT TARGET SDL3_ttf::SDL3_ttf)
 	message(FATAL_ERROR "SDL3_ttf::SDL3_ttf was not created.")
 endif()
+if(NOT TARGET box2d::box2d)
+	message(FATAL_ERROR "box2d::box2d was not created.")
+endif()
 
-file(GLOB_RECURSE lotus_lib_sources CONFIGURE_DEPENDS
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
-file(GLOB_RECURSE lotus_lib_headers CONFIGURE_DEPENDS
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/*.h")
-list(REMOVE_ITEM lotus_lib_sources
-	"${CMAKE_CURRENT_SOURCE_DIR}/src/Lotus/main.cpp")
+# Sources live in subfolders of src. Includes use the header file name, so each
+# subfolder is on the include path. main.cpp belongs to the executable, not the library.
+file(GLOB_RECURSE lotus_lib_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
+file(GLOB_RECURSE lotus_lib_headers CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h")
+list(REMOVE_ITEM lotus_lib_sources "${CMAKE_CURRENT_SOURCE_DIR}/src/Lotus/main.cpp")
+
+file(GLOB lotus_src_children CONFIGURE_DEPENDS LIST_DIRECTORIES true "${CMAKE_CURRENT_SOURCE_DIR}/src/*")
+set(lotus_src_include_dirs "${CMAKE_CURRENT_SOURCE_DIR}/src")
+foreach(child ${lotus_src_children})
+	if(IS_DIRECTORY "${child}")
+		list(APPEND lotus_src_include_dirs "${child}")
+	endif()
+endforeach()
 
 file(GLOB lotus_test_sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp")
 file(GLOB lotus_test_headers CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.h")
 
-# Filters match the component directories under src/.
-source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/src"
-	FILES ${lotus_lib_sources} ${lotus_lib_headers})
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/src" PREFIX "src" FILES ${lotus_lib_sources} ${lotus_lib_headers})
 source_group("tests" FILES ${lotus_test_sources} ${lotus_test_headers})
 
 # Compile definitions and warnings shared by the game library, the exe, and the tests.
 add_library(lotus_build_options INTERFACE)
-set(LOTUS_COMPONENT_DIRS
-	Audio Rendering Levels Math Networking UI Collision Gameplay Combat Lotus Core)
 target_include_directories(lotus_build_options INTERFACE
-	"${CMAKE_CURRENT_SOURCE_DIR}/src"
+	${lotus_src_include_dirs}
 	"${CMAKE_CURRENT_SOURCE_DIR}/SDKs/googletest/googletest/include"
 )
-foreach(component ${LOTUS_COMPONENT_DIRS})
-	target_include_directories(lotus_build_options INTERFACE
-		"${CMAKE_CURRENT_SOURCE_DIR}/src/${component}")
-endforeach()
 target_compile_definitions(lotus_build_options INTERFACE
 	NOMINMAX
 	$<$<CONFIG:Demo>:DEMO=1>
@@ -212,16 +224,14 @@ target_link_libraries(LotusAdventureC.Lib PUBLIC
 	lotus_build_options
 	SDL3::SDL3
 	SDL3_ttf::SDL3_ttf
+	box2d::box2d
 	$<$<CONFIG:Profile>:WinPixEventRuntime>
 )
 
-set(lotus_exe_sources "${CMAKE_CURRENT_SOURCE_DIR}/src/Lotus/main.cpp")
+add_executable(LotusAdventureC src/Lotus/main.cpp)
 if(MSVC)
-	list(APPEND lotus_exe_sources
-		"${CMAKE_CURRENT_SOURCE_DIR}/src/Lotus/lotusAdventure.manifest")
+	target_sources(LotusAdventureC PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src/Lotus/lotusAdventure.manifest")
 endif()
-add_executable(LotusAdventureC ${lotus_exe_sources})
-source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/src" FILES ${lotus_exe_sources})
 # The static library keeps process-lifetime objects. Pull every object in so those constructors run.
 target_link_libraries(LotusAdventureC PRIVATE
 	"$<LINK_LIBRARY:WHOLE_ARCHIVE,LotusAdventureC.Lib>"
@@ -308,5 +318,6 @@ lotus_stage_runtime(LotusAdventureC.Tests FALSE)
 
 set_property(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" PROPERTY VS_STARTUP_PROJECT LotusAdventureC)
 
+message(STATUS "LotusAdventureC generator: ${CMAKE_GENERATOR}")
 message(STATUS "LotusAdventureC configurations: Debug, Profile, Release, Demo")
 message(STATUS "Demo matches Release and compiles the game with DEMO=1")

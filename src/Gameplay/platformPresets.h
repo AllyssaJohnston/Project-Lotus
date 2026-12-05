@@ -110,6 +110,10 @@ struct PAreaEffectPlatformPreset : public PPlatformPreset
 	std::vector <AnimationPreset> mvAreaEffectLeftAnimationPresets{};
 	std::vector <AnimationPreset> mvAreaEffectRightAnimationPresets{};
 	int mAreaEffectMovement{ 0 };
+	// Upward wind only. Pixels to rise from the touch. 0 uses the area-effect box height.
+	int mLaunchHeight{ 0 };
+	// Upward wind only. Frames the rise takes. 0 keeps the per-frame push.
+	int mLaunchDurationFrames{ 0 };
 
 	PAreaEffectPlatformPreset();
 };

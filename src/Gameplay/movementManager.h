@@ -14,6 +14,7 @@
 #include "movementFly.h"
 #include "movementStationary.h"
 #include "keyboard.h"
+#include "physicsWorld.h"
 
 
 const int numMovementStates = 6;
@@ -52,7 +53,22 @@ private:
 
 	bool				mHaveStatusEffect{			 false };
 
+	enum class AirVentPhase
+	{
+		None,
+		Rising
+	};
+
+	AirVentPhase		mAirVentPhase{ AirVentPhase::None };
+	int					mAirVentHeight{ 0 };
+	int					mAirVentFrames{ 0 };
+	int					mAirVentFrameIndex{ 0 };
+	bool				mAirVentFinishPending{ false };
+	bool				mAirVentWaitForFall{ false };
+
 	void setUpMovementManagerInternal(const Vect2 startPosition, const EntityPreset& preset);
+	void clearAirVentLaunch();
+	void releaseGroundForAirVent();
 
 public:
 	
@@ -90,9 +106,7 @@ public:
 
 	void move();
 
-#if COLLISION_SYSTEM == 0
-	void moveToWantToMoveTo(); // for old collision system
-#endif
+	void moveToWantToMoveTo();
 
 
 	void push(const int changeMovement, const EDirection givenDirection);
@@ -191,6 +205,17 @@ public:
 
 
 	bool haveStatusEffect();
+
+
+	// Upward wind. Height is pixels, frames is how long the rise takes.
+	// A launch in progress does not start again. The next one waits until the
+	// player has fallen from the top of this rise.
+	void beginAirVentLaunch(const int height, const int frames);
+	int consumeAirVentRise();
+	bool finishAirVentRise();
+	void clearAirVentWait(const bool touching, const bool onGround);
+	bool airVentWaitingToFall() const;
+	bool wantsAirVentLaunch() const;
 
 
 	void setStartPosition(const Vect2 newStartingPosition);

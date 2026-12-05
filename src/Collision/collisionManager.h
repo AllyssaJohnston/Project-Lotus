@@ -7,21 +7,15 @@
 
 class CollisionManager
 {
-private:
-    int mCrateContactMovementIncrement{ 0 };
-    int mCrateInactiveFrames{           0 };
-
 public:
-    std::vector <Entity* >       mvpCrateContacts{};
     std::vector <RidingIsland >  mvLastFrameRidingIslands{};
     std::vector <RidingIsland >  mvRidingIslands{};
-    std::vector <Collision>      mvCollisionsToSeparate{};
     std::vector <Collision>      mvThisFrameCollisions{};
     std::vector <Collision>      mvLastFrameCollisions{};
 
     CollisionManager() { ; }
 
-    ~CollisionManager();
+    ~CollisionManager() { ; }
 
     void postTick();
 
@@ -36,12 +30,6 @@ public:
     void moveRidingIslands();
 
     void moveLastFrameRidingIslands();
-
-    void addCrateContact(Entity& crate);
-
-    bool isInCrateContacts(const Entity& crate) const;
-
-    void setCrateContactMovementIncrement(int movementIncrementInput);
 
     void addRidingContact(Entity& ridingObject, Entity& objectToRide);
 

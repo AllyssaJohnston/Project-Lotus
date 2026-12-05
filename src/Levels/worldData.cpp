@@ -154,13 +154,38 @@ void WorldData::updateBackgroundEffects()
 	pCurLevel = nullptr;
 }
 
-// old collision system
-#if COLLISION_SYSTEM == 0
+static void resolveMovingPlatformKinematic(PhysicsWorld& physics, Entity& entity, const Hitbox& levelHitbox);
+static void resolveEnemyKinematic(WorldData& world, Entity& entity, const Hitbox& levelHitbox);
+static void resolveProjectileKinematic(WorldData& world, Entity& entity, const Hitbox& levelHitbox);
+static bool playerShapeBlocks(const PhysicsShapeRecord& shape, void* context);
+static void pressWeightPlates(Level& level, const Hitbox& mover);
+static void settleVisibleCrateStacks(Level& level);
 
 void WorldData::updateNonstaticMovement(std::vector<Entity*>& vpNonstaticEntities)
 {
+	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 	for (Entity* pCurEntity : vpNonstaticEntities)
 	{
+		// The kinematic sweep reads the hitbox as the start of this frame's move.
+		if (pCurEntity->getCharacterType() == EEntityCharacterTypes_P_MOVING_PLATFORM)
+		{
+			resolveMovingPlatformKinematic(mPhysicsWorld, *pCurEntity, pCurLevel->mHitbox);
+			continue;
+		}
+		if (pCurEntity->getClassType() == EEntityClassTypes_ENEMY)
+		{
+			resolveEnemyKinematic(*this, *pCurEntity, pCurLevel->mHitbox);
+			continue;
+		}
+		if (pCurEntity->getClassType() == EEntityClassTypes_PROJECTILE)
+		{
+			resolveProjectileKinematic(*this, *pCurEntity, pCurLevel->mHitbox);
+			continue;
+		}
+		if (pCurEntity == &mPlayer)
+		{
+			continue;
+		}
 		pCurEntity->getMovementManager().moveToWantToMoveTo();
 	}
 }
@@ -185,18 +210,69 @@ void WorldData::entityCollisions()
 	// NON STATIC PLATFORMS
 	for (Platform* curPlatform : pCurLevel->mvpActiveNonStaticPlatforms)
 	{
-		collideWithWorld(*curPlatform);
-		collideWithPlatforms(*curPlatform);
+		// A swept platform is already against the static world. Separating it
+		// again would move it after the rider was parented to that delta.
+		const bool placedBySweep = curPlatform->getCharacterType() == EEntityCharacterTypes_P_MOVING_PLATFORM
+			&& curPlatform->mIsVisible;
+		// The plate stays solid. This is the trigger, read before separate() pops the crate up.
+		if (curPlatform->mIsVisible
+			&& curPlatform->getCharacterType() == EEntityCharacterTypes_P_ARMORED_CRATE)
+		{
+			pressWeightPlates(*pCurLevel, curPlatform->getMovementManager().getHitbox());
+		}
+		if (!placedBySweep)
+		{
+			collideWithWorld(*curPlatform);
+			collideWithPlatforms(*curPlatform);
+		}
 		collideWithNonStaticPlatforms(*curPlatform);
 		collideWithEnemies(*curPlatform);
 	}
 
+	// Floor separation runs inside the loop above. Seat again so a crate
+	// that was resting on a crate still in the floor ends on the corrected pile.
+	settleVisibleCrateStacks(*pCurLevel);
+
 	// ENEMIES
 	for (Enemy* curEnemy : pCurLevel->mvpActiveEnemies)
 	{
-		collideWithWorld(*curEnemy);
-		collideWithPlatforms(*curEnemy);
-		checkIfOnEdgeOfPlatform(*curEnemy);
+		if (curEnemy->mIsVisible && curEnemy->getAmAlive())
+		{
+			MovementManager& movement = curEnemy->getMovementManager();
+			const EEntityMovementPath path = movement.getPath();
+			const bool watchesLedges = path == EEntityMovementPath_HORIZONTAL_CAN_FALL || path == EEntityMovementPath_DIAGONAL;
+			// A flyer keeps going past a ledge. Turning one here flips a diagonal
+			// flyer whose probe misses on both sides.
+			if (watchesLedges
+				&& movement.getMovementCode() != EEntityMovements_JUMP
+				&& movement.getMovementCode() != EEntityMovements_FLY)
+			{
+				int reach = movement.getMovementVect2().getX();
+				if (reach < 1)
+				{
+					reach = 1;
+				}
+				const EDirection facing = movement.getCurDirection();
+				const int footDepth = 5;
+				// Open air has no ground ahead either. Turning there flips the
+				// enemy every frame, and two quick flips pause movement.
+				const Hitbox& feet = movement.getHitbox();
+				if ((facing == EDirection_LEFT || facing == EDirection_RIGHT)
+					&& mPhysicsWorld.feetOnGround(feet, footDepth, playerShapeBlocks, nullptr)
+					&& !mPhysicsWorld.footHasGround(feet, facing, reach, footDepth, playerShapeBlocks, nullptr))
+				{
+					const EDirection away = facing == EDirection_LEFT ? EDirection_RIGHT : EDirection_LEFT;
+					if (movement.getCurDirection() != away)
+					{
+						movement.collided(facing);
+						if (movement.getDidSwitchedDir())
+						{
+							curEnemy->setTrapped();
+						}
+					}
+				}
+			}
+		}
 		collideWithNonStaticPlatforms(*curEnemy);
 		collideWithEnemies(*curEnemy);
 	}
@@ -204,9 +280,12 @@ void WorldData::entityCollisions()
 	// PROJECTILES
 	for (Projectile* curProjectile : mvpProjectiles)
 	{
-		collideWithWorld(*curProjectile);
-		collideWithPlatforms(*curProjectile);
-		collideWithNonStaticPlatforms(*curProjectile);
+		if (!curProjectile->getAmAlive())
+		{
+			collideWithWorld(*curProjectile);
+			collideWithPlatforms(*curProjectile);
+			collideWithNonStaticPlatforms(*curProjectile);
+		}
 		collideWithEnemies(*curProjectile);
 	}
 
@@ -216,28 +295,33 @@ void WorldData::entityCollisions()
 		std::vector<EntityDistance> vStruckEntities;
 		int closestBlockingDistance = INT_MAX;
 		std::vector<Entity*> vpEntities = pCurLevel->getAllActiveEntities();
-
-		const int hitboxX1 = std::min(mPlayer.getMovementManager().getHitbox().getTopLeft().getX(), mSlashManager.mHitbox.getTopLeft().getX());
-		const int hitboxX2 = std::max(mPlayer.getMovementManager().getHitbox().getBottomRight().getX(), mSlashManager.mHitbox.getBottomRight().getX());
-		const int hitboxY1 = mSlashManager.mHitbox.getTopLeft().getY();
-		const int hitboxY2 = mSlashManager.mHitbox.getBottomRight().getY();
-		const Hitbox approxSlashHitbox = Hitbox(hitboxX1, hitboxX2, hitboxY1, hitboxY2);
-
+		std::vector<OverlapBody> bodies;
+		bodies.reserve(vpEntities.size());
 		for (Entity* pEntity : vpEntities)
 		{
-			if (pEntity->getAmAlive() and pEntity->getMovementManager().getHitbox().overlap(approxSlashHitbox))
+			if (!pEntity->getAmAlive())
 			{
-				if (pEntity->mVulnerableToProjectiles)
+				continue;
+			}
+			OverlapBody body;
+			body.mEntity = pEntity;
+			body.mHitbox = pEntity->getMovementManager().getHitbox();
+			bodies.push_back(body);
+		}
+
+		const Hitbox& slashHitbox = mSlashManager.mHitbox;
+		for (Entity* pEntity : overlapHitboxes(slashHitbox, bodies))
+		{
+			if (pEntity->mVulnerableToProjectiles)
+			{
+				vStruckEntities.push_back(EntityDistance(*pEntity, getEntityDistance(*pEntity, mPlayer, slashHitbox, mSlashManager.mCurRotation)));
+			}
+			else
+			{
+				const int curBlockingDistance = getEntityDistance(*pEntity, mPlayer, slashHitbox, mSlashManager.mCurRotation);
+				if (closestBlockingDistance < curBlockingDistance)
 				{
-					vStruckEntities.push_back(EntityDistance(*pEntity, getEntityDistance(*pEntity, mPlayer, approxSlashHitbox, mSlashManager.mCurRotation)));
-				}
-				else
-				{
-					const int curBlockingDistance = getEntityDistance(*pEntity, mPlayer, approxSlashHitbox, mSlashManager.mCurRotation);
-					if (closestBlockingDistance < curBlockingDistance)
-					{
-						closestBlockingDistance = curBlockingDistance;
-					}
+					closestBlockingDistance = curBlockingDistance;
 				}
 			}
 		}
@@ -255,41 +339,589 @@ void WorldData::entityCollisions()
 	pCurLevel = nullptr;
 }
 
+static bool playerShapeBlocks(const PhysicsShapeRecord& shape, void* context)
+{
+	(void)context;
+	if (shape.mIsLevelBound)
+	{
+		return true;
+	}
+	return shape.mEntity != nullptr && shape.mEntity->mIsVisible;
+}
+
+static void clampPlayerToLevelWindow(Hitbox& hitbox, const Hitbox& levelHitbox, bool& fellInPit)
+{
+	fellInPit = false;
+	if (hitbox.getTopLeft().getX() <= 0)
+	{
+		hitbox.setTopLeftX(1);
+	}
+	else if (hitbox.getBottomRight().getX() >= levelHitbox.getBottomRight().getX())
+	{
+		hitbox.setTopLeftX(levelHitbox.getBottomRight().getX() - hitbox.getWidth() - 1);
+	}
+	if (hitbox.getTopLeft().getY() <= 0)
+	{
+		hitbox.setTopLeftY(1);
+	}
+	else if (hitbox.getBottomRight().getY() >= levelHitbox.getBottomRight().getY())
+	{
+		fellInPit = true;
+	}
+}
+
+static void resolveMovingPlatformKinematic(PhysicsWorld& physics, Entity& entity, const Hitbox& levelHitbox)
+{
+	MovementManager& movement = entity.getMovementManager();
+	if (!entity.mIsVisible)
+	{
+		movement.moveToWantToMoveTo();
+		return;
+	}
+
+	const Hitbox start = movement.getHitbox();
+	const Vect2 desired = movement.getAttemptMove().mWantToMoveTo;
+	const KinematicMove swept = physics.sweepKinematic(start, desired, playerShapeBlocks, nullptr);
+	Hitbox& resolvedHitbox = movement.getHitbox();
+	resolvedHitbox.setTopLeft(swept.mResolved.getTopLeft());
+
+	const EEntityMovementPath path = movement.getPath();
+	const bool usesX = path == EEntityMovementPath_HORIZONTAL || path == EEntityMovementPath_HORIZONTAL_CAN_FALL || path == EEntityMovementPath_DIAGONAL;
+	const bool usesY = path == EEntityMovementPath_VERTICAL || path == EEntityMovementPath_DIAGONAL;
+	const int resolvedX = resolvedHitbox.getTopLeft().getX();
+	const int resolvedY = resolvedHitbox.getTopLeft().getY();
+	if (usesX && resolvedX != desired.getX())
+	{
+		movement.collided(desired.getX() > resolvedX ? EDirection_RIGHT : EDirection_LEFT);
+	}
+	if (usesY && resolvedY != desired.getY())
+	{
+		movement.collided(desired.getY() > resolvedY ? EDirection_DOWN : EDirection_UP);
+	}
+
+	// The sweep has no floor. Turn a vertical platform around
+	// at the pit and pull everyone back inside.
+	if (levelHitbox.getBottomRight().getY() > 0 && resolvedHitbox.getBottomRight().getY() >= levelHitbox.getBottomRight().getY())
+	{
+		if (path == EEntityMovementPath_VERTICAL)
+		{
+			resolvedHitbox.setTopLeftY(levelHitbox.getBottomRight().getY() - resolvedHitbox.getHeight() - movement.getMovementVect2().getY());
+			movement.collided(EDirection_DOWN);
+		}
+		else
+		{
+			resolvedHitbox.setTopLeftY(movement.getMovementVect2().getY());
+		}
+	}
+
+	if (movement.getDidSwitchedDir())
+	{
+		entity.setTrapped();
+	}
+
+	const Vect2 applied(
+		resolvedHitbox.getTopLeft().getX() - start.getTopLeft().getX(),
+		resolvedHitbox.getTopLeft().getY() - start.getTopLeft().getY());
+	physics.syncPlatformBody(&entity, resolvedHitbox, applied);
+}
+
+static void resolveEnemyKinematic(WorldData& world, Entity& entity, const Hitbox& levelHitbox)
+{
+	MovementManager& movement = entity.getMovementManager();
+	if (!entity.mIsVisible || !entity.getAmAlive())
+	{
+		movement.moveToWantToMoveTo();
+		return;
+	}
+
+	const Hitbox start = movement.getHitbox();
+	const Vect2 desired = movement.getAttemptMove().mWantToMoveTo;
+	const KinematicMove swept = world.mPhysicsWorld.sweepKinematic(start, desired, playerShapeBlocks, nullptr);
+	Hitbox& resolvedHitbox = movement.getHitbox();
+	resolvedHitbox.setTopLeft(swept.mResolved.getTopLeft());
+
+	const EEntityMovementPath path = movement.getPath();
+	const bool usesX = path == EEntityMovementPath_HORIZONTAL || path == EEntityMovementPath_HORIZONTAL_CAN_FALL || path == EEntityMovementPath_DIAGONAL;
+	const bool usesY = path == EEntityMovementPath_VERTICAL || path == EEntityMovementPath_DIAGONAL;
+	const int resolvedX = resolvedHitbox.getTopLeft().getX();
+	const int resolvedY = resolvedHitbox.getTopLeft().getY();
+	if (usesX && resolvedX != desired.getX())
+	{
+		movement.collided(desired.getX() > resolvedX ? EDirection_RIGHT : EDirection_LEFT);
+	}
+	if (usesY && resolvedY != desired.getY())
+	{
+		movement.collided(desired.getY() > resolvedY ? EDirection_DOWN : EDirection_UP);
+	}
+
+	// The sweep has no floor. Turn a vertical enemy around
+	// at the pit and pull everyone back inside.
+	if (levelHitbox.getBottomRight().getY() > 0 && resolvedHitbox.getBottomRight().getY() >= levelHitbox.getBottomRight().getY())
+	{
+		if (path == EEntityMovementPath_VERTICAL)
+		{
+			resolvedHitbox.setTopLeftY(levelHitbox.getBottomRight().getY() - resolvedHitbox.getHeight() - movement.getMovementVect2().getY());
+			movement.collided(EDirection_DOWN);
+		}
+		else
+		{
+			resolvedHitbox.setTopLeftY(movement.getMovementVect2().getY());
+		}
+	}
+
+	if (movement.getDidSwitchedDir())
+	{
+		entity.setTrapped();
+	}
+
+	// collideWithPlatforms is skipped after this sweep, and it was what cleared
+	// ground. Clear it here, then restore it from a solid top.
+	const bool walksOnGround = path == EEntityMovementPath_HORIZONTAL || path == EEntityMovementPath_HORIZONTAL_CAN_FALL;
+	movement.setOnGroundFalse();
+	const bool instantDeath = true;
+	for (const KinematicContact& contact : swept.mContacts)
+	{
+		if (contact.mShape == nullptr || contact.mShape->mEntity == nullptr)
+		{
+			continue;
+		}
+		Platform* pPlatform = (Platform*)contact.mShape->mEntity;
+		const EEntityEdgeType edge = pPlatform->getMovementManager().getEdgeType(contact.mSide);
+		const StaticContactEffects effects = effectsForStaticContact(
+			contact.mSide,
+			edge,
+			movement.getCurDirectionY(),
+			pPlatform->getCharacterType());
+		spreadEdges(*pPlatform, entity);
+		if (walksOnGround && effects.mGround)
+		{
+			movement.setOnGroundTrue(pPlatform->getMovementEffect(), pPlatform->getCurCharacteristics(), pPlatform->getMovementManager().getHitboxEdges().mTop);
+			((JumpingState*)movement.getMovementStates()[EMovementStateIndex_JUMPING])->endJump();
+			movement.getMovementStates()[EMovementStateIndex_JUMPING]->landed();
+		}
+		if (effects.mBouncy)
+		{
+			movement.collideWithBouncy();
+		}
+		if (effects.mKillsMover && willKillCharacter(entity, edge))
+		{
+			world.killedCharacter(entity, !instantDeath);
+		}
+	}
+
+	const Vect2 applied(
+		resolvedHitbox.getTopLeft().getX() - start.getTopLeft().getX(),
+		resolvedHitbox.getTopLeft().getY() - start.getTopLeft().getY());
+	world.mPhysicsWorld.syncPlatformBody(&entity, resolvedHitbox, applied);
+}
+
+static void resolveProjectileKinematic(WorldData& world, Entity& entity, const Hitbox& levelHitbox)
+{
+	MovementManager& movement = entity.getMovementManager();
+	if (!entity.getAmAlive())
+	{
+		movement.moveToWantToMoveTo();
+		return;
+	}
+
+	const Hitbox start = movement.getHitbox();
+	const Vect2 desired = movement.getAttemptMove().mWantToMoveTo;
+	const KinematicMove swept = world.mPhysicsWorld.sweepKinematic(start, desired, playerShapeBlocks, nullptr);
+	Hitbox& resolvedHitbox = movement.getHitbox();
+	resolvedHitbox.setTopLeft(swept.mResolved.getTopLeft());
+
+	bool hitPit = false;
+	if (levelHitbox.getBottomRight().getY() > 0 && resolvedHitbox.getBottomRight().getY() >= levelHitbox.getBottomRight().getY())
+	{
+		hitPit = true;
+		resolvedHitbox.setTopLeftY(movement.getMovementVect2().getY());
+	}
+
+	bool hitSolid = !swept.mContacts.empty();
+	for (const KinematicContact& contact : swept.mContacts)
+	{
+		if (contact.mShape == nullptr || contact.mShape->mEntity == nullptr)
+		{
+			continue;
+		}
+		if (entity.getCharacterType() == EEntityCharacterTypes_PJ_PLAYER_PROJECTILE
+			&& contact.mShape->mEntity->getCharacterType() == EEntityCharacterTypes_P_TARGET)
+		{
+			((Platform*)contact.mShape->mEntity)->hide();
+			world.mPlayer.updateTargets(1);
+		}
+	}
+
+	const Vect2 applied(
+		resolvedHitbox.getTopLeft().getX() - start.getTopLeft().getX(),
+		resolvedHitbox.getTopLeft().getY() - start.getTopLeft().getY());
+	world.mPhysicsWorld.syncPlatformBody(&entity, resolvedHitbox, applied);
+
+	if (hitPit || hitSolid)
+	{
+		const bool instantDeath = true;
+		world.killedCharacter(entity, instantDeath);
+	}
+}
+
+static Vect2 carryPlayerWithMovingPlatforms(Level& level, const Hitbox& playerStart, Vect2 desiredTopLeft, EDirection vertical)
+{
+	Platform* bestPlatform = nullptr;
+	int bestEmbed = 0;
+	int bestOverlap = -1;
+	Hitbox bestStart;
+	Hitbox bestResolved;
+
+	for (Platform* pPlatform : level.mvpActiveNonStaticPlatforms)
+	{
+		if (pPlatform == nullptr || !pPlatform->mIsVisible || pPlatform->getCharacterType() != EEntityCharacterTypes_P_MOVING_PLATFORM)
+		{
+			continue;
+		}
+
+		MovementManager& movement = pPlatform->getMovementManager();
+		const EEntityEdgeType topEdge = movement.getEdgeType(EBoxSide_TOP);
+		const Hitbox& resolved = movement.getHitbox();
+		const Hitbox platformStart(
+			Vect2(resolved.getTopLeft().getX() - movement.getXChange(), resolved.getTopLeft().getY() - movement.getYChange()),
+			resolved.getWidth(),
+			resolved.getHeight());
+		if (!riderStandsOnPlatform(playerStart, vertical, platformStart, topEdge))
+		{
+			continue;
+		}
+
+		const int embed = playerStart.getBottomRight().getY() - platformStart.getTopLeft().getY();
+		const int overlap = rangeOverlapDistance(
+			playerStart.getTopLeft().getX(), playerStart.getBottomRight().getX(),
+			platformStart.getTopLeft().getX(), platformStart.getBottomRight().getX());
+		if (bestPlatform == nullptr || embed < bestEmbed || (embed == bestEmbed && overlap > bestOverlap))
+		{
+			bestPlatform = pPlatform;
+			bestEmbed = embed;
+			bestOverlap = overlap;
+			bestStart = platformStart;
+			bestResolved = resolved;
+		}
+	}
+
+	if (bestPlatform == nullptr)
+	{
+		return desiredTopLeft;
+	}
+	return carriedRiderTopLeft(playerStart, desiredTopLeft, vertical, bestStart, bestResolved, bestPlatform->getMovementManager().getEdgeType(EBoxSide_TOP));
+}
+
+static std::vector<CrateMover> visibleCrates(Level& level)
+{
+	std::vector<CrateMover> crates;
+	for (Platform* pPlatform : level.mvpActiveNonStaticPlatforms)
+	{
+		if (pPlatform == nullptr || !pPlatform->mIsVisible || pPlatform->getSubClassType() != EEntitySubClassTypes_CRATE)
+		{
+			continue;
+		}
+		CrateMover mover;
+		mover.mEntity = pPlatform;
+		mover.mHitbox = pPlatform->getMovementManager().getHitbox();
+		mover.mEdges = pPlatform->getMovementManager().getHitboxEdges();
+		crates.push_back(mover);
+	}
+	return crates;
+}
+
+static void syncVisibleCrates(PhysicsWorld& physics, Level& level, const CrateGroupSlide& slide, int groupDx)
+{
+	for (Platform* pPlatform : level.mvpActiveNonStaticPlatforms)
+	{
+		if (pPlatform == nullptr || !pPlatform->mIsVisible || pPlatform->getSubClassType() != EEntitySubClassTypes_CRATE)
+		{
+			continue;
+		}
+		int dx = 0;
+		for (Entity* member : slide.mGroup)
+		{
+			if (member == pPlatform)
+			{
+				dx = groupDx;
+				break;
+			}
+		}
+		Hitbox& hitbox = pPlatform->getMovementManager().getHitbox();
+		int rise = 0;
+		if (dx != 0)
+		{
+			hitbox.updateTopLeftX(dx);
+			rise = physics.crateCornerRise(hitbox, playerShapeBlocks, nullptr);
+			if (rise > 0)
+			{
+				hitbox.updateTopLeftY(-rise);
+			}
+		}
+		physics.syncCrateBody(pPlatform, hitbox, Vect2(dx, -rise));
+	}
+}
+
+static KinematicMove resolvePlayerKinematic(WorldData& world, Level& level, MovementManager& movementManager)
+{
+	const Hitbox start = movementManager.getHitbox();
+	const EDirection vertical = platformCarryVertical(movementManager.getCurDirectionY(), movementManager.inJump());
+	Vect2 desired = carryPlayerWithMovingPlatforms(level, start, movementManager.getAttemptMove().mWantToMoveTo, vertical);
+	const int wantDx = desired.getX() - start.getTopLeft().getX();
+	const CrateGroupSlide slide = world.mPhysicsWorld.resolveCrateGroupSlide(visibleCrates(level), start, wantDx, playerShapeBlocks, nullptr);
+	if (slide.mPushing)
+	{
+		desired.setX(start.getTopLeft().getX() + slide.mPlayerDeltaX);
+	}
+	Hitbox target(start.getTopLeft(), start.getWidth(), start.getHeight());
+	target.setTopLeft(desired);
+
+	bool fellInPit = false;
+	clampPlayerToLevelWindow(target, level.mHitbox, fellInPit);
+	if (fellInPit)
+	{
+		const bool instantDeath = true;
+		world.killedCharacter(world.mPlayer, instantDeath);
+	}
+
+	const bool stopOnUpdrafts = !movementManager.airVentWaitingToFall();
+	KinematicMove move = world.mPhysicsWorld.moveKinematic(start, target.getTopLeft(), playerShapeBlocks, nullptr, stopOnUpdrafts);
+	movementManager.getHitbox().setTopLeft(move.mResolved.getTopLeft());
+
+	int groupDx = 0;
+	if (slide.mPushing && wantDx != 0)
+	{
+		const int sign = wantDx > 0 ? 1 : -1;
+		int travel = sign * (move.mResolved.getTopLeft().getX() - start.getTopLeft().getX());
+		if (travel < 0)
+		{
+			travel = 0;
+		}
+		int groupTravel = travel - slide.mGap;
+		if (groupTravel < 0)
+		{
+			groupTravel = 0;
+		}
+		const int planned = slide.mGroupDeltaX < 0 ? -slide.mGroupDeltaX : slide.mGroupDeltaX;
+		if (groupTravel > planned)
+		{
+			groupTravel = planned;
+		}
+		groupDx = sign * groupTravel;
+	}
+	syncVisibleCrates(world.mPhysicsWorld, level, slide, groupDx);
+	return move;
+}
+
+static void settleVisibleCrateStacks(Level& level)
+{
+	std::vector<Hitbox*> crates;
+	for (Platform* pPlatform : level.mvpActiveNonStaticPlatforms)
+	{
+		if (pPlatform == nullptr || !pPlatform->mIsVisible || pPlatform->getSubClassType() != EEntitySubClassTypes_CRATE)
+		{
+			continue;
+		}
+		crates.push_back(&pPlatform->getMovementManager().getHitbox());
+	}
+	settleCrateStacks(crates);
+}
+
+// Returns true when a teleporter should abort the rest of the player collision pass.
+static bool applyStaticKinematicContacts(WorldData& world, MovementManager& movementManager, const KinematicMove& move, bool& collidedWithWallJumpable)
+{
+	const bool instantDeath = true;
+	for (const KinematicContact& contact : move.mContacts)
+	{
+		if (contact.mShape == nullptr || contact.mShape->mEntity == nullptr)
+		{
+			continue;
+		}
+		Platform* pCurPlatform = (Platform*)contact.mShape->mEntity;
+		if (!pCurPlatform->mIsVisible)
+		{
+			continue;
+		}
+
+		const EEntityEdgeType platformEdgeType = pCurPlatform->getMovementManager().getEdgeType(contact.mSide);
+		const StaticContactEffects effects = effectsForStaticContact(
+			contact.mSide,
+			platformEdgeType,
+			movementManager.getCurDirectionY(),
+			pCurPlatform->getCharacterType());
+
+		if (effects.mWallJump)
+		{
+			collidedWithWallJumpable = true;
+		}
+		if (effects.mSolid)
+		{
+			if (effects.mKillsMover && willKillCharacter(world.mPlayer, platformEdgeType))
+			{
+				world.killedCharacter(world.mPlayer, !instantDeath);
+			}
+			spreadEdges(*pCurPlatform, world.mPlayer);
+			if (effects.mTeleporter)
+			{
+				return true;
+			}
+		}
+
+		if (effects.mGate && world.mPlayer.mKeys > 0)
+		{
+			pCurPlatform->hide();
+			world.mPlayer.updateKeys(-1);
+		}
+		else if (effects.mTargetGate && world.mPlayer.mTargets > 0)
+		{
+			pCurPlatform->hide();
+			world.mPlayer.updateTargets(-1);
+		}
+
+		if (effects.mGround)
+		{
+			movementManager.setOnGroundTrue(pCurPlatform->getMovementEffect(), pCurPlatform->getCurCharacteristics(), pCurPlatform->getMovementManager().getHitboxEdges().mTop);
+			movementManager.getMovementStates()[EMovementStateIndex_JUMPING]->landed();
+			((JumpingState*)movementManager.getMovementStates()[EMovementStateIndex_JUMPING])->endJump();
+
+			const EEntityEdgeType playerEdgeType = movementManager.getHitboxEdges().mBottom;
+			if (willKillCharacter(*pCurPlatform, playerEdgeType))
+			{
+				world.killedCharacter(*pCurPlatform, !instantDeath);
+			}
+			if (effects.mBouncy)
+			{
+				movementManager.collideWithBouncy();
+			}
+			else if (effects.mCrumble)
+			{
+				pCurPlatform->startCrumble();
+			}
+		}
+	}
+	return false;
+}
+
+static bool isTimedUpdraft(const Entity* sensor)
+{
+	if (sensor == nullptr || !sensor->mIsVisible || sensor->getSubClassType() != EEntitySubClassTypes_AREA_EFFECT)
+	{
+		return false;
+	}
+	const AreaEffectPlatform* area = (const AreaEffectPlatform*)sensor;
+	return area->mEffectDirection == EDirection_UP && area->mLaunchDurationFrames > 0;
+}
+
+static void stepAirVentRise(WorldData& world, MovementManager& movementManager, int rise)
+{
+	if (rise <= 0)
+	{
+		return;
+	}
+	const Hitbox start = movementManager.getHitbox();
+	Vect2 desired = start.getTopLeft();
+	desired.changeY(-rise);
+	const bool stopOnUpdrafts = true;
+	const KinematicMove move = world.mPhysicsWorld.moveKinematic(start, desired, playerShapeBlocks, nullptr, stopOnUpdrafts);
+	movementManager.getHitbox().setTopLeft(move.mResolved.getTopLeft());
+}
+
+static void applyAreaEffectPushes(WorldData& world, MovementManager& movementManager)
+{
+	PhysicsWorld& physics = world.mPhysicsWorld;
+	bool touchingUpdraft = false;
+	int launchHeight = 0;
+	int launchFrames = 0;
+	for (Entity* sensor : physics.overlappingSensors(movementManager.getHitbox()))
+	{
+		if (sensor == nullptr || !sensor->mIsVisible || sensor->getSubClassType() != EEntitySubClassTypes_AREA_EFFECT)
+		{
+			continue;
+		}
+		AreaEffectPlatform* area = (AreaEffectPlatform*)sensor;
+		if (area->mEffectDirection == EDirection_UP && area->mLaunchDurationFrames > 0)
+		{
+			touchingUpdraft = true;
+			launchHeight = area->launchHeight();
+			launchFrames = area->mLaunchDurationFrames;
+			continue;
+		}
+		movementManager.push(area->mAreaEffectMovement, area->mEffectDirection);
+	}
+
+	movementManager.finishAirVentRise();
+	movementManager.clearAirVentWait(touchingUpdraft, movementManager.isOnGround());
+	if (!touchingUpdraft || !movementManager.wantsAirVentLaunch())
+	{
+		return;
+	}
+
+	movementManager.beginAirVentLaunch(launchHeight, launchFrames);
+	stepAirVentRise(world, movementManager, movementManager.consumeAirVentRise());
+	if (!movementManager.finishAirVentRise())
+	{
+		return;
+	}
+	bool stillTouching = false;
+	for (Entity* sensor : physics.overlappingSensors(movementManager.getHitbox()))
+	{
+		if (isTimedUpdraft(sensor))
+		{
+			stillTouching = true;
+			break;
+		}
+	}
+	movementManager.clearAirVentWait(stillTouching, movementManager.isOnGround());
+}
+
+static void pressWeightPlates(Level& level, const Hitbox& mover)
+{
+	for (Platform* plate : level.mvpPlatforms)
+	{
+		if (plate == nullptr || !plate->mIsVisible)
+		{
+			continue;
+		}
+		const HitboxEdges& edges = plate->getMovementManager().getHitboxEdges();
+		if (!restsOnWeightSensitive(mover, plate->getMovementManager().getHitbox(), edges.mTop))
+		{
+			continue;
+		}
+		plate->activate();
+		const int codeNumber = plate->mCodeNumber;
+		for (Platform* gate : level.mvpPlatforms)
+		{
+			if (gate != nullptr
+				&& gate->getCharacterType() == EEntityCharacterTypes_P_PRESSURE_OPERATED_GATE
+				&& gate->mCodeNumber == codeNumber)
+			{
+				gate->hide();
+			}
+		}
+	}
+}
+
 void WorldData::updatePlayerCollisions()
 {
 	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 	MovementManager& movementManager = mPlayer.getMovementManager();
 
-	// WINDOW
 	const bool instantDeath = true;
-	if (movementManager.getHitbox().getTopLeft().getX() <= 0)
-	{
-		movementManager.getHitbox().setTopLeftX(1);
-	}
-	else if (movementManager.getHitbox().getBottomRight().getX() >= pCurLevel->mHitbox.getBottomRight().getX())
-	{
-		// CHANGE LEVEL
-		movementManager.getHitbox().setTopLeftX(pCurLevel->mHitbox.getBottomRight().getX() - movementManager.getHitbox().getWidth() - 1);
-	}
-	if (movementManager.getHitbox().getTopLeft().getY() <= 0)
-	{
-		movementManager.getHitbox().setTopLeftY(1);
-	}
-	else if (movementManager.getHitbox().getBottomRight().getY() >= pCurLevel->mHitbox.getBottomRight().getY())
-	{
-		killedCharacter(mPlayer, instantDeath);
-	}
+	const KinematicMove kinematicMove = resolvePlayerKinematic(*this, *pCurLevel, movementManager);
 
 	movementManager.setOnGroundFalse();
 	bool check = true;
 
-	// PLATFORMS
+	// Static platforms are contacts on the kinematic move. This list is the dynamic ones.
 	std::vector <Entity*> vpPlatformEntities;
-	pCurLevel->mStaticEntities.getEntitiesInHitbox(vpPlatformEntities, movementManager.getHitbox());
 	pCurLevel->mDynamicEntities.getEntitiesInHitbox(vpPlatformEntities, movementManager.getHitbox(), EEntityClassTypes_PLATFORM);
 
 	mPlayer.mCanWallJump = false;
 	bool collidedWithWallJumpable = false;
+	if (applyStaticKinematicContacts(*this, movementManager, kinematicMove, collidedWithWallJumpable))
+	{
+		return;
+	}
 	for (Entity* pEntity : vpPlatformEntities)
 	{
 		Platform* pCurPlatform = (Platform*)pEntity;
@@ -320,18 +952,7 @@ void WorldData::updatePlayerCollisions()
 			}
 			else if (platformEdgeType == EEntityEdgeType_MOVEABLE)
 			{
-				mCollisionManager.mvCollisionsToSeparate.push_back(Collision(mPlayer, *pCurPlatform));
-				int xOverlap = rangeOverlapDistance(movementManager.getHitbox().getTopLeft().getX(), movementManager.getHitbox().getBottomRight().getX(), curPlatformHitbox.getTopLeft().getX(), curPlatformHitbox.getBottomRight().getX());
-				if ((xOverlap > int(movementManager.getMovementVect2().getX() + movementManager.getMovementEffect()) / 2))
-				{
-					mCollisionManager.addCrateContact(*pCurPlatform);
-					int curMovement = movementManager.getMovementVect2().getX() + movementManager.getMovementEffect();
-					if (movementManager.getCurDirection() == EDirection_LEFT)
-					{
-						curMovement *= -1;
-					}
-					mCollisionManager.setCrateContactMovementIncrement(curMovement);
-				}
+				// The crate group already moved this push.
 				doSeparate = true;
 				platformSeparationPath = movementManager.getHitbox().separate(curPlatformHitbox, doSeparate);
 			}
@@ -396,15 +1017,11 @@ void WorldData::updatePlayerCollisions()
 				}
 				else if (pCurPlatform->getType() == EEntityType_NON_STATIC)
 				{
-					mCollisionManager.addRidingContact(mPlayer, *pCurPlatform);
-				}
-			}
-			if (pCurPlatform->getSubClassType() == EEntitySubClassTypes_AREA_EFFECT)
-			{
-				AreaEffectPlatform* pCurAreaEffectPlatform = (AreaEffectPlatform*)pCurPlatform;
-				if (movementManager.getHitbox().overlap(pCurAreaEffectPlatform->mAreaEffectHitbox))
-				{
-					movementManager.push(pCurAreaEffectPlatform->mAreaEffectMovement, pCurAreaEffectPlatform->mEffectDirection);
+					// The kinematic carry already parented the player to a moving platform.
+					if (pCurPlatform->getCharacterType() != EEntityCharacterTypes_P_MOVING_PLATFORM)
+					{
+						mCollisionManager.addRidingContact(mPlayer, *pCurPlatform);
+					}
 				}
 			}
 		}
@@ -416,6 +1033,8 @@ void WorldData::updatePlayerCollisions()
 	{
 		mPlayer.mCanWallJump = true;
 	}
+
+	applyAreaEffectPushes(*this, movementManager);
 
 	// ENEMIES
 	std::vector <Entity*> vpEnemyEntities;
@@ -500,17 +1119,18 @@ void WorldData::updatePlayerCollisions()
 
 
 	// COLLECTIBLES
-	std::vector <Entity*> vpCollectibleEntities;
-	pCurLevel->mDynamicEntities.getEntitiesInHitbox(vpCollectibleEntities, movementManager.getHitbox(), EEntityClassTypes_COLLECTIBLE);
-	for (Entity* pEntity : vpCollectibleEntities)
+	for (Entity* sensor : mPhysicsWorld.overlappingSensors(movementManager.getHitbox()))
 	{
-		Collectible* pCurCollectible = (Collectible*)pEntity;
-		if (pCurCollectible->getMovementManager().getHitbox().overlap(movementManager.getHitbox()) and !pCurCollectible->isAmPickedUp())
+		if (sensor == nullptr || sensor->getClassType() != EEntityClassTypes_COLLECTIBLE)
+		{
+			continue;
+		}
+		Collectible* pCurCollectible = (Collectible*)sensor;
+		if (!pCurCollectible->isAmPickedUp())
 		{
 			collectedCollectible(*pCurCollectible);
 		}
 	}
-	vpCollectibleEntities.clear();
 
 	// PROJECTILES
 	for (Projectile* pCurProjectile : mvpProjectiles)
@@ -682,19 +1302,6 @@ void WorldData::collideWithPlatforms(Entity& curEntity)
 						{
 							movementManager.collideWithBouncy();
 						}
-						else if (platformEdgeType == EEntityEdgeType_WEIGHT_SENSITIVE and curEntity.getCharacterType() == EEntityCharacterTypes_P_ARMORED_CRATE)
-						{
-							int codeNumber = curPlatform.mCodeNumber;
-							curPlatform.activate();
-							for (int countGate = 0; countGate < pCurLevel->mvpPlatforms.size(); countGate++)
-							{
-								Platform& curPossibleGate = *(pCurLevel->mvpPlatforms[countGate]);
-								if (curPossibleGate.getCharacterType() == EEntityCharacterTypes_P_PRESSURE_OPERATED_GATE and curPossibleGate.mCodeNumber == codeNumber)
-								{
-									curPossibleGate.hide();
-								}
-							}
-						}
 					}
 					else
 					{
@@ -780,43 +1387,25 @@ void WorldData::collideWithNonStaticPlatforms(Entity& curEntity)
 
 					if (curEntity.getSubClassType() == EEntitySubClassTypes_CRATE)
 					{
-						doSeparate = false;
-						EBoxSide		crateSeparationPath = movementManager.getHitbox().separate(pCurNonStaticPlatform->getMovementManager().getHitbox(), doSeparate);
-						EEntityEdgeType crateEdgeType = movementManager.getEdgeType(crateSeparationPath);
-
-						if (edgeType == EEntityEdgeType_MOVEABLE and crateEdgeType == EEntityEdgeType_MOVEABLE)
+						const bool supportIsCrate = pCurNonStaticPlatform->getSubClassType() == EEntitySubClassTypes_CRATE;
+						const bool verticalStack = separationPath == EBoxSide_TOP or separationPath == EBoxSide_BOTTOM;
+						if (supportIsCrate and verticalStack)
 						{
-							int movement = movementManager.getMovementVect2().getX();
-							if (movementManager.getCurDirection() == EDirection_LEFT)
-							{
-								movement *= -1;
-							}
-							pCurNonStaticPlatform->getMovementManager().getHitbox().updateTopLeftX(movement);
-							mCollisionManager.mvCollisionsToSeparate.push_back(Collision(curEntity, *pCurNonStaticPlatform));
-							mCollisionManager.addCrateContact(curEntity);
-							mCollisionManager.addCrateContact(*pCurNonStaticPlatform);
-
-							doSeparate = true;
-							pCurNonStaticPlatform->getMovementManager().getHitbox().separate(movementManager.getHitbox(), doSeparate);
+							// separate() would push the lower crate down through the floor.
+							// A riding contact would apply the sideways group slide again in postTick.
+							seatCrateOnSupport(movementManager.getHitbox(), pCurNonStaticPlatform->getMovementManager().getHitbox());
+							createdRidingContact = true;
+						}
+						else if (separationPath == EBoxSide_BOTTOM and !supportIsCrate)
+						{
+							// Crate on a moving platform.
+							createdRidingContact = true;
+							mCollisionManager.addRidingContact(curEntity, *pCurNonStaticPlatform);
 						}
 						else
 						{
-							if (separationPath == EBoxSide_BOTTOM)
-							{
-								// crate on crate or crate on Moving platform 
-								createdRidingContact = true;
-								mCollisionManager.addRidingContact(curEntity, *pCurNonStaticPlatform);
-							}
-							else if ((pCurNonStaticPlatform->getSubClassType() == EEntitySubClassTypes_CRATE) and (separationPath == EBoxSide_TOP))
-							{
-								createdRidingContact = true;
-								mCollisionManager.addRidingContact(*pCurNonStaticPlatform, curEntity);
-							}
-							else
-							{
-								doSeparate = true;
-								movementManager.getHitbox().separate(pCurNonStaticPlatform->getMovementManager().getHitbox(), doSeparate);
-							}
+							doSeparate = true;
+							movementManager.getHitbox().separate(pCurNonStaticPlatform->getMovementManager().getHitbox(), doSeparate);
 						}
 					}
 					else if (curEntity.getCharacterType() == EEntityCharacterTypes_P_MOVING_PLATFORM)
@@ -1010,81 +1599,6 @@ void WorldData::collideWithEnemies(Entity& curEntity)
 	pCurLevel = nullptr;
 }
 
-void WorldData::checkIfOnEdgeOfPlatform(Enemy& curEnemy)
-{
-	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
-	MovementManager& movementManager = curEnemy.getMovementManager();
-	if (movementManager.getPath() == EEntityMovementPath_HORIZONTAL or movementManager.getPath() == EEntityMovementPath_VERTICAL)
-	{
-		return;
-	}
-	if (movementManager.getMovementCode() == EEntityMovements_JUMP)
-	{
-		return;
-	}
-
-	std::vector <Entity*> vpPlatformEntities;
-	pCurLevel->mStaticEntities.getEntitiesInHitbox(vpPlatformEntities, movementManager.getHitbox());
-	pCurLevel->mDynamicEntities.getEntitiesInHitbox(vpPlatformEntities, movementManager.getHitbox(), EEntityClassTypes_PLATFORM);
-	for (Entity* pEntity : vpPlatformEntities)
-	{
-		Platform& curPlatform = *(Platform*)pEntity;
-		Hitbox& curPlatformHitbox = curPlatform.getMovementManager().getHitbox();
-
-		int curEnemyY2 = movementManager.getHitbox().getBottomRight().getY();
-		int curPlatformY1 = curPlatformHitbox.getTopLeft().getY();
-		// make sure the enemy is on the platform we are testing against
-		if (std::abs(curPlatformY1 - curEnemyY2) <= 5)
-		{
-
-			const int curHeight = movementManager.getHitbox().getHeight();
-			const Vect2 leftHitboxVect2 = Vect2(curPlatformHitbox.getTopLeft().getX(), curPlatformHitbox.getTopLeft().getY() - curHeight);
-			Hitbox platformHitboxLeft = Hitbox(leftHitboxVect2, movementManager.getMovementVect2().getX(), curHeight);
-			const Vect2 rightHitboxVect2 = Vect2(curPlatformHitbox.getBottomRight().getX() - movementManager.getMovementVect2().getX(), curPlatformHitbox.getTopLeft().getY() - curHeight);
-			Hitbox platformHitboxRight = Hitbox(rightHitboxVect2, movementManager.getMovementVect2().getX(), curHeight);
-
-			bool collide = false;
-
-			EDirection curDirection = EDirection_INVALID;
-			EDirection directionToSetTo = EDirection_INVALID;
-			bool doSeparate = true;
-			if (platformHitboxLeft.overlap(movementManager.getHitbox()))
-			{
-				collide = true;
-				curDirection = EDirection_LEFT;
-				directionToSetTo = EDirection_RIGHT;
-				movementManager.getHitbox().separate(platformHitboxLeft, doSeparate);
-			}
-			else if (platformHitboxRight.overlap(movementManager.getHitbox()))
-			{
-				collide = true;
-				curDirection = EDirection_RIGHT;
-				directionToSetTo = EDirection_LEFT;
-				movementManager.getHitbox().separate(platformHitboxRight, doSeparate);
-			}
-
-			if (collide)
-			{
-				if (!mCollisionManager.isInThisFrameCollisions(curEnemy))
-				{
-					mCollisionManager.mvThisFrameCollisions.push_back(Collision(curEnemy, curPlatform));
-					if (movementManager.getCurDirection() != directionToSetTo)
-					{
-						movementManager.collided(curDirection);
-						if (movementManager.getDidSwitchedDir())
-						{
-							curEnemy.setTrapped();
-						}
-					}
-				}
-				return;
-			}
-		}
-	}
-	vpPlatformEntities.clear();
-	pCurLevel = nullptr;
-}
-
 void WorldData::collectedCollectible(Collectible& collectible)
 {
 	collectible.setAmPickedUp(true);
@@ -1120,789 +1634,6 @@ void WorldData::collectedCollectible(Collectible& collectible)
 
 }
 
-// new collision system
-#elif COLLISION_SYSTEM == 1
-
-void WorldData::entityCollisions()
-{
-	updateCurLevelChunk();
-	updateNonstaticCollisions();
-	slashCollisions();
-}
-
-void WorldData::collideWithWorld(Entity& curEntity)
-{
-	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
-	MovementManager& movementManager = curEntity.getMovementManager();
-	Hitbox& curHitbox = movementManager.getHitbox();
-	const bool instantDeath = true;
-	const bool isHorizontalPath = movementManager.getPath() == EEntityMovementPath_HORIZONTAL or movementManager.getPath() == EEntityMovementPath_HORIZONTAL_CAN_FALL;
-	if (curHitbox.getTopLeft().getX() <= 0)
-	{
-		curHitbox.setTopLeftX(movementManager.getMovementVect2().getX());
-		if (isHorizontalPath)
-		{
-			movementManager.collided(EDirection_LEFT);
-			if (movementManager.getDidSwitchedDir())
-			{
-				curEntity.setTrapped();
-			}
-		}
-		if (curEntity.getClassType() == EEntityClassTypes_PROJECTILE)
-		{
-			killedCharacter(curEntity, instantDeath);
-		}
-	}
-	else if (curHitbox.getBottomRight().getX() >= pCurLevel->mHitbox.getBottomRight().getX())
-	{
-		curHitbox.setTopLeftX(pCurLevel->mHitbox.getBottomRight().getX() - curHitbox.getWidth() - movementManager.getMovementVect2().getX());
-		if (isHorizontalPath)
-		{
-			movementManager.collided(EDirection_RIGHT);
-			if (movementManager.getDidSwitchedDir())
-			{
-				curEntity.setTrapped();
-			}
-		}
-		if (curEntity.getClassType() == EEntityClassTypes_PROJECTILE)
-		{
-			killedCharacter(curEntity, instantDeath);
-		}
-	}
-
-	const bool isVerticalPath = movementManager.getPath() == EEntityMovementPath_VERTICAL;
-	if (curHitbox.getTopLeft().getY() <= 0)
-	{
-		curHitbox.setTopLeftY(movementManager.getMovementVect2().getY());
-		if (isVerticalPath)
-		{
-			movementManager.collided(EDirection_UP);
-
-		}
-		if (curEntity.getClassType() == EEntityClassTypes_PROJECTILE)
-		{
-			killedCharacter(curEntity, instantDeath);
-		}
-	}
-	else if (curHitbox.getBottomRight().getY() >= pCurLevel->mHitbox.getBottomRight().getY())
-	{
-		curHitbox.setTopLeftY(pCurLevel->mHitbox.getBottomRight().getY() - curHitbox.getHeight() - movementManager.getMovementVect2().getY());
-		if (isVerticalPath)
-		{
-			movementManager.collided(EDirection_DOWN);
-		}
-		else
-		{
-			// kill character
-			curHitbox.setTopLeftY(movementManager.getMovementVect2().getY());
-			if (curEntity.getClassType() == EEntityClassTypes_PROJECTILE)
-			{
-				killedCharacter(curEntity, instantDeath);
-			}
-		}
-	}
-
-}
-
-/*
-* Go through all entities, mark ideal movement. Then run through a loop to test that movement and apply actual movement. Store the movement and whether it was interupted
-* If any are interupted then run through loop again
-*/
-void WorldData::updateNonstaticCollisions()
-{
-	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
-	
-	// get all nonstatic in level
-	std::vector <Entity*> vpNonstaticEntities;
-	getAllDynamicEntities(vpNonstaticEntities, pCurLevel->getHitbox());
-
-	bool interrupted = true;
-	int loop = 0;
-	while (loop < 5 && interrupted) // TODO make dynamic based on frame rate
-	{ 
-		interrupted = false;
-		// calculate where all nonstatic can actually move to
-		runNonstaticCollisions(vpNonstaticEntities, interrupted);
-
-		// move everything
-		updateNonstaticMovement(vpNonstaticEntities);
-		
-		// update effects
-		bool endLoop = updateNonstaticCollisionEffects(vpNonstaticEntities);
-		if (endLoop) { break; }
-		
-		loop++;
-	}
-}
-
-void WorldData::runNonstaticCollisions(std::vector<Entity*>& vpNonstaticEntities, bool& interrupted) 
-{
-	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
-
-	for (Entity* pCurEntity : vpNonstaticEntities)
-	{
-		MovementManager& curMovementManager	= pCurEntity->getMovementManager();
-		const Vect2 curVect2				= curMovementManager.getMovementVect2();
-		Hitbox& curHitbox					= curMovementManager.getHitbox();
-		AttemptMove& attemptMove			= curMovementManager.getAttemptMove();
-		Hitbox curTestMovement				= Hitbox(attemptMove.mWantToMoveTo, curHitbox.getWidth(), curHitbox.getHeight());
-		attemptMove.mMoveTo					= attemptMove.mWantToMoveTo;
-
-
-		// get all entities in this current entity's hitbox
-		std::vector <Entity*> vpOtherEntities;
-		getAllDynamicEntities(vpOtherEntities, curTestMovement);
-		getAllStaticEntities(vpOtherEntities, curTestMovement);
-
-		// determine how to resolve the collision
-		for (int i = (int)vpOtherEntities.size() - 1; i > -1; i--) 
-		{
-			Entity& otherEntity = *vpOtherEntities[i];
-
-			if (!otherEntity.getAmAlive() or !otherEntity.mIsVisible or pCurEntity == &otherEntity)
-			{
-				vpOtherEntities.erase(vpOtherEntities.begin() + i);
-				continue;
-			}
-			MovementManager& otherMovementManager	= otherEntity.getMovementManager();
-			Hitbox&			 otherHitbox			= otherMovementManager.getHitbox();
-			AttemptMove&	 otherMove				= otherMovementManager.getAttemptMove();
-			Hitbox			 otherTestMovement		= Hitbox(otherMove.mWantToMoveTo, otherHitbox.getWidth(), otherHitbox.getHeight());
-			
-			if (curTestMovement.overlap(otherTestMovement))
-			{
-				// TODO move based on ratio between this object's movement and colliding object's movement
-				Vect2 movement		= curMovementManager.getMovementVect2();
-				Vect2 otherMovement = otherMovementManager.getMovementVect2();
-				
-				bool doSeparate = false;
-				const EBoxSide otherSeparationPath	= curTestMovement.separate(otherTestMovement, doSeparate);
-				const EEntityEdgeType otherEdgeType	= otherMovementManager.getEdgeType(otherSeparationPath);
-				if (otherEdgeType == EEntityEdgeType_NON_EXISTENT)
-				{
-					if (!(curMovementManager.getPath() == EEntityMovementPath_VERTICAL or curMovementManager.getPath() == EEntityMovementPath_DIAGONAL))
-					{
-						continue; // non existent edge, pretend there's no collision
-					}
-				}
-				if		((pCurEntity->getClassType()	== EEntityClassTypes_PROJECTILE && ((Projectile*)pCurEntity)->getHostName()	== otherEntity.mName) 
-					|| (otherEntity.getClassType()		== EEntityClassTypes_PROJECTILE && ((Projectile&)otherEntity).getHostName()	== pCurEntity->mName)) {
-					
-					continue; // projectile colliding with its spawner, pretend there's no collision
-				}
-
-				
-				// TODO move based on ratio between this object's movement and colliding object's movement
-				curTestMovement.separate(otherTestMovement, true);
-				movement = curTestMovement.getCenter() - curHitbox.getCenter();
-
-				// Force resolution to be along the colliding character's path
-				int increment = 0;
-				switch (curMovementManager.getPath())
-				{
-				case EEntityMovementPath_HORIZONTAL:
-					movement.setY(0);
-					break;
-				case EEntityMovementPath_VERTICAL:
-					movement.setX(0);
-					break;
-				case EEntityMovementPath_DIAGONAL:
-					increment = (int)std::max(std::ceil(movement.getX() / curVect2.getX()), std::ceil(movement.getY() / curVect2.getY()));
-					movement.setX(increment * curVect2.getX()); // move in increments of the diagonal path
-					movement.setY(increment * curVect2.getY());
-					break;
-				default:
-					break;
-				}
-
-				// mark collision
-				mCollisionManager.addCollision(*pCurEntity, otherEntity);
-				attemptMove.mInterrupted = true;
-				interrupted = true;
-				attemptMove.mMoveTo = curHitbox.getTopLeft() + movement;
-			}
-		}
-
-	}
-}
-
-void WorldData::updateNonstaticMovement(std::vector<Entity*>& vpNonstaticEntities)
-{
-	for (Entity* pCurEntity : vpNonstaticEntities)
-	{
-		pCurEntity->getMovementManager().move();
-	}
-}
-
-bool WorldData::updateNonstaticCollisionEffects(std::vector<Entity*>& vpNonstaticEntities)
-{
-	for (Entity* pEntity : vpNonstaticEntities)
-	{
-		pEntity->getMovementManager().setOnGroundFalse();
-	}
-	mPlayer.mCanWallJump = false;
-
-	const bool instantDeath = true;
-	for (Collision& collision : mCollisionManager.mvThisFrameCollisions)
-	{
-		
-		if (collision.mEntity1.getClassType() != EEntityClassTypes_PROJECTILE and collision.mEntity2.getClassType() != EEntityClassTypes_PROJECTILE) 
-		{
-			bool doSeparate = false;
-			const EBoxSide separationPath			= collision.mEntity2.getMovementManager().getHitbox().separate(collision.mEntity1.getMovementManager().getHitbox(), doSeparate);
-			const EBoxSide otherSeparationPath	= collision.mEntity1.getMovementManager().getHitbox().separate(collision.mEntity2.getMovementManager().getHitbox(), doSeparate);
-			const EEntityEdgeType otherEdgeType	= collision.mEntity1.getMovementManager().getEdgeType(separationPath);
-			const EEntityEdgeType edgeType		= collision.mEntity2.getMovementManager().getEdgeType(otherSeparationPath);
-
-			spreadEdges(collision.mEntity2, collision.mEntity1);
-			spreadEdges(collision.mEntity1, collision.mEntity2);
-			if (willKillCharacter(collision.mEntity1, edgeType))
-			{
-				killedCharacter(collision.mEntity1);
-			}
-			if (willKillCharacter(collision.mEntity2, otherEdgeType))
-			{
-				killedCharacter(collision.mEntity2);
-			}
-		}
-		if (!collision.mEntity1.getAmAlive() or !collision.mEntity2.getAmAlive())
-		{
-			continue; // one of these entities is dead
-		}
-		bool endLoop = false;
-		switch (collision.mEntity2.getClassType())
-		{
-		case EEntityClassTypes_PLATFORM:
-			if (collision.mEntity2.getMovementManager().getCurMode() == ECharacterModes_STATIC) {
-				collideWithPlatform(collision);
-			}
-			else
-			{
-				collideWithNonStaticPlatform(collision);
-			}
-			break;
-		case EEntityClassTypes_ENEMY:
-			collideWithEnemy(collision);
-			
-			break;
-		case EEntityClassTypes_PROJECTILE:
-			collideWithProjectile(collision);
-			break;
-		case EEntityClassTypes_PLAYER:
-			collideWithPlayer(collision);
-			break;
-		case EEntityClassTypes_COLLECTIBLE:
-			endLoop = collectedCollectible((Collectible&)collision.mEntity2);
-			if (endLoop) { return endLoop;  }
-			break;
-		default:
-			SDL_assert(false);
-			break;
-		}
-
-		Collision reverseCollision = Collision(collision.mEntity2, collision.mEntity1);
-		switch (reverseCollision.mEntity2.getClassType())
-		{
-		case EEntityClassTypes_PLATFORM:
-			if (reverseCollision.mEntity2.getMovementManager().getCurMode() == ECharacterModes_STATIC) {
-				collideWithPlatform(reverseCollision);
-			}
-			else
-			{
-				collideWithNonStaticPlatform(reverseCollision);
-			}
-			break;
-		case EEntityClassTypes_ENEMY:
-			collideWithEnemy(reverseCollision);
-			break;
-		case EEntityClassTypes_PROJECTILE:
-			collideWithProjectile(reverseCollision);
-			break;
-		case EEntityClassTypes_PLAYER:
-			collideWithPlayer(reverseCollision);
-			break;
-		case EEntityClassTypes_COLLECTIBLE:
-			
-			break;
-		default:
-			SDL_assert(false);
-			break;
-		}
-	}
-
-	for (Entity* pEntity : vpNonstaticEntities)
-	{
-		collideWithWorld(*pEntity);
-	}
-
-	return false;
-}
-
-// TODO assumes mpEntity2 is a player
-void WorldData::collideWithPlayer(Collision& collision) { return; }
-
-// assumes mpEntity2 is a platform
-void WorldData::collideWithPlatform(Collision& collision)
-{
-	const bool instantDeath = true;
-	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
-
-	
-	MovementManager& entity1MovementManager = collision.mEntity1.getMovementManager();
-	MovementManager& entity2MovementManager = collision.mEntity2.getMovementManager();
-
-	bool doSeparate = false;
-	const EBoxSide separationPath = entity2MovementManager.getHitbox().separate(entity1MovementManager.getHitbox(), doSeparate);
-	const EEntityEdgeType edgeType = entity2MovementManager.getEdgeType(separationPath);
-
-	switch (separationPath) 
-	{
-	case EBoxSide_TOP:
-		// PLATFORM on ENTITY
-		if (entity1MovementManager.getPath() == EEntityMovementPath_VERTICAL
-			or entity1MovementManager.getPath() == EEntityMovementPath_DIAGONAL)
-		{
-			mCollisionManager.entitiesCollidedVertical(collision.mEntity1, collision.mEntity2);
-		}
-		break;
-
-	case EBoxSide_BOTTOM:
-		// ENTITY on PLATFORM
-		if (entity1MovementManager.getPath() == EEntityMovementPath_HORIZONTAL
-			or entity1MovementManager.getPath() == EEntityMovementPath_HORIZONTAL_CAN_FALL)
-		{
-			JumpingState* jumpState = (JumpingState*)(entity1MovementManager.getMovementStates()[EMovementStateIndex_JUMPING]);
-			if (jumpState->isOver())
-			{
-				// cur platform fallen on
-				entity1MovementManager.setOnGroundTrue(collision.mEntity2.getMovementEffect(), collision.mEntity2.getCurCharacteristics(), entity2MovementManager.getHitboxEdges().mTop);
-				jumpState->endJump();
-				jumpState->landed();
-			}
-
-			const EEntityEdgeType platformTop = entity2MovementManager.getEdgeType(EBoxSide_TOP);
-			if (platformTop == EEntityEdgeType_BOUNCY)
-			{
-				entity1MovementManager.collideWithBouncy();
-			}
-			else if (platformTop == EEntityEdgeType_WEIGHT_SENSITIVE and collision.mEntity1.getCharacterType() == EEntityCharacterTypes_P_ARMORED_CRATE)
-			{
-				const int& codeNumber = ((Platform&)collision.mEntity2).mCodeNumber;
-				((Platform&)collision.mEntity2).activate();
-				for (Platform* pCurPossibleGate : pCurLevel->mvpPlatforms)
-				{
-					if (pCurPossibleGate->getCharacterType() == EEntityCharacterTypes_P_PRESSURE_OPERATED_GATE and pCurPossibleGate->mCodeNumber == codeNumber)
-					{
-						pCurPossibleGate->hide();
-					}
-				}
-			}
-			if (platformTop == EEntityEdgeType_CRUMBLING && collision.mEntity1.getClassType() == EEntityClassTypes_PLAYER)
-			{
-				((Platform&)collision.mEntity2).startCrumble();
-			}
-		}
-		else
-		{
-			mCollisionManager.entitiesCollidedVertical(collision.mEntity1, collision.mEntity2);
-		}
-		break;
-
-	case EBoxSide_LEFT:
-	case EBoxSide_RIGHT:
-		if (collision.mEntity1.getClassType() == EEntityClassTypes_PLAYER) {
-			if (edgeType == EEntityEdgeType_WALL_JUMPABLE)
-			{
-				if (!mPlayer.getMovementManager().isOnGround())
-				{
-					mPlayer.mCanWallJump = true;
-				}
-			}
-			else if (collision.mEntity2.getCharacterType() == EEntityCharacterTypes_P_GATE) {
-				{
-					if (mPlayer.mKeys > 0)
-					{
-						((Gate&)collision.mEntity2).hide();
-						mPlayer.updateKeys(-1);
-					}
-				}
-			}
-			else if (collision.mEntity2.getCharacterType() == EEntityCharacterTypes_P_TARGET_GATE)
-			{
-				if (mPlayer.mTargets > 0)
-				{
-					((Gate&)collision.mEntity2).hide();
-					mPlayer.updateTargets(-1);
-				}
-			}
-		}
-		if		  (entity1MovementManager.getPath() == EEntityMovementPath_HORIZONTAL
-				or entity1MovementManager.getPath() == EEntityMovementPath_HORIZONTAL_CAN_FALL
-				or entity1MovementManager.getPath() == EEntityMovementPath_DIAGONAL)
-		{
-			mCollisionManager.entitiesCollidedHorizontal(collision.mEntity1, collision.mEntity2);
-		}
-
-		break;
-	default:
-		break;
-	}
-}
-
-// assumes mpEntity2 is a nonstatic platform
-void WorldData::collideWithNonStaticPlatform(Collision& collision)
-{
-	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
-	const bool instantDeath = true;
-	bool createdRidingContact = false;
-	
-	MovementManager& entity1MovementManager = collision.mEntity1.getMovementManager();
-	MovementManager& entity2MovementManager = collision.mEntity2.getMovementManager();
-
-	bool doSeparate = false;
-	EBoxSide separationPath  = entity2MovementManager.getHitbox().separate(entity1MovementManager.getHitbox(), doSeparate);
-	EEntityEdgeType edgeType = entity2MovementManager.getEdgeType(separationPath);
-
-	switch (separationPath) 
-	{		
-	case EBoxSide_TOP:
-		// ENTITY on NONSTATIC
-		entity1MovementManager.setOnGroundTrue(collision.mEntity2.getMovementEffect(), collision.mEntity2.getCurCharacteristics(), entity2MovementManager.getHitboxEdges().mTop);
-		entity1MovementManager.getMovementStates()[EMovementStateIndex_JUMPING]->landed();
-
-		if (collision.mEntity1.getType() == EEntityType_NON_STATIC)
-		{
-			if (collision.mEntity1.mRideable)
-			{
-				createdRidingContact = true;
-				mCollisionManager.addRidingContact(collision.mEntity1, collision.mEntity2);
-			}
-			else
-			{
-				killedCharacter(collision.mEntity1);
-			}
-		}
-		break;
-
-	case EBoxSide_BOTTOM:
-		entity1MovementManager.setOnGroundTrue(collision.mEntity2.getMovementEffect(), collision.mEntity2.getCurCharacteristics(), entity2MovementManager.getHitboxEdges().mTop);
-		entity1MovementManager.getMovementStates()[EMovementStateIndex_JUMPING]->landed();
-
-		if (collision.mEntity1.getType() == EEntityType_NON_STATIC)
-		{
-			// nonstatic on nonstatic
-			createdRidingContact = true;
-			mCollisionManager.addRidingContact(collision.mEntity1, collision.mEntity2);
-		}
-		break;
-
-	case EBoxSide_LEFT:
-	case EBoxSide_RIGHT:
-		if (collision.mEntity1.getClassType() == EEntityClassTypes_PLAYER && edgeType == EEntityEdgeType_WALL_JUMPABLE)
-		{
-			if (!mPlayer.getMovementManager().isOnGround())
-			{
-				mPlayer.mCanWallJump = true;
-			}
-		}
-		if (collision.mEntity1.getSubClassType() == EEntitySubClassTypes_CRATE or collision.mEntity1.getClassType() == EEntityClassTypes_PLAYER)
-		{
-			// CRATE into CRATE or PLAYER into CRATE
-			mCollisionManager.mvCollisionsToSeparate.push_back(collision);
-			mCollisionManager.addCrateContact(collision.mEntity2);
-			if (collision.mEntity1.getSubClassType() == EEntitySubClassTypes_CRATE) 
-			{
-				mCollisionManager.addCrateContact(collision.mEntity1);
-			}
-			break;
-		}
-		if (	entity1MovementManager.getPath() == EEntityMovementPath_HORIZONTAL
-			or  entity1MovementManager.getPath() == EEntityMovementPath_HORIZONTAL_CAN_FALL)
-		{
-			mCollisionManager.entitiesCollidedHorizontal(collision.mEntity1, collision.mEntity2);
-		}
-		break;
-
-	default:
-		break;
-	}
-	
-
-	if ((separationPath == EBoxSide_TOP or separationPath == EBoxSide_BOTTOM) and !createdRidingContact)
-	{
-		mCollisionManager.entitiesCollidedVertical(collision.mEntity1, collision.mEntity2);
-		return;
-	}
-}
-
-// asumes mpEntity2 is an enemy
-void WorldData::collideWithEnemy(Collision& collision)
-{
-	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
-	const bool instantDeath = true;
-
-	MovementManager& entity1MovementManager = collision.mEntity1.getMovementManager();
-	MovementManager& entity2MovementManager = collision.mEntity2.getMovementManager();
-
-	bool doSeparate = false;	
-	EBoxSide separationPath = entity1MovementManager.getHitbox().separate(entity2MovementManager.getHitbox(), doSeparate);
-	EEntityEdgeType edgeType = entity2MovementManager.getEdgeType(separationPath);
-
-	switch (separationPath) {
-	case EBoxSide_TOP:
-		// ENTITY on ENEMY
-		entity1MovementManager.setOnGroundTrue(collision.mEntity2.getMovementEffect(), collision.mEntity2.getCurCharacteristics(), entity2MovementManager.getHitboxEdges().mTop);
-		entity1MovementManager.getMovementStates()[EMovementStateIndex_JUMPING]->landed();
-
-		if (collision.mEntity1.getType() == EEntityType_NON_STATIC)
-		{
-			if (collision.mEntity2.mRideable)
-			{
-				mCollisionManager.addRidingContact(collision.mEntity1, collision.mEntity2);
-			}
-			else if (entity2MovementManager.getHitboxEdges().mTop == EEntityEdgeType_BOUNCY)
-			{
-				entity1MovementManager.collideWithBouncy();
-				killedCharacter(collision.mEntity2, instantDeath);
-			}
-		}
-		
-		if (collision.mEntity1.getClassType() == EEntityClassTypes_ENEMY)
-		{
-			// ENEMY ON ENEMY
-			if (entity1MovementManager.getPath() != EEntityMovementPath_HORIZONTAL)
-			{
-				mCollisionManager.entitiesCollidedVertical(collision.mEntity2, collision.mEntity1);
-			}
-		}
-		break;
-
-	case EBoxSide_BOTTOM:
-		// ENEMY On ENTITY
-		entity2MovementManager.setOnGroundTrue(collision.mEntity1.getMovementEffect(), collision.mEntity1.getCurCharacteristics(), entity1MovementManager.getHitboxEdges().mTop);
-		entity2MovementManager.getMovementStates()[EMovementStateIndex_JUMPING]->landed();
-		if (collision.mEntity1.getType() == EEntityType_NON_STATIC)
-		{
-			// ENEMY ON NONSTATIC
-			mCollisionManager.addRidingContact(collision.mEntity2, collision.mEntity1);
-		}
-		checkIfOnEdgeOfPlatform(collision);
-		break;
-
-	case EBoxSide_LEFT:
-	case EBoxSide_RIGHT:
-		if (collision.mEntity1.getClassType() == EEntityClassTypes_PLAYER and edgeType == EEntityEdgeType_WALL_JUMPABLE and !mPlayer.getMovementManager().isOnGround())
-		{
-			mPlayer.mCanWallJump = true;
-		}
-		if (collision.mEntity1.getType() == EEntityType_NON_STATIC)
-		{
-			// ENEMY ON SIDE OF NONSTATIC
-			const EEntityEdgeType enemySideEdgeType = entity2MovementManager.getEdgeType(separationPath);
-			if (enemySideEdgeType == EEntityEdgeType_GRABBING)
-			{
-				if (collision.mEntity2.mHasAttachmentPoint and collision.mEntity2.mRideable and collision.mEntity2.getAmAlive())
-				{
-					EDirection nonstaticDirection = EDirection_RIGHT;
-					if (entity1MovementManager.getHitbox().getCenter().getX() < entity2MovementManager.getHitbox().getCenter().getX())
-					{
-						nonstaticDirection = EDirection_LEFT;
-					}
-
-					if (nonstaticDirection == entity2MovementManager.getCurFacingDirection())
-					{
-						int x = entity2MovementManager.getHitbox().getTopLeft().getX();
-						const int attach = collision.mEntity2.mAttachmentPoint.getX();
-
-						if (entity2MovementManager.getCurDirection() == EDirection_LEFT)
-						{
-							x += attach;
-						}
-						else
-						{
-							x -= attach;
-						}
-						const int y = entity2MovementManager.getHitbox().getTopLeft().getY() + collision.mEntity2.mAttachmentPoint.getY() - entity1MovementManager.getHitbox().getHeight();
-
-						((Enemy&)collision.mEntity2).setNextAnimationToPlay(EAnimationType_GRABBING);
-						entity1MovementManager.getHitbox().setTopLeft(Vect2(x, y));
-						mCollisionManager.addRidingContact(collision.mEntity1, collision.mEntity2);
-						return;
-					}
-					// else collide
-				}
-			}
-		}	
-		mCollisionManager.entitiesCollidedHorizontal(collision.mEntity1, collision.mEntity2);
-		break;
-	default:
-		break;
-	}
-}
-
-// assumes mpEntity2 is a projectile
-void WorldData::collideWithProjectile(Collision& collision) 
-{
-	const bool instantDeath = true;
-	if (collision.mEntity1.mName == ((Projectile&)collision.mEntity2).getHostName()) 
-	{
-		return;
-	}
-	killedCharacter(collision.mEntity1, instantDeath);
-	killedCharacter(collision.mEntity2, instantDeath);
-	if (collision.mEntity1.getCharacterType() == EEntityCharacterTypes_P_TARGET and collision.mEntity2.getCharacterType() == EEntityCharacterTypes_PJ_PLAYER_PROJECTILE)
-	{
-		((Platform&)collision.mEntity1).hide();
-		mPlayer.updateTargets(1);
-	}
-}
-
-void WorldData::slashCollisions() 
-{
-	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
-
-	if (mSlashManager.mCurSlash)
-	{
-		std::vector<EntityDistance> vStruckEntities;
-		int closestBlockingDistance = INT_MAX;
-		std::vector<Entity*> vpEntities = pCurLevel->getAllActiveEntities();
-
-		const int hitboxX1 = std::min(mPlayer.getMovementManager().getHitbox().getTopLeft().getX(), mSlashManager.mHitbox.getTopLeft().getX());
-		const int hitboxX2 = std::max(mPlayer.getMovementManager().getHitbox().getBottomRight().getX(), mSlashManager.mHitbox.getBottomRight().getX());
-		const int hitboxY1 = mSlashManager.mHitbox.getTopLeft().getY();
-		const int hitboxY2 = mSlashManager.mHitbox.getBottomRight().getY();
-		const Hitbox approxSlashHitbox = Hitbox(hitboxX1, hitboxX2, hitboxY1, hitboxY2);
-
-		for (Entity* pEntity : vpEntities)
-		{
-			if (pEntity->getAmAlive() and pEntity->getMovementManager().getHitbox().overlap(approxSlashHitbox))
-			{
-				if (pEntity->mVulnerableToProjectiles)
-				{
-					vStruckEntities.push_back(EntityDistance(*pEntity, getEntityDistance(*pEntity, mPlayer, approxSlashHitbox, mSlashManager.mCurRotation)));
-				}
-				else
-				{
-					int curBlockingDistance = getEntityDistance(*pEntity, mPlayer, approxSlashHitbox, mSlashManager.mCurRotation);
-					if (curBlockingDistance < closestBlockingDistance)
-					{
-						closestBlockingDistance = curBlockingDistance;
-					}
-				}
-			}
-		}
-
-		for (EntityDistance& curEntityDistance : vStruckEntities)
-		{
-			if (curEntityDistance.mDistance < closestBlockingDistance)
-			{
-				// will be hit
-				const bool instantDeath = true;
-				killedCharacter(curEntityDistance.mEntity, instantDeath);
-			}
-		}
-	}
-}
-
-// assumes mpEntity2 is an enemy
-void WorldData::checkIfOnEdgeOfPlatform(Collision& curCollision)
-{
-	MovementManager& enemyMovementManager = curCollision.mEntity2.getMovementManager();
-	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
-	if (enemyMovementManager.getPath() == EEntityMovementPath_HORIZONTAL or
-		enemyMovementManager.getPath() == EEntityMovementPath_VERTICAL or
-		enemyMovementManager.getMovementCode() == EEntityMovements_JUMP or
-		curCollision.mEntity1.getClassType() != EEntityClassTypes_PLATFORM)
-	{
-		return;
-	}
-
-	Platform& curPlatform = (Platform&)curCollision.mEntity1;
-	Hitbox& curPlatformHitbox = curPlatform.getMovementManager().getHitbox();
-
-	const int curEnemyY2    = enemyMovementManager.getHitbox().getBottomRight().getY();
-	const int curPlatformY1 = curPlatformHitbox.getTopLeft().getY();
-
-	// make sure the enemy is on the platform
-	if (std::abs(curPlatformY1 - curEnemyY2) <= 5) 
-	{
-		const int curHeight = enemyMovementManager.getHitbox().getHeight();
-		const Vect2 leftHitboxVect2 = Vect2(curPlatformHitbox.getTopLeft().getX(), curPlatformHitbox.getTopLeft().getY() - curHeight);
-		const Hitbox platformHitboxLeft = Hitbox(leftHitboxVect2, enemyMovementManager.getMovementVect2().getX(), curHeight);
-		const Vect2 rightHitboxVect2 = Vect2(curPlatformHitbox.getBottomRight().getX() - enemyMovementManager.getMovementVect2().getX(), curPlatformHitbox.getTopLeft().getY() - curHeight);
-		const Hitbox platformHitboxRight = Hitbox(rightHitboxVect2, enemyMovementManager.getMovementVect2().getX(), curHeight);
-
-		bool collide = false;
-
-		EDirection curDirection     = EDirection_INVALID;
-		EDirection directionToSetTo = EDirection_INVALID;
-		if (platformHitboxLeft.overlap(enemyMovementManager.getHitbox()))
-		{
-			collide			 = true;
-			curDirection	 = EDirection_LEFT;
-			directionToSetTo = EDirection_RIGHT;
-		}
-		else if (platformHitboxRight.overlap(enemyMovementManager.getHitbox()))
-		{
-			collide			 = true;
-			curDirection	 = EDirection_RIGHT;
-			directionToSetTo = EDirection_LEFT;
-		}
-
-		if (collide and enemyMovementManager.getCurDirection() != directionToSetTo)
-		{
-			enemyMovementManager.collided(curDirection);
-			if (enemyMovementManager.getDidSwitchedDir())
-			{
-				curCollision.mEntity2.setTrapped();
-			}
-		}
-	}
-}
-
-bool WorldData::collectedCollectible(Collectible& curCollectible)
-{
-	if (curCollectible.isAmPickedUp())
-	{
-		return false;
-	}
-	curCollectible.setAmPickedUp(true);
-	const CanGoToNextLevelResults results = canGoToNextLevel();;
-	switch (curCollectible.getCharacterType())
-	{
-	case EEntityCharacterTypes_C_KEY:
-		mPlayer.updateKeys(1);
-		break;
-	case EEntityCharacterTypes_C_SAVE_POINT:
-		saveInGameStats();
-		break;
-	case EEntityCharacterTypes_C_LOTUS_COLLECTIBLE:
-		mPlayer.addHeldCollectible(&curCollectible);
-		break;
-	case EEntityCharacterTypes_C_END_OF_LEVEL:
-		if (results.mCanGoToNextLevel)
-		{
-			mpNextLevelData = results.mpNextLevelData;
-			mGoToNextLevel = true;
-			return true;
-		}
-		else
-		{
-			curCollectible.setAmPickedUp(false);
-		}
-		break;
-	case EEntityCharacterTypes_C_MINI_GAME_LEVEL:
-		mpNextLevelData = &((MiniGameLevelCollectible&)curCollectible).mNextLevelData;
-		mGoToNextLevel = true;
-		return true;
-	default:
-		SDL_assert(false);
-		break;
-	}
-	return false;
-	
-}
-#endif
 
 void WorldData::playerShootProjectile(const EEntityMovementPath path)
 {
@@ -2178,6 +1909,50 @@ void WorldData::setNextLevel()
 		resetStats();
 	}
 	mLevelManager.mpNextLevelData = nullptr;
+	syncPhysicsWorld();
+}
+
+void WorldData::syncPhysicsWorld()
+{
+	mPhysicsWorld.destroy();
+	if (mCurWorldNumber < 0 || mCurWorldNumber >= (int)mvpWorlds.size())
+	{
+		return;
+	}
+	World* pWorld = mvpWorlds[mCurWorldNumber];
+	if (mCurLevelNumber < 0 || mCurLevelNumber >= (int)pWorld->mvpLevels.size())
+	{
+		return;
+	}
+	mPhysicsWorld.create();
+	Level* pLevel = pWorld->mvpLevels[mCurLevelNumber];
+	for (Platform* pPlatform : pLevel->mvpPlatforms)
+	{
+		if (!pPlatform->mIsVisible)
+		{
+			continue;
+		}
+		MovementManager& movement = pPlatform->getMovementManager();
+		mPhysicsWorld.addStaticBox(movement.getHitbox(), movement.getHitboxEdges(), pPlatform);
+	}
+	for (AreaEffectPlatform* pArea : pLevel->mvpAreaEffectPlatforms)
+	{
+		if (pArea == nullptr)
+		{
+			continue;
+		}
+		const bool updraft = pArea->mEffectDirection == EDirection_UP && pArea->mLaunchDurationFrames > 0;
+		mPhysicsWorld.addSensorBox(pArea->mAreaEffectHitbox, pArea, updraft);
+	}
+	for (Collectible* pCollectible : pLevel->mvpAllCollectibles)
+	{
+		if (pCollectible == nullptr)
+		{
+			continue;
+		}
+		mPhysicsWorld.addSensorBox(pCollectible->getMovementManager().getHitbox(), pCollectible);
+	}
+	mPhysicsWorld.addLevelBounds(pLevel->mHitbox);
 }
 
 

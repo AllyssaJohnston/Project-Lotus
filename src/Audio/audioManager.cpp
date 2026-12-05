@@ -6,11 +6,68 @@
 
 AudioManager::~AudioManager() { shutdown(); }
 
-bool AudioManager::start()
+bool AudioManager::failOpen(const std::string& message)
+{
+	logAudioWarnOnce(message);
+	mFramesUntilReopen = kRetryFrames;
+	return false;
+}
+
+void AudioManager::logAudioWarnOnce(const std::string& message)
+{
+	if (message == mLastAudioWarn)
+	{
+		return;
+	}
+	mLastAudioWarn = message;
+	LoggingManager::get().Log(ELogType_WARN, ELogCategory_AUDIO, message);
+}
+
+void AudioManager::closeDevice()
 {
 	if (mDevice != 0)
 	{
-		mValid = true;
+		SDL_CloseAudioDevice(mDevice);
+		mDevice = 0;
+	}
+	if (mpOutputStream != nullptr)
+	{
+		SDL_DestroyAudioStream(mpOutputStream);
+		mpOutputStream = nullptr;
+	}
+	mDirectCallback = true;
+	mStreamBroken.store(false);
+}
+
+void AudioManager::repairStream()
+{
+	if (mDevice == 0 || mDirectCallback)
+	{
+		mStreamBroken.store(false);
+		return;
+	}
+
+	AudioDeviceLock lock(mDevice);
+	if (mpOutputStream != nullptr)
+	{
+		SDL_DestroyAudioStream(mpOutputStream);
+		mpOutputStream = nullptr;
+	}
+	mpOutputStream = SDL_CreateAudioStream(SDL_AUDIO_F32SYS, kChannels, kMixRate, mDeviceFormat, mDeviceChannels, mDeviceFreq);
+	if (mpOutputStream == nullptr)
+	{
+		logAudioWarnOnce(std::string("audio stream repair failed: ") + SDL_GetError());
+		mStreamBroken.store(true);
+		return;
+	}
+	mStreamBroken.store(false);
+}
+
+bool AudioManager::start()
+{
+	// A stopped id has to be closed first. pump() does that before calling start().
+	if (mDevice != 0)
+	{
 		return true;
 	}
 
@@ -18,9 +75,7 @@ bool AudioManager::start()
 	{
 		if (SDL_InitSubSystem(SDL_INIT_AUDIO) < 0)
 		{
-			LoggingManager::get().Log(ELogType_WARN, ELogCategory_AUDIO, std::string("audio init failed: ") + SDL_GetError());
-			mValid = false;
-			return false;
+			return failOpen(std::string("audio init failed: ") + SDL_GetError());
 		}
 		mSubsystem = true;
 	}
@@ -37,9 +92,7 @@ bool AudioManager::start()
 	const SDL_AudioDeviceID device = SDL_OpenAudioDevice(nullptr, 0, &desired, &obtained, SDL_AUDIO_ALLOW_ANY_CHANGE);
 	if (device == 0)
 	{
-		LoggingManager::get().Log(ELogType_WARN, ELogCategory_AUDIO, std::string("audio device open failed: ") + SDL_GetError());
-		mValid = false;
-		return false;
+		return failOpen(std::string("audio device open failed: ") + SDL_GetError());
 	}
 
 	mDeviceFreq = obtained.freq;
@@ -53,10 +106,9 @@ bool AudioManager::start()
 		mpOutputStream = SDL_CreateAudioStream(SDL_AUDIO_F32SYS, kChannels, kMixRate, obtained.format, obtained.channels, obtained.freq);
 		if (mpOutputStream == nullptr)
 		{
-			LoggingManager::get().Log(ELogType_WARN, ELogCategory_AUDIO, std::string("audio stream create failed: ") + SDL_GetError());
+			const std::string message = std::string("audio stream create failed: ") + SDL_GetError();
 			SDL_CloseAudioDevice(device);
-			mValid = false;
-			return false;
+			return failOpen(message);
 		}
 	}
 
@@ -64,32 +116,30 @@ bool AudioManager::start()
 	mScratch.resize(8192 * kChannels);
 	if (SDL_PlayAudioDevice(mDevice) < 0)
 	{
-		LoggingManager::get().Log(ELogType_WARN, ELogCategory_AUDIO, std::string("audio device start failed: ") + SDL_GetError());
-		shutdown();
-		mValid = false;
-		return false;
+		const std::string message = std::string("audio device start failed: ") + SDL_GetError();
+		closeDevice();
+		return failOpen(message);
 	}
 
 	const char* driver = SDL_GetCurrentAudioDriver();
-	LoggingManager::get().Log(ELogType_INFO, ELogCategory_AUDIO, std::string("audio device opened driver=") + (driver != nullptr ? driver : "none"));
-	mValid = true;
+	const std::string driverName = driver != nullptr ? driver : "none";
+	const char* verb = mOpenedBefore ? "audio device recovered driver=" : "audio device opened driver=";
+	LoggingManager::get().Log(ELogType_INFO, ELogCategory_AUDIO, std::string(verb) + driverName);
+	mOpenedBefore = true;
+	mLastAudioWarn.clear();
+	mFramesUntilReopen = 0;
+	mStreamBroken.store(false);
 	return true;
 }
 
 void AudioManager::shutdown()
 {
-	if (mDevice != 0)
-	{
-		SDL_CloseAudioDevice(mDevice);
-		mDevice = 0;
-	}
-	if (mpOutputStream != nullptr)
-	{
-		SDL_DestroyAudioStream(mpOutputStream);
-		mpOutputStream = nullptr;
-	}
-	mDirectCallback = true;
+	closeDevice();
 	flush();
+	mFramesUntilReopen = 0;
+	mFramesUntilStreamRepair = 0;
+	mOpenedBefore = false;
+	mLastAudioWarn.clear();
 	if (mSubsystem)
 	{
 		SDL_QuitSubSystem(SDL_INIT_AUDIO);
@@ -99,10 +149,6 @@ void AudioManager::shutdown()
 
 bool AudioManager::preload(const std::string& path)
 {
-	if (!mValid)
-	{
-		return false;
-	}
 	if (findClip(path) != nullptr)
 	{
 		return true;
@@ -117,10 +163,6 @@ bool AudioManager::preload(const std::string& path)
 
 bool AudioManager::preloadSamples(const std::string& name, const float* interleavedStereo, int frameCount)
 {
-	if (!mValid)
-	{
-		return false;
-	}
 	if (findClip(name) != nullptr)
 	{
 		return true;
@@ -143,10 +185,6 @@ bool AudioManager::preloadSamples(const std::string& name, const float* interlea
 
 void AudioManager::freeClip(const std::string& path)
 {
-	if (!mValid)
-	{
-		return;
-	}
 	AudioDeviceLock lock(mDevice);
 	for (Voice& voice : mVoices)
 	{
@@ -168,10 +206,6 @@ void AudioManager::freeClip(const std::string& path)
 
 void AudioManager::flush()
 {
-	if (!mValid)
-	{
-		return;
-	}
 	AudioDeviceLock lock(mDevice);
 	for (Voice& voice : mVoices)
 	{
@@ -183,7 +217,7 @@ void AudioManager::flush()
 
 SoundHandle AudioManager::play(const std::string& path, int priority, bool loop, float volume)
 {
-	if (!mValid || SettingsManager::audioMute)
+	if (SettingsManager::audioMute)
 	{
 		return SoundHandle();
 	}
@@ -244,10 +278,6 @@ SoundHandle AudioManager::play(const std::string& path, int priority, bool loop,
 
 void AudioManager::stop(SoundHandle handle)
 {
-	if (!mValid)
-	{
-		return;
-	}
 	if (!handle.isValid() || handle.mSlot >= (uint32_t)kMaxVoices)
 	{
 		return;
@@ -264,10 +294,6 @@ void AudioManager::stop(SoundHandle handle)
 
 void AudioManager::stopAll(const std::string& path)
 {
-	if (!mValid)
-	{
-		return;
-	}
 	AudioDeviceLock lock(mDevice);
 	for (Voice& voice : mVoices)
 	{
@@ -281,10 +307,6 @@ void AudioManager::stopAll(const std::string& path)
 
 void AudioManager::stopAll()
 {
-	if (!mValid)
-	{
-		return;
-	}
 	AudioDeviceLock lock(mDevice);
 	for (Voice& voice : mVoices)
 	{
@@ -301,10 +323,6 @@ void AudioManager::setMasterVolume(float volume)
 
 void AudioManager::mix(float* dstInterleavedStereo, int frameCount)
 {
-	if (!mValid)
-	{
-		return;
-	}
 	if (dstInterleavedStereo == nullptr || frameCount <= 0)
 	{
 		return;
@@ -372,10 +390,46 @@ void AudioManager::mix(float* dstInterleavedStereo, int frameCount)
 
 void AudioManager::pump()
 {
-	if (!mValid)
+	if (mDevice != 0)
 	{
-		return;
+		const SDL_AudioStatus status = SDL_GetAudioDeviceStatus(mDevice);
+		if (status == SDL_AUDIO_PAUSED)
+		{
+			if (SDL_PlayAudioDevice(mDevice) < 0)
+			{
+				closeDevice();
+			}
+		}
+		else if (status != SDL_AUDIO_PLAYING)
+		{
+			closeDevice();
+		}
 	}
+
+	if (mDevice == 0)
+	{
+		if (mFramesUntilReopen > 0)
+		{
+			mFramesUntilReopen -= 1;
+		}
+		else
+		{
+			start();
+		}
+	}
+	else if (!mDirectCallback && mStreamBroken.load())
+	{
+		if (mFramesUntilStreamRepair > 0)
+		{
+			mFramesUntilStreamRepair -= 1;
+		}
+		else
+		{
+			repairStream();
+			mFramesUntilStreamRepair = kRetryFrames;
+		}
+	}
+
 	if (mDevice != 0)
 	{
 		return;
@@ -418,10 +472,6 @@ AudioClip* AudioManager::findClip(const std::string& path)
 
 bool AudioManager::loadWav(const std::string& path)
 {
-	if (!mValid)
-	{
-		return false;
-	}
 	SDL_AudioSpec spec = {};
 	Uint8* wav = nullptr;
 	Uint32 wavLen = 0;
@@ -451,10 +501,6 @@ bool AudioManager::loadWav(const std::string& path)
 
 void AudioManager::storeClip(const std::string& path, float* samples, int frameCount)
 {
-	if (!mValid)
-	{
-		return;
-	}
 	std::unique_ptr<AudioClip> clip = std::make_unique<AudioClip>();
 	clip->mPath = path;
 	clip->mpSamples = samples;
@@ -558,6 +604,7 @@ void AudioManager::fillDevice(Uint8* stream, int len)
 	if (mpOutputStream == nullptr || bytesPerFrame <= 0 || mDeviceFreq <= 0)
 	{
 		SDL_memset(stream, mDeviceSilence, (size_t)len);
+		mStreamBroken.store(true);
 		return;
 	}
 
@@ -579,6 +626,7 @@ void AudioManager::fillDevice(Uint8* stream, int len)
 		mix(mScratch.data(), srcFrames);
 		if (SDL_PutAudioStreamData(mpOutputStream, mScratch.data(), srcFrames * kChannels * (int)sizeof(float)) < 0)
 		{
+			mStreamBroken.store(true);
 			break;
 		}
 		guard += 1;
