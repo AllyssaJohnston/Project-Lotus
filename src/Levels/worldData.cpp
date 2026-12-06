@@ -280,8 +280,8 @@ void WorldData::entityCollisions()
 		{
 			collideWithWorld(*pCurProjectile);
 			collideWithPlatforms(*pCurProjectile);
-			collideWithNonStaticPlatforms(*pCurProjectile);
 		}
+		collideWithNonStaticPlatforms(*pCurProjectile);
 		collideWithEnemies(*pCurProjectile);
 	}
 
