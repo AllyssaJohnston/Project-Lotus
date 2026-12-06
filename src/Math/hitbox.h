@@ -145,6 +145,12 @@ public:
 	bool operator!=(const Hitbox& other) const;
 };
 
+EEntityEdgeType edgeOnSide(const HitboxEdges& edges, EBoxSide side);
+
 Hitbox restrictToParentBox(const Hitbox& orgBox, const Hitbox& parentBox);
 
 EDirection returnOppositeDirection(EDirection givenDirection);
+
+bool everyEdgeMissing(const HitboxEdges& edges);
+
+const char* sideName(EBoxSide side);

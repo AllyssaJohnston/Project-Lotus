@@ -255,6 +255,17 @@ bool Hitbox::operator==(const Hitbox& other) const { return mCenterPos == other.
 
 bool Hitbox::operator!=(const Hitbox& other) const { return !(*this == other); }
 
+EEntityEdgeType edgeOnSide(const HitboxEdges& edges, EBoxSide side)
+{
+	switch (side)
+	{
+	case EBoxSide_TOP:		return edges.mTop;
+	case EBoxSide_BOTTOM:	return edges.mBottom;
+	case EBoxSide_LEFT:		return edges.mLeft;
+	case EBoxSide_RIGHT:	return edges.mRight;
+	default:				return EEntityEdgeType_INVALID;
+	}
+}
 
 Hitbox restrictToParentBox(const Hitbox& orgBox, const Hitbox& parentBox)
 {
@@ -284,5 +295,25 @@ EDirection returnOppositeDirection(EDirection givenDirection)
 	case EDirection_UP:		return EDirection_DOWN;
 	case EDirection_DOWN:	return EDirection_UP;
 	default:				return EDirection_NONE;
+	}
+}
+
+bool everyEdgeMissing(const HitboxEdges& edges)
+{
+	return edges.mTop == EEntityEdgeType_NON_EXISTENT
+		&& edges.mBottom == EEntityEdgeType_NON_EXISTENT
+		&& edges.mLeft == EEntityEdgeType_NON_EXISTENT
+		&& edges.mRight == EEntityEdgeType_NON_EXISTENT;
+}
+
+const char* sideName(EBoxSide side)
+{
+	switch (side)
+	{
+	case EBoxSide_TOP:		return "TOP";
+	case EBoxSide_BOTTOM:	return "BOTTOM";
+	case EBoxSide_LEFT:		return "LEFT";
+	case EBoxSide_RIGHT:	return "RIGHT";
+	default:				return "INVALID";
 	}
 }

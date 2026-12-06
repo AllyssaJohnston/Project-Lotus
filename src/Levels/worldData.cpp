@@ -623,7 +623,7 @@ static std::vector<CrateMover> visibleCrates(Level& level)
 			continue;
 		}
 		CrateMover mover;
-		mover.mEntity = pPlatform;
+		mover.mpEntity = pPlatform;
 		mover.mHitbox = pPlatform->getMovementManager().getHitbox();
 		mover.mEdges = pPlatform->getMovementManager().getHitboxEdges();
 		vpCrates.push_back(mover);
@@ -640,7 +640,7 @@ static void syncVisibleCrates(PhysicsWorld& physics, Level& level, const CrateGr
 			continue;
 		}
 		int dx = 0;
-		for (Entity* pMember : slide.mGroup)
+		for (Entity* pMember : slide.mvpGroup)
 		{
 			if (pMember == pPlatform)
 			{
