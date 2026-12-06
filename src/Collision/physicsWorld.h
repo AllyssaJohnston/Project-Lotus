@@ -12,7 +12,7 @@ class Entity;
 // treats that side as non-solid, which matches Hitbox::separate.
 struct PhysicsShapeRecord
 {
-	Entity* mEntity = nullptr;
+	Entity* mpEntity = nullptr;
 	Hitbox mHitbox;
 	HitboxEdges mEdges;
 	bool mIsLevelBound = false;
@@ -20,6 +20,8 @@ struct PhysicsShapeRecord
 	bool mSensor = false;
 	// Upward wind. A player sweep can stop on it. Other sweeps still pass through.
 	bool mUpdraft = false;
+
+	~PhysicsShapeRecord();
 };
 
 // Pixels to move up on this frame of a rise that covers `height` in `frameCount` frames.
@@ -29,8 +31,10 @@ int airVentRiseStep(int height, int frameIndex, int frameCount);
 // Owner pointer plus the side Hitbox::separate would report for the query.
 struct PhysicsContactId
 {
-	const void* mOwner = nullptr;
+	const void* mpOwner = nullptr;
 	EBoxSide mSide = EBoxSide_INVALID;
+
+	~PhysicsContactId();
 };
 
 // What a static contact should do to the kinematic mover.
@@ -54,14 +58,16 @@ StaticContactEffects effectsForStaticContact(EBoxSide side, EEntityEdgeType edge
 
 struct KinematicContact
 {
-	const PhysicsShapeRecord* mShape = nullptr;
+	const PhysicsShapeRecord* mpShape = nullptr;
 	EBoxSide mSide = EBoxSide_INVALID;
+
+	~KinematicContact();
 };
 
 struct KinematicMove
 {
 	Hitbox mResolved;
-	std::vector<KinematicContact> mContacts;
+	std::vector<KinematicContact> mvContacts;
 };
 
 // Return false to ignore a fixture. A null filter blocks on every fixture.
@@ -91,8 +97,12 @@ struct CrateGroupSlide
 // A hitbox the slash or a projectile can overlap. Not a solid fixture.
 struct OverlapBody
 {
-	Entity* mEntity = nullptr;
+	Entity* mpEntity = nullptr;
 	Hitbox mHitbox;
+
+	OverlapBody(Entity& entity, Hitbox& hitbox);
+
+	~OverlapBody();
 };
 
 std::vector<Entity*> overlapHitboxes(const Hitbox& query, const std::vector<OverlapBody>& bodies);

@@ -46,10 +46,6 @@ public:
 
     ~WorldData();
 
-    void getAllDynamicEntities(std::vector<Entity*>& vpDynamicEntities, const Hitbox& hitbox);
-
-    void getAllStaticEntities(std::vector<Entity*>& vpStaticEntities, const Hitbox& hitbox);
-
     void entityPreTickCalcMovement();
 
     void createLevelChunk();
@@ -58,21 +54,8 @@ public:
 
     void updateBackgroundEffects();
 
-    void updateNonstaticMovement(std::vector<Entity*>& vpNonstaticEntities);
-
     void entityCollisions();
 
-    void updatePlayerCollisions();
-
-    void collideWithWorld(Entity& curEntity);
-
-    void collideWithPlatforms(Entity& curEntity);
-
-    void collideWithNonStaticPlatforms(Entity& curEntity);
-
-    void collideWithEnemies(Entity& curEntity);
-
-    void collectedCollectible(Collectible& collectible);
 
     void playerShootProjectile(const EEntityMovementPath path);
 
@@ -80,17 +63,19 @@ public:
 
     void enemyShootProjectile(Enemy& curEnemy);
 
-    void entityPostTick();
-
     int  getNumPlayerProjectiles();
 
     void clearDeadProjectiles();
 
+
+    void entityPostTick();
+
+  
     void updatePermanentCollectibles();
 
-    void killedCharacter(Entity& characterKilled, const bool instantDeath = false);
 
-    void saveInGameStats();
+    void killedCharacter(Entity& characterKilled, const bool instantDeath = false);
+   
 
     void resetStats();
 
@@ -98,7 +83,6 @@ public:
 
     void resetBaseStats();
 
-    CanGoToNextLevelResults canGoToNextLevel();
 
     void setNextLevel();
 
@@ -129,4 +113,22 @@ public:
     void renderBackgroundEffects();
 
     void renderCircleGradient(const SDL_Color& color, const Vect2& center, const int radius);
+
+private:
+    void getAllDynamicEntities(std::vector<Entity*>& vpDynamicEntities, const Hitbox& hitbox);
+    void getAllStaticEntities(std::vector<Entity*>& vpStaticEntities, const Hitbox& hitbox);
+
+    void updateNonstaticMovement(std::vector<Entity*>& vpNonstaticEntities);
+
+    void updatePlayerCollisions();
+    void collideWithWorld(Entity& curEntity);
+    void collideWithPlatforms(Entity& curEntity);
+    void collideWithNonStaticPlatforms(Entity& curEntity);
+    void collideWithEnemies(Entity& curEntity);
+    void slashCollisions();
+    void collectedCollectible(Collectible& collectible);
+
+    void saveInGameStats();
+
+    CanGoToNextLevelResults canGoToNextLevel();
 };

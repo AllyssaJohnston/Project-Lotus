@@ -20,11 +20,11 @@ EEntityEdgeType edgeOnSide(const HitboxEdges& edges, EBoxSide side)
 {
 	switch (side)
 	{
-	case EBoxSide_TOP: return edges.mTop;
-	case EBoxSide_BOTTOM: return edges.mBottom;
-	case EBoxSide_LEFT: return edges.mLeft;
-	case EBoxSide_RIGHT: return edges.mRight;
-	default: return EEntityEdgeType_INVALID;
+	case EBoxSide_TOP:		return edges.mTop;
+	case EBoxSide_BOTTOM:	return edges.mBottom;
+	case EBoxSide_LEFT:		return edges.mLeft;
+	case EBoxSide_RIGHT:	return edges.mRight;
+	default:				return EEntityEdgeType_INVALID;
 	}
 }
 
@@ -41,25 +41,22 @@ b2AABB aabbFromHitbox(const Hitbox& hitbox)
 
 struct OverlapQuery
 {
-	std::vector<const PhysicsShapeRecord*>* mHits = nullptr;
+	std::vector<const PhysicsShapeRecord*>* mvpHits = nullptr;
 };
 
 const char* sideName(EBoxSide side)
 {
 	switch (side)
 	{
-	case EBoxSide_TOP: return "TOP";
-	case EBoxSide_BOTTOM: return "BOTTOM";
-	case EBoxSide_LEFT: return "LEFT";
-	case EBoxSide_RIGHT: return "RIGHT";
-	default: return "INVALID";
+	case EBoxSide_TOP:		return "TOP";
+	case EBoxSide_BOTTOM:	return "BOTTOM";
+	case EBoxSide_LEFT:		return "LEFT";
+	case EBoxSide_RIGHT:	return "RIGHT";
+	default:				return "INVALID";
 	}
 }
 
-bool shapeIsUsed(const PhysicsShapeRecord& shape, PhysicsShapeFilter filter, void* context)
-{
-	return filter == nullptr || filter(shape, context);
-}
+bool shapeIsUsed(const PhysicsShapeRecord& shape, PhysicsShapeFilter filter, void* context) { return filter == nullptr || filter(shape, context); }
 
 bool skipsSensor(const PhysicsShapeRecord& shape, bool stopOnUpdrafts)
 {
@@ -91,36 +88,36 @@ bool blockingContact(const Hitbox& query, const PhysicsShapeRecord& shape, EBoxS
 	return edgeOnSide(shape.mEdges, side) != EEntityEdgeType_NON_EXISTENT;
 }
 
-Hitbox pushOutOfSolids(Hitbox mover, const std::vector<const PhysicsShapeRecord*>& shapes, PhysicsShapeFilter filter, void* context)
+Hitbox pushOutOfSolids(Hitbox mover, const std::vector<const PhysicsShapeRecord*>& vpShapes, PhysicsShapeFilter filter, void* context)
 {
-	for (const PhysicsShapeRecord* shape : shapes)
+	for (const PhysicsShapeRecord* pShape : vpShapes)
 	{
-		if (!shapeIsUsed(*shape, filter, context))
+		if (!shapeIsUsed(*pShape, filter, context))
 		{
 			continue;
 		}
 		EBoxSide side = EBoxSide_INVALID;
-		if (!blockingContact(mover, *shape, side))
+		if (!blockingContact(mover, *pShape, side))
 		{
 			continue;
 		}
 		const int xPenetration = rangeOverlapDistance(
 			mover.getTopLeft().getX(), mover.getBottomRight().getX(),
-			shape->mHitbox.getTopLeft().getX(), shape->mHitbox.getBottomRight().getX());
+			pShape->mHitbox.getTopLeft().getX(), pShape->mHitbox.getBottomRight().getX());
 		const int yPenetration = rangeOverlapDistance(
 			mover.getTopLeft().getY(), mover.getBottomRight().getY(),
-			shape->mHitbox.getTopLeft().getY(), shape->mHitbox.getBottomRight().getY());
+			pShape->mHitbox.getTopLeft().getY(), pShape->mHitbox.getBottomRight().getY());
 		if (xPenetration <= 0 && yPenetration <= 0)
 		{
 			continue;
 		}
-		Hitbox shapeCopy = shape->mHitbox;
+		Hitbox shapeCopy = pShape->mHitbox;
 		mover.separate(shapeCopy, true);
 	}
 	return mover;
 }
 
-int clipHorizontal(const Hitbox& mover, int deltaX, const std::vector<const PhysicsShapeRecord*>& shapes, PhysicsShapeFilter filter, void* context, int bottomChamfer = 0, bool stopOnUpdrafts = false)
+int clipHorizontal(const Hitbox& mover, int deltaX, const std::vector<const PhysicsShapeRecord*>& vpShapes, PhysicsShapeFilter filter, void* context, int bottomChamfer = 0, bool stopOnUpdrafts = false)
 {
 	const int startX = mover.getTopLeft().getX();
 	if (deltaX == 0)
@@ -132,13 +129,13 @@ int clipHorizontal(const Hitbox& mover, int deltaX, const std::vector<const Phys
 	const int width = mover.getWidth();
 	const int top = mover.getTopLeft().getY();
 	const int bottom = mover.getBottomRight().getY();
-	for (const PhysicsShapeRecord* shape : shapes)
+	for (const PhysicsShapeRecord* pShape : vpShapes)
 	{
-		if (!shapeIsUsed(*shape, filter, context) || skipsSensor(*shape, stopOnUpdrafts))
+		if (!shapeIsUsed(*pShape, filter, context) || skipsSensor(*pShape, stopOnUpdrafts))
 		{
 			continue;
 		}
-		const Hitbox& box = shape->mHitbox;
+		const Hitbox& box = pShape->mHitbox;
 		if (rangeOverlapDistance(top, bottom, box.getTopLeft().getY(), box.getBottomRight().getY()) <= 0)
 		{
 			continue;
@@ -157,7 +154,7 @@ int clipHorizontal(const Hitbox& mover, int deltaX, const std::vector<const Phys
 			{
 				continue;
 			}
-			if (!faceBlocks(*shape, EBoxSide_LEFT, stopOnUpdrafts))
+			if (!faceBlocks(*pShape, EBoxSide_LEFT, stopOnUpdrafts))
 			{
 				continue;
 			}
@@ -174,7 +171,7 @@ int clipHorizontal(const Hitbox& mover, int deltaX, const std::vector<const Phys
 			{
 				continue;
 			}
-			if (!faceBlocks(*shape, EBoxSide_RIGHT, stopOnUpdrafts))
+			if (!faceBlocks(*pShape, EBoxSide_RIGHT, stopOnUpdrafts))
 			{
 				continue;
 			}
@@ -199,13 +196,13 @@ int clipVertical(const Hitbox& mover, int deltaY, const std::vector<const Physic
 	const int height = mover.getHeight();
 	const int left = mover.getTopLeft().getX();
 	const int right = mover.getBottomRight().getX();
-	for (const PhysicsShapeRecord* shape : shapes)
+	for (const PhysicsShapeRecord* pShape : shapes)
 	{
-		if (!shapeIsUsed(*shape, filter, context) || skipsSensor(*shape, stopOnUpdrafts))
+		if (!shapeIsUsed(*pShape, filter, context) || skipsSensor(*pShape, stopOnUpdrafts))
 		{
 			continue;
 		}
-		const Hitbox& box = shape->mHitbox;
+		const Hitbox& box = pShape->mHitbox;
 		if (rangeOverlapDistance(left, right, box.getTopLeft().getX(), box.getBottomRight().getX()) <= 0)
 		{
 			continue;
@@ -218,7 +215,7 @@ int clipVertical(const Hitbox& mover, int deltaY, const std::vector<const Physic
 			{
 				continue;
 			}
-			if (!faceBlocks(*shape, EBoxSide_TOP, stopOnUpdrafts))
+			if (!faceBlocks(*pShape, EBoxSide_TOP, stopOnUpdrafts))
 			{
 				continue;
 			}
@@ -235,7 +232,7 @@ int clipVertical(const Hitbox& mover, int deltaY, const std::vector<const Physic
 			{
 				continue;
 			}
-			if (!faceBlocks(*shape, EBoxSide_BOTTOM, stopOnUpdrafts))
+			if (!faceBlocks(*pShape, EBoxSide_BOTTOM, stopOnUpdrafts))
 			{
 				continue;
 			}
@@ -250,41 +247,44 @@ int clipVertical(const Hitbox& mover, int deltaY, const std::vector<const Physic
 
 bool contactLess(const PhysicsContactId& a, const PhysicsContactId& b)
 {
-	if (a.mOwner != b.mOwner)
+	if (a.mpOwner != b.mpOwner)
 	{
-		return a.mOwner < b.mOwner;
+		return a.mpOwner < b.mpOwner;
 	}
 	return a.mSide < b.mSide;
 }
 
-bool sameContact(const PhysicsContactId& a, const PhysicsContactId& b)
+bool sameContact(const PhysicsContactId& a, const PhysicsContactId& b) { return a.mpOwner == b.mpOwner && a.mSide == b.mSide; }
+
+void normalizeContacts(std::vector<PhysicsContactId>& vContacts)
 {
-	return a.mOwner == b.mOwner && a.mSide == b.mSide;
+	std::sort(vContacts.begin(), vContacts.end(), contactLess);
+	vContacts.erase(std::unique(vContacts.begin(), vContacts.end(), sameContact), vContacts.end());
 }
 
-void normalizeContacts(std::vector<PhysicsContactId>& contacts)
+void appendContacts(std::ostringstream& out, const std::vector<PhysicsContactId>& vContacts)
 {
-	std::sort(contacts.begin(), contacts.end(), contactLess);
-	contacts.erase(std::unique(contacts.begin(), contacts.end(), sameContact), contacts.end());
-}
-
-void appendContacts(std::ostringstream& out, const std::vector<PhysicsContactId>& contacts)
-{
-	if (contacts.empty())
+	if (vContacts.empty())
 	{
 		out << "none";
 		return;
 	}
-	for (size_t index = 0; index < contacts.size(); ++index)
+	for (size_t index = 0; index < vContacts.size(); ++index)
 	{
 		if (index > 0)
 		{
 			out << ", ";
 		}
-		out << contacts[index].mOwner << " " << sideName(contacts[index].mSide);
+		out << vContacts[index].mpOwner << " " << sideName(vContacts[index].mSide);
 	}
 }
 }
+
+PhysicsShapeRecord::~PhysicsShapeRecord() { mpEntity = nullptr; }
+
+PhysicsContactId::~PhysicsContactId() { mpOwner = nullptr; }
+
+KinematicContact::~KinematicContact() { mpShape = nullptr; }
 
 int airVentRiseStep(int height, int frameIndex, int frameCount)
 {
@@ -299,19 +299,16 @@ int airVentRiseStep(int height, int frameIndex, int frameCount)
 
 extern "C" bool lotusPhysicsOverlapCallback(b2ShapeId shapeId, void* context)
 {
-	OverlapQuery* query = static_cast<OverlapQuery*>(context);
-	void* userData = b2Shape_GetUserData(shapeId);
-	if (userData != nullptr && query != nullptr && query->mHits != nullptr)
+	OverlapQuery* pQuery = static_cast<OverlapQuery*>(context);
+	void* pUserData = b2Shape_GetUserData(shapeId);
+	if (pUserData != nullptr && pQuery != nullptr && pQuery->mvpHits != nullptr)
 	{
-		query->mHits->push_back(static_cast<const PhysicsShapeRecord*>(userData));
+		pQuery->mvpHits->push_back(static_cast<const PhysicsShapeRecord*>(pUserData));
 	}
 	return true;
 }
 
-PhysicsWorld::~PhysicsWorld()
-{
-	destroy();
-}
+PhysicsWorld::~PhysicsWorld() { destroy(); }
 
 void PhysicsWorld::create()
 {
@@ -337,38 +334,29 @@ void PhysicsWorld::destroy()
 	mCrateBodies.clear();
 }
 
-bool PhysicsWorld::isActive() const
-{
-	return b2World_IsValid(mWorld);
-}
+bool PhysicsWorld::isActive() const { return b2World_IsValid(mWorld); }
 
-b2WorldId PhysicsWorld::id() const
-{
-	return mWorld;
-}
+b2WorldId PhysicsWorld::id() const { return mWorld; }
 
-int PhysicsWorld::shapeCount() const
-{
-	return (int)mShapes.size();
-}
+int PhysicsWorld::shapeCount() const { return (int)mShapes.size(); }
 
-bool PhysicsWorld::addStaticBox(const Hitbox& hitbox, const HitboxEdges& edges, Entity* entity)
+bool PhysicsWorld::addStaticBox(const Hitbox& hitbox, const HitboxEdges& edges, Entity* pEntity)
 {
 	if (everyEdgeMissing(edges))
 	{
 		return false;
 	}
-	return addStaticShape(hitbox, edges, entity, false, false);
+	return addStaticShape(hitbox, edges, pEntity, false, false);
 }
 
-bool PhysicsWorld::addSensorBox(const Hitbox& hitbox, Entity* entity, bool updraft)
+bool PhysicsWorld::addSensorBox(const Hitbox& hitbox, Entity* pEntity, bool updraft)
 {
 	const HitboxEdges open(
 		EEntityEdgeType_NON_EXISTENT,
 		EEntityEdgeType_NON_EXISTENT,
 		EEntityEdgeType_NON_EXISTENT,
 		EEntityEdgeType_NON_EXISTENT);
-	return addStaticShape(hitbox, open, entity, false, true, updraft);
+	return addStaticShape(hitbox, open, pEntity, false, true, updraft);
 }
 
 void PhysicsWorld::addLevelBounds(const Hitbox& levelHitbox)
@@ -394,7 +382,7 @@ void PhysicsWorld::addLevelBounds(const Hitbox& levelHitbox)
 	addStaticShape(Hitbox(Vect2(0, -kLevelBoundThicknessPixels), right, kLevelBoundThicknessPixels), solid, nullptr, true);
 }
 
-bool PhysicsWorld::addStaticShape(const Hitbox& hitbox, const HitboxEdges& edges, Entity* entity, bool levelBound, bool sensor, bool updraft)
+bool PhysicsWorld::addStaticShape(const Hitbox& hitbox, const HitboxEdges& edges, Entity* pEntity, bool levelBound, bool sensor, bool updraft)
 {
 	if (!isActive() || hitbox.getWidth() <= 0 || hitbox.getHeight() <= 0)
 	{
@@ -410,7 +398,7 @@ bool PhysicsWorld::addStaticShape(const Hitbox& hitbox, const HitboxEdges& edges
 	}
 
 	auto record = std::make_unique<PhysicsShapeRecord>();
-	record->mEntity = entity;
+	record->mpEntity = pEntity;
 	record->mHitbox = hitbox;
 	record->mEdges = edges;
 	record->mIsLevelBound = levelBound;
@@ -451,33 +439,33 @@ std::vector<const PhysicsShapeRecord*> PhysicsWorld::overlap(const Hitbox& query
 	}
 
 	OverlapQuery context;
-	context.mHits = &hits;
+	context.mvpHits = &hits;
 	const b2AABB aabb = aabbFromHitbox(query);
 	b2World_OverlapAABB(mWorld, b2Pos_zero, aabb, b2DefaultQueryFilter(), lotusPhysicsOverlapCallback, &context);
 
-	hits.erase(std::remove_if(hits.begin(), hits.end(), [&](const PhysicsShapeRecord* shape)
+	hits.erase(std::remove_if(hits.begin(), hits.end(), [&](const PhysicsShapeRecord* pShape)
 	{
-		return shape == nullptr || !query.overlap(shape->mHitbox);
+		return pShape == nullptr || !query.overlap(pShape->mHitbox);
 	}), hits.end());
 	return hits;
 }
 
 std::vector<Entity*> PhysicsWorld::overlappingSensors(const Hitbox& query) const
 {
-	std::vector<Entity*> sensors;
-	for (const PhysicsShapeRecord* shape : overlap(query))
+	std::vector<Entity*> vpSensors;
+	for (const PhysicsShapeRecord* pShape : overlap(query))
 	{
-		if (shape->mSensor && shape->mEntity != nullptr)
+		if (pShape->mSensor && pShape->mpEntity != nullptr)
 		{
-			sensors.push_back(shape->mEntity);
+			vpSensors.push_back(pShape->mpEntity);
 		}
 	}
-	return sensors;
+	return vpSensors;
 }
 
 bool trySolidContact(const Hitbox& query, const PhysicsShapeRecord& shape, PhysicsContactId& out)
 {
-	if (shape.mSensor || shape.mIsLevelBound || shape.mEntity == nullptr || !query.overlap(shape.mHitbox))
+	if (shape.mSensor || shape.mIsLevelBound || shape.mpEntity == nullptr || !query.overlap(shape.mHitbox))
 	{
 		return false;
 	}
@@ -490,15 +478,12 @@ bool trySolidContact(const Hitbox& query, const PhysicsShapeRecord& shape, Physi
 		return false;
 	}
 
-	out.mOwner = shape.mEntity;
+	out.mpOwner = shape.mpEntity;
 	out.mSide = side;
 	return true;
 }
 
-b2BodyId PhysicsWorld::kinematicBody() const
-{
-	return mMover;
-}
+b2BodyId PhysicsWorld::kinematicBody() const { return mMover; }
 
 void PhysicsWorld::parkKinematicBody(b2BodyId& body, int& storedWidth, int& storedHeight, const Hitbox& resolved, Vect2 appliedDelta, bool dynamicBody, bool lockRotation)
 {
@@ -551,11 +536,11 @@ void PhysicsWorld::syncKinematicBody(const Hitbox& resolved, Vect2 appliedDelta)
 	parkKinematicBody(mMover, mMoverWidth, mMoverHeight, resolved, appliedDelta);
 }
 
-b2BodyId PhysicsWorld::platformBody(const Entity* entity) const
+b2BodyId PhysicsWorld::platformBody(const Entity* pEntity) const
 {
 	for (const PlatformBody& slot : mPlatformBodies)
 	{
-		if (slot.mEntity == entity)
+		if (slot.mEntity == pEntity)
 		{
 			return slot.mBody;
 		}
@@ -563,38 +548,38 @@ b2BodyId PhysicsWorld::platformBody(const Entity* entity) const
 	return {};
 }
 
-b2BodyId PhysicsWorld::syncPlatformBody(Entity* entity, const Hitbox& resolved, Vect2 appliedDelta)
+b2BodyId PhysicsWorld::syncPlatformBody(Entity* pEntity, const Hitbox& resolved, Vect2 appliedDelta)
 {
-	if (!isActive() || entity == nullptr || resolved.getWidth() <= 0 || resolved.getHeight() <= 0)
+	if (!isActive() || pEntity == nullptr || resolved.getWidth() <= 0 || resolved.getHeight() <= 0)
 	{
 		return {};
 	}
 
-	PlatformBody* slot = nullptr;
+	PlatformBody* pSlot = nullptr;
 	for (PlatformBody& candidate : mPlatformBodies)
 	{
-		if (candidate.mEntity == entity)
+		if (candidate.mEntity == pEntity)
 		{
-			slot = &candidate;
+			pSlot = &candidate;
 			break;
 		}
 	}
-	if (slot == nullptr)
+	if (pSlot == nullptr)
 	{
 		mPlatformBodies.push_back(PlatformBody{});
-		slot = &mPlatformBodies.back();
-		slot->mEntity = entity;
+		pSlot = &mPlatformBodies.back();
+		pSlot->mEntity = pEntity;
 	}
 
-	parkKinematicBody(slot->mBody, slot->mWidth, slot->mHeight, resolved, appliedDelta);
-	return slot->mBody;
+	parkKinematicBody(pSlot->mBody, pSlot->mWidth, pSlot->mHeight, resolved, appliedDelta);
+	return pSlot->mBody;
 }
 
-b2BodyId PhysicsWorld::crateBody(const Entity* entity) const
+b2BodyId PhysicsWorld::crateBody(const Entity* pEntity) const
 {
 	for (const PlatformBody& slot : mCrateBodies)
 	{
-		if (slot.mEntity == entity)
+		if (slot.mEntity == pEntity)
 		{
 			return slot.mBody;
 		}
@@ -602,33 +587,33 @@ b2BodyId PhysicsWorld::crateBody(const Entity* entity) const
 	return {};
 }
 
-b2BodyId PhysicsWorld::syncCrateBody(Entity* entity, const Hitbox& resolved, Vect2 appliedDelta)
+b2BodyId PhysicsWorld::syncCrateBody(Entity* pEntity, const Hitbox& resolved, Vect2 appliedDelta)
 {
-	if (!isActive() || entity == nullptr || resolved.getWidth() <= 0 || resolved.getHeight() <= 0)
+	if (!isActive() || pEntity == nullptr || resolved.getWidth() <= 0 || resolved.getHeight() <= 0)
 	{
 		return {};
 	}
 
-	PlatformBody* slot = nullptr;
+	PlatformBody* pSlot = nullptr;
 	for (PlatformBody& candidate : mCrateBodies)
 	{
-		if (candidate.mEntity == entity)
+		if (candidate.mEntity == pEntity)
 		{
-			slot = &candidate;
+			pSlot = &candidate;
 			break;
 		}
 	}
-	if (slot == nullptr)
+	if (pSlot == nullptr)
 	{
 		mCrateBodies.push_back(PlatformBody{});
-		slot = &mCrateBodies.back();
-		slot->mEntity = entity;
+		pSlot = &mCrateBodies.back();
+		pSlot->mEntity = pEntity;
 	}
 
 	const bool dynamicBody = true;
 	const bool lockRotation = true;
-	parkKinematicBody(slot->mBody, slot->mWidth, slot->mHeight, resolved, appliedDelta, dynamicBody, lockRotation);
-	return slot->mBody;
+	parkKinematicBody(pSlot->mBody, pSlot->mWidth, pSlot->mHeight, resolved, appliedDelta, dynamicBody, lockRotation);
+	return pSlot->mBody;
 }
 
 KinematicMove PhysicsWorld::sweepKinematic(const Hitbox& start, Vect2 desiredTopLeft, PhysicsShapeFilter filter, void* context, bool stopOnUpdrafts)
@@ -640,31 +625,31 @@ KinematicMove PhysicsWorld::sweepKinematic(const Hitbox& start, Vect2 desiredTop
 		return result;
 	}
 
-	std::vector<const PhysicsShapeRecord*> shapes;
-	shapes.reserve(mShapes.size());
+	std::vector<const PhysicsShapeRecord*> vpShapes;
+	vpShapes.reserve(mShapes.size());
 	for (const std::unique_ptr<PhysicsShapeRecord>& shape : mShapes)
 	{
-		shapes.push_back(shape.get());
+		vpShapes.push_back(shape.get());
 	}
 
-	Hitbox mover = pushOutOfSolids(start, shapes, filter, context);
-	const int resolvedX = clipHorizontal(mover, desiredTopLeft.getX() - mover.getTopLeft().getX(), shapes, filter, context, 0, stopOnUpdrafts);
+	Hitbox mover = pushOutOfSolids(start, vpShapes, filter, context);
+	const int resolvedX = clipHorizontal(mover, desiredTopLeft.getX() - mover.getTopLeft().getX(), vpShapes, filter, context, 0, stopOnUpdrafts);
 	mover.setTopLeftX(resolvedX);
-	const int resolvedY = clipVertical(mover, desiredTopLeft.getY() - mover.getTopLeft().getY(), shapes, filter, context, stopOnUpdrafts);
+	const int resolvedY = clipVertical(mover, desiredTopLeft.getY() - mover.getTopLeft().getY(), vpShapes, filter, context, stopOnUpdrafts);
 	mover.setTopLeft(Vect2(resolvedX, resolvedY));
 
-	for (const PhysicsShapeRecord* shape : shapes)
+	for (const PhysicsShapeRecord* pShape : vpShapes)
 	{
-		if (!shapeIsUsed(*shape, filter, context))
+		if (!shapeIsUsed(*pShape, filter, context))
 		{
 			continue;
 		}
 		EBoxSide side = EBoxSide_INVALID;
-		if (!blockingContact(mover, *shape, side))
+		if (!blockingContact(mover, *pShape, side))
 		{
 			continue;
 		}
-		result.mContacts.push_back(KinematicContact{ shape, side });
+		result.mvContacts.push_back(KinematicContact{ pShape, side });
 	}
 
 	result.mResolved = mover;
@@ -686,14 +671,7 @@ KinematicMove PhysicsWorld::moveKinematic(const Hitbox& start, Vect2 desiredTopL
 	return result;
 }
 
-EDirection platformCarryVertical(EDirection vertical, bool jumping)
-{
-	if (jumping)
-	{
-		return EDirection_UP;
-	}
-	return vertical;
-}
+EDirection platformCarryVertical(EDirection vertical, bool jumping) { return jumping ? EDirection_UP : vertical; }
 
 bool riderStandsOnPlatform(const Hitbox& rider, EDirection riderVertical, const Hitbox& platform, EEntityEdgeType platformTop)
 {
@@ -736,10 +714,7 @@ Vect2 carriedRiderTopLeft(const Hitbox& riderStart, Vect2 riderDesiredTopLeft, E
 
 namespace
 {
-int positiveDistance(int value)
-{
-	return value < 0 ? -value : value;
-}
+int positiveDistance(int value) { return value < 0 ? -value : value; }
 
 bool boxesOverlapX(const Hitbox& a, const Hitbox& b)
 {
@@ -816,7 +791,7 @@ int sameDirectionDistance(int travel, int direction)
 }
 }
 
-CrateGroupSlide PhysicsWorld::resolveCrateGroupSlide(const std::vector<CrateMover>& crates, const Hitbox& player, int desiredDeltaX, PhysicsShapeFilter filter, void* context) const
+CrateGroupSlide PhysicsWorld::resolveCrateGroupSlide(const std::vector<CrateMover>& vCrates, const Hitbox& player, int desiredDeltaX, PhysicsShapeFilter filter, void* context) const
 {
 	CrateGroupSlide slide;
 	if (desiredDeltaX == 0 || player.getWidth() <= 0 || player.getHeight() <= 0)
@@ -828,10 +803,10 @@ CrateGroupSlide PhysicsWorld::resolveCrateGroupSlide(const std::vector<CrateMove
 	const int playerLeft = player.getTopLeft().getX();
 	const int playerRight = player.getBottomRight().getX();
 	int nearestGap = budget;
-	std::vector<int> seeds;
-	for (size_t index = 0; index < crates.size(); ++index)
+	std::vector<int> vSeeds;
+	for (size_t index = 0; index < vCrates.size(); ++index)
 	{
-		const CrateMover& crate = crates[index];
+		const CrateMover& crate = vCrates[index];
 		if (crate.mHitbox.getWidth() <= 0 || crate.mHitbox.getHeight() <= 0 || !boxesOverlapY(player, crate.mHitbox))
 		{
 			continue;
@@ -864,96 +839,96 @@ CrateGroupSlide PhysicsWorld::resolveCrateGroupSlide(const std::vector<CrateMove
 		if (gap < nearestGap)
 		{
 			nearestGap = gap;
-			seeds.clear();
+			vSeeds.clear();
 		}
-		seeds.push_back((int)index);
+		vSeeds.push_back((int)index);
 	}
-	if (seeds.empty() || nearestGap >= budget)
+	if (vSeeds.empty() || nearestGap >= budget)
 	{
 		return slide;
 	}
 
-	std::vector<int> group;
-	group.reserve(crates.size());
-	std::vector<char> inGroup(crates.size(), 0);
-	for (int seed : seeds)
+	std::vector<int> vGroup;
+	vGroup.reserve(vCrates.size());
+	std::vector<char> vInGroup(vCrates.size(), 0);
+	for (int seed : vSeeds)
 	{
-		if (inGroup[(size_t)seed])
+		if (vInGroup[(size_t)seed])
 		{
 			continue;
 		}
-		inGroup[(size_t)seed] = 1;
-		group.push_back(seed);
+		vInGroup[(size_t)seed] = 1;
+		vGroup.push_back(seed);
 	}
-	for (size_t cursor = 0; cursor < group.size(); ++cursor)
+	for (size_t cursor = 0; cursor < vGroup.size(); ++cursor)
 	{
-		for (size_t other = 0; other < crates.size(); ++other)
+		for (size_t other = 0; other < vCrates.size(); ++other)
 		{
-			if (inGroup[other] || !cratesSideBySide(crates[(size_t)group[cursor]], crates[other]))
+			if (vInGroup[other] || !cratesSideBySide(vCrates[(size_t)vGroup[cursor]], vCrates[other]))
 			{
 				continue;
 			}
-			inGroup[other] = 1;
-			group.push_back((int)other);
+			vInGroup[other] = 1;
+			vGroup.push_back((int)other);
 		}
 	}
 	bool addedPile = true;
 	while (addedPile)
 	{
 		addedPile = false;
-		for (size_t other = 0; other < crates.size(); ++other)
+		for (size_t other = 0; other < vCrates.size(); ++other)
 		{
-			if (inGroup[other])
+			if (vInGroup[other])
 			{
 				continue;
 			}
-			for (int member : group)
+			for (int member : vGroup)
 			{
-				if (!crateRestsOn(crates[other], crates[(size_t)member]))
+				if (!crateRestsOn(vCrates[other], vCrates[(size_t)member]))
 				{
 					continue;
 				}
-				inGroup[other] = 1;
-				group.push_back((int)other);
+				vInGroup[other] = 1;
+				vGroup.push_back((int)other);
 				addedPile = true;
 				break;
 			}
 		}
 	}
 
-	std::vector<const PhysicsShapeRecord*> staticShapes;
-	staticShapes.reserve(mShapes.size());
+	std::vector<const PhysicsShapeRecord*> vpStaticShapes;
+	vpStaticShapes.reserve(mShapes.size());
 	for (const std::unique_ptr<PhysicsShapeRecord>& shape : mShapes)
 	{
-		staticShapes.push_back(shape.get());
+		vpStaticShapes.push_back(shape.get());
 	}
 
-	std::vector<PhysicsShapeRecord> blockers;
-	blockers.reserve(crates.size());
-	for (size_t index = 0; index < crates.size(); ++index)
+	std::vector<PhysicsShapeRecord> vBlockers;
+	vBlockers.reserve(vCrates.size());
+	for (size_t index = 0; index < vCrates.size(); ++index)
 	{
-		if (inGroup[index])
+		if (vInGroup[index])
 		{
 			continue;
 		}
 		PhysicsShapeRecord blocker;
-		blocker.mEntity = crates[index].mEntity;
-		blocker.mHitbox = crates[index].mHitbox;
-		blocker.mEdges = crates[index].mEdges;
-		blockers.push_back(blocker);
+		blocker.mpEntity = vCrates[index].mEntity;
+		blocker.mHitbox = vCrates[index].mHitbox;
+		blocker.mEdges = vCrates[index].mEdges;
+		vBlockers.push_back(blocker);
 	}
 
 	const int maxSlide = budget - nearestGap;
 	int groupDistance = maxSlide;
-	for (int member : group)
+	for (int member : vGroup)
 	{
-		std::vector<const PhysicsShapeRecord*> shapes = staticShapes;
-		shapes.reserve(staticShapes.size() + blockers.size());
-		for (const PhysicsShapeRecord& blocker : blockers)
+		std::vector<const PhysicsShapeRecord*> vpShapes = vpStaticShapes;
+		vpShapes.reserve(vpStaticShapes.size() + vBlockers.size());
+		for (const PhysicsShapeRecord& blocker : vBlockers)
 		{
-			shapes.push_back(&blocker);
+			vpShapes.push_back(&blocker);
 		}
-		const int travel = clippedDelta(crates[(size_t)member].mHitbox, desiredDeltaX > 0 ? groupDistance : -groupDistance, shapes, filter, context, kCrateCornerPixels);
+		const int travel = clippedDelta(vCrates[(size_t)member].mHitbox, desiredDeltaX > 0 ? groupDistance : -groupDistance, vpShapes, filter, context, kCrateCornerPixels);
 		const int distance = sameDirectionDistance(travel, desiredDeltaX);
 		if (distance < groupDistance)
 		{
@@ -961,7 +936,7 @@ CrateGroupSlide PhysicsWorld::resolveCrateGroupSlide(const std::vector<CrateMove
 		}
 	}
 
-	const int playerDistance = sameDirectionDistance(clippedDelta(player, desiredDeltaX, staticShapes, filter, context), desiredDeltaX);
+	const int playerDistance = sameDirectionDistance(clippedDelta(player, desiredDeltaX, vpStaticShapes, filter, context), desiredDeltaX);
 	int playerTravel = playerDistance;
 	if (playerTravel > nearestGap + groupDistance)
 	{
@@ -978,10 +953,10 @@ CrateGroupSlide PhysicsWorld::resolveCrateGroupSlide(const std::vector<CrateMove
 	slide.mGap = nearestGap;
 	slide.mPlayerDeltaX = sign * playerTravel;
 	slide.mGroupDeltaX = sign * groupTravel;
-	slide.mGroup.reserve(group.size());
-	for (int member : group)
+	slide.mGroup.reserve(vGroup.size());
+	for (int member : vGroup)
 	{
-		slide.mGroup.push_back(crates[(size_t)member].mEntity);
+		slide.mGroup.push_back(vCrates[(size_t)member].mEntity);
 	}
 	return slide;
 }
@@ -993,11 +968,11 @@ int PhysicsWorld::crateCornerRise(const Hitbox& box, PhysicsShapeFilter filter, 
 		return 0;
 	}
 
-	std::vector<const PhysicsShapeRecord*> shapes;
-	shapes.reserve(mShapes.size());
+	std::vector<const PhysicsShapeRecord*> vpShapes;
+	vpShapes.reserve(mShapes.size());
 	for (const std::unique_ptr<PhysicsShapeRecord>& shape : mShapes)
 	{
-		shapes.push_back(shape.get());
+		vpShapes.push_back(shape.get());
 	}
 
 	const int bottom = box.getBottomRight().getY();
@@ -1005,13 +980,13 @@ int PhysicsWorld::crateCornerRise(const Hitbox& box, PhysicsShapeFilter filter, 
 	const int right = box.getBottomRight().getX();
 	int surface = bottom;
 	bool found = false;
-	for (const PhysicsShapeRecord* shape : shapes)
+	for (const PhysicsShapeRecord* pShape : vpShapes)
 	{
-		if (!shapeIsUsed(*shape, filter, context) || shape->mSensor || shape->mEdges.mTop == EEntityEdgeType_NON_EXISTENT)
+		if (!shapeIsUsed(*pShape, filter, context) || pShape->mSensor || pShape->mEdges.mTop == EEntityEdgeType_NON_EXISTENT)
 		{
 			continue;
 		}
-		const Hitbox& ground = shape->mHitbox;
+		const Hitbox& ground = pShape->mHitbox;
 		if (rangeOverlapDistance(left, right, ground.getTopLeft().getX(), ground.getBottomRight().getX()) <= 0)
 		{
 			continue;
@@ -1034,7 +1009,7 @@ int PhysicsWorld::crateCornerRise(const Hitbox& box, PhysicsShapeFilter filter, 
 	}
 
 	int rise = bottom - surface;
-	const int allowedTop = clipVertical(box, -rise, shapes, filter, context);
+	const int allowedTop = clipVertical(box, -rise, vpShapes, filter, context);
 	const int allowedRise = box.getTopLeft().getY() - allowedTop;
 	if (allowedRise < rise)
 	{
@@ -1139,18 +1114,18 @@ void seatCrateOnSupport(Hitbox& current, Hitbox& other)
 	}
 
 	// Y grows downward. The smaller center is the higher crate.
-	Hitbox* upper = &current;
-	Hitbox* lower = &other;
+	Hitbox* pUpper = &current;
+	Hitbox* pLower = &other;
 	if (other.getCenter().getY() < current.getCenter().getY())
 	{
-		upper = &other;
-		lower = &current;
+		pUpper = &other;
+		pLower = &current;
 	}
 
-	const int deltaY = lower->getTopLeft().getY() - upper->getHeight() - upper->getTopLeft().getY();
+	const int deltaY = pLower->getTopLeft().getY() - pUpper->getHeight() - pUpper->getTopLeft().getY();
 	if (deltaY < 0)
 	{
-		upper->updateTopLeftY(deltaY);
+		pUpper->updateTopLeftY(deltaY);
 	}
 }
 
@@ -1173,26 +1148,26 @@ bool cratesStackedVertically(const Hitbox& current, const Hitbox& other)
 }
 }
 
-void settleCrateStacks(const std::vector<Hitbox*>& crates)
+void settleCrateStacks(const std::vector<Hitbox*>& vpCrates)
 {
-	const int passes = (int)crates.size();
+	const int passes = (int)vpCrates.size();
 	for (int pass = 0; pass < passes; ++pass)
 	{
-		for (size_t i = 0; i < crates.size(); ++i)
+		for (size_t i = 0; i < vpCrates.size(); ++i)
 		{
-			Hitbox* first = crates[i];
-			if (first == nullptr)
+			Hitbox* pFirst = vpCrates[i];
+			if (pFirst == nullptr)
 			{
 				continue;
 			}
-			for (size_t j = i + 1; j < crates.size(); ++j)
+			for (size_t j = i + 1; j < vpCrates.size(); ++j)
 			{
-				Hitbox* second = crates[j];
-				if (second == nullptr || !cratesStackedVertically(*first, *second))
+				Hitbox* pSecond = vpCrates[j];
+				if (pSecond == nullptr || !cratesStackedVertically(*pFirst, *pSecond))
 				{
 					continue;
 				}
-				seatCrateOnSupport(*first, *second);
+				seatCrateOnSupport(*pFirst, *pSecond);
 			}
 		}
 	}
@@ -1217,21 +1192,29 @@ bool restsOnWeightSensitive(const Hitbox& mover, const Hitbox& plate, EEntityEdg
 	return moverCopy.separate(plateCopy, false) == EBoxSide_TOP;
 }
 
-std::vector<Entity*> overlapHitboxes(const Hitbox& query, const std::vector<OverlapBody>& bodies)
+OverlapBody::OverlapBody(Entity& entity, Hitbox& hitbox)
 {
-	std::vector<Entity*> hits;
+	mpEntity = &entity;
+	mHitbox = hitbox;
+}
+
+OverlapBody::~OverlapBody() { mpEntity = nullptr; }
+
+std::vector<Entity*> overlapHitboxes(const Hitbox& query, const std::vector<OverlapBody>& vBodies)
+{
+	std::vector<Entity*> vpHits;
 	if (query.getWidth() <= 0 || query.getHeight() <= 0)
 	{
-		return hits;
+		return vpHits;
 	}
-	for (const OverlapBody& body : bodies)
+	for (const OverlapBody& body : vBodies)
 	{
-		if (body.mEntity != nullptr && query.overlap(body.mHitbox))
+		if (body.mpEntity != nullptr && query.overlap(body.mHitbox))
 		{
-			hits.push_back(body.mEntity);
+			vpHits.push_back(body.mpEntity);
 		}
 	}
-	return hits;
+	return vpHits;
 }
 
 StaticContactEffects effectsForStaticContact(EBoxSide side, EEntityEdgeType edge, EDirection verticalDirection, EEntityCharacterTypes character)
@@ -1255,25 +1238,25 @@ StaticContactEffects effectsForStaticContact(EBoxSide side, EEntityEdgeType edge
 	return effects;
 }
 
-std::string describeStaticContactDifference(std::vector<PhysicsContactId> oldContacts, std::vector<PhysicsContactId> physicsContacts)
+std::string describeStaticContactDifference(std::vector<PhysicsContactId> vOldContacts, std::vector<PhysicsContactId> vPhysicsContacts)
 {
-	normalizeContacts(oldContacts);
-	normalizeContacts(physicsContacts);
+	normalizeContacts(vOldContacts);
+	normalizeContacts(vPhysicsContacts);
 
-	std::vector<PhysicsContactId> onlyOld;
-	std::vector<PhysicsContactId> onlyPhysics;
+	std::vector<PhysicsContactId> vOnlyOld;
+	std::vector<PhysicsContactId> vOnlyPhysics;
 	size_t oldIndex = 0;
 	size_t physicsIndex = 0;
-	while (oldIndex < oldContacts.size() || physicsIndex < physicsContacts.size())
+	while (oldIndex < vOldContacts.size() || physicsIndex < vPhysicsContacts.size())
 	{
-		if (physicsIndex == physicsContacts.size() || (oldIndex < oldContacts.size() && contactLess(oldContacts[oldIndex], physicsContacts[physicsIndex])))
+		if (physicsIndex == vPhysicsContacts.size() || (oldIndex < vOldContacts.size() && contactLess(vOldContacts[oldIndex], vPhysicsContacts[physicsIndex])))
 		{
-			onlyOld.push_back(oldContacts[oldIndex]);
+			vOnlyOld.push_back(vOldContacts[oldIndex]);
 			++oldIndex;
 		}
-		else if (oldIndex == oldContacts.size() || contactLess(physicsContacts[physicsIndex], oldContacts[oldIndex]))
+		else if (oldIndex == vOldContacts.size() || contactLess(vPhysicsContacts[physicsIndex], vOldContacts[oldIndex]))
 		{
-			onlyPhysics.push_back(physicsContacts[physicsIndex]);
+			vOnlyPhysics.push_back(vPhysicsContacts[physicsIndex]);
 			++physicsIndex;
 		}
 		else
@@ -1283,16 +1266,16 @@ std::string describeStaticContactDifference(std::vector<PhysicsContactId> oldCon
 		}
 	}
 
-	if (onlyOld.empty() && onlyPhysics.empty())
+	if (vOnlyOld.empty() && vOnlyPhysics.empty())
 	{
 		return {};
 	}
 
 	std::ostringstream out;
 	out << "Only hitbox: ";
-	appendContacts(out, onlyOld);
+	appendContacts(out, vOnlyOld);
 	out << ". Only Box2D: ";
-	appendContacts(out, onlyPhysics);
+	appendContacts(out, vOnlyPhysics);
 	out << ".";
 	return out.str();
 }
