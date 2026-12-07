@@ -6,8 +6,9 @@ Collectible::Collectible(const Vect2 position, const CCollectiblePreset& preset)
 	mEntityClassType	 = preset.mEntityClassType;
 	mEntityCharacterType = preset.mEntityCharacterType;
 
-	mMovementManager.setupMovementManager(position, preset, preset.mWidth, preset.mHeight);
+	mMovementManager.setupMovementManager(position, preset, preset.mCurDirection);
 	mAnimationManager.setupAnimationManager(preset.mvAnimationPresets, preset.mvAnimationPresets[0].mMaxImageWidth, preset.mvAnimationPresets[0].mMaxImageHeight, EImageRendering_GET_BEST_IMAGE_RATIO);
+	
 	mVulnerableToProjectiles = false;
 }
 
@@ -17,7 +18,7 @@ bool Collectible::isAmPickedUp() const { return mAmPickedUp; }
 
 void Collectible::setAmPickedUp(const bool amPickedUp) { mAmPickedUp = amPickedUp; }
 
-void Collectible::tick() { mMovementManager.calcMovement(); }
+void Collectible::tick() { mMovementManager.tick(); }
 
 void Collectible::setCheckpointStats()
 {
@@ -58,11 +59,7 @@ MiniGameLevelCollectible::MiniGameLevelCollectible(const Vect2 position, const C
 
 MiniGameLevelCollectible::~MiniGameLevelCollectible() { Collectible::~Collectible(); }
 
-void MiniGameLevelCollectible::tick() 
-{
-	mAnimationManager.updateAnimation(EAnimationType_RUN);
-	mMovementManager.setCurDirection(mImageDirection);
-}
+void MiniGameLevelCollectible::tick() { mAnimationManager.updateAnimation(EAnimationType_RUN); }
 
 
 

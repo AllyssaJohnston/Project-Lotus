@@ -33,6 +33,7 @@ void MovementManager::setupMovementManager(const Vect2 startPosition, const Enti
 	setUpMovementManagerInternal(startPosition, preset);
 	mPositionData.mHitbox = Hitbox(mStartPosition, preset.mWidth, preset.mHeight);
 	mMovementData.mCurDirection = curDirection;
+	mPositionData.mFacing = curDirection;
 	mAttemptMove.mWantToMoveTo = mPositionData.mHitbox.getTopLeft();
 }
 
@@ -72,6 +73,7 @@ void MovementManager::setUpMovementManagerInternal(const Vect2 startPosition, co
 	mInputDriven = preset.mInputDriven;
 	mMovementData.setUp(preset.mvMovementCodes, preset.mvMovementCodes[0], preset.mMovementCodeInterval, preset.mCharacterMode);
 	mMovementData.mMovementAutoMoveRule     =	preset.mAutoMoveRule;
+	mCalcXDirection							=	preset.mCalcXDirection;
 	mMovementData.mBaseMovementVect2		=	preset.mMovementVect2;
 	mMovementData.mCurMovementVect2			=	preset.mMovementVect2;
 
@@ -87,6 +89,12 @@ void MovementManager::setUpMovementManagerInternal(const Vect2 startPosition, co
 }
 
 
+
+
+EEntityMovements MovementManager::getMovementCode() const { return mMovementData.getCurMovementCode(); }
+
+void MovementManager::setNextMovementState(const EMovementStateIndex nextMovementState) { mNextMovementState = nextMovementState; }
+
 void MovementManager::setMovementState(const EMovementStateIndex newState)
 {
 	if (mMovementData.getCharacterMode() == ECharacterModes_STATIC)
@@ -98,11 +106,8 @@ void MovementManager::setMovementState(const EMovementStateIndex newState)
 		mCurMovementState = newState;
 		mvpMovementStates[mCurMovementState]->startedState();
 	}
+	mNextMovementState = EMovementStateIndex_INVALID;
 }
-
-std::array<MovementState*, numMovementStates> MovementManager::getMovementStates() const { return mvpMovementStates; }
-
-EMovementStateIndex MovementManager::getCurMovementState() const { return mCurMovementState; }
 
 void MovementManager::setMovementStateToCharacterMode()
 {
@@ -149,6 +154,10 @@ void MovementManager::setMovementStateToCharacterMode()
 		break;
 	}
 }
+
+std::array<MovementState*, numMovementStates> MovementManager::getMovementStates() const { return mvpMovementStates; }
+
+EMovementStateIndex MovementManager::getCurMovementState() const { return mCurMovementState; }
 
 
 
@@ -197,6 +206,7 @@ void MovementManager::resetToCheckpoint()
 
 void MovementManager::preTick()
 {
+	mNextMovementState					= mCurMovementState;
 	mCollidedThisFrame					= false;
 	mSwappedDirThisFrame				= false;
 	mPositionData.mLastFramePosition	= mPositionData.mHitbox.getTopLeft();
@@ -213,11 +223,31 @@ void MovementManager::preTick()
 	}
 }
 
-void MovementManager::postTick()
+void MovementManager::tick() { calcMovement(); }
+
+void MovementManager::postTick(bool useCharacterCodeForNextState)
 {
+	mMovementData.updateCharacterMode();
 	if (mMovementData.getCharacterMode() == ECharacterModes_STATIC)
 	{
 		return;
+	}
+
+	// update movement state
+	mMovementData.updateCurMovementCode(mPositionData.mOnGround);
+	if (useCharacterCodeForNextState)
+	{
+		setMovementStateToCharacterMode();
+	}
+	else if (mCurMovementState != mNextMovementState && mNextMovementState != EMovementStateIndex_INVALID)
+	{
+		setMovementState(mNextMovementState);
+	}
+
+	// update direction
+	if (mCalcXDirection)
+	{
+		calculateXDirection();
 	}
 	mMovementData.mLastFrameDirection = mMovementData.mCurDirection;
 	mMovementData.mLastFrameDirectionY = mMovementData.mCurDirectionY;
@@ -232,6 +262,8 @@ void MovementManager::postTick()
 		calculateYDirection();
 		break;
 	}
+
+	// update ground info
 	if (!mPositionData.mOnGround)
 	{
 		mPositionData.mCurGroundMovementEffect = 0;
@@ -243,12 +275,6 @@ void MovementManager::postTick()
 
 void MovementManager::calcMovement()
 {
-	if (mMovementData.updateMovementCodeCountDown(mPositionData.mOnGround))
-	{
-		// changed movement code, now update state
-		setMovementStateToCharacterMode();
-	}
-
 	// static entity
 	if (mMovementData.getCharacterMode() == ECharacterModes_STATIC)
 	{
@@ -258,6 +284,7 @@ void MovementManager::calcMovement()
 	}
 
 	// Dynamic Entity
+
 	mvpMovementStates[mCurMovementState]->tickUpdate(mMoveHorizontal);
 
 	if (mAirVentPhase == AirVentPhase::Rising && !mAirVentFinishPending)
@@ -293,6 +320,7 @@ void MovementManager::calcMovement()
 void MovementManager::move() { mPositionData.mHitbox.setTopLeft(mAttemptMove.mMoveTo); }
 
 void MovementManager::moveToWantToMoveTo()  { mPositionData.mHitbox.setTopLeft(mAttemptMove.mWantToMoveTo); }
+
 
 void MovementManager::push(const int changeMovement, const EDirection newDirection)
 {
@@ -391,10 +419,7 @@ void MovementManager::clearAirVentWait(const bool touching, const bool onGround)
 	}
 }
 
-bool MovementManager::airVentWaitingToFall() const
-{
-	return mAirVentWaitForFall;
-}
+bool MovementManager::airVentWaitingToFall() const { return mAirVentWaitForFall; }
 
 bool MovementManager::wantsAirVentLaunch() const
 {
@@ -403,71 +428,6 @@ bool MovementManager::wantsAirVentLaunch() const
 		return false;
 	}
 	return true;
-}
-
-void MovementManager::useInput(const std::vector <KeyData>& vEventVect, const bool useHorizontalInput, const bool canWallJump)
-{
-	// Ignore input while in the walljump
-	if (mCurMovementState == EMovementStateIndex_JUMPING and mJumpingData.mAmWallJump) 
-	{
-		return;
-	}
-		
-
-	mReceivedInputThisFrame = false;
-	mMovementData.mCurDirection = EDirection_NONE;
-	for (int count = 0; count < vEventVect.size(); count++)
-	{
-		switch (vEventVect[count].mKey)
-		{
-		case EKeyboardInput_LEFT:
-		case EKeyboardInput_A:
-			if (useHorizontalInput)
-			{
-				left();
-				mReceivedInputThisFrame = true;
-			}
-			break;
-
-		case EKeyboardInput_RIGHT:
-		case EKeyboardInput_D:
-			if (useHorizontalInput)
-			{
-				right();
-				mReceivedInputThisFrame = true;
-			}
-			break;
-
-		case EKeyboardInput_UP:
-		case EKeyboardInput_W:
-		case EKeyboardInput_SPACE_BAR:
-			if (vEventVect[count].mRepeat == 2)  // Only jump when key pressed down for at least 2 frames.
-			{
-				if (canWallJump) 
-				{
-					startWallJump();
-				}
-				else 
-				{
-					jump(1.0f);
-				}
-				
-				mReceivedInputThisFrame = true;
-			}
-			break;
-
-		default:
-			break;
-		}
-	}
-
-	// if input driven, haven't received input, are on the ground and haven't just started jumping
-	if (mInputDriven && !mReceivedInputThisFrame && mPositionData.mOnGround && !(mCurMovementState == EMovementStateIndex_JUMPING && 
-			(mvpMovementStates[EMovementStateIndex_JUMPING]->mFramesInState < 2)))
-	{	
-		// Transition to standing
-		setMovementState(EMovementStateIndex_STANDING);
-	}
 }
 
 void MovementManager::collided(const EDirection directionOfCollision)
@@ -548,6 +508,72 @@ void MovementManager::collided(const EDirection directionOfCollision)
 	if (relevant)
 	{
 		mCollidedThisFrame = true;
+	}
+}
+
+
+void MovementManager::useInput(const std::vector <KeyData>& vEventVect, const bool useHorizontalInput, const bool canWallJump)
+{
+	// Ignore input while in the walljump
+	if (mCurMovementState == EMovementStateIndex_JUMPING and mJumpingData.mAmWallJump) 
+	{
+		return;
+	}
+		
+
+	mReceivedInputThisFrame = false;
+	mMovementData.mCurDirection = EDirection_NONE;
+	for (int count = 0; count < vEventVect.size(); count++)
+	{
+		switch (vEventVect[count].mKey)
+		{
+		case EKeyboardInput_LEFT:
+		case EKeyboardInput_A:
+			if (useHorizontalInput)
+			{
+				left();
+				mReceivedInputThisFrame = true;
+			}
+			break;
+
+		case EKeyboardInput_RIGHT:
+		case EKeyboardInput_D:
+			if (useHorizontalInput)
+			{
+				right();
+				mReceivedInputThisFrame = true;
+			}
+			break;
+
+		case EKeyboardInput_UP:
+		case EKeyboardInput_W:
+		case EKeyboardInput_SPACE_BAR:
+			if (vEventVect[count].mRepeat == 2)  // Only jump when key pressed down for at least 2 frames.
+			{
+				if (canWallJump) 
+				{
+					startWallJump();
+				}
+				else 
+				{
+					jump(1.0f);
+				}
+				
+				mReceivedInputThisFrame = true;
+			}
+			break;
+
+		default:
+			break;
+		}
+	}
+
+	// if input driven, haven't received input, are on the ground and haven't just started jumping
+	if (mInputDriven && !mReceivedInputThisFrame && mPositionData.mOnGround && !(mCurMovementState == EMovementStateIndex_JUMPING && 
+			(mvpMovementStates[EMovementStateIndex_JUMPING]->mFramesInState < 2)))
+	{	
+		// Transition to standing
+		setMovementState(EMovementStateIndex_STANDING);
 	}
 }
 
@@ -780,17 +806,16 @@ void MovementManager::calculateYDirection()
 }
 
 
+void MovementManager::setNextCharacterMode(const ECharacterModes nextCharacterCode)
+{
+
+}
 
 
-void MovementManager::setCurCharacterMode(const ECharacterModes givenCharacterMode) { mMovementData.setCurCharacterMode(givenCharacterMode); }
-
-void MovementManager::setCurMovementCode(const EEntityMovements givenCharacterCode) { mMovementData.setCurMovementCode(givenCharacterCode); }
-
-EEntityMovements MovementManager::getMovementCode() const { return mMovementData.getCurMovementCode(); }
+ECharacterModes MovementManager::getCurMode() const { return mMovementData.getCharacterMode(); }
 
 EEntityMovementPath MovementManager::getPath() const { return mMovementData.mPath; }
 
-ECharacterModes MovementManager::getCurMode() const { return mMovementData.getCharacterMode(); }
 
 
 HitboxEdges MovementManager::getHitboxEdges() const { return mPositionData.mCurHitboxEdges; }

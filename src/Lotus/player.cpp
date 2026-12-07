@@ -50,14 +50,14 @@ void Player::tick()
 	{
 		mMovementManager.getMovementStates()[EMovementStateIndex_WALKING]->autoMove();
 	}
-	mMovementManager.calcMovement();
+	mMovementManager.tick();
 }
 
 void Player::postTick()
 {
 	Entity::postTick();
 	updateAnimationManager();
-	mMovementManager.postTick();
+	mMovementManager.postTick(false);
 	mUseHorizontalInputThisFrame = true;
 	if (mMovementManager.isOnGround())
 	{

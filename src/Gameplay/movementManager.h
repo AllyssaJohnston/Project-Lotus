@@ -29,6 +29,7 @@ private:
 	std::array<MovementState*, numMovementStates> mvpMovementStates{};
 	EMovementStateIndex mCurMovementState{  EMovementStateIndex_STANDING };
 	EMovementStateIndex mLastMovementState{ EMovementStateIndex_STANDING };
+	EMovementStateIndex mNextMovementState{ EMovementStateIndex_INVALID };
 
 	PositionData		mPositionData{ PositionData() };
 	MovementData		mMovementData{ MovementData() };
@@ -50,6 +51,7 @@ private:
 	bool				mMoveHorizontal{			 true };
 	bool				mAutoMove{					 false };
 	Vect2				mAutoMoveVect2{				 Vect2(0, 0) };
+	bool				mCalcXDirection{			 false };
 
 	bool				mHaveStatusEffect{			 false };
 
@@ -66,13 +68,7 @@ private:
 	bool				mAirVentFinishPending{ false };
 	bool				mAirVentWaitForFall{ false };
 
-	void setUpMovementManagerInternal(const Vect2 startPosition, const EntityPreset& preset);
-	void clearAirVentLaunch();
-	void releaseGroundForAirVent();
-
 public:
-	
-
 	MovementManager();
 	~MovementManager();
 
@@ -82,130 +78,30 @@ public:
 	void setupMovementManager(const Vect2 startPosition, const EntityPreset& preset, const EEntityMovementPath path, const EDirection curDirection, const int widthInput, const int heightInput);
 	void setupMovementManager(const Vect2 startPosition, const Vect2 movementVect, const EntityPreset& preset, const EDirection curDirectionX, const EDirection curDirectionY);
 
-
-	void setMovementState(const EMovementStateIndex index);
+	void setNextCharacterMode(const ECharacterModes nextCharacterCode);
+	void setNextMovementState(const EMovementStateIndex nextMovementState);
 
 	std::array<MovementState*, numMovementStates> getMovementStates() const;
-
 	EMovementStateIndex getCurMovementState() const;
 
-	void setMovementStateToCharacterMode();
-
-
+	
 	void resetStats();
-
 	void resetToCheckpoint();
 
 
 	void preTick();
+	void tick();
+	void postTick(bool useCharacterCodeForNextState);
 
-	void postTick();
-
-
-	void calcMovement();
-
-	void move();
-
-	void moveToWantToMoveTo();
-
-
-	void push(const int changeMovement, const EDirection givenDirection);
-		
-		
 
 	void useInput(const std::vector<KeyData>& vEventVect, const bool useHorizontalInput, const bool canWallJump);
 
+
+	void moveToWantToMoveTo();
+
+	void push(const int changeMovement, const EDirection givenDirection);
+	
 	void collided(const EDirection direction);
-
-
-	void setOnGroundFalse();
-
-	void setOnGroundTrue(const int curGroundMovementEffect, const std::vector<EEntityCharacteristicsTypes> vCurGroundCharacteristics, const EEntityEdgeType curGroundTop);
-
-	bool isOnGround() const;
-
-	int getMovementEffect() const;
-
-	bool inGroundCharacteristics(const EEntityCharacteristicsTypes type) const;
-		
-
-	bool inJump() const;
-
-	void jump(const float jumpMultipler);
-
-	bool collideWithBouncy();
-
-	void startWallJump();
-
-	int getCurJumps();
-
-	void setMaxJumps(const int maxJumps);
-
-
-	void left();
-
-	void right();
-
-	int getXChange() const;
-
-	int getYChange() const;
-
-	Vect2 getMovementVect2() const;
-
-	int getWidth() const;
-
-	int getHeight() const;
-
-	Hitbox& getHitbox();
-		
-
-	EDirection getCurFacingDirection() const;
-
-	void setCurFacingDirection(const EDirection direction);
-
-	EDirection getCurDirection() const;
-
-	EDirection getCurDirectionY() const;
-
-	void setCurDirection(const EDirection dir);
-
-	EDirection getLastFrameDirection() const;
-		
-	EDirection getLastFrameDirectionY() const;
-
-	bool getDidSwitchedDir() const;
-
-	void calculateXDirection();
-
-	void calculateYDirection();
-
-
-
-	void setCurCharacterMode(const ECharacterModes givenCharacterMode);
-
-	void setCurMovementCode(const EEntityMovements givenCharacterCode);
-
-	EEntityMovements getMovementCode() const;
-
-	EEntityMovementPath getPath() const;
-
-	ECharacterModes getCurMode() const;
-
-
-		
-	HitboxEdges getHitboxEdges() const;
-
-	void setCurHitboxEdges(const HitboxEdges& edges, const int interval);
-
-	void permSetHitboxEdges(const HitboxEdges& edges);
-
-	void resetCurHitboxEdges();
-
-	EEntityEdgeType getEdgeType(const EBoxSide boxSide) const;
-
-
-	bool haveStatusEffect();
-
 
 	// Upward wind. Height is pixels, frames is how long the rise takes.
 	// A launch in progress does not start again. The next one waits until the
@@ -218,8 +114,58 @@ public:
 	bool wantsAirVentLaunch() const;
 
 
-	void setStartPosition(const Vect2 newStartingPosition);
+	void setOnGroundFalse();
+	void setOnGroundTrue(const int curGroundMovementEffect, const std::vector<EEntityCharacteristicsTypes> vCurGroundCharacteristics, const EEntityEdgeType curGroundTop);
 
+	bool isOnGround() const;
+	int getMovementEffect() const;
+	bool inGroundCharacteristics(const EEntityCharacteristicsTypes type) const;
+		
+
+	bool inJump() const;
+	bool collideWithBouncy();
+	void startWallJump();
+	int getCurJumps();
+	void setMaxJumps(const int maxJumps);
+
+
+	int getXChange() const;
+	int getYChange() const;
+	Vect2 getMovementVect2() const;
+	int getWidth() const;
+	int getHeight() const;
+	Hitbox& getHitbox();
+		
+
+	EDirection getCurFacingDirection() const;
+	void setCurFacingDirection(const EDirection direction);
+
+	EDirection getCurDirection() const;
+	EDirection getCurDirectionY() const;
+
+	EDirection getLastFrameDirection() const;
+	EDirection getLastFrameDirectionY() const;
+
+	bool getDidSwitchedDir() const;
+
+	
+	EEntityMovements getMovementCode() const;
+	EEntityMovementPath getPath() const;
+	ECharacterModes getCurMode() const;
+
+
+	HitboxEdges getHitboxEdges() const;
+	void setCurHitboxEdges(const HitboxEdges& edges, const int interval);
+	void permSetHitboxEdges(const HitboxEdges& edges);
+	void resetCurHitboxEdges();
+
+	EEntityEdgeType getEdgeType(const EBoxSide boxSide) const;
+
+
+	bool haveStatusEffect();
+
+
+	void setStartPosition(const Vect2 newStartingPosition);
 	void setCheckpointPosition();
 
 	
@@ -229,4 +175,26 @@ public:
 	bool getReceivedInputThisFrame() const;
 
 	void printState() const;
+
+private:
+	void setUpMovementManagerInternal(const Vect2 startPosition, const EntityPreset& preset);
+
+	void setMovementState(const EMovementStateIndex index);
+	void setMovementStateToCharacterMode();
+	
+	void clearAirVentLaunch();
+	void releaseGroundForAirVent();
+
+	void calcMovement();
+	void move();
+
+	void calculateXDirection();
+	void calculateYDirection();
+
+	void left();
+	void right();
+
+	void setCurDirection(const EDirection dir);
+
+	void jump(const float jumpMultipler);
 };

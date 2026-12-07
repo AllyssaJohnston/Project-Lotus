@@ -242,7 +242,7 @@ void WorldData::entityCollisions()
 			{
 				const int reach = std::max( movement.getMovementVect2().getX(), 1);
 				const EDirection facing = movement.getCurDirection();
-				const int footDepth = 5;
+				const int footDepth = movement.getMovementVect2().getY();
 				// Open air has no ground ahead either. Turning there flips the
 				// enemy every frame, and two quick flips pause movement.
 				const Hitbox& feet = movement.getHitbox();

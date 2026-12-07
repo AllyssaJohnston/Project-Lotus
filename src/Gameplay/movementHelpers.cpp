@@ -14,27 +14,23 @@ void MovementData::setUp(const std::vector<EEntityMovements>& vMovementCodes,  c
 	mCharacterMode = curCharacterMode;
 }
 
-void MovementData::setCurCharacterMode(const ECharacterModes newMode) { mCharacterMode = newMode; }
-
-ECharacterModes MovementData::getCharacterMode() const { return mCharacterMode;  }
-
-bool MovementData::updateMovementCodeCountDown(bool onGround)
-{
+// tick movementCodeCountDown and update the cur movement code if neccessary
+void MovementData::updateCurMovementCode(const bool onGround) 
+{ 
 	if (mvMovementCodes.size() > 1)
 	{
 		mMovementCodeCountDown -= 1;
 		if (mMovementCodeCountDown < 0 && onGround)
 		{
-			updateCurMovementCode();
-			return true;
+			tickCurMovementCode();
+			return;
 		}
 	}
-	return false;
 }
 
 void MovementData::resetMovementCodeCountDown() { mMovementCodeCountDown = mMovementCodeInterval; }
 
-void MovementData::updateCurMovementCode()
+void MovementData::tickCurMovementCode()
 {
 	resetMovementCodeCountDown();
 	mCurMovementCodeIndex += 1;
@@ -59,6 +55,27 @@ void MovementData::setCurMovementCode(const EEntityMovements newCode)
 }
 
 EEntityMovements MovementData::getCurMovementCode() const { return mCurMovementCode; }
+
+
+void MovementData::setCurCharacterMode(const ECharacterModes curMode) { mCharacterMode = curMode; }
+
+// queue this as the next character mode
+void MovementData::setNextCharacterMode(ECharacterModes nextCharacterMode) { mNextCharacterMode = nextCharacterMode; }
+
+// update to nextCharacterMode (if not invalid)
+void MovementData::updateCharacterMode()
+{
+	if (mCharacterMode != mNextCharacterMode && mNextCharacterMode != ECharacterModes_INVALID)
+	{
+		mCharacterMode = mNextCharacterMode;
+	}
+	mNextCharacterMode = ECharacterModes_INVALID;
+}
+
+ECharacterModes MovementData::getCharacterMode() const { return mCharacterMode; }
+
+
+
 
 void MovementData::reset()
 {

@@ -52,21 +52,14 @@ void Platform::preTick()
 void Platform::tick()
 {
 	Entity::tick();
-	mMovementManager.calcMovement();
+	mMovementManager.tick();
 }
 
 void Platform::postTick()
 {
 	Entity::postTick();
-	mMovementManager.postTick();
-	if (mMovementManager.getCurMovementState() == EMovementStateIndex_JUMPING)
-	{
-
-	}
-	else
-	{
-		mMovementManager.setMovementStateToCharacterMode();
-	}
+	bool useCharacterCodeForNextState = mMovementManager.getCurMovementState() != EMovementStateIndex_JUMPING;
+	mMovementManager.postTick(useCharacterCodeForNextState);
 }
 
 void Platform::died() 
@@ -106,14 +99,14 @@ void Crate::tick()
 			mMovementManager.getMovementStates()[EMovementStateIndex_WALKING]->autoMove();
 		}
 	}
-	mMovementManager.calculateXDirection();
-	mMovementManager.calcMovement();
+	mMovementManager.tick();
 }
 
 void Crate::postTick() 
 { 
 	Entity::postTick();
-	mMovementManager.postTick();
+	bool useCharacterCodeForNextState = mMovementManager.getCurMovementState() != EMovementStateIndex_JUMPING;
+	mMovementManager.postTick(useCharacterCodeForNextState);
 }
 
 void Crate::setCheckpointStats()

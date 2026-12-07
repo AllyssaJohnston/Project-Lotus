@@ -70,7 +70,7 @@ void Enemy::tick()
 	mBrain.tick();
 	if (!mBrain.isMovementPaused())
 	{
-		mMovementManager.calcMovement();
+		mMovementManager.tick();
 	}
 }
 
@@ -78,8 +78,7 @@ void Enemy::postTick()
 {
 	Entity::postTick();
 	updateAnimationManager();
-	mMovementManager.postTick();
-	mMovementManager.setMovementStateToCharacterMode();
+	mMovementManager.postTick(true);
 	mMovementManager.setCurFacingDirection(mMovementManager.getCurDirection());
 }
 
@@ -212,7 +211,7 @@ void MultiStagedEnemy::nextState()
 	}
 	else
 	{
-		mMovementManager.setCurCharacterMode(mvStages[mCurStage]);
+		mMovementManager.setNextCharacterMode(mvStages[mCurStage]);
 	}
 }
 
@@ -248,12 +247,12 @@ void MultiStagedEnemy::resetStats()
 {
 	Entity::resetStats();
 	mCurStage = 0;
-	mMovementManager.setCurCharacterMode(mvStages[mCurStage]);
+	mMovementManager.setNextCharacterMode(mvStages[mCurStage]);
 }
 
 void MultiStagedEnemy::resetToCheckpoint()
 {
 	Entity::resetToCheckpoint();
 	mCurStage = mCheckpointCurStage;
-	mMovementManager.setCurCharacterMode(mvStages[mCurStage]);
+	mMovementManager.setNextCharacterMode(mvStages[mCurStage]);
 }

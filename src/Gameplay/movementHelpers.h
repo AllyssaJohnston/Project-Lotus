@@ -106,24 +106,32 @@ public:
 	bool					mUseMovementEffect      = true; // is entity immune to ground movement effects
 	EMovementAutoMoveRule	mMovementAutoMoveRule	= EMovementAutoMoveRule_INVALID;
 	
-	EEntityMovementPath mPath = EEntityMovementPath_INVALID;
+	EEntityMovementPath		mPath = EEntityMovementPath_INVALID;
 
+private:
+	std::vector<EEntityMovements>	mvMovementCodes;
+	EEntityMovements				mCurMovementCode = EEntityMovements_INVALID;
+	int								mCurMovementCodeIndex = 0;
+	int								mMovementCodeCountDown = -1; //how long before switching movement codes
+	int								mMovementCodeInterval = -1;
+
+	ECharacterModes					mCharacterMode = ECharacterModes_INVALID;
+	ECharacterModes					mNextCharacterMode = ECharacterModes_INVALID;
+
+public:
 	void setUp(const std::vector<EEntityMovements>& vMovementCodes,  const EEntityMovements& curMovementCode, const int& movementCodeInterval, const ECharacterModes& characterMode);
-
-	void setCurCharacterMode(const ECharacterModes newMode);
-
 
 	ECharacterModes getCharacterMode() const;
 
-	bool updateMovementCodeCountDown(const bool onGround);
+	// queue this as the next character mode
+	void setNextCharacterMode(ECharacterModes nextCharacterMode);
 
-	void resetMovementCodeCountDown();
+	// update to nextCharacterMode (if not invalid)
+	void updateCharacterMode();
 
-private:
-	void updateCurMovementCode();
-
-public:
-	void setCurMovementCode(const EEntityMovements newCode);
+	
+	// tick movementCodeCountDown and update the cur movement code if neccessary
+	void updateCurMovementCode(const bool onGround);
 
 	EEntityMovements getCurMovementCode() const;
 
@@ -131,13 +139,14 @@ public:
 	void reset();
 
 private:
-	std::vector<EEntityMovements> mvMovementCodes;
-	EEntityMovements			  mCurMovementCode	= EEntityMovements_INVALID;
-	int							  mCurMovementCodeIndex		= 0;
-	int							  mMovementCodeCountDown	= -1; //how long before switching movement codes
-	int							  mMovementCodeInterval		= -1;
+	void setCurCharacterMode(const ECharacterModes newMode);
 
-	ECharacterModes				  mCharacterMode			= ECharacterModes_INVALID;
+
+	void setCurMovementCode(const EEntityMovements curCode);
+
+	void tickCurMovementCode();
+
+	void resetMovementCodeCountDown();
 };
 
 struct JumpingData

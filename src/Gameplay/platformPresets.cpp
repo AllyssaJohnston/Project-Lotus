@@ -393,6 +393,7 @@ PCratePreset::PCratePreset() : PPlatformPreset()
 	mMovementPath	= EEntityMovementPath_HORIZONTAL_CAN_FALL;
 	
 	mAutoMoveRule   = EMovementAutoMoveRule_USE_CUR_DIRECTION;
+	mCalcXDirection = true;
 
 	mCurDirection = EDirection_LEFT;
 	mMovementVect2 = Vect2(7, 5);

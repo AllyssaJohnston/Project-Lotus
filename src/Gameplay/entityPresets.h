@@ -26,6 +26,7 @@ struct EntityPreset
 
 	EMovementAutoMoveRule	mAutoMoveRule{				EMovementAutoMoveRule_USE_FACING_DIRECTION };		
 	bool					mInputDriven{				false };
+	bool					mCalcXDirection{			false };
 
 
 	EDirection				mCurDirection{				EDirection_NONE };
