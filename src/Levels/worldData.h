@@ -17,6 +17,8 @@
 #include "slashManager.h"
 #include "levelmanager.h"
 #include "physicsWorld.h"
+#include "physicsWorldHelpers.h"
+#include "worldDataHelpers.h"
 
 
 class WorldData
@@ -127,6 +129,18 @@ private:
     void collideWithEnemies(Entity& curEntity);
     void slashCollisions();
     void collectedCollectible(Collectible& collectible);
+
+    void resolveMovingPlatformKinematic(Entity& entity, const Hitbox& levelHitbox);
+    void resolveEnemyKinematic(Entity& entity, const Hitbox& levelHitbox);
+    void resolveProjectileKinematic(Entity& entity, const Hitbox& levelHitbox);
+    KinematicMove resolvePlayerKinematic(Level& level, MovementManager& movementManager);
+
+	// Returns true when a teleporter should abort the rest of the player collision pass.
+    bool applyStaticKinematicContacts(MovementManager& movementManager, const KinematicMove& move, bool& collidedWithWallJumpable);
+
+    void stepAirVentRise(MovementManager& movementManager, int rise);
+
+    void applyAreaEffectPushes(MovementManager& movementManager);
 
     void saveInGameStats();
 

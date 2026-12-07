@@ -154,12 +154,6 @@ void WorldData::updateBackgroundEffects()
 	pCurLevel = nullptr;
 }
 
-static void resolveMovingPlatformKinematic(PhysicsWorld& physics, Entity& entity, const Hitbox& levelHitbox);
-static void resolveEnemyKinematic(WorldData& world, Entity& entity, const Hitbox& levelHitbox);
-static void resolveProjectileKinematic(WorldData& world, Entity& entity, const Hitbox& levelHitbox);
-static bool playerShapeBlocks(const PhysicsShapeRecord& shape, void* context);
-static void pressWeightPlates(Level& level, const Hitbox& mover);
-static void settleVisibleCrateStacks(Level& level);
 
 void WorldData::updateNonstaticMovement(std::vector<Entity*>& vpNonstaticEntities)
 {
@@ -169,17 +163,17 @@ void WorldData::updateNonstaticMovement(std::vector<Entity*>& vpNonstaticEntitie
 		// The kinematic sweep reads the hitbox as the start of this frame's move.
 		if (pCurEntity->getCharacterType() == EEntityCharacterTypes_P_MOVING_PLATFORM)
 		{
-			resolveMovingPlatformKinematic(mPhysicsWorld, *pCurEntity, pCurLevel->mHitbox);
+			resolveMovingPlatformKinematic(*pCurEntity, pCurLevel->mHitbox);
 			continue;
 		}
 		if (pCurEntity->getClassType() == EEntityClassTypes_ENEMY)
 		{
-			resolveEnemyKinematic(*this, *pCurEntity, pCurLevel->mHitbox);
+			resolveEnemyKinematic(*pCurEntity, pCurLevel->mHitbox);
 			continue;
 		}
 		if (pCurEntity->getClassType() == EEntityClassTypes_PROJECTILE)
 		{
-			resolveProjectileKinematic(*this, *pCurEntity, pCurLevel->mHitbox);
+			resolveProjectileKinematic(*pCurEntity, pCurLevel->mHitbox);
 			continue;
 		}
 		if (pCurEntity == &mPlayer)
@@ -341,566 +335,6 @@ void WorldData::slashCollisions()
 	pCurLevel = nullptr;
 }
 
-static bool playerShapeBlocks(const PhysicsShapeRecord& shape, void* context)
-{
-	(void)context;
-	if (shape.mIsLevelBound)
-	{
-		return true;
-	}
-	return shape.mpEntity != nullptr && shape.mpEntity->mIsVisible;
-}
-
-static void clampPlayerToLevelWindow(Hitbox& hitbox, const Hitbox& levelHitbox, bool& fellInPit)
-{
-	fellInPit = false;
-	if (hitbox.getTopLeft().getX() <= 0)
-	{
-		hitbox.setTopLeftX(1);
-	}
-	else if (hitbox.getBottomRight().getX() >= levelHitbox.getBottomRight().getX())
-	{
-		hitbox.setTopLeftX(levelHitbox.getBottomRight().getX() - hitbox.getWidth() - 1);
-	}
-	if (hitbox.getTopLeft().getY() <= 0)
-	{
-		hitbox.setTopLeftY(1);
-	}
-	else if (hitbox.getBottomRight().getY() >= levelHitbox.getBottomRight().getY())
-	{
-		fellInPit = true;
-	}
-}
-
-static void resolveMovingPlatformKinematic(PhysicsWorld& physics, Entity& entity, const Hitbox& levelHitbox)
-{
-	MovementManager& movement = entity.getMovementManager();
-	if (!entity.mIsVisible)
-	{
-		movement.moveToWantToMoveTo();
-		return;
-	}
-
-	const Hitbox start = movement.getHitbox();
-	const Vect2 desired = movement.getAttemptMove().mWantToMoveTo;
-	const KinematicMove swept = physics.sweepKinematic(start, desired, playerShapeBlocks, nullptr);
-	Hitbox& resolvedHitbox = movement.getHitbox();
-	resolvedHitbox.setTopLeft(swept.mResolved.getTopLeft());
-
-	const EEntityMovementPath path = movement.getPath();
-	const bool usesX = path == EEntityMovementPath_HORIZONTAL || path == EEntityMovementPath_HORIZONTAL_CAN_FALL || path == EEntityMovementPath_DIAGONAL;
-	const bool usesY = path == EEntityMovementPath_VERTICAL || path == EEntityMovementPath_DIAGONAL;
-	const int resolvedX = resolvedHitbox.getTopLeft().getX();
-	const int resolvedY = resolvedHitbox.getTopLeft().getY();
-	if (usesX && resolvedX != desired.getX())
-	{
-		movement.collided(desired.getX() > resolvedX ? EDirection_RIGHT : EDirection_LEFT);
-	}
-	if (usesY && resolvedY != desired.getY())
-	{
-		movement.collided(desired.getY() > resolvedY ? EDirection_DOWN : EDirection_UP);
-	}
-
-	// The sweep has no floor. Turn a vertical platform around
-	// at the pit and pull everyone back inside.
-	if (levelHitbox.getBottomRight().getY() > 0 && resolvedHitbox.getBottomRight().getY() >= levelHitbox.getBottomRight().getY())
-	{
-		if (path == EEntityMovementPath_VERTICAL)
-		{
-			resolvedHitbox.setTopLeftY(levelHitbox.getBottomRight().getY() - resolvedHitbox.getHeight() - movement.getMovementVect2().getY());
-			movement.collided(EDirection_DOWN);
-		}
-		else
-		{
-			resolvedHitbox.setTopLeftY(movement.getMovementVect2().getY());
-		}
-	}
-
-	if (movement.getDidSwitchedDir())
-	{
-		entity.setTrapped();
-	}
-
-	const Vect2 applied(
-		resolvedHitbox.getTopLeft().getX() - start.getTopLeft().getX(),
-		resolvedHitbox.getTopLeft().getY() - start.getTopLeft().getY());
-	physics.syncPlatformBody(&entity, resolvedHitbox, applied);
-}
-
-static void resolveEnemyKinematic(WorldData& world, Entity& entity, const Hitbox& levelHitbox)
-{
-	MovementManager& movement = entity.getMovementManager();
-	if (!entity.mIsVisible || !entity.getAmAlive())
-	{
-		movement.moveToWantToMoveTo();
-		return;
-	}
-
-	const Hitbox start = movement.getHitbox();
-	const Vect2 desired = movement.getAttemptMove().mWantToMoveTo;
-	const KinematicMove swept = world.mPhysicsWorld.sweepKinematic(start, desired, playerShapeBlocks, nullptr);
-	Hitbox& resolvedHitbox = movement.getHitbox();
-	resolvedHitbox.setTopLeft(swept.mResolved.getTopLeft());
-
-	const EEntityMovementPath path = movement.getPath();
-	const bool usesX = path == EEntityMovementPath_HORIZONTAL || path == EEntityMovementPath_HORIZONTAL_CAN_FALL || path == EEntityMovementPath_DIAGONAL;
-	const bool usesY = path == EEntityMovementPath_VERTICAL || path == EEntityMovementPath_DIAGONAL;
-	const int resolvedX = resolvedHitbox.getTopLeft().getX();
-	const int resolvedY = resolvedHitbox.getTopLeft().getY();
-	if (usesX && resolvedX != desired.getX())
-	{
-		movement.collided(desired.getX() > resolvedX ? EDirection_RIGHT : EDirection_LEFT);
-	}
-	if (usesY && resolvedY != desired.getY())
-	{
-		movement.collided(desired.getY() > resolvedY ? EDirection_DOWN : EDirection_UP);
-	}
-
-	// The sweep has no floor. Turn a vertical enemy around
-	// at the pit and pull everyone back inside.
-	if (levelHitbox.getBottomRight().getY() > 0 && resolvedHitbox.getBottomRight().getY() >= levelHitbox.getBottomRight().getY())
-	{
-		if (path == EEntityMovementPath_VERTICAL)
-		{
-			resolvedHitbox.setTopLeftY(levelHitbox.getBottomRight().getY() - resolvedHitbox.getHeight() - movement.getMovementVect2().getY());
-			movement.collided(EDirection_DOWN);
-		}
-		else
-		{
-			resolvedHitbox.setTopLeftY(movement.getMovementVect2().getY());
-		}
-	}
-
-	if (movement.getDidSwitchedDir())
-	{
-		entity.setTrapped();
-	}
-
-	// Check if on ground
-	const bool walksOnGround = path == EEntityMovementPath_HORIZONTAL || path == EEntityMovementPath_HORIZONTAL_CAN_FALL;
-	movement.setOnGroundFalse();
-	const bool instantDeath = true;
-	for (const KinematicContact& contact : swept.mvContacts)
-	{
-		if (contact.mpShape == nullptr || contact.mpShape->mpEntity == nullptr)
-		{
-			continue;
-		}
-		Platform* pPlatform = (Platform*)contact.mpShape->mpEntity;
-		const EEntityEdgeType edge = pPlatform->getMovementManager().getEdgeType(contact.mSide);
-		const StaticContactEffects effects = effectsForStaticContact(
-			contact.mSide,
-			edge,
-			movement.getCurDirectionY(),
-			pPlatform->getCharacterType());
-		spreadEdges(*pPlatform, entity);
-		if (walksOnGround && effects.mGround)
-		{
-			movement.setOnGroundTrue(pPlatform->getMovementEffect(), pPlatform->getCurCharacteristics(), pPlatform->getMovementManager().getHitboxEdges().mTop);
-			((JumpingState*)movement.getMovementStates()[EMovementStateIndex_JUMPING])->endJump();
-			movement.getMovementStates()[EMovementStateIndex_JUMPING]->landed();
-		}
-		if (effects.mBouncy)
-		{
-			movement.collideWithBouncy();
-		}
-		if (effects.mKillsMover && willKillCharacter(entity, edge))
-		{
-			world.killedCharacter(entity, !instantDeath);
-		}
-	}
-
-	const Vect2 applied(
-		resolvedHitbox.getTopLeft().getX() - start.getTopLeft().getX(),
-		resolvedHitbox.getTopLeft().getY() - start.getTopLeft().getY());
-	world.mPhysicsWorld.syncPlatformBody(&entity, resolvedHitbox, applied);
-}
-
-static void resolveProjectileKinematic(WorldData& world, Entity& entity, const Hitbox& levelHitbox)
-{
-	MovementManager& movement = entity.getMovementManager();
-	if (!entity.getAmAlive())
-	{
-		movement.moveToWantToMoveTo();
-		return;
-	}
-
-	const Hitbox start = movement.getHitbox();
-	const Vect2 desired = movement.getAttemptMove().mWantToMoveTo;
-	const KinematicMove swept = world.mPhysicsWorld.sweepKinematic(start, desired, playerShapeBlocks, nullptr);
-	Hitbox& resolvedHitbox = movement.getHitbox();
-	resolvedHitbox.setTopLeft(swept.mResolved.getTopLeft());
-
-	bool hitPit = false;
-	if (levelHitbox.getBottomRight().getY() > 0 && resolvedHitbox.getBottomRight().getY() >= levelHitbox.getBottomRight().getY())
-	{
-		hitPit = true;
-		resolvedHitbox.setTopLeftY(movement.getMovementVect2().getY());
-	}
-
-	bool hitSolid = !swept.mvContacts.empty();
-	for (const KinematicContact& contact : swept.mvContacts)
-	{
-		if (contact.mpShape == nullptr || contact.mpShape->mpEntity == nullptr)
-		{
-			continue;
-		}
-		if (entity.getCharacterType() == EEntityCharacterTypes_PJ_PLAYER_PROJECTILE
-			&& contact.mpShape->mpEntity->getCharacterType() == EEntityCharacterTypes_P_TARGET)
-		{
-			((Platform*)contact.mpShape->mpEntity)->hide();
-			world.mPlayer.updateTargets(1);
-		}
-	}
-
-	const Vect2 applied(
-		resolvedHitbox.getTopLeft().getX() - start.getTopLeft().getX(),
-		resolvedHitbox.getTopLeft().getY() - start.getTopLeft().getY());
-	world.mPhysicsWorld.syncPlatformBody(&entity, resolvedHitbox, applied);
-
-	if (hitPit || hitSolid)
-	{
-		const bool instantDeath = true;
-		world.killedCharacter(entity, instantDeath);
-	}
-}
-
-static Vect2 carryPlayerWithMovingPlatforms(Level& level, const Hitbox& playerStart, Vect2 desiredTopLeft, EDirection vertical)
-{
-	Platform* pBestPlatform = nullptr;
-	int bestEmbed = 0;
-	int bestOverlap = -1;
-	Hitbox bestStart;
-	Hitbox bestResolved;
-
-	for (Platform* pPlatform : level.mvpActiveNonStaticPlatforms)
-	{
-		if (pPlatform == nullptr || !pPlatform->mIsVisible || pPlatform->getCharacterType() != EEntityCharacterTypes_P_MOVING_PLATFORM)
-		{
-			continue;
-		}
-
-		MovementManager& movement = pPlatform->getMovementManager();
-		const EEntityEdgeType topEdge = movement.getEdgeType(EBoxSide_TOP);
-		const Hitbox& resolved = movement.getHitbox();
-		const Hitbox platformStart(
-			Vect2(resolved.getTopLeft().getX() - movement.getXChange(), resolved.getTopLeft().getY() - movement.getYChange()),
-			resolved.getWidth(),
-			resolved.getHeight());
-		if (!riderStandsOnPlatform(playerStart, vertical, platformStart, topEdge))
-		{
-			continue;
-		}
-
-		const int embed = playerStart.getBottomRight().getY() - platformStart.getTopLeft().getY();
-		const int overlap = rangeOverlapDistance(
-			playerStart.getTopLeft().getX(), playerStart.getBottomRight().getX(),
-			platformStart.getTopLeft().getX(), platformStart.getBottomRight().getX());
-		if (pBestPlatform == nullptr || embed < bestEmbed || (embed == bestEmbed && overlap > bestOverlap))
-		{
-			pBestPlatform = pPlatform;
-			bestEmbed = embed;
-			bestOverlap = overlap;
-			bestStart = platformStart;
-			bestResolved = resolved;
-		}
-	}
-
-	if (pBestPlatform == nullptr)
-	{
-		return desiredTopLeft;
-	}
-	return carriedRiderTopLeft(playerStart, desiredTopLeft, vertical, bestStart, bestResolved, pBestPlatform->getMovementManager().getEdgeType(EBoxSide_TOP));
-}
-
-static std::vector<CrateMover> visibleCrates(Level& level)
-{
-	std::vector<CrateMover> vpCrates;
-	for (Platform* pPlatform : level.mvpActiveNonStaticPlatforms)
-	{
-		if (pPlatform == nullptr || !pPlatform->mIsVisible || pPlatform->getSubClassType() != EEntitySubClassTypes_CRATE)
-		{
-			continue;
-		}
-		CrateMover mover;
-		mover.mpEntity = pPlatform;
-		mover.mHitbox = pPlatform->getMovementManager().getHitbox();
-		mover.mEdges = pPlatform->getMovementManager().getHitboxEdges();
-		vpCrates.push_back(mover);
-	}
-	return vpCrates;
-}
-
-static void syncVisibleCrates(PhysicsWorld& physics, Level& level, const CrateGroupSlide& slide, int groupDx)
-{
-	for (Platform* pPlatform : level.mvpActiveNonStaticPlatforms)
-	{
-		if (pPlatform == nullptr || !pPlatform->mIsVisible || pPlatform->getSubClassType() != EEntitySubClassTypes_CRATE)
-		{
-			continue;
-		}
-		int dx = 0;
-		for (Entity* pMember : slide.mvpGroup)
-		{
-			if (pMember == pPlatform)
-			{
-				dx = groupDx;
-				break;
-			}
-		}
-		Hitbox& hitbox = pPlatform->getMovementManager().getHitbox();
-		int rise = 0;
-		if (dx != 0)
-		{
-			hitbox.updateTopLeftX(dx);
-			rise = physics.crateCornerRise(hitbox, playerShapeBlocks, nullptr);
-			if (rise > 0)
-			{
-				hitbox.updateTopLeftY(-rise);
-			}
-		}
-		physics.syncCrateBody(pPlatform, hitbox, Vect2(dx, -rise));
-	}
-}
-
-static KinematicMove resolvePlayerKinematic(WorldData& world, Level& level, MovementManager& movementManager)
-{
-	const Hitbox start = movementManager.getHitbox();
-	const EDirection vertical = platformCarryVertical(movementManager.getCurDirectionY(), movementManager.inJump());
-	Vect2 desired = carryPlayerWithMovingPlatforms(level, start, movementManager.getAttemptMove().mWantToMoveTo, vertical);
-	const int wantDx = desired.getX() - start.getTopLeft().getX();
-	const CrateGroupSlide slide = world.mPhysicsWorld.resolveCrateGroupSlide(visibleCrates(level), start, wantDx, playerShapeBlocks, nullptr);
-	if (slide.mPushing)
-	{
-		desired.setX(start.getTopLeft().getX() + slide.mPlayerDeltaX);
-	}
-	Hitbox target(start.getTopLeft(), start.getWidth(), start.getHeight());
-	target.setTopLeft(desired);
-
-	bool fellInPit = false;
-	clampPlayerToLevelWindow(target, level.mHitbox, fellInPit);
-	if (fellInPit)
-	{
-		const bool instantDeath = true;
-		world.killedCharacter(world.mPlayer, instantDeath);
-	}
-
-	const bool stopOnUpdrafts = !movementManager.airVentWaitingToFall();
-	KinematicMove move = world.mPhysicsWorld.moveKinematic(start, target.getTopLeft(), playerShapeBlocks, nullptr, stopOnUpdrafts);
-	movementManager.getHitbox().setTopLeft(move.mResolved.getTopLeft());
-
-	int groupDx = 0;
-	if (slide.mPushing && wantDx != 0)
-	{
-		const int sign = wantDx > 0 ? 1 : -1;
-		int travel = sign * (move.mResolved.getTopLeft().getX() - start.getTopLeft().getX());
-		if (travel < 0)
-		{
-			travel = 0;
-		}
-		int groupTravel = travel - slide.mGap;
-		if (groupTravel < 0)
-		{
-			groupTravel = 0;
-		}
-		const int planned = slide.mGroupDeltaX < 0 ? -slide.mGroupDeltaX : slide.mGroupDeltaX;
-		if (groupTravel > planned)
-		{
-			groupTravel = planned;
-		}
-		groupDx = sign * groupTravel;
-	}
-	syncVisibleCrates(world.mPhysicsWorld, level, slide, groupDx);
-	return move;
-}
-
-static void settleVisibleCrateStacks(Level& level)
-{
-	std::vector<Hitbox*> vpCrates;
-	for (Platform* pPlatform : level.mvpActiveNonStaticPlatforms)
-	{
-		if (pPlatform == nullptr || !pPlatform->mIsVisible || pPlatform->getSubClassType() != EEntitySubClassTypes_CRATE)
-		{
-			continue;
-		}
-		vpCrates.push_back(&pPlatform->getMovementManager().getHitbox());
-	}
-	settleCrateStacks(vpCrates);
-}
-
-// Returns true when a teleporter should abort the rest of the player collision pass.
-static bool applyStaticKinematicContacts(WorldData& world, MovementManager& movementManager, const KinematicMove& move, bool& collidedWithWallJumpable)
-{
-	const bool instantDeath = true;
-	for (const KinematicContact& contact : move.mvContacts)
-	{
-		if (contact.mpShape == nullptr || contact.mpShape->mpEntity == nullptr)
-		{
-			continue;
-		}
-		Platform* pCurPlatform = (Platform*)contact.mpShape->mpEntity;
-		if (!pCurPlatform->mIsVisible)
-		{
-			continue;
-		}
-
-		const EEntityEdgeType platformEdgeType = pCurPlatform->getMovementManager().getEdgeType(contact.mSide);
-		const StaticContactEffects effects = effectsForStaticContact(
-			contact.mSide,
-			platformEdgeType,
-			movementManager.getCurDirectionY(),
-			pCurPlatform->getCharacterType());
-
-		if (effects.mWallJump)
-		{
-			collidedWithWallJumpable = true;
-		}
-		if (effects.mSolid)
-		{
-			if (effects.mKillsMover && willKillCharacter(world.mPlayer, platformEdgeType))
-			{
-				world.killedCharacter(world.mPlayer, !instantDeath);
-			}
-			spreadEdges(*pCurPlatform, world.mPlayer);
-			if (effects.mTeleporter)
-			{
-				return true;
-			}
-		}
-
-		if (effects.mGate && world.mPlayer.mKeys > 0)
-		{
-			pCurPlatform->hide();
-			world.mPlayer.updateKeys(-1);
-		}
-		else if (effects.mTargetGate && world.mPlayer.mTargets > 0)
-		{
-			pCurPlatform->hide();
-			world.mPlayer.updateTargets(-1);
-		}
-
-		if (effects.mGround)
-		{
-			movementManager.setOnGroundTrue(pCurPlatform->getMovementEffect(), pCurPlatform->getCurCharacteristics(), pCurPlatform->getMovementManager().getHitboxEdges().mTop);
-			movementManager.getMovementStates()[EMovementStateIndex_JUMPING]->landed();
-			((JumpingState*)movementManager.getMovementStates()[EMovementStateIndex_JUMPING])->endJump();
-
-			const EEntityEdgeType playerEdgeType = movementManager.getHitboxEdges().mBottom;
-			if (willKillCharacter(*pCurPlatform, playerEdgeType))
-			{
-				world.killedCharacter(*pCurPlatform, !instantDeath);
-			}
-			if (effects.mBouncy)
-			{
-				movementManager.collideWithBouncy();
-			}
-			else if (effects.mCrumble)
-			{
-				pCurPlatform->startCrumble();
-			}
-		}
-	}
-	return false;
-}
-
-static bool isTimedUpdraft(const Entity* pSensor)
-{
-	if (pSensor == nullptr || !pSensor->mIsVisible || pSensor->getSubClassType() != EEntitySubClassTypes_AREA_EFFECT)
-	{
-		return false;
-	}
-	const AreaEffectPlatform* pArea = (const AreaEffectPlatform*)pSensor;
-	return pArea->mEffectDirection == EDirection_UP && pArea->mLaunchDurationFrames > 0;
-}
-
-static void stepAirVentRise(WorldData& world, MovementManager& movementManager, int rise)
-{
-	if (rise <= 0)
-	{
-		return;
-	}
-	const Hitbox start = movementManager.getHitbox();
-	Vect2 desired = start.getTopLeft();
-	desired.changeY(-rise);
-	const bool stopOnUpdrafts = true;
-	const KinematicMove move = world.mPhysicsWorld.moveKinematic(start, desired, playerShapeBlocks, nullptr, stopOnUpdrafts);
-	movementManager.getHitbox().setTopLeft(move.mResolved.getTopLeft());
-}
-
-static void applyAreaEffectPushes(WorldData& world, MovementManager& movementManager)
-{
-	PhysicsWorld& physics = world.mPhysicsWorld;
-	bool touchingUpdraft = false;
-	int launchHeight = 0;
-	int launchFrames = 0;
-	for (Entity* pSensor : physics.overlappingSensors(movementManager.getHitbox()))
-	{
-		if (pSensor == nullptr || !pSensor->mIsVisible || pSensor->getSubClassType() != EEntitySubClassTypes_AREA_EFFECT)
-		{
-			continue;
-		}
-		AreaEffectPlatform* pArea = (AreaEffectPlatform*)pSensor;
-		if (pArea->mEffectDirection == EDirection_UP && pArea->mLaunchDurationFrames > 0)
-		{
-			touchingUpdraft = true;
-			launchHeight = pArea->launchHeight();
-			launchFrames = pArea->mLaunchDurationFrames;
-			continue;
-		}
-		movementManager.push(pArea->mAreaEffectMovement, pArea->mEffectDirection);
-	}
-
-	movementManager.finishAirVentRise();
-	movementManager.clearAirVentWait(touchingUpdraft, movementManager.isOnGround());
-	if (!touchingUpdraft || !movementManager.wantsAirVentLaunch())
-	{
-		return;
-	}
-
-	movementManager.beginAirVentLaunch(launchHeight, launchFrames);
-	stepAirVentRise(world, movementManager, movementManager.consumeAirVentRise());
-	if (!movementManager.finishAirVentRise())
-	{
-		return;
-	}
-	bool stillTouching = false;
-	for (Entity* pSensor : physics.overlappingSensors(movementManager.getHitbox()))
-	{
-		if (isTimedUpdraft(pSensor))
-		{
-			stillTouching = true;
-			break;
-		}
-	}
-	movementManager.clearAirVentWait(stillTouching, movementManager.isOnGround());
-}
-
-static void pressWeightPlates(Level& level, const Hitbox& mover)
-{
-	for (Platform* pPlate : level.mvpPlatforms)
-	{
-		if (pPlate == nullptr || !pPlate->mIsVisible)
-		{
-			continue;
-		}
-		const HitboxEdges& edges = pPlate->getMovementManager().getHitboxEdges();
-		if (!restsOnWeightSensitive(mover, pPlate->getMovementManager().getHitbox(), edges.mTop))
-		{
-			continue;
-		}
-		pPlate->activate();
-		const int codeNumber = pPlate->mCodeNumber;
-		for (Platform* pGate : level.mvpPlatforms)
-		{
-			if (pGate != nullptr
-				&& pGate->getCharacterType() == EEntityCharacterTypes_P_PRESSURE_OPERATED_GATE
-				&& pGate->mCodeNumber == codeNumber)
-			{
-				pGate->hide();
-			}
-		}
-	}
-}
 
 void WorldData::updatePlayerCollisions()
 {
@@ -908,7 +342,7 @@ void WorldData::updatePlayerCollisions()
 	MovementManager& movementManager = mPlayer.getMovementManager();
 
 	const bool instantDeath = true;
-	const KinematicMove kinematicMove = resolvePlayerKinematic(*this, *pCurLevel, movementManager);
+	const KinematicMove kinematicMove = resolvePlayerKinematic(*pCurLevel, movementManager);
 
 	movementManager.setOnGroundFalse();
 	bool check = true;
@@ -919,7 +353,7 @@ void WorldData::updatePlayerCollisions()
 
 	mPlayer.mCanWallJump = false;
 	bool collidedWithWallJumpable = false;
-	if (applyStaticKinematicContacts(*this, movementManager, kinematicMove, collidedWithWallJumpable))
+	if (applyStaticKinematicContacts(movementManager, kinematicMove, collidedWithWallJumpable))
 	{
 		return;
 	}
@@ -1035,7 +469,7 @@ void WorldData::updatePlayerCollisions()
 		mPlayer.mCanWallJump = true;
 	}
 
-	applyAreaEffectPushes(*this, movementManager);
+	applyAreaEffectPushes(movementManager);
 
 	// ENEMIES
 	std::vector <Entity*> vpEnemyEntities;
@@ -1633,6 +1067,388 @@ void WorldData::collectedCollectible(Collectible& collectible)
 		break;
 	}
 
+}
+
+
+void WorldData::resolveMovingPlatformKinematic(Entity& entity, const Hitbox& levelHitbox)
+{
+	MovementManager& movement = entity.getMovementManager();
+	if (!entity.mIsVisible)
+	{
+		movement.moveToWantToMoveTo();
+		return;
+	}
+
+	const Hitbox start = movement.getHitbox();
+	const Vect2 desired = movement.getAttemptMove().mWantToMoveTo;
+	const KinematicMove swept = mPhysicsWorld.sweepKinematic(start, desired, playerShapeBlocks, nullptr);
+	Hitbox& resolvedHitbox = movement.getHitbox();
+	resolvedHitbox.setTopLeft(swept.mResolved.getTopLeft());
+
+	const EEntityMovementPath path = movement.getPath();
+	const bool usesX = path == EEntityMovementPath_HORIZONTAL || path == EEntityMovementPath_HORIZONTAL_CAN_FALL || path == EEntityMovementPath_DIAGONAL;
+	const bool usesY = path == EEntityMovementPath_VERTICAL || path == EEntityMovementPath_DIAGONAL;
+	const int resolvedX = resolvedHitbox.getTopLeft().getX();
+	const int resolvedY = resolvedHitbox.getTopLeft().getY();
+	if (usesX && resolvedX != desired.getX())
+	{
+		movement.collided(desired.getX() > resolvedX ? EDirection_RIGHT : EDirection_LEFT);
+	}
+	if (usesY && resolvedY != desired.getY())
+	{
+		movement.collided(desired.getY() > resolvedY ? EDirection_DOWN : EDirection_UP);
+	}
+
+	// The sweep has no floor. Turn a vertical platform around
+	// at the pit and pull everyone back inside.
+	if (levelHitbox.getBottomRight().getY() > 0 && resolvedHitbox.getBottomRight().getY() >= levelHitbox.getBottomRight().getY())
+	{
+		if (path == EEntityMovementPath_VERTICAL)
+		{
+			resolvedHitbox.setTopLeftY(levelHitbox.getBottomRight().getY() - resolvedHitbox.getHeight() - movement.getMovementVect2().getY());
+			movement.collided(EDirection_DOWN);
+		}
+		else
+		{
+			resolvedHitbox.setTopLeftY(movement.getMovementVect2().getY());
+		}
+	}
+
+	if (movement.getDidSwitchedDir())
+	{
+		entity.setTrapped();
+	}
+
+	const Vect2 applied(
+		resolvedHitbox.getTopLeft().getX() - start.getTopLeft().getX(),
+		resolvedHitbox.getTopLeft().getY() - start.getTopLeft().getY());
+	mPhysicsWorld.syncPlatformBody(&entity, resolvedHitbox, applied);
+}
+
+void WorldData::resolveEnemyKinematic(Entity& entity, const Hitbox& levelHitbox)
+{
+	MovementManager& movement = entity.getMovementManager();
+	if (!entity.mIsVisible || !entity.getAmAlive())
+	{
+		movement.moveToWantToMoveTo();
+		return;
+	}
+
+	const Hitbox start = movement.getHitbox();
+	const Vect2 desired = movement.getAttemptMove().mWantToMoveTo;
+	const KinematicMove swept = mPhysicsWorld.sweepKinematic(start, desired, playerShapeBlocks, nullptr);
+	Hitbox& resolvedHitbox = movement.getHitbox();
+	resolvedHitbox.setTopLeft(swept.mResolved.getTopLeft());
+
+	const EEntityMovementPath path = movement.getPath();
+	const bool usesX = path == EEntityMovementPath_HORIZONTAL || path == EEntityMovementPath_HORIZONTAL_CAN_FALL || path == EEntityMovementPath_DIAGONAL;
+	const bool usesY = path == EEntityMovementPath_VERTICAL || path == EEntityMovementPath_DIAGONAL;
+	const int resolvedX = resolvedHitbox.getTopLeft().getX();
+	const int resolvedY = resolvedHitbox.getTopLeft().getY();
+	if (usesX && resolvedX != desired.getX())
+	{
+		movement.collided(desired.getX() > resolvedX ? EDirection_RIGHT : EDirection_LEFT);
+	}
+	if (usesY && resolvedY != desired.getY())
+	{
+		movement.collided(desired.getY() > resolvedY ? EDirection_DOWN : EDirection_UP);
+	}
+
+	// The sweep has no floor. Turn a vertical enemy around
+	// at the pit and pull everyone back inside.
+	if (levelHitbox.getBottomRight().getY() > 0 && resolvedHitbox.getBottomRight().getY() >= levelHitbox.getBottomRight().getY())
+	{
+		if (path == EEntityMovementPath_VERTICAL)
+		{
+			resolvedHitbox.setTopLeftY(levelHitbox.getBottomRight().getY() - resolvedHitbox.getHeight() - movement.getMovementVect2().getY());
+			movement.collided(EDirection_DOWN);
+		}
+		else
+		{
+			resolvedHitbox.setTopLeftY(movement.getMovementVect2().getY());
+		}
+	}
+
+	if (movement.getDidSwitchedDir())
+	{
+		entity.setTrapped();
+	}
+
+	// Check if on ground
+	const bool walksOnGround = path == EEntityMovementPath_HORIZONTAL || path == EEntityMovementPath_HORIZONTAL_CAN_FALL;
+	movement.setOnGroundFalse();
+	const bool instantDeath = true;
+	for (const KinematicContact& contact : swept.mvContacts)
+	{
+		if (contact.mpShape == nullptr || contact.mpShape->mpEntity == nullptr)
+		{
+			continue;
+		}
+		Platform* pPlatform = (Platform*)contact.mpShape->mpEntity;
+		const EEntityEdgeType edge = pPlatform->getMovementManager().getEdgeType(contact.mSide);
+		const StaticContactEffects effects = effectsForStaticContact(
+			contact.mSide,
+			edge,
+			movement.getCurDirectionY(),
+			pPlatform->getCharacterType());
+		spreadEdges(*pPlatform, entity);
+		if (walksOnGround && effects.mGround)
+		{
+			movement.setOnGroundTrue(pPlatform->getMovementEffect(), pPlatform->getCurCharacteristics(), pPlatform->getMovementManager().getHitboxEdges().mTop);
+			((JumpingState*)movement.getMovementStates()[EMovementStateIndex_JUMPING])->endJump();
+			movement.getMovementStates()[EMovementStateIndex_JUMPING]->landed();
+		}
+		if (effects.mBouncy)
+		{
+			movement.collideWithBouncy();
+		}
+		if (effects.mKillsMover && willKillCharacter(entity, edge))
+		{
+			killedCharacter(entity, !instantDeath);
+		}
+	}
+
+	const Vect2 applied(
+		resolvedHitbox.getTopLeft().getX() - start.getTopLeft().getX(),
+		resolvedHitbox.getTopLeft().getY() - start.getTopLeft().getY());
+	mPhysicsWorld.syncPlatformBody(&entity, resolvedHitbox, applied);
+}
+
+void WorldData::resolveProjectileKinematic(Entity& entity, const Hitbox& levelHitbox)
+{
+	MovementManager& movement = entity.getMovementManager();
+	if (!entity.getAmAlive())
+	{
+		movement.moveToWantToMoveTo();
+		return;
+	}
+
+	const Hitbox start = movement.getHitbox();
+	const Vect2 desired = movement.getAttemptMove().mWantToMoveTo;
+	const KinematicMove swept = mPhysicsWorld.sweepKinematic(start, desired, playerShapeBlocks, nullptr);
+	Hitbox& resolvedHitbox = movement.getHitbox();
+	resolvedHitbox.setTopLeft(swept.mResolved.getTopLeft());
+
+	bool hitPit = false;
+	if (levelHitbox.getBottomRight().getY() > 0 && resolvedHitbox.getBottomRight().getY() >= levelHitbox.getBottomRight().getY())
+	{
+		hitPit = true;
+		resolvedHitbox.setTopLeftY(movement.getMovementVect2().getY());
+	}
+
+	bool hitSolid = !swept.mvContacts.empty();
+	for (const KinematicContact& contact : swept.mvContacts)
+	{
+		if (contact.mpShape == nullptr || contact.mpShape->mpEntity == nullptr)
+		{
+			continue;
+		}
+		if (entity.getCharacterType() == EEntityCharacterTypes_PJ_PLAYER_PROJECTILE
+			&& contact.mpShape->mpEntity->getCharacterType() == EEntityCharacterTypes_P_TARGET)
+		{
+			((Platform*)contact.mpShape->mpEntity)->hide();
+			mPlayer.updateTargets(1);
+		}
+	}
+
+	const Vect2 applied(
+		resolvedHitbox.getTopLeft().getX() - start.getTopLeft().getX(),
+		resolvedHitbox.getTopLeft().getY() - start.getTopLeft().getY());
+	mPhysicsWorld.syncPlatformBody(&entity, resolvedHitbox, applied);
+
+	if (hitPit || hitSolid)
+	{
+		const bool instantDeath = true;
+		killedCharacter(entity, instantDeath);
+	}
+}
+
+KinematicMove WorldData::resolvePlayerKinematic(Level& level, MovementManager& movementManager)
+{
+	const Hitbox start = movementManager.getHitbox();
+	const EDirection vertical = platformCarryVertical(movementManager.getCurDirectionY(), movementManager.inJump());
+	Vect2 desired = carryPlayerWithMovingPlatforms(level, start, movementManager.getAttemptMove().mWantToMoveTo, vertical);
+	const int wantDx = desired.getX() - start.getTopLeft().getX();
+	const CrateGroupSlide slide = mPhysicsWorld.resolveCrateGroupSlide(visibleCrates(level), start, wantDx, playerShapeBlocks, nullptr);
+	if (slide.mPushing)
+	{
+		desired.setX(start.getTopLeft().getX() + slide.mPlayerDeltaX);
+	}
+	Hitbox target(start.getTopLeft(), start.getWidth(), start.getHeight());
+	target.setTopLeft(desired);
+
+	bool fellInPit = false;
+	clampPlayerToLevelWindow(target, level.mHitbox, fellInPit);
+	if (fellInPit)
+	{
+		const bool instantDeath = true;
+		killedCharacter(mPlayer, instantDeath);
+	}
+
+	const bool stopOnUpdrafts = !movementManager.airVentWaitingToFall();
+	KinematicMove move = mPhysicsWorld.moveKinematic(start, target.getTopLeft(), playerShapeBlocks, nullptr, stopOnUpdrafts);
+	movementManager.getHitbox().setTopLeft(move.mResolved.getTopLeft());
+
+	int groupDx = 0;
+	if (slide.mPushing && wantDx != 0)
+	{
+		const int sign = wantDx > 0 ? 1 : -1;
+		int travel = sign * (move.mResolved.getTopLeft().getX() - start.getTopLeft().getX());
+		if (travel < 0)
+		{
+			travel = 0;
+		}
+		int groupTravel = travel - slide.mGap;
+		if (groupTravel < 0)
+		{
+			groupTravel = 0;
+		}
+		const int planned = slide.mGroupDeltaX < 0 ? -slide.mGroupDeltaX : slide.mGroupDeltaX;
+		if (groupTravel > planned)
+		{
+			groupTravel = planned;
+		}
+		groupDx = sign * groupTravel;
+	}
+	syncVisibleCrates(mPhysicsWorld, level, slide, groupDx);
+	return move;
+}
+
+
+// Returns true when a teleporter should abort the rest of the player collision pass.
+bool WorldData::applyStaticKinematicContacts(MovementManager& movementManager, const KinematicMove& move, bool& collidedWithWallJumpable)
+{
+	const bool instantDeath = true;
+	for (const KinematicContact& contact : move.mvContacts)
+	{
+		if (contact.mpShape == nullptr || contact.mpShape->mpEntity == nullptr)
+		{
+			continue;
+		}
+		Platform* pCurPlatform = (Platform*)contact.mpShape->mpEntity;
+		if (!pCurPlatform->mIsVisible)
+		{
+			continue;
+		}
+
+		const EEntityEdgeType platformEdgeType = pCurPlatform->getMovementManager().getEdgeType(contact.mSide);
+		const StaticContactEffects effects = effectsForStaticContact(
+			contact.mSide,
+			platformEdgeType,
+			movementManager.getCurDirectionY(),
+			pCurPlatform->getCharacterType());
+
+		if (effects.mWallJump)
+		{
+			collidedWithWallJumpable = true;
+		}
+		if (effects.mSolid)
+		{
+			if (effects.mKillsMover && willKillCharacter(mPlayer, platformEdgeType))
+			{
+				killedCharacter(mPlayer, !instantDeath);
+			}
+			spreadEdges(*pCurPlatform, mPlayer);
+			if (effects.mTeleporter)
+			{
+				return true;
+			}
+		}
+
+		if (effects.mGate && mPlayer.mKeys > 0)
+		{
+			pCurPlatform->hide();
+			mPlayer.updateKeys(-1);
+		}
+		else if (effects.mTargetGate && mPlayer.mTargets > 0)
+		{
+			pCurPlatform->hide();
+			mPlayer.updateTargets(-1);
+		}
+
+		if (effects.mGround)
+		{
+			movementManager.setOnGroundTrue(pCurPlatform->getMovementEffect(), pCurPlatform->getCurCharacteristics(), pCurPlatform->getMovementManager().getHitboxEdges().mTop);
+			movementManager.getMovementStates()[EMovementStateIndex_JUMPING]->landed();
+			((JumpingState*)movementManager.getMovementStates()[EMovementStateIndex_JUMPING])->endJump();
+
+			const EEntityEdgeType playerEdgeType = movementManager.getHitboxEdges().mBottom;
+			if (willKillCharacter(*pCurPlatform, playerEdgeType))
+			{
+				killedCharacter(*pCurPlatform, !instantDeath);
+			}
+			if (effects.mBouncy)
+			{
+				movementManager.collideWithBouncy();
+			}
+			else if (effects.mCrumble)
+			{
+				pCurPlatform->startCrumble();
+			}
+		}
+	}
+	return false;
+}
+
+void WorldData::stepAirVentRise(MovementManager& movementManager, int rise)
+{
+	if (rise <= 0)
+	{
+		return;
+	}
+	const Hitbox start = movementManager.getHitbox();
+	Vect2 desired = start.getTopLeft();
+	desired.changeY(-rise);
+	const bool stopOnUpdrafts = true;
+	const KinematicMove move = mPhysicsWorld.moveKinematic(start, desired, playerShapeBlocks, nullptr, stopOnUpdrafts);
+	movementManager.getHitbox().setTopLeft(move.mResolved.getTopLeft());
+}
+
+void WorldData::applyAreaEffectPushes(MovementManager& movementManager)
+{
+	bool touchingUpdraft = false;
+	int launchHeight = 0;
+	int launchFrames = 0;
+	for (Entity* pSensor : mPhysicsWorld.overlappingSensors(movementManager.getHitbox()))
+	{
+		if (pSensor == nullptr || !pSensor->mIsVisible || pSensor->getSubClassType() != EEntitySubClassTypes_AREA_EFFECT)
+		{
+			continue;
+		}
+		AreaEffectPlatform* pArea = (AreaEffectPlatform*)pSensor;
+		if (pArea->mEffectDirection == EDirection_UP && pArea->mLaunchDurationFrames > 0)
+		{
+			touchingUpdraft = true;
+			launchHeight = pArea->launchHeight();
+			launchFrames = pArea->mLaunchDurationFrames;
+			continue;
+		}
+		movementManager.push(pArea->mAreaEffectMovement, pArea->mEffectDirection);
+	}
+
+	movementManager.finishAirVentRise();
+	movementManager.clearAirVentWait(touchingUpdraft, movementManager.isOnGround());
+	if (!touchingUpdraft || !movementManager.wantsAirVentLaunch())
+	{
+		return;
+	}
+
+	movementManager.beginAirVentLaunch(launchHeight, launchFrames);
+	stepAirVentRise(movementManager, movementManager.consumeAirVentRise());
+	if (!movementManager.finishAirVentRise())
+	{
+		return;
+	}
+	bool stillTouching = false;
+	for (Entity* pSensor : mPhysicsWorld.overlappingSensors(movementManager.getHitbox()))
+	{
+		if (isTimedUpdraft(pSensor))
+		{
+			stillTouching = true;
+			break;
+		}
+	}
+	movementManager.clearAirVentWait(stillTouching, movementManager.isOnGround());
 }
 
 
