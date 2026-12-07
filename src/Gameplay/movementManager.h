@@ -84,7 +84,7 @@ public:
 	std::array<MovementState*, numMovementStates> getMovementStates() const;
 	EMovementStateIndex getCurMovementState() const;
 
-	
+	void setCheckpointStats();
 	void resetStats();
 	void resetToCheckpoint();
 
@@ -166,7 +166,6 @@ public:
 
 
 	void setStartPosition(const Vect2 newStartingPosition);
-	void setCheckpointPosition();
 
 	
 	AttemptMove& getAttemptMove();

@@ -22,7 +22,7 @@ void Collectible::tick() { mMovementManager.tick(); }
 
 void Collectible::setCheckpointStats()
 {
-	mMovementManager.setCheckpointPosition();
+	mMovementManager.setCheckpointStats();
 	mCheckpointAmPickedUp = mAmPickedUp;
 }
 

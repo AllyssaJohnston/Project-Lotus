@@ -39,7 +39,7 @@ void Platform::activate() { ; }
 void Platform::startCrumble() { ; }
 
 
-void Platform::setCheckpointStats() { mMovementManager.setCheckpointPosition(); }
+void Platform::setCheckpointStats() { mMovementManager.setCheckpointStats(); }
 
 
 void Platform::preTick()
@@ -112,7 +112,7 @@ void Crate::postTick()
 void Crate::setCheckpointStats()
 {
 	mCheckpointAmAlive = mAmAlive;
-	mMovementManager.setCheckpointPosition();
+	mMovementManager.setCheckpointStats();
 }
 
 
@@ -165,7 +165,7 @@ void Crumbling::resetToCheckpoint()
 void Crumbling::setCheckpointStats()
 {
 	Platform::setCheckpointStats();
-	mMovementManager.setCheckpointPosition();
+	mMovementManager.setCheckpointStats();
 	mCheckpointIsVisible   = mIsVisible;
 	mCheckpointIsCrumbling = mIsCrumbling;
 	mCheckpointHitboxEdges = mMovementManager.getHitboxEdges();
@@ -300,7 +300,7 @@ void Target::resetToCheckpoint()
 void Target::setCheckpointStats()
 {
 	Platform::setCheckpointStats();
-	mMovementManager.setCheckpointPosition();
+	mMovementManager.setCheckpointStats();
 	mCheckpointIsVisible   = mIsVisible;
 	mCheckpointHitboxEdges = mMovementManager.getHitboxEdges();
 }

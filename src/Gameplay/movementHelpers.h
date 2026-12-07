@@ -115,6 +115,11 @@ private:
 	int								mMovementCodeCountDown = -1; //how long before switching movement codes
 	int								mMovementCodeInterval = -1;
 
+	EEntityMovements				mCheckpointMovementCode = EEntityMovements_INVALID;
+	int								mCheckpointMovementCodeCountDown = -1;
+
+	ECharacterModes					mOriginalCharacterMode = ECharacterModes_INVALID;
+	ECharacterModes					mCheckpointCharacterMode = ECharacterModes_INVALID;
 	ECharacterModes					mCharacterMode = ECharacterModes_INVALID;
 	ECharacterModes					mNextCharacterMode = ECharacterModes_INVALID;
 
@@ -136,7 +141,11 @@ public:
 	EEntityMovements getCurMovementCode() const;
 
 
-	void reset();
+	void resetStats();
+
+	void resetCheckpoint();
+
+	void setCheckpointStats();
 
 private:
 	void setCurCharacterMode(const ECharacterModes newMode);

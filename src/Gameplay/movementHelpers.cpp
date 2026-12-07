@@ -10,7 +10,11 @@ void MovementData::setUp(const std::vector<EEntityMovements>& vMovementCodes,  c
 	mCurMovementCode = curMovementCode;
 	mMovementCodeCountDown = movementCodeInterval;
 	mMovementCodeInterval = movementCodeInterval;
+	mCheckpointMovementCode = curMovementCode;
 
+	mOriginalCharacterMode = curCharacterMode;
+	mCheckpointCharacterMode = curCharacterMode;
+	mCheckpointMovementCodeCountDown = movementCodeInterval;
 	mCharacterMode = curCharacterMode;
 }
 
@@ -77,10 +81,25 @@ ECharacterModes MovementData::getCharacterMode() const { return mCharacterMode; 
 
 
 
-void MovementData::reset()
+void MovementData::resetStats()
 {
 	resetMovementCodeCountDown();
+	setCurCharacterMode(mOriginalCharacterMode);
 	setCurMovementCode(mvMovementCodes[0]);
+}
+
+void MovementData::resetCheckpoint()
+{
+	mMovementCodeCountDown = mCheckpointMovementCodeCountDown;
+	setCurCharacterMode(mCheckpointCharacterMode);
+	setCurMovementCode(mCheckpointMovementCode);
+}
+
+void MovementData::setCheckpointStats()
+{
+	mCheckpointMovementCode				= mCurMovementCode;
+	mCheckpointMovementCodeCountDown	= mMovementCodeCountDown;
+	mCheckpointCharacterMode			= mCharacterMode;
 }
 
 

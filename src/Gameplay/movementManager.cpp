@@ -160,6 +160,11 @@ std::array<MovementState*, numMovementStates> MovementManager::getMovementStates
 EMovementStateIndex MovementManager::getCurMovementState() const { return mCurMovementState; }
 
 
+void MovementManager::setCheckpointStats()
+{
+	mMovementData.setCheckpointStats();
+	mCheckpointPosition = mPositionData.mHitbox.getTopLeft();
+}
 
 void MovementManager::resetStats()
 {
@@ -178,7 +183,7 @@ void MovementManager::resetStats()
 	mCollidedThisFrame						=	false;
 	mReceivedInputThisFrame					=	false;
 	
-	mMovementData.reset();
+	mMovementData.resetStats();
 	clearAirVentLaunch();
 }
 
@@ -198,7 +203,7 @@ void MovementManager::resetToCheckpoint()
 
 	mCollidedThisFrame							=	false;
 	mReceivedInputThisFrame						=	false;
-	mMovementData.reset();
+	mMovementData.resetCheckpoint();
 	clearAirVentLaunch();
 }
 
@@ -806,10 +811,7 @@ void MovementManager::calculateYDirection()
 }
 
 
-void MovementManager::setNextCharacterMode(const ECharacterModes nextCharacterCode)
-{
-
-}
+void MovementManager::setNextCharacterMode(const ECharacterModes nextCharacterMode) {  mMovementData.setNextCharacterMode(nextCharacterMode);  }
 
 
 ECharacterModes MovementManager::getCurMode() const { return mMovementData.getCharacterMode(); }
@@ -859,8 +861,6 @@ bool MovementManager::haveStatusEffect() { return mHaveStatusEffect;  }
 
 
 void MovementManager::setStartPosition(const Vect2 newStartingPosition) { mStartPosition = newStartingPosition; }
-
-void MovementManager::setCheckpointPosition() { mCheckpointPosition = mPositionData.mHitbox.getTopLeft(); }
 
 
 AttemptMove& MovementManager::getAttemptMove() { return mAttemptMove; }

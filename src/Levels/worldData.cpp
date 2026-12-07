@@ -960,7 +960,7 @@ void WorldData::collideWithEnemies(Entity& curEntity)
 					else
 					{
 						// ENEMY ON SIDE OF CRATE
-						EEntityEdgeType enemyEdgeType = pCurEnemy->getMovementManager().getEdgeType(separationPath);
+						const EEntityEdgeType enemyEdgeType = pCurEnemy->getMovementManager().getEdgeType(separationPath);
 						if (enemyEdgeType == EEntityEdgeType_GRABBING)
 						{
 							if (pCurEnemy->mHasAttachmentPoint and pCurEnemy->mRideable and pCurEnemy->getAmAlive())

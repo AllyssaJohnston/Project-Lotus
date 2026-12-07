@@ -44,7 +44,7 @@ void Entity::setCheckpointStats()
 	mCheckpointAmAlive = mAmAlive;
 	mCheckpointTookDamageThisFrame = mTookDamageThisFrame;
 	mCheckpointFramesTakingDamage  = mFramesTakingDamage;
-	mMovementManager.setCheckpointPosition();
+	mMovementManager.setCheckpointStats();
 }
 
 

@@ -237,22 +237,20 @@ void MultiStagedEnemy::died() { nextState(); }
 
 void MultiStagedEnemy::setCheckpointStats() 
 {
-	Entity::setCheckpointStats();
+	Enemy::setCheckpointStats();
 	mCheckpointCurStage = mCurStage;
 	mCheckpointAmAlive = mAmAlive;
-	mMovementManager.setCheckpointPosition();
+	mMovementManager.setCheckpointStats();
 }
 
 void MultiStagedEnemy::resetStats()
 {
-	Entity::resetStats();
+	Enemy::resetStats();
 	mCurStage = 0;
-	mMovementManager.setNextCharacterMode(mvStages[mCurStage]);
 }
 
 void MultiStagedEnemy::resetToCheckpoint()
 {
-	Entity::resetToCheckpoint();
+	Enemy::resetToCheckpoint();
 	mCurStage = mCheckpointCurStage;
-	mMovementManager.setNextCharacterMode(mvStages[mCurStage]);
 }
