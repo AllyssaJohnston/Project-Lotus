@@ -7,14 +7,17 @@ bool PositionData::inGroundCharacteristics(const EEntityCharacteristicsTypes typ
 void MovementData::setUp(const std::vector<EEntityMovements>& vMovementCodes,  const EEntityMovements& curMovementCode, const int& movementCodeInterval, const ECharacterModes& curCharacterMode)
 {
 	mvMovementCodes = vMovementCodes;
+	setCurMovementCode(curMovementCode);
+	mOrgMovementCode = curMovementCode;
 	mCurMovementCode = curMovementCode;
+	mCheckpointMovementCode = curMovementCode;
 	mMovementCodeCountDown = movementCodeInterval;
 	mMovementCodeInterval = movementCodeInterval;
-	mCheckpointMovementCode = curMovementCode;
+	mCheckpointMovementCodeCountDown = movementCodeInterval;
+	
 
 	mOriginalCharacterMode = curCharacterMode;
 	mCheckpointCharacterMode = curCharacterMode;
-	mCheckpointMovementCodeCountDown = movementCodeInterval;
 	mCharacterMode = curCharacterMode;
 }
 
@@ -85,7 +88,7 @@ void MovementData::resetStats()
 {
 	resetMovementCodeCountDown();
 	setCurCharacterMode(mOriginalCharacterMode);
-	setCurMovementCode(mvMovementCodes[0]);
+	setCurMovementCode(mOrgMovementCode);
 }
 
 void MovementData::resetCheckpoint()

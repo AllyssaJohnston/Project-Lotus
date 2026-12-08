@@ -110,6 +110,7 @@ public:
 
 private:
 	std::vector<EEntityMovements>	mvMovementCodes;
+	EEntityMovements				mOrgMovementCode = EEntityMovements_INVALID;
 	EEntityMovements				mCurMovementCode = EEntityMovements_INVALID;
 	int								mCurMovementCodeIndex = 0;
 	int								mMovementCodeCountDown = -1; //how long before switching movement codes

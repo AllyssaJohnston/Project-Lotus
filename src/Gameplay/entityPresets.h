@@ -46,6 +46,7 @@ struct EntityPreset
 	int						mMovementEffect{			0 };
 	bool					mUseMovementEffect{			true };
 	
+	bool					mShouldTrap{				false };
 
 	int mWidth{  -1 };		// for the hitbox
 	int mHeight{ -1 };		// for the hitbox

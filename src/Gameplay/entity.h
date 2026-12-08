@@ -91,7 +91,4 @@ public:
 
 	std::vector <EEntityCharacteristicsTypes> getCurCharacteristics() const;
 	bool hasCharacteristic(EEntityCharacteristicsTypes characteristic) const;
-	
-
-	virtual void setTrapped() { ; };
 };

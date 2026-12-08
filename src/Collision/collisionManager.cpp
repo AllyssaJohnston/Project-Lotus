@@ -74,10 +74,6 @@ void CollisionManager::entitiesCollidedHorizontal(Entity& curEntity1, Entity& cu
         if (curEntity1.getMovementManager().getCurDirection() != entity1DirectionToSetTo)
         {
             curEntity1.getMovementManager().collided(entity1DirectionOfCollision);
-			if (curEntity1.getMovementManager().getDidSwitchedDir())
-            {
-                curEntity1.setTrapped();
-            }
         }
     }
     if (curEntity2.getClassType() == EEntityClassTypes_ENEMY  or curEntity2.getCharacterType() == EEntityCharacterTypes_P_MOVING_PLATFORM)
@@ -85,10 +81,6 @@ void CollisionManager::entitiesCollidedHorizontal(Entity& curEntity1, Entity& cu
         if (curEntity2.getMovementManager().getCurDirection() != entity2DirectionToSetTo)
         {
             curEntity2.getMovementManager().collided(entity2DirectionOfCollision);
-			if (curEntity2.getMovementManager().getDidSwitchedDir())
-            {
-                curEntity2.setTrapped();
-            }
         }
     }
 }

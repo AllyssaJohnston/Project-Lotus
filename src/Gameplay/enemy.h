@@ -8,37 +8,11 @@
 #include "entity.h"
 #include "enemyPresets.h"
 
-class Brain
-{
-private:
-	std::chrono::time_point<std::chrono::steady_clock> mTimeOfLastDirSwitch;
-	bool mTrapped{			 false };
-	bool mCheckpointTrapped{ false };
-
-public:
-	Brain();
-
-	void setTrapped();
-
-	bool isMovementPaused() const;
-
-
-	void tick();
-
-
-	void resetStats();
-
-	void resetToCheckpoint();
-
-	void setCheckpointStats();
-};
-
 class Enemy : public Entity
 {
 protected:
 	EAnimationType mNextAnimationToPlay{ EAnimationType_INVALID };
 	EEnemyType     mEnemyType{			 EEnemyType_STANDARD };
-	Brain		   mBrain{				 Brain() };
 
 	int  mProjectileCountDown{					0 };
 	int  mProjectileInterval{					0 };
@@ -67,9 +41,6 @@ public:
 	void setNextAnimationToPlay(const EAnimationType nextAnimation);
 
 
-	void setTrapped() override;
-
-
 	void updateProjectileCountDown();
 
 	void resetProjectileCountDown();
@@ -87,8 +58,6 @@ public:
 	void resetStats() override;
 
 	void resetToCheckpoint() override;
-
-	void setCheckpointStats() override;
 
 	void setUpAllTextures(SDL_Renderer* pRenderer);
 };

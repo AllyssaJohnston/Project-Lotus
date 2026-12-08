@@ -14,6 +14,8 @@ EEnemyPreset::EEnemyPreset() : EntityPreset()
 	mImmuneToStatusEffects    = false;
 
 	mUseMovementEffect = false;
+
+	mShouldTrap = true;
 }
 
 //EARTH ENEMIES

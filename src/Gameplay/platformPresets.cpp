@@ -392,6 +392,8 @@ PCratePreset::PCratePreset() : PPlatformPreset()
 	mvMovementCodes	= { EEntityMovements_FALL };
 	mMovementPath	= EEntityMovementPath_HORIZONTAL_CAN_FALL;
 	
+	mShouldTrap = true;
+
 	mAutoMoveRule   = EMovementAutoMoveRule_USE_CUR_DIRECTION;
 	mCalcXDirection = true;
 
@@ -477,6 +479,8 @@ PMovingPreset::PMovingPreset(int worldNumber) : PPlatformPreset()
 
 	mJumpDistance = 0;
 	mMovementVect2 = Vect2(4, 5);
+
+	mShouldTrap = true;
 
 	mHitboxEdges = HitboxEdges(EEntityEdgeType_NEUTRAL, EEntityEdgeType_NON_EXISTENT, EEntityEdgeType_NEUTRAL, EEntityEdgeType_NEUTRAL);
 

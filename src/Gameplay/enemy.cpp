@@ -1,44 +1,7 @@
 #include "enemy.h"
 
-Brain::Brain()
-{
-	mTimeOfLastDirSwitch = std::chrono::high_resolution_clock::now();
-}
 
-void Brain::setTrapped()
-{
-	TimeInfo timeInfo = TimeInfo(mTimeOfLastDirSwitch);
-	mTimeOfLastDirSwitch = timeInfo.mOutTime;
-	if (!timerDone(timeInfo.mDuration, .25f)) // less than 1/4 second has passed, stay trapped
-	{
-		mTrapped = true;
-	}
-}
-
-bool Brain::isMovementPaused() const { return mTrapped; }
-
-
-void Brain::tick()
-{
-	TimeInfo timeInfo = TimeInfo(mTimeOfLastDirSwitch);
-	if (timerDone(timeInfo.mDuration, .5f)) // More than 1/2 second has passed, reset timer.
-	{
-		mTrapped = false;
-	}
-}
-
-
-void Brain::resetStats() { mTrapped = false; }
-
-void Brain::resetToCheckpoint() { mTrapped = mCheckpointTrapped; }
-
-void Brain::setCheckpointStats() { mCheckpointTrapped = mTrapped; }
-
-
-
-
-
-Enemy::Enemy(const Vect2& positionInput, const EEnemyPreset& preset) { setUpEnemyBaseStats(positionInput, preset); }
+Enemy::Enemy(const Vect2 & positionInput, const EEnemyPreset & preset) { setUpEnemyBaseStats(positionInput, preset); }
 
 Enemy::~Enemy() { Entity::~Entity(); }
 
@@ -67,11 +30,7 @@ void Enemy::preTick()
 void Enemy::tick()
 {
 	Entity::tick();
-	mBrain.tick();
-	if (!mBrain.isMovementPaused())
-	{
-		mMovementManager.tick();
-	}
+	mMovementManager.tick();
 }
 
 void Enemy::postTick()
@@ -123,9 +82,6 @@ void Enemy::updateAnimationManager()
 void Enemy::setNextAnimationToPlay(const EAnimationType nextAnimation) { mNextAnimationToPlay = nextAnimation; }
 
 
-void Enemy::setTrapped() { mBrain.setTrapped(); }
-
-
 void Enemy::updateProjectileCountDown()
 {
 	mProjectileCountDown -= 1;
@@ -162,7 +118,6 @@ bool Enemy::shouldTakeDamageFromProjectile(const std::string& projectileHostName
 void Enemy::resetStats()
 {
 	Entity::resetStats();
-	mBrain.resetStats();
 	mAnimationManager.reset();
 	resetProjectileCountDown();
 }
@@ -170,15 +125,8 @@ void Enemy::resetStats()
 void Enemy::resetToCheckpoint()
 {
 	Entity::resetToCheckpoint();
-	mBrain.resetToCheckpoint();
 	mAnimationManager.reset();
 	resetProjectileCountDown();
-}
-
-void Enemy::setCheckpointStats()
-{
-	Entity::setCheckpointStats();
-	mBrain.setCheckpointStats();
 }
 
 void Enemy::setUpAllTextures(SDL_Renderer* pRenderer)

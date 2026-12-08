@@ -70,7 +70,7 @@ void MovementManager::setUpMovementManagerInternal(const Vect2 startPosition, co
 	mCheckpointPosition						=	startPosition;
 	mPositionData.mLastFramePosition		=	startPosition;
 
-	mInputDriven = preset.mInputDriven;
+	mInputDriven							=   preset.mInputDriven;
 	mMovementData.setUp(preset.mvMovementCodes, preset.mvMovementCodes[0], preset.mMovementCodeInterval, preset.mCharacterMode);
 	mMovementData.mMovementAutoMoveRule     =	preset.mAutoMoveRule;
 	mCalcXDirection							=	preset.mCalcXDirection;
@@ -81,6 +81,7 @@ void MovementManager::setUpMovementManagerInternal(const Vect2 startPosition, co
 	mJumpingData.mNumCurJumps				=	0;
 	mJumpingData.mNumMaxJumps				=	1;
 
+	mShouldTrap								=   preset.mShouldTrap;
 	mMovementData.mUseMovementEffect		=	preset.mUseMovementEffect;
 
 	mMovementData.mPath						=	preset.mMovementPath;
@@ -180,7 +181,9 @@ void MovementManager::resetStats()
 	mMovementData.mCurDirectionY			=	EDirection_DOWN;
 	mMovementData.mLastFrameDirectionY      =	EDirection_DOWN;
 
+	mIsTrapped								=	false;
 	mCollidedThisFrame						=	false;
+	mTimeOfLastDirSwitch					=	std::chrono::high_resolution_clock::now() - std::chrono::milliseconds(mTrapTimeTriggerMS);
 	mReceivedInputThisFrame					=	false;
 	
 	mMovementData.resetStats();
@@ -201,8 +204,11 @@ void MovementManager::resetToCheckpoint()
 	mMovementData.mCurDirectionY				=	EDirection_DOWN;
 	mMovementData.mLastFrameDirectionY			=	EDirection_DOWN;
 
+	mIsTrapped									=	false;
 	mCollidedThisFrame							=	false;
 	mReceivedInputThisFrame						=	false;
+	mTimeOfLastDirSwitch						=	std::chrono::high_resolution_clock::now() - std::chrono::milliseconds(mTrapTimeTriggerMS);
+
 	mMovementData.resetCheckpoint();
 	clearAirVentLaunch();
 }
@@ -214,6 +220,13 @@ void MovementManager::preTick()
 	mNextMovementState					= mCurMovementState;
 	mCollidedThisFrame					= false;
 	mSwappedDirThisFrame				= false;
+	
+	if (mIsTrapped)
+	{
+		TimeInfo timeInfo = TimeInfo(mTimeOfLastDirSwitch);
+		mIsTrapped = !timerDone(timeInfo.mDuration, .25f); // less than 1/4 second has passed, stay trapped
+	}
+	
 	mPositionData.mLastFramePosition	= mPositionData.mHitbox.getTopLeft();
 
 	if (mPositionData.mOnGround and !mJumpingData.mAmJump)
@@ -228,7 +241,13 @@ void MovementManager::preTick()
 	}
 }
 
-void MovementManager::tick() { calcMovement(); }
+void MovementManager::tick() 
+{
+	if (!mIsTrapped)
+	{
+		calcMovement();
+	}
+}
 
 void MovementManager::postTick(bool useCharacterCodeForNextState)
 {
@@ -441,6 +460,10 @@ void MovementManager::collided(const EDirection directionOfCollision)
 	{
 		return;
 	}
+	if (mIsTrapped)
+	{
+		return;
+	}
 
 	// Face away from the blocked side. A toggle would reverse again on the next
 	// blocked frame, and two reversals inside a quarter second pause movement.
@@ -513,6 +536,12 @@ void MovementManager::collided(const EDirection directionOfCollision)
 	if (relevant)
 	{
 		mCollidedThisFrame = true;
+		if (mShouldTrap)
+		{
+			TimeInfo timeInfo = TimeInfo(mTimeOfLastDirSwitch);
+			mIsTrapped = !timerDone(timeInfo.mDuration, .25f); // less than 1/4 second has passed, set trapped
+			mTimeOfLastDirSwitch = std::chrono::high_resolution_clock::now();
+		}
 	}
 }
 

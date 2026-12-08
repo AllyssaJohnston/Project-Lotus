@@ -2,6 +2,7 @@
 #include <array>
 #include <vector>
 #include <cmath>
+#include <chrono>
 #include "globals.h"
 #include "helpers.h"
 #include "entityPresets.h"
@@ -42,8 +43,13 @@ private:
 	int	const			mCurVect2Interval{			 5 };
 	int					mCurVect2IntervalLeft{		 0 };
 
+	bool				mShouldTrap{ false };
+	const float			mTrapTimeTrigger{			 .25f };
+	const int			mTrapTimeTriggerMS{			 251 };
+	bool				mIsTrapped{					 false };
 	bool				mCollidedThisFrame{			 false };
 	bool			    mSwappedDirThisFrame{		 false };
+	std::chrono::time_point<std::chrono::steady_clock> mTimeOfLastDirSwitch{ std::chrono::high_resolution_clock::now() - std::chrono::milliseconds(mTrapTimeTriggerMS) };
 
 	bool				mReceivedInputThisFrame{	 false };
 	bool				mInputDriven{				 false };

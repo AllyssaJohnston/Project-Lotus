@@ -236,7 +236,8 @@ void WorldData::entityCollisions()
 			const bool watchesLedges = path == EEntityMovementPath_HORIZONTAL_CAN_FALL || path == EEntityMovementPath_DIAGONAL;
 			// A flyer keeps going past a ledge. Turning one here flips a diagonal
 			// flyer whose probe misses on both sides.
-			if (watchesLedges
+			if (watchesLedges 
+				&& movement.getCurMode() != ECharacterModes_STATIC
 				&& movement.getMovementCode() != EEntityMovements_JUMP
 				&& movement.getMovementCode() != EEntityMovements_FLY)
 			{
@@ -255,10 +256,6 @@ void WorldData::entityCollisions()
 					if (movement.getCurDirection() != away)
 					{
 						movement.collided(facing);
-						if (movement.getDidSwitchedDir())
-						{
-							pCurEnemy->setTrapped();
-						}
 					}
 				}
 			}
@@ -596,10 +593,6 @@ void WorldData::collideWithWorld(Entity& curEntity)
 		if (isHorizontalPath)
 		{
 			movementManager.collided(EDirection_LEFT);
-			if (movementManager.getDidSwitchedDir())
-			{
-				curEntity.setTrapped();
-			}
 		}
 		if (curEntity.getClassType() == EEntityClassTypes_PROJECTILE)
 		{
@@ -612,10 +605,6 @@ void WorldData::collideWithWorld(Entity& curEntity)
 		if (isHorizontalPath)
 		{
 			movementManager.collided(EDirection_RIGHT);
-			if (movementManager.getDidSwitchedDir())
-			{
-				curEntity.setTrapped();
-			}
 		}
 		if (curEntity.getClassType() == EEntityClassTypes_PROJECTILE)
 		{
@@ -1114,11 +1103,6 @@ void WorldData::resolveMovingPlatformKinematic(Entity& entity, const Hitbox& lev
 		}
 	}
 
-	if (movement.getDidSwitchedDir())
-	{
-		entity.setTrapped();
-	}
-
 	const Vect2 applied(
 		resolvedHitbox.getTopLeft().getX() - start.getTopLeft().getX(),
 		resolvedHitbox.getTopLeft().getY() - start.getTopLeft().getY());
@@ -1167,11 +1151,6 @@ void WorldData::resolveEnemyKinematic(Entity& entity, const Hitbox& levelHitbox)
 		{
 			resolvedHitbox.setTopLeftY(movement.getMovementVect2().getY());
 		}
-	}
-
-	if (movement.getDidSwitchedDir())
-	{
-		entity.setTrapped();
 	}
 
 	// Check if on ground
