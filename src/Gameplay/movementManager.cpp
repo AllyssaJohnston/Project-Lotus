@@ -788,11 +788,6 @@ EDirection MovementManager::getCurDirectionY()  const { return mMovementData.mCu
 
 void MovementManager::setCurDirection(const EDirection dir) { mMovementData.mCurDirection = dir; mPositionData.mFacing = dir; }
 
-EDirection MovementManager::getLastFrameDirection() const { return mMovementData.mLastFrameDirection; }
-
-EDirection MovementManager::getLastFrameDirectionY() const { return mMovementData.mLastFrameDirectionY; }
-
-bool MovementManager::getDidSwitchedDir() const { return mSwappedDirThisFrame; }
 
 void MovementManager::calculateXDirection()
 {

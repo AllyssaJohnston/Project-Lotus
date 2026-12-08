@@ -148,12 +148,6 @@ public:
 
 	EDirection getCurDirection() const;
 	EDirection getCurDirectionY() const;
-
-	EDirection getLastFrameDirection() const;
-	EDirection getLastFrameDirectionY() const;
-
-	bool getDidSwitchedDir() const;
-
 	
 	EEntityMovements getMovementCode() const;
 	EEntityMovementPath getPath() const;
