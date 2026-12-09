@@ -1,7 +1,7 @@
 #pragma once
 #include "hitbox.h"
-#include "entity.h"
-#include "platform.h"
+#include "Entities/entity.h"
+#include "Entities/platform.h"
 #include "helpers.h"
 
 class EntityQuadTree

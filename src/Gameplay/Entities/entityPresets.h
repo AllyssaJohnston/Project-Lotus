@@ -2,7 +2,7 @@
 #include "vector"
 #include "helpers.h"
 #include "hitbox.h"
-#include "movementHelpers.h"
+#include "Movement/movementHelpers.h"
 #include "image.h"
 #include "animationManager.h"
 

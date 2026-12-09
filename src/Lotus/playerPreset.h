@@ -1,5 +1,5 @@
 #pragma once
-#include "entityPresets.h"
+#include "Entities/entityPresets.h"
 #include "globals.h"
 
 struct CPlayerPreset : public EntityPreset

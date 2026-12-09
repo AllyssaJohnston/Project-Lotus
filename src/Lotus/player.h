@@ -3,10 +3,10 @@
 #include <iostream>
 #include <string>
 #include <list>
-#include "entity.h"
-#include "movementHelpers.h"
+#include "Entities/entity.h"
+#include "Movement/movementHelpers.h"
 #include "playerPreset.h"
-#include "collectible.h"
+#include "Entities/collectible.h"
 #include "globals.h"
 
 

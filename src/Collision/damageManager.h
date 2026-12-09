@@ -1,5 +1,5 @@
 #pragma once
-#include "entity.h"
+#include "Entities/entity.h"
 
 bool willKillCharacter(const Entity& entityInDanager, const Entity& dangeringEntity, const EEntityEdgeType edgeType);
 

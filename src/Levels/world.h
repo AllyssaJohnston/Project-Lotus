@@ -1,14 +1,14 @@
 #pragma once
 
 #include <vector>
-#include "entity.h"
+#include "Entities/entity.h"
 #include "hitbox.h"
 #include "worldHelpers.h"
 #include "entityQuadTree.h"
 #include "levelEffects.h"
-#include "collectible.h"
-#include "platform.h"
-#include "enemy.h"
+#include "Entities/collectible.h"
+#include "Entities/platform.h"
+#include "Entities/enemy.h"
 #include "image.h"
 #include "audioHelpers.h"
 

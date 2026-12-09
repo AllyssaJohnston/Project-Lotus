@@ -11,7 +11,6 @@
 #include "gLevels.h"
 #include "player.h"
 #include "image.h"
-#include "platform.h"
 #include "screen.h"
 #include "gameInstance.h"
 #include "world.h"

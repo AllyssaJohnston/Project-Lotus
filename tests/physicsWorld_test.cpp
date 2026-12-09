@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 #include "physicsWorld.h"
-#include "movementManager.h"
+#include "Movement/movementManager.h"
 #include <box2d/box2d.h>
 
 namespace

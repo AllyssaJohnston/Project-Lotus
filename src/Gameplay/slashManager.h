@@ -5,9 +5,9 @@
 #include <chrono>
 #include "helpers.h"
 #include "hitbox.h"
-#include "movementManager.h"
-#include "entity.h"
-#include "projectilePresets.h"
+#include "Movement/movementManager.h"
+#include "Entities/entity.h"
+#include "Entities/projectilePresets.h"
 #include "uiHelpers.h"
 
 int getEntityDistance(const Entity& entity, const Entity& otherEntity, const Hitbox& slashHitbox, const int degrees);
