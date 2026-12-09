@@ -102,7 +102,6 @@ int rangeOverlapDistance(int start1, int end1, int start2, int end2);
 int getDistanceBetweenPoints(Vect2 point1, Vect2 point2);
 
 
-
 class Hitbox 
 {
 private:
@@ -144,6 +143,11 @@ public:
 	bool operator==(const Hitbox& other) const;
 	bool operator!=(const Hitbox& other) const;
 };
+
+int verticalOverlap(const Hitbox& a, const Hitbox& b);
+
+int horizontalOverlap(const Hitbox& a, const Hitbox& b);
+
 
 EEntityEdgeType edgeOnSide(const HitboxEdges& edges, EBoxSide side);
 

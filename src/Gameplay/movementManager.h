@@ -16,6 +16,7 @@
 #include "movementStationary.h"
 #include "keyboard.h"
 #include "physicsWorld.h"
+#include "gtest/gtest_prod.h"
 
 
 const int numMovementStates = 6;
@@ -90,7 +91,7 @@ public:
 	void beginAirVentLaunch(const int height, const int frames);
 	int consumeAirVentRise();
 	bool finishAirVentLaunch();
-	void clearAirVentWait(const bool touching, const bool onGround);
+	void clearAirVentWait(const bool touching);
 	bool airVentWaitingToFall() const;
 	bool wantsAirVentLaunch() const;
 
@@ -171,4 +172,6 @@ private:
 
 	// attempt to start jumping
 	void jump(const float jumpMultipler);
+
+	FRIEND_TEST(PhysicsWorld, JumpStartsFromStandingAndWalking);
 };

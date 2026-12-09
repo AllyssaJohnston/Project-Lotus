@@ -100,7 +100,7 @@ struct OverlapBody
 	Entity* mpEntity = nullptr;
 	Hitbox mHitbox;
 
-	OverlapBody(Entity& entity, Hitbox& hitbox);
+	OverlapBody(Entity* pEntity, const Hitbox& hitbox);
 
 	~OverlapBody();
 };
@@ -196,6 +196,14 @@ bool cratesSideBySide(const CrateMover& a, const CrateMover& b);
 
 bool crateRestsOn(const CrateMover& upper, const CrateMover& lower);
 
+// A neighbor counts only when it is in front of the push. The crate under the
+// player, behind the contact, stays where it is.
+bool crateAhead(const CrateMover& from, const CrateMover& other, bool pushRight);
+
 int clippedDelta(const Hitbox& box, int deltaX, const std::vector<const PhysicsShapeRecord*>& shapes, PhysicsShapeFilter filter, void* context, int bottomChamfer = 0);
 
 int sameDirectionDistance(int travel, int direction);
+
+// Several crates in one column can overlap the player. Keep the ones overlapped
+// the most. When that tie is a stack, keep the upper crate so the support stays put.
+void keepContactedSeeds(const std::vector<CrateMover>& crates, const Hitbox& player, std::vector<int>& seeds);

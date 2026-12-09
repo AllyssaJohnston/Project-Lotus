@@ -299,7 +299,7 @@ void WorldData::slashCollisions()
 			{
 				continue;
 			}
-			OverlapBody body{ *pEntity, pEntity->mMovementManager.getHitbox() };
+			OverlapBody body{ pEntity, pEntity->mMovementManager.getHitbox() };
 			bodies.push_back(body);
 		}
 
@@ -1399,7 +1399,7 @@ void WorldData::applyAreaEffectPushes(MovementManager& movementManager)
 	}
 
 	movementManager.finishAirVentLaunch();
-	movementManager.clearAirVentWait(touchingUpdraft, movementManager.isOnGround());
+	movementManager.clearAirVentWait(touchingUpdraft);
 	if (!touchingUpdraft || !movementManager.wantsAirVentLaunch())
 	{
 		return;
@@ -1420,7 +1420,7 @@ void WorldData::applyAreaEffectPushes(MovementManager& movementManager)
 			break;
 		}
 	}
-	movementManager.clearAirVentWait(stillTouching, movementManager.isOnGround());
+	movementManager.clearAirVentWait(stillTouching);
 }
 
 
@@ -1650,10 +1650,9 @@ void WorldData::resetToCheckpoint()
 
 void WorldData::resetBaseStats()
 {
-	if (mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mDoubleJumpAllowed)
-	{
-		mPlayer.mMovementManager.setMaxJumps(2);
-	}
+	const int maxJumps = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mDoubleJumpAllowed ? 2 : 1;
+	mPlayer.mMovementManager.setMaxJumps(maxJumps);
+	
 	for (Projectile* pProjectile : mvpProjectiles)
 	{
 		pProjectile->died();

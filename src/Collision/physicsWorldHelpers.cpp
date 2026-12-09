@@ -10,9 +10,9 @@ CrateMover::~CrateMover() { mpEntity = nullptr; }
 
 CrateGroupSlide::~CrateGroupSlide() { mvpGroup.clear(); }
 
-OverlapBody::OverlapBody(Entity& entity, Hitbox& hitbox)
+OverlapBody::OverlapBody(Entity* pEntity, const Hitbox& hitbox)
 {
-	mpEntity = &entity;
+	mpEntity = pEntity;
 	mHitbox = hitbox;
 }
 
@@ -513,6 +513,21 @@ bool cratesSideBySide(const CrateMover& a, const CrateMover& b)
 	return b.mEdges.mRight == EEntityEdgeType_MOVEABLE && a.mEdges.mLeft == EEntityEdgeType_MOVEABLE;
 }
 
+// A neighbor counts only when it is in front of the push. The crate under the
+// player, behind the contact, stays where it is.
+bool crateAhead(const CrateMover& from, const CrateMover& other, bool pushRight)
+{
+	if (!cratesSideBySide(from, other))
+	{
+		return false;
+	}
+	if (pushRight)
+	{
+		return other.mHitbox.getCenter().getX() > from.mHitbox.getCenter().getX();
+	}
+	return other.mHitbox.getCenter().getX() < from.mHitbox.getCenter().getX();
+}
+
 bool crateRestsOn(const CrateMover& upper, const CrateMover& lower)
 {
 	if (lower.mEdges.mTop == EEntityEdgeType_NON_EXISTENT)
@@ -544,4 +559,55 @@ int sameDirectionDistance(int travel, int direction)
 		return 0;
 	}
 	return positiveDistance(travel);
+}
+
+// Several crates in one column can overlap the player. Keep the ones overlapped
+// the most. When that tie is a stack, keep the upper crate so the support stays put.
+void keepContactedSeeds(const std::vector<CrateMover>& crates, const Hitbox& player, std::vector<int>& seeds)
+{
+	if (seeds.size() <= 1)
+	{
+		return;
+	}
+
+	int bestOverlap = 0;
+	for (int seed : seeds)
+	{
+		const int overlap = verticalOverlap(player, crates[(size_t)seed].mHitbox);
+		if (overlap > bestOverlap)
+		{
+			bestOverlap = overlap;
+		}
+	}
+
+	std::vector<int> contacted;
+	for (int seed : seeds)
+	{
+		if (verticalOverlap(player, crates[(size_t)seed].mHitbox) == bestOverlap)
+		{
+			contacted.push_back(seed);
+		}
+	}
+
+	std::vector<int> kept;
+	for (int seed : contacted)
+	{
+		bool supportsAnother = false;
+		for (int other : contacted)
+		{
+			if (other != seed && crateRestsOn(crates[(size_t)other], crates[(size_t)seed]))
+			{
+				supportsAnother = true;
+				break;
+			}
+		}
+		if (!supportsAnother)
+		{
+			kept.push_back(seed);
+		}
+	}
+	if (!kept.empty())
+	{
+		seeds = kept;
+	}
 }

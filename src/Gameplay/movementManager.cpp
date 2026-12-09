@@ -395,10 +395,7 @@ int MovementManager::consumeAirVentRise()
 
 bool MovementManager::finishAirVentLaunch() { return mAirVentData.finishAirVentLaunch(); }
 
-void MovementManager::clearAirVentWait(const bool touching, const bool onGround) 
-{ 
-	mAirVentData.setAirVentWait(!touching || !mPositionData.mOnGround);
-}
+void MovementManager::clearAirVentWait(const bool touching) { mAirVentData.setAirVentWait(!touching || !mPositionData.mOnGround); }
 
 bool MovementManager::airVentWaitingToFall() const { return mAirVentData.isWaitingForFall(); }
 

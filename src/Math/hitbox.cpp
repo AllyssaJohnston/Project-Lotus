@@ -255,6 +255,20 @@ bool Hitbox::operator==(const Hitbox& other) const { return mCenterPos == other.
 
 bool Hitbox::operator!=(const Hitbox& other) const { return !(*this == other); }
 
+int verticalOverlap(const Hitbox& a, const Hitbox& b)
+{
+	return rangeOverlapDistance(
+		a.getTopLeft().getY(), a.getBottomRight().getY(),
+		b.getTopLeft().getY(), b.getBottomRight().getY());
+}
+
+int horizontalOverlap(const Hitbox& a, const Hitbox& b)
+{
+	return rangeOverlapDistance(
+		a.getTopLeft().getX(), a.getBottomRight().getX(),
+		b.getTopLeft().getX(), b.getBottomRight().getX());
+}
+
 EEntityEdgeType edgeOnSide(const HitboxEdges& edges, EBoxSide side)
 {
 	switch (side)

@@ -410,6 +410,7 @@ CrateGroupSlide PhysicsWorld::resolveCrateGroupSlide(const std::vector<CrateMove
 	{
 		return slide;
 	}
+	keepContactedSeeds(vCrates, player, vSeeds);
 
 	std::vector<int> vGroup;
 	vGroup.reserve(vCrates.size());
@@ -423,11 +424,12 @@ CrateGroupSlide PhysicsWorld::resolveCrateGroupSlide(const std::vector<CrateMove
 		vInGroup[(size_t)seed] = 1;
 		vGroup.push_back(seed);
 	}
+	const bool pushRight = desiredDeltaX > 0;
 	for (size_t cursor = 0; cursor < vGroup.size(); ++cursor)
 	{
 		for (size_t other = 0; other < vCrates.size(); ++other)
 		{
-			if (vInGroup[other] || !cratesSideBySide(vCrates[(size_t)vGroup[cursor]], vCrates[other]))
+			if (vInGroup[other] || !crateAhead(vCrates[(size_t)vGroup[cursor]], vCrates[other], pushRight))
 			{
 				continue;
 			}
