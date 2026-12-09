@@ -1,6 +1,6 @@
 #include "movementFalling.h"
 
-FallingState::FallingState(PositionData& pos, MovementData& mov, JumpingData& jump, AttemptMove& move) : mMovementData(mov), mJumpData(jump), MovementState(pos, move) {  mStateName = "FallingState"; }
+FallingState::FallingState(PositionData& pos, MovementData& mov, AttemptMove& move) : mMovementData(mov), MovementState(pos, move) {  mStateName = "FallingState"; }
 
 void FallingState::tickUpdate(const bool moveHorizontal)
 {
@@ -53,8 +53,6 @@ void FallingState::updateAccelerationY()
 void FallingState::autoMove()
 {
 	const int movementEffect = mMovementData.mUseMovementEffect ? mPositionData.mCurGroundMovementEffect : 0;
-
-	// TODO fix box on ice
 	EDirection dir = mMovementData.mMovementAutoMoveRule == EMovementAutoMoveRule_USE_FACING_DIRECTION ? mPositionData.mFacing : mMovementData.mLastDirectionalDirection;
 
 	if (dir == EDirection_LEFT)

@@ -16,7 +16,4 @@ public:
 	virtual void startedState();
 	virtual void tickUpdate(const bool moveHorizontal);
 	virtual void autoMove() { ; }
-
-protected:
-	virtual void updateAccelerationY() { ; }
 };

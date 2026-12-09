@@ -11,9 +11,6 @@ void StandingState::calcMove(const bool moveHorizontal)
 void StandingState::autoMove()
 {
 	const int movementEffect = mMovementData.mUseMovementEffect ? mPositionData.mCurGroundMovementEffect : 0;
-
-	// TODO fix box on ice
-
 	EDirection dir = mMovementData.mMovementAutoMoveRule == EMovementAutoMoveRule_USE_FACING_DIRECTION ? mPositionData.mFacing : mMovementData.mLastDirectionalDirection;
 
 	if (dir == EDirection_LEFT)

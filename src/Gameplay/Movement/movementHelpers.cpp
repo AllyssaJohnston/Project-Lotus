@@ -252,7 +252,7 @@ void TrapData::resetStats()
 
 void AirVentData::clearAirVentLaunch()
 {
-	mAirVentPhase = AirVentPhase::None;
+	mAirVentPhase = EAirVentPhase_NONE;
 	mHeight = 0;
 	mFrames = 0;
 	mCurIndex = 0;
@@ -262,7 +262,7 @@ void AirVentData::clearAirVentLaunch()
 
 void AirVentData::startAirVentLaunch(const int height, const int frames)
 {
-	mAirVentPhase = AirVentPhase::Rising;
+	mAirVentPhase = EAirVentPhase_RISING;
 	mHeight = height;
 	mFrames = frames;
 	mCurIndex = 0;
@@ -284,27 +284,29 @@ bool AirVentData::finishAirVentLaunch()
 {
 	if (!mFinishPending)
 	{
+		// still launching
 		return false;
 	}
 	mFinishPending = false;
-	mAirVentPhase = AirVentPhase::None;
+	mAirVentPhase = EAirVentPhase_NONE;
 	mWaitForFall = true;
 	return true;
 }
 
-bool AirVentData::canAirVentLaunch() const { return (mAirVentPhase == AirVentPhase::None && !mFinishPending); }
+bool AirVentData::canAirVentLaunch() const { return (mAirVentPhase == EAirVentPhase_NONE && !mFinishPending); }
 
 bool AirVentData::wantsAirVentLaunch() const
 {
-	if (mAirVentPhase == AirVentPhase::Rising || mFinishPending || mWaitForFall)
+	if (mAirVentPhase == EAirVentPhase_RISING || mFinishPending || mWaitForFall)
 	{
 		return false;
 	}
 	return true;
 }
 
-bool AirVentData::inAirVentLaunch() const { return mAirVentPhase == AirVentPhase::Rising && !mFinishPending; }
+bool AirVentData::inAirVentLaunch() const { return mAirVentPhase == EAirVentPhase_RISING && !mFinishPending; }
 
+EAirVentPhase AirVentData::getAirVentPhase() const { return mAirVentPhase; }
 
 int AirVentData::airVentRiseStep() const
 {

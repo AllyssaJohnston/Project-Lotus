@@ -13,13 +13,12 @@
 #include "movementJump.h"
 #include "movementFalling.h"
 #include "movementFly.h"
+#include "movementFloat.h"
 #include "movementStationary.h"
 #include "keyboard.h"
 #include "physicsWorld.h"
 #include "gtest/gtest_prod.h"
 
-
-const int numMovementStates = 6;
 
 class MovementManager 
 {
@@ -28,28 +27,33 @@ private:
 	Vect2 mStartPosition{ Vect2() };
 	Vect2 mCheckpointPosition{ Vect2() };
 
-	std::array<MovementState*, numMovementStates> mvpMovementStates{};
+	PositionData	mPositionData{	PositionData() };
+	MovementData	mMovementData{	MovementData() };
+	JumpingData		mJumpingData{	JumpingData() };
+	AttemptMove		mAttemptMove{	AttemptMove() };
+	TrapData		mTrapData{		TrapData() };
+	AirVentData		mAirVentData{	AirVentData() };
+
+	std::vector<MovementState*> mvpMovementStates = {	new StandingState(	mPositionData, mMovementData,				mAttemptMove),
+														new WalkingState(	mPositionData, mMovementData,				mAttemptMove),
+														new JumpingState(	mPositionData, mMovementData, mJumpingData,	mAttemptMove),
+														new FlyingState(	mPositionData, mMovementData,				mAttemptMove),
+														new FallingState(	mPositionData, mMovementData,				mAttemptMove),
+														new FloatingState(	mPositionData, mMovementData, mAirVentData, mAttemptMove),
+														new StationaryState(mPositionData, mMovementData,				mAttemptMove) };
 	EMovementStateIndex mCurMovementState{  EMovementStateIndex_STANDING };
 	EMovementStateIndex mLastMovementState{ EMovementStateIndex_STANDING };
 	EMovementStateIndex mNextMovementState{ EMovementStateIndex_INVALID };
 
-	PositionData		mPositionData{ PositionData() };
-	MovementData		mMovementData{ MovementData() };
-	JumpingData			mJumpingData{ JumpingData() };
-	AttemptMove         mAttemptMove{ AttemptMove() };
-	TrapData			mTrapData;
-	AirVentData			mAirVentData;
+	bool	mReceivedInputThisFrame{	false };
+	bool	mInputDriven{				false };
 
-	bool				mReceivedInputThisFrame{	 false };
-	bool				mInputDriven{				 false };
-
-	bool				mMoveHorizontal{			 true };
-	bool				mAutoMove{					 false };
-	Vect2				mAutoMoveVect2{				 Vect2(0, 0) };
-	bool				mCalcXDirection{			 false };
+	bool	mMoveHorizontal{			true };
+	bool	mAutoMove{					false };
+	Vect2	mAutoMoveVect2{				Vect2(0, 0) };
+	bool	mCalcXDirection{			false };
 
 public:
-	MovementManager();
 	~MovementManager();
 
 	void setupMovementManager(const Vect2 startPosition, const EntityPreset& preset);
@@ -61,7 +65,6 @@ public:
 	void setNextCharacterMode(const ECharacterModes nextCharacterCode);
 	void setNextMovementState(const EMovementStateIndex nextMovementState);
 
-	std::array<MovementState*, numMovementStates> getMovementStates() const;
 	EMovementStateIndex getCurMovementState() const;
 
 	void setCheckpointStats();

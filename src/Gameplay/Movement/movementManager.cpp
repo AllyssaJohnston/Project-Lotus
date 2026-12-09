@@ -1,24 +1,13 @@
 #include "movementManager.h"
 
-extern const int numMovementStates;
-
-MovementManager::MovementManager()
-{
-	mvpMovementStates[EMovementStateIndex_STANDING]		= new StandingState(	mPositionData, mMovementData,				mAttemptMove);
-	mvpMovementStates[EMovementStateIndex_WALKING]		= new WalkingState(		mPositionData, mMovementData,				mAttemptMove);
-	mvpMovementStates[EMovementStateIndex_JUMPING]		= new JumpingState(		mPositionData, mMovementData, mJumpingData,	mAttemptMove);
-	mvpMovementStates[EMovementStateIndex_FLYING]		= new FlyingState(		mPositionData, mMovementData,				mAttemptMove);
-	mvpMovementStates[EMovementStateIndex_FALLING]		= new FallingState(		mPositionData, mMovementData, mJumpingData,	mAttemptMove);
-	mvpMovementStates[EMovementStateIndex_STATIONARY]	= new StationaryState(	mPositionData, mMovementData,				mAttemptMove);
-}
 
 MovementManager::~MovementManager()
 {
-	for (int i = 0; i < (int)mvpMovementStates.size(); i++)
+	for (MovementState* pState : mvpMovementStates)
 	{
-		delete mvpMovementStates[i];
-		mvpMovementStates[i] = nullptr;
+		delete pState;
 	}
+	mvpMovementStates.clear();
 }
 
 void MovementManager::setupMovementManager(const Vect2 startPosition, const EntityPreset& preset)
@@ -152,7 +141,6 @@ void MovementManager::setMovementStateToCharacterMode()
 	}
 }
 
-std::array<MovementState*, numMovementStates> MovementManager::getMovementStates() const { return mvpMovementStates; }
 
 EMovementStateIndex MovementManager::getCurMovementState() const { return mCurMovementState; }
 
@@ -227,7 +215,6 @@ void MovementManager::tick()
 {
 	if (!mTrapData.isTrapped())
 	{
-		mAirVentData.tickAirVentLaunch();
 		calcMovement();
 	}
 }
@@ -295,16 +282,10 @@ void MovementManager::calcMovement()
 	}
 
 	// Dynamic Entity
-
 	mvpMovementStates[mCurMovementState]->tickUpdate(mMoveHorizontal);
 	if (mPositionData.mOnGround && mPositionData.inGroundCharacteristics(EEntityCharacteristicsTypes_SLIPPERY))
 	{
 		mvpMovementStates[mCurMovementState]->autoMove();
-	}
-
-	if (mAirVentData.inAirVentLaunch())
-	{
-		mAttemptMove.mWantToMoveTo.setY(mPositionData.mHitbox.getTopLeft().getY() - consumeAirVentRise());
 	}
 
 	// Transition states if needed.
@@ -319,6 +300,28 @@ void MovementManager::calcMovement()
 		{
 			setMovementState(EMovementStateIndex_FALLING);
 		}
+	}
+	else if (mCurMovementState == EMovementStateIndex_FLOATING)
+	{
+		if (mAirVentData.getAirVentPhase() == EAirVentPhase_NONE)
+		{
+			if (mInputDriven && mPositionData.mOnGround)
+			{
+				if (mReceivedInputThisFrame)
+				{
+					setMovementState(EMovementStateIndex_WALKING);
+				}
+				else
+				{
+					setMovementState(EMovementStateIndex_STANDING);
+				}
+			}
+			else
+			{
+				setMovementState(EMovementStateIndex_FALLING);
+			}
+		}
+		
 	}
 	else if (mPositionData.mOnGround && mCurMovementState == EMovementStateIndex_FALLING)
 	{
@@ -380,6 +383,7 @@ void MovementManager::beginAirVentLaunch(const int height, const int frames)
 		mAirVentData.startAirVentLaunch(height, frames);
 		releaseGroundForAirVent();
 	}
+	setMovementState(EMovementStateIndex_FLOATING);
 }
 
 int MovementManager::consumeAirVentRise()
@@ -393,7 +397,7 @@ int MovementManager::consumeAirVentRise()
 	return mAirVentData.airVentRiseStep();
 }
 
-bool MovementManager::finishAirVentLaunch() { return mAirVentData.finishAirVentLaunch(); }
+bool MovementManager::finishAirVentLaunch() {  return mAirVentData.finishAirVentLaunch(); }
 
 void MovementManager::clearAirVentWait(const bool touching) { mAirVentData.setAirVentWait(!touching || !mPositionData.mOnGround); }
 

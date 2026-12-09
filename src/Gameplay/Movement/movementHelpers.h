@@ -22,6 +22,7 @@ enum EMovementStateIndex
 	EMovementStateIndex_JUMPING, 
 	EMovementStateIndex_FLYING, 
 	EMovementStateIndex_FALLING,
+	EMovementStateIndex_FLOATING,
 	EMovementStateIndex_STATIONARY,
 	EMovementStateIndex_MAX
 };
@@ -252,17 +253,18 @@ public:
 	void resetStats();
 };
 
+enum EAirVentPhase
+{
+	EAirVentPhase_NONE,
+	EAirVentPhase_RISING
+};
 
 
 class AirVentData
 {
-	enum class AirVentPhase
-	{
-		None,
-		Rising
-	};
+	
 
-	AirVentPhase		mAirVentPhase{ AirVentPhase::None };
+	EAirVentPhase		mAirVentPhase{ EAirVentPhase_NONE };
 	int					mHeight{ 0 };
 	int					mFrames{ 0 };
 	int					mCurIndex{ 0 };
@@ -283,6 +285,8 @@ public:
 	bool wantsAirVentLaunch() const;
 
 	bool inAirVentLaunch() const;
+
+	EAirVentPhase getAirVentPhase() const;
 		
 	int airVentRiseStep() const;
 
