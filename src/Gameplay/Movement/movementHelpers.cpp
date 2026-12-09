@@ -310,7 +310,7 @@ EAirVentPhase AirVentData::getAirVentPhase() const { return mAirVentPhase; }
 
 int AirVentData::airVentRiseStep() const
 {
-	if (mHeight <= 0 || mFrames <= 0 || mCurIndex < 0 || mCurIndex >= mFrames)
+	if (mHeight <= 0 || mFrames <= 0 || mCurIndex < 0 || mCurIndex >= mFrames || (mAirVentPhase == EAirVentPhase_NONE && !mFinishPending))
 	{
 		return 0;
 	}

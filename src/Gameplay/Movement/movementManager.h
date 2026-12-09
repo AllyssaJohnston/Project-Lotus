@@ -92,7 +92,7 @@ public:
 	// A launch in progress does not start again. The next one waits until the
 	// player has fallen from the top of this rise.
 	void beginAirVentLaunch(const int height, const int frames);
-	int consumeAirVentRise();
+	int getAirVentRise() const;
 	bool finishAirVentLaunch();
 	void clearAirVentWait(const bool touching);
 	bool airVentWaitingToFall() const;
@@ -159,8 +159,6 @@ private:
 
 	void setMovementState(const EMovementStateIndex index);
 	void setMovementStateToCharacterMode();
-	
-	void releaseGroundForAirVent();
 
 	void calcMovement();
 	void move();

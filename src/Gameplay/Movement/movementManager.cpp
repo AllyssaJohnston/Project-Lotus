@@ -368,34 +368,19 @@ void MovementManager::push(const int changeMovement, const EDirection newDirecti
 
 
 
-void MovementManager::releaseGroundForAirVent()
-{
-	setOnGroundFalse();
-	mJumpingData.stopJump();
-	mMovementData.mCurDirectionY = EDirection_UP;
-	setMovementState(EMovementStateIndex_FALLING);
-}
-
 void MovementManager::beginAirVentLaunch(const int height, const int frames)
 {
 	if (height > 0 && frames > 0 && mAirVentData.canAirVentLaunch())
 	{
 		mAirVentData.startAirVentLaunch(height, frames);
-		releaseGroundForAirVent();
+		setOnGroundFalse();
+		mJumpingData.stopJump();
+		mMovementData.mCurDirectionY = EDirection_UP;
 	}
 	setMovementState(EMovementStateIndex_FLOATING);
 }
 
-int MovementManager::consumeAirVentRise()
-{
-	if (mAirVentData.canAirVentLaunch())
-	{
-		return 0;
-	}	
-	mMovementData.mCurDirectionY = EDirection_UP;
-	mPositionData.mOnGround = false;
-	return mAirVentData.airVentRiseStep();
-}
+int MovementManager::getAirVentRise() const { return mAirVentData.airVentRiseStep(); }
 
 bool MovementManager::finishAirVentLaunch() {  return mAirVentData.finishAirVentLaunch(); }
 

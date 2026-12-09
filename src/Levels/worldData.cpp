@@ -1361,21 +1361,6 @@ bool WorldData::applyStaticKinematicContacts(MovementManager& movementManager, c
 	return false;
 }
 
-void WorldData::stepAirVentRise(MovementManager& movementManager)
-{
-	int rise = movementManager.consumeAirVentRise();
-	if (rise <= 0)
-	{
-		return;
-	}
-	const Hitbox start = movementManager.getHitbox();
-	Vect2 desired = start.getTopLeft();
-	desired.changeY(-rise);
-	const bool stopOnUpdrafts = true;
-	const KinematicMove move = mPhysicsWorld.moveKinematic(start, desired, playerShapeBlocks, nullptr, stopOnUpdrafts);
-	movementManager.getHitbox().setTopLeft(move.mResolved.getTopLeft());
-}
-
 void WorldData::applyAreaEffectPushes(MovementManager& movementManager)
 {
 	bool touchingUpdraft = false;
@@ -1406,7 +1391,6 @@ void WorldData::applyAreaEffectPushes(MovementManager& movementManager)
 	}
 
 	movementManager.beginAirVentLaunch(launchHeight, launchFrames);
-	stepAirVentRise(movementManager);
 	if (!movementManager.finishAirVentLaunch())
 	{
 		return;
