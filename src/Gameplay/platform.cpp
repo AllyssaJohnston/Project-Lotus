@@ -91,14 +91,6 @@ Crate::~Crate() { Platform::~Platform(); }
 void Crate::tick()
 {
 	Entity::tick();
-	if (mMovementManager.isOnGround())
-	{
-		if (mMovementManager.inGroundCharacteristics(EEntityCharacteristicsTypes_SLIPPERY))
-		{
-			// on slippery
-			mMovementManager.getMovementStates()[EMovementStateIndex_WALKING]->autoMove();
-		}
-	}
 	mMovementManager.tick();
 }
 

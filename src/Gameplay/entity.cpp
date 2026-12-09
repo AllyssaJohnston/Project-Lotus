@@ -88,8 +88,6 @@ void Entity::postTick()
 void Entity::setUpAllTextures(SDL_Renderer* pRenderer) { mAnimationManager.setUpAllTextures(pRenderer); }
 
 
-MovementManager& Entity::getMovementManager() { return mMovementManager; }
-
 int Entity::getMovementEffect() const { return mMovementEffect; }
 
 

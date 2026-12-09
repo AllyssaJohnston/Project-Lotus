@@ -11,23 +11,21 @@ void FallingState::tickUpdate(const bool moveHorizontal)
 void FallingState::calcMove(const bool moveHorizontal)
 {
 	mAttemptMove.mWantToMoveTo = mPositionData.mHitbox.getTopLeft();
-	mAttemptMove.mWantToMoveTo.changeY(int(mMovementData.mCurMovementVect2.getY() * mMovementData.mAccelerationY));
+	mAttemptMove.mWantToMoveTo.changeY(int(mMovementData.mMovementVect2.getY() * mMovementData.mAccelerationY));
 	mMovementData.mCurDirectionY = EDirection_DOWN;
 
 	if (moveHorizontal)
 	{
 		if (mMovementData.mCurDirection == EDirection_LEFT)
 		{
-			mAttemptMove.mWantToMoveTo.changeX(-mMovementData.mCurMovementVect2.getX());
+			mAttemptMove.mWantToMoveTo.changeX(-mMovementData.mMovementVect2.getX());
 		}
 		else if (mMovementData.mCurDirection == EDirection_RIGHT)
 		{
-			mAttemptMove.mWantToMoveTo.changeX(mMovementData.mCurMovementVect2.getX());
+			mAttemptMove.mWantToMoveTo.changeX(mMovementData.mMovementVect2.getX());
 		}
 	}
 }
-
-bool FallingState::canJump() { return mJumpData.mNumCurJumps < mJumpData.mNumMaxJumps; }
 
 void FallingState::startedState()
 {
@@ -41,13 +39,32 @@ void FallingState::updateAccelerationY()
 	{
 		const int framesSinceAccelerating = mFramesInState - mMovementData.mMinFramesToAccelerate;
 		mMovementData.mAccelerationY = 1.0f + (float(framesSinceAccelerating) / 60.0f);
-		if (ceil(mMovementData.mCurMovementVect2.getY() * mMovementData.mAccelerationY) > 12.0f)
+		if (ceil(mMovementData.mMovementVect2.getY() * mMovementData.mAccelerationY) > 12.0f)
 		{
-			mMovementData.mAccelerationY = 12.0f / (float)mMovementData.mCurMovementVect2.getY();
+			mMovementData.mAccelerationY = 12.0f / (float)mMovementData.mMovementVect2.getY();
 		}
 	}
 	else
 	{
 		mMovementData.mAccelerationY = 1.0f;
+	}
+}
+
+void FallingState::autoMove()
+{
+	const int movementEffect = mMovementData.mUseMovementEffect ? mPositionData.mCurGroundMovementEffect : 0;
+
+	// TODO fix box on ice
+	EDirection dir = mMovementData.mMovementAutoMoveRule == EMovementAutoMoveRule_USE_FACING_DIRECTION ? mPositionData.mFacing : mMovementData.mLastDirectionalDirection;
+
+	if (dir == EDirection_LEFT)
+	{
+		mAttemptMove.mWantToMoveTo.changeX(-1 * (mMovementData.mMovementVect2.getX() + movementEffect));
+		mMovementData.mCurDirection = EDirection_LEFT;
+	}
+	else if (dir == EDirection_RIGHT)
+	{
+		mAttemptMove.mWantToMoveTo.changeX((mMovementData.mMovementVect2.getX() + movementEffect));
+		mMovementData.mCurDirection = EDirection_RIGHT;
 	}
 }

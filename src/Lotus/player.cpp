@@ -36,20 +36,13 @@ Player::~Player()
 void Player::preTick()
 {
 	Entity::preTick();
-	if (mMovementManager.isOnGround() and mMovementManager.inGroundCharacteristics(EEntityCharacteristicsTypes_SLIPPERY))
-	{
-		mUseHorizontalInputThisFrame = false;
-	}
+	mUseHorizontalInputThisFrame = !(mMovementManager.isOnGround() && mMovementManager.inGroundCharacteristics(EEntityCharacteristicsTypes_SLIPPERY)); // ignore input if on ice
 	mMovementManager.preTick();
 }
 
 void Player::tick()
 {
 	Entity::tick();
-	if (!mUseHorizontalInputThisFrame)
-	{
-		mMovementManager.getMovementStates()[EMovementStateIndex_WALKING]->autoMove();
-	}
 	mMovementManager.tick();
 }
 
@@ -61,9 +54,9 @@ void Player::postTick()
 	mUseHorizontalInputThisFrame = true;
 	if (mMovementManager.isOnGround())
 	{
-		for (Collectible* curHeldCollectible : mpCurHeldCollectibles)
+		for (Collectible* pCurHeldCollectible : mpCurHeldCollectibles)
 		{
-			curHeldCollectible->setPermanentlyPickedUp(true);
+			pCurHeldCollectible->setPermanentlyPickedUp(true);
 		}
 	}
 	if (DEBUG)

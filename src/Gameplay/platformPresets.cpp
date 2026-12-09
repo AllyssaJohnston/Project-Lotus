@@ -394,7 +394,7 @@ PCratePreset::PCratePreset() : PPlatformPreset()
 	
 	mShouldTrap = true;
 
-	mAutoMoveRule   = EMovementAutoMoveRule_USE_CUR_DIRECTION;
+	mAutoMoveRule   = EMovementAutoMoveRule_USE_LAST_DIRECTIONAL_DIRECTION;
 	mCalcXDirection = true;
 
 	mCurDirection = EDirection_LEFT;
@@ -403,7 +403,7 @@ PCratePreset::PCratePreset() : PPlatformPreset()
 
 	mVulnerableToProjectiles = true;
 
-	mHitboxEdges = HitboxEdges(EEntityEdgeType_NEUTRAL, EEntityEdgeType_NON_EXISTENT, EEntityEdgeType_MOVEABLE, EEntityEdgeType_MOVEABLE);
+	mHitboxEdges = HitboxEdges(EEntityEdgeType_NEUTRAL, EEntityEdgeType_HAZARDOUS, EEntityEdgeType_MOVEABLE, EEntityEdgeType_MOVEABLE);
 	mSpreadEdges = false;
 	mSpreadEdgesInterval = 0;
 	mImmuneToStatusEffects = false;
@@ -423,7 +423,7 @@ PMagneticCratePreset::PMagneticCratePreset() : PCratePreset()
 
 	mVulnerableToProjectiles = true;
 
-	mHitboxEdges				= HitboxEdges(EEntityEdgeType_MAGNETIC, EEntityEdgeType_NON_EXISTENT, EEntityEdgeType_MOVEABLE, EEntityEdgeType_MOVEABLE);
+	mHitboxEdges				= HitboxEdges(EEntityEdgeType_MAGNETIC, EEntityEdgeType_NEUTRAL, EEntityEdgeType_MOVEABLE, EEntityEdgeType_MOVEABLE);
 	
 	mHowToDetermineWidthHeight = EImageRendering_USE_WIDTH_AND_HEIGHT_INPUT;
 
@@ -438,7 +438,7 @@ PArmoredCratePreset::PArmoredCratePreset() : PCratePreset()
 	mvEntityCharacteristicTypes = { EEntityCharacteristicsTypes_CRUSH_RESISTENT, EEntityCharacteristicsTypes_SPIKE_RESISTENT, EEntityCharacteristicsTypes_FIRE_RESISTENT };
 	mTypeName = "ARMORED CRATE";
 
-	mHitboxEdges = HitboxEdges(EEntityEdgeType_NEUTRAL, EEntityEdgeType_NON_EXISTENT, EEntityEdgeType_MOVEABLE, EEntityEdgeType_MOVEABLE);
+	mHitboxEdges = HitboxEdges(EEntityEdgeType_NEUTRAL, EEntityEdgeType_HAZARDOUS, EEntityEdgeType_MOVEABLE, EEntityEdgeType_MOVEABLE);
 	
 	mVulnerableToProjectiles = false;
 

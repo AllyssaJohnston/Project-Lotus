@@ -425,7 +425,7 @@ void GameStatePlay::render(EGameState curState)
 		{
 			const AnimationManager& animationManager = pPlatform->mAreaEffectAnimationManager;
 			const ImageObject& curImageObject = *pPlatform->mAreaEffectAnimationManager.getCurImage();
-			const EDirection imageDirection = pPlatform->getMovementManager().getCurFacingDirection();
+			const EDirection imageDirection = pPlatform->mMovementManager.getCurFacingDirection();
 			const EImageOffset imageOffsetType = EImageOffset_MIDDLE;
 			const Hitbox& hitbox = pPlatform->mAreaEffectHitbox;
 

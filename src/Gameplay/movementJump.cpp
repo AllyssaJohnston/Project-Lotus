@@ -8,68 +8,19 @@ void JumpingState::calcMove(const bool moveHorizontal)
 {
 	// Update Y
 	mAttemptMove.mWantToMoveTo = mPositionData.mHitbox.getTopLeft();
-	mAttemptMove.mWantToMoveTo.changeY(-mMovementData.mCurMovementVect2.getY() * 2);
-	updateJumpDistanceLeft();
+	mAttemptMove.mWantToMoveTo.changeY(-mMovementData.mMovementVect2.getY() * 2);
+	mJumpData.updateJumpDistanceLeft(mMovementData.mMovementVect2.getY());
 
 	// Update X
 	if (moveHorizontal)
 	{
 		if (mMovementData.mCurDirection == EDirection_LEFT)
 		{
-			mAttemptMove.mWantToMoveTo.changeX(-mMovementData.mCurMovementVect2.getX());
+			mAttemptMove.mWantToMoveTo.changeX(-mMovementData.mMovementVect2.getX());
 		}
 		else if (mMovementData.mCurDirection == EDirection_RIGHT)
 		{
-			mAttemptMove.mWantToMoveTo.changeX(mMovementData.mCurMovementVect2.getX());
+			mAttemptMove.mWantToMoveTo.changeX(mMovementData.mMovementVect2.getX());
 		}
-	}
-}
-
-void JumpingState::updateJumpDistanceLeft()
-{
-	mJumpData.mJumpDistanceLeft -= mMovementData.mCurMovementVect2.getY();
-
-	if (mJumpData.mJumpDistanceLeft <= 0)
-	{
-		endJump();
-	}
-}
-
-void JumpingState::startJump(const float jumpMultiplier)
-{
-	if (mJumpData.mNumCurJumps < mJumpData.mNumMaxJumps)
-	{
-		mJumpData.mAmJump			= true;
-		mJumpData.mJumpDistanceLeft = int(mJumpData.mJumpDistance * jumpMultiplier);
-		mJumpData.mNumCurJumps		+= 1;
-	}
-}
-
-void JumpingState::endJump() { mJumpData.stopJump(); }
-
-void JumpingState::landed() { mJumpData.mNumCurJumps = 0; }
-
-bool JumpingState::isOver() { return !mJumpData.mAmJump; }
-
-void JumpingState::startWallJump()
-{
-	endJump();
-	landed();
-	mJumpData.mAmJump					= true;
-	mJumpData.mAmWallJump				= true;
-	mJumpData.mJumpDistanceLeft			= (int)(mJumpData.mJumpDistance * 1.25f);
-
-	if (mPositionData.mFacing == EDirection_LEFT)
-	{
-		mMovementData.mCurDirection		= EDirection_RIGHT;
-		mJumpData.mWallJumpDirection	= EDirection_RIGHT;
-		mPositionData.mFacing           = EDirection_RIGHT;
-		
-	}
-	else
-	{
-		mMovementData.mCurDirection		= EDirection_LEFT;
-		mJumpData.mWallJumpDirection	= EDirection_LEFT;
-		mPositionData.mFacing           = EDirection_LEFT;
 	}
 }

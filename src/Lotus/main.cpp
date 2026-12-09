@@ -133,7 +133,7 @@ int main(int argc, char* args[])
 	setUpAllTextures(gameInstance);
 	preLoadBackgroundMusic(gameInstance);
 
-	player.getMovementManager().setStartPosition(gameInstance.mWorldData.mvpWorlds[gameInstance.mWorldData.mCurWorldNumber]->mvpLevels[gameInstance.mWorldData.mCurLevelNumber]->mPlayerStartingPosition);
+	player.mMovementManager.setStartPosition(gameInstance.mWorldData.mvpWorlds[gameInstance.mWorldData.mCurWorldNumber]->mvpLevels[gameInstance.mWorldData.mCurLevelNumber]->mPlayerStartingPosition);
 	gameInstance.mWorldData.resetStats();
 	gameInstance.mWorldData.syncPhysicsWorld();
 	

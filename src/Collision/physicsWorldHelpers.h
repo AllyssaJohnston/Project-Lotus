@@ -126,10 +126,6 @@ StaticContactEffects effectsForStaticContact(EBoxSide side, EEntityEdgeType edge
 
 std::vector<Entity*> overlapHitboxes(const Hitbox& query, const std::vector<OverlapBody>& bodies);
 
-// Pixels to move up on this frame of a rise that covers `height` in `frameCount` frames.
-// Steps are non-negative and sum to `height`. Y is down, so the caller subtracts the result.
-int airVentRiseStep(int height, int frameIndex, int frameCount);
-
 // True when the mover is above a weight-sensitive top.
 // A side hit and a mover below the plate do not count. The plate itself stays solid.
 bool restsOnWeightSensitive(const Hitbox& mover, const Hitbox& plate, EEntityEdgeType plateTop);

@@ -8,4 +8,5 @@ class StandingState : public MovementState
 public:
 	StandingState(PositionData&, MovementData&, AttemptMove&);
 	void calcMove(const bool moveHorizontal);
+	void autoMove() override;
 };

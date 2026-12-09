@@ -15,9 +15,6 @@ public:
 	virtual void calcMove(const bool moveHorizontal) = 0;
 	virtual void startedState();
 	virtual void tickUpdate(const bool moveHorizontal);
-	virtual void left() { ; }
-	virtual void right() { ; }
-	virtual void landed() { ; }
 	virtual void autoMove() { ; }
 
 protected:

@@ -52,7 +52,7 @@ void CollisionManager::entitiesCollidedHorizontal(Entity& curEntity1, Entity& cu
     EDirection entity2DirectionToSetTo;
     EDirection entity1DirectionOfCollision;
     EDirection entity2DirectionOfCollision;
-    if (curEntity1.getMovementManager().getHitbox().getTopLeft().getX() < curEntity2.getMovementManager().getHitbox().getTopLeft().getX())
+    if (curEntity1.mMovementManager.getHitbox().getTopLeft().getX() < curEntity2.mMovementManager.getHitbox().getTopLeft().getX())
     {
         // 1 is to the left of 2
         entity1DirectionOfCollision = EDirection_RIGHT;
@@ -71,16 +71,16 @@ void CollisionManager::entitiesCollidedHorizontal(Entity& curEntity1, Entity& cu
 
     if (curEntity1.getClassType() == EEntityClassTypes_ENEMY  or curEntity1.getCharacterType() == EEntityCharacterTypes_P_MOVING_PLATFORM)
     {
-        if (curEntity1.getMovementManager().getCurDirection() != entity1DirectionToSetTo)
+        if (curEntity1.mMovementManager.getCurDirection() != entity1DirectionToSetTo)
         {
-            curEntity1.getMovementManager().collided(entity1DirectionOfCollision);
+            curEntity1.mMovementManager.collided(entity1DirectionOfCollision);
         }
     }
     if (curEntity2.getClassType() == EEntityClassTypes_ENEMY  or curEntity2.getCharacterType() == EEntityCharacterTypes_P_MOVING_PLATFORM)
     {
-        if (curEntity2.getMovementManager().getCurDirection() != entity2DirectionToSetTo)
+        if (curEntity2.mMovementManager.getCurDirection() != entity2DirectionToSetTo)
         {
-            curEntity2.getMovementManager().collided(entity2DirectionOfCollision);
+            curEntity2.mMovementManager.collided(entity2DirectionOfCollision);
         }
     }
 }
@@ -91,7 +91,7 @@ void CollisionManager::entitiesCollidedVertical(Entity& curEntity1, Entity& curE
     EDirection entity2DirectionToSetTo;
     EDirection entity1DirectionOfCollision;
     EDirection entity2DirectionOfCollision;
-    if (curEntity1.getMovementManager().getHitbox().getTopLeft().getY() < curEntity2.getMovementManager().getHitbox().getTopLeft().getY())
+    if (curEntity1.mMovementManager.getHitbox().getTopLeft().getY() < curEntity2.mMovementManager.getHitbox().getTopLeft().getY())
     {
         RidingIsland* pEntity1Island = returnLastFrameRidingIsland(curEntity1);
         RidingIsland* pEntity2Island = returnLastFrameRidingIsland(curEntity2);
@@ -124,16 +124,16 @@ void CollisionManager::entitiesCollidedVertical(Entity& curEntity1, Entity& curE
 
     if (curEntity1.getClassType() == EEntityClassTypes_ENEMY or curEntity1.getCharacterType() == EEntityCharacterTypes_P_MOVING_PLATFORM)
     {
-        if (curEntity1.getMovementManager().getCurDirectionY() != entity1DirectionToSetTo)
+        if (curEntity1.mMovementManager.getCurDirectionY() != entity1DirectionToSetTo)
         {
-            curEntity1.getMovementManager().collided(entity1DirectionOfCollision);
+            curEntity1.mMovementManager.collided(entity1DirectionOfCollision);
         }
     }
     if (curEntity2.getClassType() == EEntityClassTypes_ENEMY or curEntity2.getCharacterType() == EEntityCharacterTypes_P_MOVING_PLATFORM)
     {
-        if (curEntity2.getMovementManager().getCurDirectionY() != entity2DirectionToSetTo)
+        if (curEntity2.mMovementManager.getCurDirectionY() != entity2DirectionToSetTo)
         {
-           curEntity2.getMovementManager().collided(entity2DirectionOfCollision);
+           curEntity2.mMovementManager.collided(entity2DirectionOfCollision);
         }
     }
 }
@@ -171,11 +171,11 @@ void CollisionManager::addRidingContact(Entity& ridingObject, Entity& objectToRi
         // can't ride this object
         return;
     }
-    const Hitbox ridingObjectHitbox = ridingObject.getMovementManager().getHitbox();
-    const Hitbox objectToRideHitbox = objectToRide.getMovementManager().getHitbox();
+    const Hitbox ridingObjectHitbox = ridingObject.mMovementManager.getHitbox();
+    const Hitbox objectToRideHitbox = objectToRide.mMovementManager.getHitbox();
     const int xOverlap = rangeOverlapDistance(ridingObjectHitbox.getTopLeft().getX(), ridingObjectHitbox.getBottomRight().getX(), objectToRideHitbox.getTopLeft().getX(), objectToRideHitbox.getBottomRight().getX());
-    const int ridingObjectMovement = ridingObject.getMovementManager().getMovementVect2().getX();
-    const int objectToRideMovement = objectToRide.getMovementManager().getMovementVect2().getX();
+    const int ridingObjectMovement = ridingObject.mMovementManager.getMovementVect2().getX();
+    const int objectToRideMovement = objectToRide.mMovementManager.getMovementVect2().getX();
     const int greatestMovementIncrement = std::max(ridingObjectMovement, objectToRideMovement);
     if (xOverlap >= greatestMovementIncrement)
     {

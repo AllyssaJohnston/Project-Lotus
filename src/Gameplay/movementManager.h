@@ -36,20 +36,8 @@ private:
 	MovementData		mMovementData{ MovementData() };
 	JumpingData			mJumpingData{ JumpingData() };
 	AttemptMove         mAttemptMove{ AttemptMove() };
-
-	int                 mCurHitboxEdgesInterval{	 0 };
-	int                 mCurHitboxEdgesIntervalLeft{ 0 };
-
-	int	const			mCurVect2Interval{			 5 };
-	int					mCurVect2IntervalLeft{		 0 };
-
-	bool				mShouldTrap{ false };
-	const float			mTrapTimeTrigger{			 .25f };
-	const int			mTrapTimeTriggerMS{			 251 };
-	bool				mIsTrapped{					 false };
-	bool				mCollidedThisFrame{			 false };
-	bool			    mSwappedDirThisFrame{		 false };
-	std::chrono::time_point<std::chrono::steady_clock> mTimeOfLastDirSwitch{ std::chrono::high_resolution_clock::now() - std::chrono::milliseconds(mTrapTimeTriggerMS) };
+	TrapData			mTrapData;
+	AirVentData			mAirVentData;
 
 	bool				mReceivedInputThisFrame{	 false };
 	bool				mInputDriven{				 false };
@@ -58,21 +46,6 @@ private:
 	bool				mAutoMove{					 false };
 	Vect2				mAutoMoveVect2{				 Vect2(0, 0) };
 	bool				mCalcXDirection{			 false };
-
-	bool				mHaveStatusEffect{			 false };
-
-	enum class AirVentPhase
-	{
-		None,
-		Rising
-	};
-
-	AirVentPhase		mAirVentPhase{ AirVentPhase::None };
-	int					mAirVentHeight{ 0 };
-	int					mAirVentFrames{ 0 };
-	int					mAirVentFrameIndex{ 0 };
-	bool				mAirVentFinishPending{ false };
-	bool				mAirVentWaitForFall{ false };
 
 public:
 	MovementManager();
@@ -105,6 +78,8 @@ public:
 
 	void moveToWantToMoveTo();
 
+	void autoMove();
+
 	void push(const int changeMovement, const EDirection givenDirection);
 	
 	void collided(const EDirection direction);
@@ -114,7 +89,7 @@ public:
 	// player has fallen from the top of this rise.
 	void beginAirVentLaunch(const int height, const int frames);
 	int consumeAirVentRise();
-	bool finishAirVentRise();
+	bool finishAirVentLaunch();
 	void clearAirVentWait(const bool touching, const bool onGround);
 	bool airVentWaitingToFall() const;
 	bool wantsAirVentLaunch() const;
@@ -129,11 +104,13 @@ public:
 		
 
 	bool inJump() const;
-	bool collideWithBouncy();
+	bool canJump() const;
+	// attempt to start jumping
+	void collideWithBouncy();
+	// wall jump
 	void startWallJump();
 	int getCurJumps();
 	void setMaxJumps(const int maxJumps);
-
 
 	int getXChange() const;
 	int getYChange() const;
@@ -145,7 +122,6 @@ public:
 
 	EDirection getCurFacingDirection() const;
 	void setCurFacingDirection(const EDirection direction);
-
 	EDirection getCurDirection() const;
 	EDirection getCurDirectionY() const;
 	
@@ -157,12 +133,10 @@ public:
 	HitboxEdges getHitboxEdges() const;
 	void setCurHitboxEdges(const HitboxEdges& edges, const int interval);
 	void permSetHitboxEdges(const HitboxEdges& edges);
-	void resetCurHitboxEdges();
 
 	EEntityEdgeType getEdgeType(const EBoxSide boxSide) const;
 
-
-	bool haveStatusEffect();
+	bool haveStatusEffect() const;
 
 
 	void setStartPosition(const Vect2 newStartingPosition);
@@ -173,6 +147,7 @@ public:
 
 	bool getReceivedInputThisFrame() const;
 
+
 	void printState() const;
 
 private:
@@ -181,7 +156,6 @@ private:
 	void setMovementState(const EMovementStateIndex index);
 	void setMovementStateToCharacterMode();
 	
-	void clearAirVentLaunch();
 	void releaseGroundForAirVent();
 
 	void calcMovement();
@@ -195,5 +169,6 @@ private:
 
 	void setCurDirection(const EDirection dir);
 
+	// attempt to start jumping
 	void jump(const float jumpMultipler);
 };

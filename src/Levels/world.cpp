@@ -263,10 +263,10 @@ void Level::setUp(SDL_Renderer* pRenderer)
 	int y2 = 0;
 	for (Platform* pPlatform : getAllPlatforms())
 	{
-		x1 = std::min( x1, pPlatform->getMovementManager().getHitbox().getTopLeft().getX() );
-		x2 = std::max( x2, pPlatform->getMovementManager().getHitbox().getBottomRight().getX() );
-		y1 = std::min( y1, pPlatform->getMovementManager().getHitbox().getTopLeft().getY() );
-		y2 = std::max( y2, pPlatform->getMovementManager().getHitbox().getBottomRight().getY() );
+		x1 = std::min( x1, pPlatform->mMovementManager.getHitbox().getTopLeft().getX() );
+		x2 = std::max( x2, pPlatform->mMovementManager.getHitbox().getBottomRight().getX() );
+		y1 = std::min( y1, pPlatform->mMovementManager.getHitbox().getTopLeft().getY() );
+		y2 = std::max( y2, pPlatform->mMovementManager.getHitbox().getBottomRight().getY() );
 	}
 
 	mArtFileHitbox = Hitbox(x1, x2, y1, y2);

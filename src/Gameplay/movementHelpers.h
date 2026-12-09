@@ -10,7 +10,7 @@ enum EMovementAutoMoveRule
 {
 	EMovementAutoMoveRule_INVALID = -1,
 	EMovementAutoMoveRule_USE_FACING_DIRECTION,
-	EMovementAutoMoveRule_USE_CUR_DIRECTION,
+	EMovementAutoMoveRule_USE_LAST_DIRECTIONAL_DIRECTION,
 	EMovementAutoMoveRule_MAX
 };
 
@@ -72,10 +72,15 @@ enum EEntityMovementPath
 
 struct PositionData
 {
-	Hitbox		mHitbox;
+private:
 	HitboxEdges mOriginalHitboxEdges;
 	HitboxEdges	mCurHitboxEdges;
-	
+	int			mCurHitboxEdgesInterval{ 0 };
+	int			mCurHitboxEdgesIntervalLeft{ 0 };
+	bool		mHaveStatusEffect{ false };
+
+public:
+	Hitbox		mHitbox;
 	bool		mOnGround = false;
 	std::vector <EEntityCharacteristicsTypes>	mvCurGroundCharacteristics;
 	int											mCurGroundMovementEffect	= 0;  // Addition to X velocity
@@ -86,8 +91,22 @@ struct PositionData
 	Vect2 mCurPosition;
 	Vect2 mLastFramePosition;
 
+	void preTick();
+
 	bool inGroundCharacteristics(const EEntityCharacteristicsTypes type) const;
+
+	void setCurHitboxEdges(const HitboxEdges& edges, int interval);
+	void permSetHitboxEdges(const HitboxEdges& edges);
+
+	HitboxEdges getCurHitboxEdges() const;
+
+	EEntityEdgeType getEdgeType(const EBoxSide boxSide) const;
+
+	bool haveStatusEffect() const;
+
+	void resetCurHitboxEdges();
 };
+
 
 class MovementData
 {
@@ -97,8 +116,10 @@ public:
 
 	EDirection				mLastFrameDirection		= EDirection_NONE;
 	EDirection				mLastFrameDirectionY	= EDirection_NONE;
-	Vect2					mBaseMovementVect2;  // Base velocity of entity
-	Vect2					mCurMovementVect2;   // Current base velocity of entity
+
+	EDirection				mLastDirectionalDirection = EDirection_LEFT;
+
+	Vect2					mMovementVect2;
 
 	const int				mMinFramesToAccelerate	= 120;
 	float					mAccelerationY			= 1.0f;
@@ -123,6 +144,8 @@ private:
 	ECharacterModes					mCheckpointCharacterMode = ECharacterModes_INVALID;
 	ECharacterModes					mCharacterMode = ECharacterModes_INVALID;
 	ECharacterModes					mNextCharacterMode = ECharacterModes_INVALID;
+
+	EDirection						mCheckpointLastDirectionalDirection = EDirection_LEFT;
 
 public:
 	void setUp(const std::vector<EEntityMovements>& vMovementCodes,  const EEntityMovements& curMovementCode, const int& movementCodeInterval, const ECharacterModes& characterMode);
@@ -159,8 +182,9 @@ private:
 	void resetMovementCodeCountDown();
 };
 
-struct JumpingData
+class JumpingData
 {
+private:
 	int			mNumCurJumps			= 0;
 	int			mNumMaxJumps			= 1;
 	int			mJumpDistance			= 0;
@@ -168,7 +192,30 @@ struct JumpingData
 	bool		mAmJump					= false;
 	bool		mAmWallJump				= false;
 	EDirection	mWallJumpDirection		= EDirection_NONE;
+	const float mWallJumpMultiplier		= 1.25f;
+	
+public:
+	void setUp(const int jumpDist, int maxJumps);
+
+	bool isJumping() const;
+
+	bool isWallJumping() const;
+
+	int getCurJumps() const;
+
+	int getMaxJumps() const;
+
+	void updateJumpDistanceLeft(int jumpStepDist);
+
+	void startJump(const float jumpMultiplier);
+
+	void startWallJump(const EDirection wallJumpingDirection);
+
 	void stopJump();
+
+	void landed();
+
+	void setMaxJumps(int maxJumps);
 };
 
 struct AttemptMove
@@ -179,4 +226,67 @@ struct AttemptMove
 
 	AttemptMove() { ; }
 	AttemptMove(const Vect2 wantToMoveTo) : mWantToMoveTo(wantToMoveTo) { ; }
+};
+
+class TrapData
+{
+	bool		mShouldTrap{ false };
+	const float	mTrapTimeTrigger{ .25f };
+	const int	mTrapTimeTriggerMS{ 251 };
+	bool		mIsTrapped{ false };
+	bool		mCollidedThisFrame{ false };
+	bool		mSwappedDirThisFrame{ false };
+	std::chrono::time_point<std::chrono::steady_clock> mTimeOfLastDirSwitch{ std::chrono::high_resolution_clock::now() - std::chrono::milliseconds(mTrapTimeTriggerMS) };
+
+public:
+	void setShouldTrap(const bool shouldTrap);
+
+	void preTick();
+
+	void trap();
+
+	bool isTrapped() const;
+
+	bool hasCollidedThisFrame() const;
+
+	void resetStats();
+};
+
+
+
+class AirVentData
+{
+	enum class AirVentPhase
+	{
+		None,
+		Rising
+	};
+
+	AirVentPhase		mAirVentPhase{ AirVentPhase::None };
+	int					mHeight{ 0 };
+	int					mFrames{ 0 };
+	int					mCurIndex{ 0 };
+	bool				mFinishPending{ false };
+	bool				mWaitForFall{ false };
+
+public:
+	void clearAirVentLaunch();
+
+	void startAirVentLaunch(const int height, const int frames);
+
+	void tickAirVentLaunch();
+
+	bool finishAirVentLaunch();
+
+	bool canAirVentLaunch() const;
+
+	bool wantsAirVentLaunch() const;
+
+	bool inAirVentLaunch() const;
+		
+	int airVentRiseStep() const;
+
+	void setAirVentWait(const bool airVentWaitForFall);
+
+	bool isWaitingForFall() const;
 };

@@ -16,7 +16,6 @@ protected:
 	std::vector <EEntityCharacteristicsTypes> mvOriginalEntityCharacteristicTypes{};
 	std::vector <EEntityCharacteristicsTypes> mvCurrentEntityCharacteristicTypes{};
 
-	MovementManager							  mMovementManager{ MovementManager() };
 	int										  mMovementEffect{	0 };
 
 	bool									  mAmAlive{							true };
@@ -31,6 +30,7 @@ protected:
 public:
 	std::string								  mName{							"Invalid" };
 	std::string								  mTypeName{						"Invalid" };
+	MovementManager							  mMovementManager{					MovementManager() };
 	AnimationManager						  mAnimationManager{				AnimationManager() };
 	ImageObject								  mHitboxImage{						ImageObject() };
 
@@ -78,8 +78,6 @@ public:
 	
 	virtual void setUpAllTextures(SDL_Renderer* pRenderer);
 
-
-	MovementManager& getMovementManager();
 	int getMovementEffect() const;
 
 

@@ -47,7 +47,7 @@ Vect2 carryPlayerWithMovingPlatforms(Level& level, const Hitbox& playerStart, Ve
 			continue;
 		}
 
-		MovementManager& movement = pPlatform->getMovementManager();
+		MovementManager& movement = pPlatform->mMovementManager;
 		const EEntityEdgeType topEdge = movement.getEdgeType(EBoxSide_TOP);
 		const Hitbox& resolved = movement.getHitbox();
 		const Hitbox platformStart(
@@ -77,7 +77,7 @@ Vect2 carryPlayerWithMovingPlatforms(Level& level, const Hitbox& playerStart, Ve
 	{
 		return desiredTopLeft;
 	}
-	return carriedRiderTopLeft(playerStart, desiredTopLeft, vertical, bestStart, bestResolved, pBestPlatform->getMovementManager().getEdgeType(EBoxSide_TOP));
+	return carriedRiderTopLeft(playerStart, desiredTopLeft, vertical, bestStart, bestResolved, pBestPlatform->mMovementManager.getEdgeType(EBoxSide_TOP));
 }
 
 std::vector<CrateMover> visibleCrates(Level& level)
@@ -91,8 +91,8 @@ std::vector<CrateMover> visibleCrates(Level& level)
 		}
 		CrateMover mover;
 		mover.mpEntity = pPlatform;
-		mover.mHitbox = pPlatform->getMovementManager().getHitbox();
-		mover.mEdges = pPlatform->getMovementManager().getHitboxEdges();
+		mover.mHitbox = pPlatform->mMovementManager.getHitbox();
+		mover.mEdges = pPlatform->mMovementManager.getHitboxEdges();
 		vpCrates.push_back(mover);
 	}
 	return vpCrates;
@@ -115,7 +115,7 @@ void syncVisibleCrates(PhysicsWorld& physics, Level& level, const CrateGroupSlid
 				break;
 			}
 		}
-		Hitbox& hitbox = pPlatform->getMovementManager().getHitbox();
+		Hitbox& hitbox = pPlatform->mMovementManager.getHitbox();
 		int rise = 0;
 		if (dx != 0)
 		{
@@ -139,7 +139,7 @@ void settleVisibleCrateStacks(Level& level)
 		{
 			continue;
 		}
-		vpCrates.push_back(&pPlatform->getMovementManager().getHitbox());
+		vpCrates.push_back(&pPlatform->mMovementManager.getHitbox());
 	}
 	settleCrateStacks(vpCrates);
 }
@@ -162,8 +162,8 @@ void pressWeightPlates(Level& level, const Hitbox& mover)
 		{
 			continue;
 		}
-		const HitboxEdges& edges = pPlate->getMovementManager().getHitboxEdges();
-		if (!restsOnWeightSensitive(mover, pPlate->getMovementManager().getHitbox(), edges.mTop))
+		const HitboxEdges& edges = pPlate->mMovementManager.getHitboxEdges();
+		if (!restsOnWeightSensitive(mover, pPlate->mMovementManager.getHitbox(), edges.mTop))
 		{
 			continue;
 		}

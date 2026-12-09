@@ -59,8 +59,7 @@ void MovementManager::setupMovementManager(const Vect2 startPosition, const Vect
 	mPositionData.mHitbox = Hitbox(mStartPosition, preset.mWidth, preset.mHeight);
 	mMovementData.mCurDirection = curDirectionX;
 	mMovementData.mCurDirectionY = curDirectionY;
-	mMovementData.mBaseMovementVect2 = movementVect;
-	mMovementData.mCurMovementVect2 = movementVect;
+	mMovementData.mMovementVect2 = movementVect;
 	mAttemptMove.mWantToMoveTo = mPositionData.mHitbox.getTopLeft();
 }
 
@@ -70,23 +69,20 @@ void MovementManager::setUpMovementManagerInternal(const Vect2 startPosition, co
 	mCheckpointPosition						=	startPosition;
 	mPositionData.mLastFramePosition		=	startPosition;
 
+	mCalcXDirection							=	preset.mCalcXDirection;
 	mInputDriven							=   preset.mInputDriven;
+
 	mMovementData.setUp(preset.mvMovementCodes, preset.mvMovementCodes[0], preset.mMovementCodeInterval, preset.mCharacterMode);
 	mMovementData.mMovementAutoMoveRule     =	preset.mAutoMoveRule;
-	mCalcXDirection							=	preset.mCalcXDirection;
-	mMovementData.mBaseMovementVect2		=	preset.mMovementVect2;
-	mMovementData.mCurMovementVect2			=	preset.mMovementVect2;
-
-	mJumpingData.mJumpDistance				=	preset.mJumpDistance;
-	mJumpingData.mNumCurJumps				=	0;
-	mJumpingData.mNumMaxJumps				=	1;
-
-	mShouldTrap								=   preset.mShouldTrap;
+	mMovementData.mMovementVect2			=	preset.mMovementVect2;
 	mMovementData.mUseMovementEffect		=	preset.mUseMovementEffect;
-
 	mMovementData.mPath						=	preset.mMovementPath;
-	mPositionData.mOriginalHitboxEdges		=	preset.mHitboxEdges;
-	mPositionData.mCurHitboxEdges			=	preset.mHitboxEdges;
+
+	mJumpingData.setUp(preset.mJumpDistance, 1);
+
+	mTrapData.setShouldTrap(preset.mShouldTrap);
+	
+	mPositionData.permSetHitboxEdges(preset.mHitboxEdges);
 }
 
 
@@ -126,7 +122,7 @@ void MovementManager::setMovementStateToCharacterMode()
 			setMovementState(EMovementStateIndex_JUMPING);
 			jump(1.0f);
 		}
-		else if (!mJumpingData.mAmJump)
+		else if (!mJumpingData.isJumping())
 		{
 			setMovementState(EMovementStateIndex_FALLING);
 		}
@@ -181,13 +177,12 @@ void MovementManager::resetStats()
 	mMovementData.mCurDirectionY			=	EDirection_DOWN;
 	mMovementData.mLastFrameDirectionY      =	EDirection_DOWN;
 
-	mIsTrapped								=	false;
-	mCollidedThisFrame						=	false;
-	mTimeOfLastDirSwitch					=	std::chrono::high_resolution_clock::now() - std::chrono::milliseconds(mTrapTimeTriggerMS);
+	mTrapData.resetStats();
+
 	mReceivedInputThisFrame					=	false;
 	
 	mMovementData.resetStats();
-	clearAirVentLaunch();
+	mAirVentData.clearAirVentLaunch();
 }
 
 void MovementManager::resetToCheckpoint()
@@ -204,47 +199,35 @@ void MovementManager::resetToCheckpoint()
 	mMovementData.mCurDirectionY				=	EDirection_DOWN;
 	mMovementData.mLastFrameDirectionY			=	EDirection_DOWN;
 
-	mIsTrapped									=	false;
-	mCollidedThisFrame							=	false;
+	mTrapData.resetStats();
+
 	mReceivedInputThisFrame						=	false;
-	mTimeOfLastDirSwitch						=	std::chrono::high_resolution_clock::now() - std::chrono::milliseconds(mTrapTimeTriggerMS);
 
 	mMovementData.resetCheckpoint();
-	clearAirVentLaunch();
+	mAirVentData.clearAirVentLaunch();
 }
 
 
 
 void MovementManager::preTick()
 {
-	mNextMovementState					= mCurMovementState;
-	mCollidedThisFrame					= false;
-	mSwappedDirThisFrame				= false;
+	mNextMovementState = mCurMovementState;
 	
-	if (mIsTrapped)
-	{
-		TimeInfo timeInfo = TimeInfo(mTimeOfLastDirSwitch);
-		mIsTrapped = !timerDone(timeInfo.mDuration, .25f); // less than 1/4 second has passed, stay trapped
-	}
-	
-	mPositionData.mLastFramePosition	= mPositionData.mHitbox.getTopLeft();
+	mTrapData.preTick();
+	mPositionData.preTick();
 
-	if (mPositionData.mOnGround and !mJumpingData.mAmJump)
+	if (mPositionData.mOnGround and !mJumpingData.isJumping())
 	{
-		mJumpingData.mNumCurJumps = 0;
+		mJumpingData.landed();
 	}
 
-	mCurHitboxEdgesIntervalLeft -= 1;
-	if (mCurHitboxEdgesIntervalLeft <= 0)
-	{
-		resetCurHitboxEdges();
-	}
 }
 
 void MovementManager::tick() 
 {
-	if (!mIsTrapped)
+	if (!mTrapData.isTrapped())
 	{
+		mAirVentData.tickAirVentLaunch();
 		calcMovement();
 	}
 }
@@ -275,6 +258,10 @@ void MovementManager::postTick(bool useCharacterCodeForNextState)
 	}
 	mMovementData.mLastFrameDirection = mMovementData.mCurDirection;
 	mMovementData.mLastFrameDirectionY = mMovementData.mCurDirectionY;
+	if (mMovementData.mCurDirection != EDirection_NONE)
+	{
+		mMovementData.mLastDirectionalDirection = mMovementData.mCurDirection;
+	}
 	mLastMovementState = mCurMovementState;
 	switch (mMovementData.getCurMovementCode())
 	{
@@ -310,13 +297,15 @@ void MovementManager::calcMovement()
 	// Dynamic Entity
 
 	mvpMovementStates[mCurMovementState]->tickUpdate(mMoveHorizontal);
-
-	if (mAirVentPhase == AirVentPhase::Rising && !mAirVentFinishPending)
+	if (mPositionData.mOnGround && mPositionData.inGroundCharacteristics(EEntityCharacteristicsTypes_SLIPPERY))
 	{
-		const int rise = consumeAirVentRise();
-		mAttemptMove.mWantToMoveTo.setY(mPositionData.mHitbox.getTopLeft().getY() - rise);
+		mvpMovementStates[mCurMovementState]->autoMove();
 	}
 
+	if (mAirVentData.inAirVentLaunch())
+	{
+		mAttemptMove.mWantToMoveTo.setY(mPositionData.mHitbox.getTopLeft().getY() - consumeAirVentRise());
+	}
 
 	// Transition states if needed.
 	if (mMovementData.getCurMovementCode() == EEntityMovements_FLY)
@@ -326,7 +315,7 @@ void MovementManager::calcMovement()
 	else if (mCurMovementState == EMovementStateIndex_JUMPING)
 	{
 		// Is jump over, start falling
-		if (((JumpingState*)mvpMovementStates[mCurMovementState])->isOver())
+		if (!mJumpingData.isJumping())
 		{
 			setMovementState(EMovementStateIndex_FALLING);
 		}
@@ -345,6 +334,7 @@ void MovementManager::move() { mPositionData.mHitbox.setTopLeft(mAttemptMove.mMo
 
 void MovementManager::moveToWantToMoveTo()  { mPositionData.mHitbox.setTopLeft(mAttemptMove.mWantToMoveTo); }
 
+void MovementManager::autoMove() { mvpMovementStates[mCurMovementState]->autoMove(); }
 
 void MovementManager::push(const int changeMovement, const EDirection newDirection)
 {
@@ -353,7 +343,7 @@ void MovementManager::push(const int changeMovement, const EDirection newDirecti
 	switch (newDirection)
 	{
 	case EDirection_UP:
-		movementY = -changeMovement - mMovementData.mBaseMovementVect2.getY();
+		movementY = -changeMovement - mMovementData.mMovementVect2.getY();
 		mMovementData.mCurDirectionY = newDirection;
 		break;
 	case EDirection_DOWN:
@@ -373,94 +363,55 @@ void MovementManager::push(const int changeMovement, const EDirection newDirecti
 	mPositionData.mHitbox.updateTopLeft(Vect2(movementX, movementY));
 }
 
-void MovementManager::clearAirVentLaunch()
-{
-	mAirVentPhase = AirVentPhase::None;
-	mAirVentHeight = 0;
-	mAirVentFrames = 0;
-	mAirVentFrameIndex = 0;
-	mAirVentFinishPending = false;
-	mAirVentWaitForFall = false;
-}
+
 
 void MovementManager::releaseGroundForAirVent()
 {
 	setOnGroundFalse();
-	((JumpingState*)mvpMovementStates[EMovementStateIndex_JUMPING])->endJump();
+	mJumpingData.stopJump();
 	mMovementData.mCurDirectionY = EDirection_UP;
 	setMovementState(EMovementStateIndex_FALLING);
 }
 
 void MovementManager::beginAirVentLaunch(const int height, const int frames)
 {
-	if (height <= 0 || frames <= 0 || mAirVentPhase == AirVentPhase::Rising || mAirVentFinishPending)
+	if (height > 0 && frames > 0 && mAirVentData.canAirVentLaunch())
 	{
-		return;
+		mAirVentData.startAirVentLaunch(height, frames);
+		releaseGroundForAirVent();
 	}
-	mAirVentPhase = AirVentPhase::Rising;
-	mAirVentHeight = height;
-	mAirVentFrames = frames;
-	mAirVentFrameIndex = 0;
-	mAirVentFinishPending = false;
-	mAirVentWaitForFall = false;
-	releaseGroundForAirVent();
 }
 
 int MovementManager::consumeAirVentRise()
 {
-	if (mAirVentPhase != AirVentPhase::Rising || mAirVentFinishPending)
+	if (mAirVentData.canAirVentLaunch())
 	{
 		return 0;
-	}
-	const int rise = airVentRiseStep(mAirVentHeight, mAirVentFrameIndex, mAirVentFrames);
-	mAirVentFrameIndex += 1;
+	}	
 	mMovementData.mCurDirectionY = EDirection_UP;
 	mPositionData.mOnGround = false;
-	if (mAirVentFrameIndex >= mAirVentFrames)
-	{
-		mAirVentFinishPending = true;
-	}
-	return rise;
+	return mAirVentData.airVentRiseStep();
 }
 
-bool MovementManager::finishAirVentRise()
-{
-	if (!mAirVentFinishPending)
-	{
-		return false;
-	}
-	mAirVentFinishPending = false;
-	mAirVentPhase = AirVentPhase::None;
-	mAirVentWaitForFall = true;
-	return true;
+bool MovementManager::finishAirVentLaunch() { return mAirVentData.finishAirVentLaunch(); }
+
+void MovementManager::clearAirVentWait(const bool touching, const bool onGround) 
+{ 
+	mAirVentData.setAirVentWait(!touching || !mPositionData.mOnGround);
 }
 
-void MovementManager::clearAirVentWait(const bool touching, const bool onGround)
-{
-	if (mAirVentWaitForFall && (!touching || onGround))
-	{
-		mAirVentWaitForFall = false;
-	}
-}
+bool MovementManager::airVentWaitingToFall() const { return mAirVentData.isWaitingForFall(); }
 
-bool MovementManager::airVentWaitingToFall() const { return mAirVentWaitForFall; }
+bool MovementManager::wantsAirVentLaunch() const { return mAirVentData.wantsAirVentLaunch(); }
 
-bool MovementManager::wantsAirVentLaunch() const
-{
-	if (mAirVentPhase == AirVentPhase::Rising || mAirVentFinishPending || mAirVentWaitForFall)
-	{
-		return false;
-	}
-	return true;
-}
 
 void MovementManager::collided(const EDirection directionOfCollision)
 {
-	if (mMovementData.getCurMovementCode() == EEntityMovements_FALL || mCollidedThisFrame)
+	if (mMovementData.getCurMovementCode() == EEntityMovements_FALL || mTrapData.hasCollidedThisFrame())
 	{
 		return;
 	}
-	if (mIsTrapped)
+	if (mTrapData.isTrapped())
 	{
 		return;
 	}
@@ -478,7 +429,6 @@ void MovementManager::collided(const EDirection directionOfCollision)
 			const EDirection away = returnOppositeDirection(directionOfCollision);
 			if (mMovementData.mCurDirection != away)
 			{
-				mSwappedDirThisFrame = true;
 				mMovementData.mCurDirection = away;
 			}
 		}
@@ -491,7 +441,6 @@ void MovementManager::collided(const EDirection directionOfCollision)
 			const EDirection away = returnOppositeDirection(directionOfCollision);
 			if (mMovementData.mCurDirectionY != away)
 			{
-				mSwappedDirThisFrame = true;
 				mMovementData.mCurDirectionY = away;
 			}
 		}
@@ -503,7 +452,6 @@ void MovementManager::collided(const EDirection directionOfCollision)
 			const EDirection away = returnOppositeDirection(directionOfCollision);
 			if (mMovementData.mCurDirection != away)
 			{
-				mSwappedDirThisFrame = true;
 				mMovementData.mCurDirection = away;
 				mMovementData.mCurDirectionY = returnOppositeDirection(mMovementData.mCurDirectionY);
 			}
@@ -535,13 +483,7 @@ void MovementManager::collided(const EDirection directionOfCollision)
 
 	if (relevant)
 	{
-		mCollidedThisFrame = true;
-		if (mShouldTrap)
-		{
-			TimeInfo timeInfo = TimeInfo(mTimeOfLastDirSwitch);
-			mIsTrapped = !timerDone(timeInfo.mDuration, .25f); // less than 1/4 second has passed, set trapped
-			mTimeOfLastDirSwitch = std::chrono::high_resolution_clock::now();
-		}
+		mTrapData.trap();
 	}
 }
 
@@ -549,7 +491,7 @@ void MovementManager::collided(const EDirection directionOfCollision)
 void MovementManager::useInput(const std::vector <KeyData>& vEventVect, const bool useHorizontalInput, const bool canWallJump)
 {
 	// Ignore input while in the walljump
-	if (mCurMovementState == EMovementStateIndex_JUMPING and mJumpingData.mAmWallJump) 
+	if (mCurMovementState == EMovementStateIndex_JUMPING and mJumpingData.isWallJumping()) 
 	{
 		return;
 	}
@@ -639,10 +581,12 @@ void MovementManager::setOnGroundTrue(const int curGroundMovementEffect, const s
 	if (mCurMovementState == EMovementStateIndex_JUMPING && (mvpMovementStates[EMovementStateIndex_JUMPING]->mFramesInState < 2))
 	{
 		// keep jumping
+		return;
 	}
 	else
 	{
 		mJumpingData.stopJump();
+		mJumpingData.landed();
 	}
 	
 
@@ -667,8 +611,9 @@ int MovementManager::getMovementEffect() const { return mPositionData.mCurGround
 bool MovementManager::inGroundCharacteristics(const EEntityCharacteristicsTypes type) const { return mPositionData.inGroundCharacteristics(type); }
 
 
-bool MovementManager::inJump() const { return mJumpingData.mAmJump; }
+bool MovementManager::inJump() const { return mJumpingData.isJumping(); }
 
+// private helper
 void MovementManager::jump(float jumpMultiplier)
 {
 	if (std::find(mPositionData.mvCurGroundCharacteristics.begin(), mPositionData.mvCurGroundCharacteristics.end(), EEntityCharacteristicsTypes_MAGNETIC) != mPositionData.mvCurGroundCharacteristics.end())
@@ -683,13 +628,12 @@ void MovementManager::jump(float jumpMultiplier)
 	case EMovementStateIndex_WALKING:
 	case EMovementStateIndex_JUMPING:
 		jump = true;
-		setMovementState(EMovementStateIndex_JUMPING);
+		
 		break;
 	case EMovementStateIndex_FALLING:
-		if (((FallingState*)mvpMovementStates[mCurMovementState])->canJump() or mPositionData.mOnGround)
+		if (canJump() or mPositionData.mOnGround)
 		{
 			jump = true;
-			setMovementState(EMovementStateIndex_JUMPING);
 		}
 		break;
 	default:
@@ -698,35 +642,35 @@ void MovementManager::jump(float jumpMultiplier)
 
 	if (jump)
 	{
-		((JumpingState*)mvpMovementStates[mCurMovementState])->startJump(jumpMultiplier);
+		setMovementState(EMovementStateIndex_JUMPING);
+		mJumpingData.startJump(jumpMultiplier);
 	}
 }
 
-bool MovementManager::collideWithBouncy()
-{
-	setMovementState(EMovementStateIndex_JUMPING);
+bool MovementManager::canJump() const { return mJumpingData.getCurJumps() < mJumpingData.getMaxJumps(); }
 
+void MovementManager::collideWithBouncy()
+{
+	float multiplier = 1.5f;
 	if (getMovementCode() == EEntityMovements_JUMP or getMovementCode() == EEntityMovements_WALK_AND_JUMP)
 	{
-		((JumpingState*)mvpMovementStates[mCurMovementState])->startJump(3.0f);
-
+		multiplier = 3.0f;
 	}
-	else
-	{
-		((JumpingState*)mvpMovementStates[mCurMovementState])->startJump(1.5f);
-	}
-	return true;
+	jump(multiplier);
 }
 
 void MovementManager::startWallJump()
 {
+	EDirection opp = returnOppositeDirection(mPositionData.mFacing);
+	mMovementData.mCurDirection = opp;
+	mPositionData.mFacing = opp;
 	setMovementState(EMovementStateIndex_JUMPING);
-	((JumpingState*)mvpMovementStates[mCurMovementState])->startWallJump();
+	mJumpingData.startWallJump(opp);
 }
 
-int MovementManager::getCurJumps() { return mJumpingData.mNumCurJumps; }
+int MovementManager::getCurJumps() { return mJumpingData.getCurJumps(); }
 
-void MovementManager::setMaxJumps(int maxJumps) { mJumpingData.mNumMaxJumps = maxJumps; }
+void MovementManager::setMaxJumps(int maxJumps) { mJumpingData.setMaxJumps(maxJumps); }
 
 
 
@@ -773,7 +717,7 @@ int MovementManager::getXChange() const { return mPositionData.mHitbox.getTopLef
 
 int MovementManager::getYChange() const { return mPositionData.mHitbox.getTopLeft().getY() - mPositionData.mLastFramePosition.getY(); }
 
-Vect2 MovementManager::getMovementVect2() const { return mMovementData.mCurMovementVect2; }
+Vect2 MovementManager::getMovementVect2() const { return mMovementData.mMovementVect2; }
 
 Hitbox& MovementManager::getHitbox() { return mPositionData.mHitbox; }
 
@@ -844,44 +788,17 @@ EEntityMovementPath MovementManager::getPath() const { return mMovementData.mPat
 
 
 
-HitboxEdges MovementManager::getHitboxEdges() const { return mPositionData.mCurHitboxEdges; }
+HitboxEdges MovementManager::getHitboxEdges() const { return mPositionData.getCurHitboxEdges(); }
 
-void MovementManager::setCurHitboxEdges(const HitboxEdges& edges, int interval)
-{
-	mPositionData.mCurHitboxEdges = edges;
-	mCurHitboxEdgesInterval		  = interval;
-	mCurHitboxEdgesIntervalLeft   = interval;
-	mHaveStatusEffect             = true;
-}
+void MovementManager::setCurHitboxEdges(const HitboxEdges& edges, int interval) { mPositionData.setCurHitboxEdges(edges, interval); }
 
-void MovementManager::permSetHitboxEdges(const HitboxEdges& edges)
-{
-	mPositionData.mOriginalHitboxEdges = edges;
-	mPositionData.mCurHitboxEdges      = edges;
-}
-
-void MovementManager::resetCurHitboxEdges()
-{
-	mPositionData.mCurHitboxEdges = mPositionData.mOriginalHitboxEdges;
-	mHaveStatusEffect			  = false;
-}
-
-EEntityEdgeType MovementManager::getEdgeType(const EBoxSide boxSide) const
-{
-	switch (boxSide) 
-	{
-	case EBoxSide_TOP:		return mPositionData.mCurHitboxEdges.mTop;
-	case EBoxSide_BOTTOM:	return mPositionData.mCurHitboxEdges.mBottom;
-	case EBoxSide_LEFT:		return mPositionData.mCurHitboxEdges.mLeft;
-	case EBoxSide_RIGHT:	return mPositionData.mCurHitboxEdges.mRight;
-	default:
-		SDL_assert(false);
-		return EEntityEdgeType_INVALID;
-	}
-}
+void MovementManager::permSetHitboxEdges(const HitboxEdges& edges) { mPositionData.permSetHitboxEdges(edges); }
 
 
-bool MovementManager::haveStatusEffect() { return mHaveStatusEffect;  }
+EEntityEdgeType MovementManager::getEdgeType(const EBoxSide boxSide) const { return mPositionData.getEdgeType(boxSide); }
+
+
+bool MovementManager::haveStatusEffect() const { return mPositionData.haveStatusEffect();  }
 
 
 void MovementManager::setStartPosition(const Vect2 newStartingPosition) { mStartPosition = newStartingPosition; }

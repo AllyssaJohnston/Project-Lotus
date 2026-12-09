@@ -60,17 +60,6 @@ std::vector<Entity*> overlapHitboxes(const Hitbox& query, const std::vector<Over
 	return vpHits;
 }
 
-int airVentRiseStep(int height, int frameIndex, int frameCount)
-{
-	if (height <= 0 || frameCount <= 0 || frameIndex < 0 || frameIndex >= frameCount)
-	{
-		return 0;
-	}
-	const int consumed = (height * frameIndex) / frameCount;
-	const int next = (height * (frameIndex + 1)) / frameCount;
-	return next - consumed;
-}
-
 bool restsOnWeightSensitive(const Hitbox& mover, const Hitbox& plate, EEntityEdgeType plateTop)
 {
 	if (plateTop != EEntityEdgeType_WEIGHT_SENSITIVE)

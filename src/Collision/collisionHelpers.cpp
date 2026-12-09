@@ -28,29 +28,29 @@ RidingIsland::~RidingIsland()
 
 void RidingIsland::moveRidingContacts()
 {
-    if (mpBase->getMovementManager().getPath() == EEntityMovementPath_HORIZONTAL or mpBase->getMovementManager().getPath() == EEntityMovementPath_HORIZONTAL_CAN_FALL)
+    if (mpBase->mMovementManager.getPath() == EEntityMovementPath_HORIZONTAL or mpBase->mMovementManager.getPath() == EEntityMovementPath_HORIZONTAL_CAN_FALL)
     {
-        const int ridingContactMove = mpBase->getMovementManager().getXChange();
+        const int ridingContactMove = mpBase->mMovementManager.getXChange();
         if (ridingContactMove != 0)
         {
             for (Entity* pCurContact : mvpRidingContacts)
             {
                 if (pCurContact != mpBase)
                 {
-                    pCurContact->getMovementManager().getHitbox().updateTopLeft(Vect2(ridingContactMove, 0));
+                    pCurContact->mMovementManager.getHitbox().updateTopLeft(Vect2(ridingContactMove, 0));
                 }
             }
         }
     }
     else
     {
-        if (mpBase->getMovementManager().getCurDirectionY() == EDirection_UP)
+        if (mpBase->mMovementManager.getCurDirectionY() == EDirection_UP)
         {
             for (Entity* pCurContact : mvpRidingContacts)
             {
                 if (pCurContact != mpBase)
                 {
-                    pCurContact->getMovementManager().getHitbox().updateTopLeftY(-mpBase->getMovementManager().getMovementVect2().getY());
+                    pCurContact->mMovementManager.getHitbox().updateTopLeftY(-mpBase->mMovementManager.getMovementVect2().getY());
                 }
             }
         }
@@ -66,14 +66,14 @@ void RidingIsland::separateRidingContacts()
         Entity* entity1 = mvpRidingContacts[count];
         Entity* entity2 = mvpRidingContacts[count - 1];
         const bool doSeparate = true;
-        if (entity1->getMovementManager().getHitbox().getCenter().getY() < entity2->getMovementManager().getHitbox().getCenter().getY())
+        if (entity1->mMovementManager.getHitbox().getCenter().getY() < entity2->mMovementManager.getHitbox().getCenter().getY())
         {
             // above
-            axis = entity1->getMovementManager().getHitbox().separate(entity2->getMovementManager().getHitbox(), doSeparate);
+            axis = entity1->mMovementManager.getHitbox().separate(entity2->mMovementManager.getHitbox(), doSeparate);
         }
         else
         {
-            axis = entity2->getMovementManager().getHitbox().separate(entity1->getMovementManager().getHitbox(), doSeparate);
+            axis = entity2->mMovementManager.getHitbox().separate(entity1->mMovementManager.getHitbox(), doSeparate);
         }
     }
 }
@@ -86,17 +86,17 @@ void RidingIsland::addRidingContact(Entity& entity)
         return;
     }
 
-    if (entity.getMovementManager().getHitbox().getBottomRight().getY() > mpBase->getMovementManager().getHitbox().getBottomRight().getY())
+    if (entity.mMovementManager.getHitbox().getBottomRight().getY() > mpBase->mMovementManager.getHitbox().getBottomRight().getY())
     {
         mpBase = &entity;
     }
-    if (entity.getMovementManager().getHitbox().getTopLeft().getY() < mpTop->getMovementManager().getHitbox().getTopLeft().getY())
+    if (entity.mMovementManager.getHitbox().getTopLeft().getY() < mpTop->mMovementManager.getHitbox().getTopLeft().getY())
     {
         mpTop = &entity;
     }
     for (int count = 0; count < mvpRidingContacts.size(); count++)
     {
-        if (entity.getMovementManager().getHitbox().getCenter().getY() <= mvpRidingContacts[count]->getMovementManager().getHitbox().getCenter().getY())
+        if (entity.mMovementManager.getHitbox().getCenter().getY() <= mvpRidingContacts[count]->mMovementManager.getHitbox().getCenter().getY())
         {
             mvpRidingContacts.insert(mvpRidingContacts.cbegin() + count, &entity);
             return;

@@ -1,25 +1,32 @@
 #include "damageManager.h"
 
-bool willKillCharacter(const Entity& entity, const EEntityEdgeType edgeType)
+bool willKillCharacter(const Entity& entityInDanger, const Entity& dangeringEntity, const EEntityEdgeType edgeType)
 {
-    if (entity.hasCharacteristic(EEntityCharacteristicsTypes_INVINCIBLE))
+    if (entityInDanger.hasCharacteristic(EEntityCharacteristicsTypes_INVINCIBLE))
     {
         return false;
     }
 
-    return ((edgeType == EEntityEdgeType_HAZARDOUS  and !entity.hasCharacteristic(EEntityCharacteristicsTypes_CRUSH_RESISTENT))
-         or (edgeType == EEntityEdgeType_SPIKEY     and !entity.hasCharacteristic(EEntityCharacteristicsTypes_SPIKE_RESISTENT))
-         or (edgeType == EEntityEdgeType_BURNING    and !entity.hasCharacteristic(EEntityCharacteristicsTypes_FIRE_RESISTENT))
-         or (edgeType == EEntityEdgeType_ELECTRIC   and !entity.hasCharacteristic(EEntityCharacteristicsTypes_ELECTRICITY_RESISTENT)));
+    return ( willSquishCharacter(entityInDanger, dangeringEntity, edgeType)
+         or (edgeType == EEntityEdgeType_SPIKEY     and !entityInDanger.hasCharacteristic(EEntityCharacteristicsTypes_SPIKE_RESISTENT))
+         or (edgeType == EEntityEdgeType_BURNING    and !entityInDanger.hasCharacteristic(EEntityCharacteristicsTypes_FIRE_RESISTENT))
+         or (edgeType == EEntityEdgeType_ELECTRIC   and !entityInDanger.hasCharacteristic(EEntityCharacteristicsTypes_ELECTRICITY_RESISTENT)));
+}
+
+bool willSquishCharacter(const Entity& entityInDanger, const Entity& dangeringEntity, const EEntityEdgeType edgeType)
+{
+    const bool crushing = edgeType == EEntityEdgeType_HAZARDOUS && !entityInDanger.hasCharacteristic(EEntityCharacteristicsTypes_CRUSH_RESISTENT);
+    const bool crushable = entityInDanger.mMovementManager.isOnGround() || (!entityInDanger.mMovementManager.isOnGround() && !dangeringEntity.mMovementManager.isOnGround());
+    return crushing and crushable;
 }
 
 void spreadEdges(Entity& spreadingEntity, Entity& entityToSpreadTo)
 {
-    if (spreadingEntity.getAmAlive() and entityToSpreadTo.getAmAlive() and ( spreadingEntity.mSpreadEdges 
-        or (spreadingEntity.getMovementManager().haveStatusEffect() and !entityToSpreadTo.mImmuneToStatusEffects)))
+    if (spreadingEntity.getAmAlive() and entityToSpreadTo.getAmAlive() and 
+        ( spreadingEntity.mSpreadEdges or (spreadingEntity.mMovementManager.haveStatusEffect() and !entityToSpreadTo.mImmuneToStatusEffects)))
     {
-        HitboxEdges edges    = spreadingEntity.getMovementManager().getHitboxEdges();
-        int         interval = spreadingEntity.mSpreadEdgesInterval;
-        entityToSpreadTo.getMovementManager().setCurHitboxEdges(edges, interval);
+        const HitboxEdges edges    = spreadingEntity.mMovementManager.getHitboxEdges();
+        const int         interval = spreadingEntity.mSpreadEdgesInterval;
+        entityToSpreadTo.mMovementManager.setCurHitboxEdges(edges, interval);
     }
 }

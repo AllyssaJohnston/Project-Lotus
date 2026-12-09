@@ -138,7 +138,7 @@ private:
 	// Returns true when a teleporter should abort the rest of the player collision pass.
     bool applyStaticKinematicContacts(MovementManager& movementManager, const KinematicMove& move, bool& collidedWithWallJumpable);
 
-    void stepAirVentRise(MovementManager& movementManager, int rise);
+    void stepAirVentRise(MovementManager& movementManager);
 
     void applyAreaEffectPushes(MovementManager& movementManager);
 

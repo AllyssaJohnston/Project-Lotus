@@ -25,15 +25,15 @@ WorldData::~WorldData()
 void WorldData::getAllDynamicEntities(std::vector<Entity*>& pDynamicEntities, const Hitbox& hitbox)
 {
 	mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mDynamicEntities.getEntitiesInHitbox(pDynamicEntities, hitbox);
-	if (mPlayer.getMovementManager().getHitbox().overlap(hitbox)) 
+	if (mPlayer.mMovementManager.getHitbox().overlap(hitbox))
 	{
 		pDynamicEntities.push_back(&mPlayer);
 	}
-	for (Projectile* projectile : mvpProjectiles)
+	for (Projectile* pProjectile : mvpProjectiles)
 	{
-		if (projectile->getMovementManager().getHitbox().overlap(hitbox)) 
+		if (pProjectile->mMovementManager.getHitbox().overlap(hitbox))
 		{
-			pDynamicEntities.push_back(projectile);
+			pDynamicEntities.push_back(pProjectile);
 		}
 	}
 }
@@ -91,7 +91,7 @@ void WorldData::entityPreTickCalcMovement()
 		pCurCollectible->tick();
 	}
 	pCurLevel = nullptr;
-	mSlashManager.tick(mPlayer.getMovementManager());
+	mSlashManager.tick(mPlayer.mMovementManager);
 }
 
 
@@ -106,7 +106,7 @@ void WorldData::createLevelChunk()
 void WorldData::updateCurLevelChunk()
 {
 	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
-	MovementManager& movementManager = mPlayer.getMovementManager();
+	MovementManager& movementManager = mPlayer.mMovementManager;
 	const int playerX = movementManager.getHitbox().getTopLeft().getX();
 	const int playerY = movementManager.getHitbox().getTopLeft().getY();
 	int levelChunkCenterX = mCurLevelChunk.getHitbox().getTopLeft().getX() + (mCurLevelChunk.getHitbox().getWidth()   / 2);
@@ -180,7 +180,8 @@ void WorldData::updateNonstaticMovement(std::vector<Entity*>& vpNonstaticEntitie
 		{
 			continue;
 		}
-		pCurEntity->getMovementManager().moveToWantToMoveTo();
+		// else
+		pCurEntity->mMovementManager.moveToWantToMoveTo();
 	}
 }
 
@@ -212,7 +213,7 @@ void WorldData::entityCollisions()
 		if (pCurPlatform->mIsVisible
 			&& pCurPlatform->getCharacterType() == EEntityCharacterTypes_P_ARMORED_CRATE)
 		{
-			pressWeightPlates(*pCurLevel, pCurPlatform->getMovementManager().getHitbox());
+			pressWeightPlates(*pCurLevel, pCurPlatform->mMovementManager.getHitbox());
 		}
 		if (!placedBySweep)
 		{
@@ -231,7 +232,7 @@ void WorldData::entityCollisions()
 	{
 		if (pCurEnemy->mIsVisible && pCurEnemy->getAmAlive())
 		{
-			MovementManager& movement = pCurEnemy->getMovementManager();
+			MovementManager& movement = pCurEnemy->mMovementManager;
 			const EEntityMovementPath path = movement.getPath();
 			const bool watchesLedges = path == EEntityMovementPath_HORIZONTAL_CAN_FALL || path == EEntityMovementPath_DIAGONAL;
 			// A flyer keeps going past a ledge. Turning one here flips a diagonal
@@ -298,7 +299,7 @@ void WorldData::slashCollisions()
 			{
 				continue;
 			}
-			OverlapBody body{ *pEntity, pEntity->getMovementManager().getHitbox() };
+			OverlapBody body{ *pEntity, pEntity->mMovementManager.getHitbox() };
 			bodies.push_back(body);
 		}
 
@@ -336,7 +337,7 @@ void WorldData::slashCollisions()
 void WorldData::updatePlayerCollisions()
 {
 	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
-	MovementManager& movementManager = mPlayer.getMovementManager();
+	MovementManager& movementManager = mPlayer.mMovementManager;
 
 	const bool instantDeath = true;
 	const KinematicMove kinematicMove = resolvePlayerKinematic(*pCurLevel, movementManager);
@@ -358,7 +359,7 @@ void WorldData::updatePlayerCollisions()
 	{
 		Platform* pCurPlatform = (Platform*)pEntity;
 
-		Hitbox& curPlatformHitbox = pCurPlatform->getMovementManager().getHitbox();
+		Hitbox& curPlatformHitbox = pCurPlatform->mMovementManager.getHitbox();
 		if (pCurPlatform->mIsVisible)
 		{
 			bool fallenOnIt = false;
@@ -372,7 +373,7 @@ void WorldData::updatePlayerCollisions()
 			}
 
 			EEntityEdgeType playerEdgeType = movementManager.getEdgeType(playerSeparationPath);
-			EEntityEdgeType platformEdgeType = pCurPlatform->getMovementManager().getEdgeType(platformSeparationPath);
+			EEntityEdgeType platformEdgeType = pCurPlatform->mMovementManager.getEdgeType(platformSeparationPath);
 			
 			if (platformEdgeType == EEntityEdgeType_WALL_JUMPABLE)
 			{
@@ -393,7 +394,7 @@ void WorldData::updatePlayerCollisions()
 				doSeparate = true;
 				platformSeparationPath = movementManager.getHitbox().separate(curPlatformHitbox, doSeparate);
 
-				if (willKillCharacter(mPlayer, platformEdgeType))
+				if (willKillCharacter(mPlayer, *pCurPlatform, platformEdgeType))
 				{
 					killedCharacter(mPlayer, !instantDeath);
 				}
@@ -428,14 +429,12 @@ void WorldData::updatePlayerCollisions()
 
 			if (fallenOnIt)
 			{
-				movementManager.setOnGroundTrue(pCurPlatform->getMovementEffect(), pCurPlatform->getCurCharacteristics(), pCurPlatform->getMovementManager().getHitboxEdges().mTop);
-				movementManager.getMovementStates()[EMovementStateIndex_JUMPING]->landed();
-				((JumpingState*)movementManager.getMovementStates()[EMovementStateIndex_JUMPING])->endJump();
+				movementManager.setOnGroundTrue(pCurPlatform->getMovementEffect(), pCurPlatform->getCurCharacteristics(), pCurPlatform->mMovementManager.getHitboxEdges().mTop);
 
 				playerEdgeType = movementManager.getHitboxEdges().mBottom;
-				platformEdgeType = pCurPlatform->getMovementManager().getHitboxEdges().mTop;
+				platformEdgeType = pCurPlatform->mMovementManager.getHitboxEdges().mTop;
 
-				if (willKillCharacter(*pCurPlatform, playerEdgeType))
+				if (willKillCharacter(*pCurPlatform, mPlayer, playerEdgeType))
 				{
 					killedCharacter(*pCurPlatform, !instantDeath);
 				}
@@ -476,38 +475,38 @@ void WorldData::updatePlayerCollisions()
 		if (check)
 		{
 			Enemy* pCurEnemy = (Enemy*)pEntity;
-			if (movementManager.getHitbox().overlap(pCurEnemy->getMovementManager().getHitbox()))
+			if (movementManager.getHitbox().overlap(pCurEnemy->mMovementManager.getHitbox()))
 			{
 				bool fallenOnIt = false;
 				bool doSeparate = false;
-				EBoxSide playerSeparationPath = pCurEnemy->getMovementManager().getHitbox().separate(movementManager.getHitbox(), doSeparate);
+				EBoxSide playerSeparationPath = pCurEnemy->mMovementManager.getHitbox().separate(movementManager.getHitbox(), doSeparate);
 				doSeparate = true;
-				EBoxSide enemySeparationPath = movementManager.getHitbox().separate(pCurEnemy->getMovementManager().getHitbox(), doSeparate);
+				EBoxSide enemySeparationPath = movementManager.getHitbox().separate(pCurEnemy->mMovementManager.getHitbox(), doSeparate);
 
 				if (enemySeparationPath == EBoxSide_TOP)
 				{
 					fallenOnIt = true;
 				}
 
-				EEntityEdgeType enemyEdgeType = pCurEnemy->getMovementManager().getEdgeType(enemySeparationPath);
-				if (willKillCharacter(mPlayer, enemyEdgeType))
+				EEntityEdgeType enemyEdgeType = pCurEnemy->mMovementManager.getEdgeType(enemySeparationPath);
+				if (willKillCharacter(mPlayer, *pCurEnemy, enemyEdgeType))
 				{
 					killedCharacter(mPlayer, (enemyEdgeType == EEntityEdgeType_BURNING));
 				}
 				if (enemyEdgeType == EEntityEdgeType_GRABBING)
 				{
 					EDirection curDirection = EDirection_RIGHT;
-					if (movementManager.getHitbox().getCenter().getX() < pCurEnemy->getMovementManager().getHitbox().getCenter().getX())
+					if (movementManager.getHitbox().getCenter().getX() < pCurEnemy->mMovementManager.getHitbox().getCenter().getX())
 					{
 						curDirection = EDirection_LEFT;
 					}
 
-					if (pCurEnemy->mHasAttachmentPoint and pCurEnemy->mRideable and pCurEnemy->getAmAlive() and curDirection == pCurEnemy->getMovementManager().getCurFacingDirection())
+					if (pCurEnemy->mHasAttachmentPoint and pCurEnemy->mRideable and pCurEnemy->getAmAlive() and curDirection == pCurEnemy->mMovementManager.getCurFacingDirection())
 					{
 						pCurEnemy->setNextAnimationToPlay(EAnimationType_GRABBING);
-						movementManager.setCurFacingDirection(pCurEnemy->getMovementManager().getCurDirection());
-						const int x = pCurEnemy->getMovementManager().getHitbox().getTopLeft().getX() + pCurEnemy->mAttachmentPoint.getX();
-						const int y = pCurEnemy->getMovementManager().getHitbox().getTopLeft().getY() + pCurEnemy->mAttachmentPoint.getY() - movementManager.getHitbox().getHeight();
+						movementManager.setCurFacingDirection(pCurEnemy->mMovementManager.getCurDirection());
+						const int x = pCurEnemy->mMovementManager.getHitbox().getTopLeft().getX() + pCurEnemy->mAttachmentPoint.getX();
+						const int y = pCurEnemy->mMovementManager.getHitbox().getTopLeft().getY() + pCurEnemy->mAttachmentPoint.getY() - movementManager.getHitbox().getHeight();
 						movementManager.getHitbox().setTopLeft(Vect2(x, y));
 						mCollisionManager.addRidingContact(mPlayer, *pCurEnemy);
 						check = false;
@@ -516,16 +515,16 @@ void WorldData::updatePlayerCollisions()
 
 				if (fallenOnIt and check)
 				{
-					movementManager.setOnGroundTrue(pCurEnemy->getMovementEffect(), pCurEnemy->getCurCharacteristics(), pCurEnemy->getMovementManager().getHitboxEdges().mTop);
-					movementManager.getMovementStates()[EMovementStateIndex_JUMPING]->landed();
-					((JumpingState*)movementManager.getMovementStates()[EMovementStateIndex_JUMPING])->endJump();
+					
 
 					EEntityEdgeType playerEdgeType = movementManager.getHitboxEdges().mBottom;
 
-					if (willKillCharacter(*pCurEnemy, playerEdgeType) and mPlayer.getAmAlive() and !mPlayer.takingDamage())
+					if (willKillCharacter(*pCurEnemy, mPlayer, playerEdgeType) and mPlayer.getAmAlive() and !mPlayer.takingDamage())
 					{
 						killedCharacter(*pCurEnemy, !instantDeath);
 					}
+
+					movementManager.setOnGroundTrue(pCurEnemy->getMovementEffect(), pCurEnemy->getCurCharacteristics(), pCurEnemy->mMovementManager.getHitboxEdges().mTop);
 
 					// SPECIAL CASES
 					if (enemyEdgeType == EEntityEdgeType_BOUNCY)
@@ -569,7 +568,7 @@ void WorldData::updatePlayerCollisions()
 	{
 		if (pCurProjectile->getCharacterType() == EEntityCharacterTypes_PJ_ENEMY_PROJECTILE)
 		{
-			if (mPlayer.getAmAlive() and movementManager.getHitbox().overlap(pCurProjectile->getMovementManager().getHitbox()))
+			if (mPlayer.getAmAlive() and movementManager.getHitbox().overlap(pCurProjectile->mMovementManager.getHitbox()))
 			{
 				const bool instantDeath = true;
 				killedCharacter(mPlayer, pCurProjectile);
@@ -582,8 +581,8 @@ void WorldData::updatePlayerCollisions()
 void WorldData::collideWithWorld(Entity& curEntity)
 {
 	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
-	MovementManager& movementManager = curEntity.getMovementManager();
-	Hitbox& curHitbox = curEntity.getMovementManager().getHitbox();
+	MovementManager& movementManager = curEntity.mMovementManager;
+	Hitbox& curHitbox = curEntity.mMovementManager.getHitbox();
 	const bool instantDeath = true;
 	const bool isHorizontalPath = movementManager.getPath() == EEntityMovementPath_HORIZONTAL or movementManager.getPath() == EEntityMovementPath_HORIZONTAL_CAN_FALL;
 	if (curHitbox.getTopLeft().getX() <= 0)
@@ -649,7 +648,7 @@ void WorldData::collideWithWorld(Entity& curEntity)
 void WorldData::collideWithPlatforms(Entity& curEntity)
 {
 	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
-	MovementManager& movementManager = curEntity.getMovementManager();
+	MovementManager& movementManager = curEntity.mMovementManager;
 	const bool instantDeath = true;
 
 	movementManager.setOnGroundFalse();
@@ -661,7 +660,7 @@ void WorldData::collideWithPlatforms(Entity& curEntity)
 	{
 		bool check = true;
 		Platform& curPlatform = *(Platform*)pEntity;
-		Hitbox& curPlatformHitbox = curPlatform.getMovementManager().getHitbox();
+		Hitbox& curPlatformHitbox = curPlatform.mMovementManager.getHitbox();
 
 		if (!curPlatform.mIsVisible or &curEntity == pEntity)
 		{
@@ -686,7 +685,7 @@ void WorldData::collideWithPlatforms(Entity& curEntity)
 			int doSeparate = false;
 			EBoxSide platformSeparationPath = movementManager.getHitbox().separate(curPlatformHitbox, doSeparate);
 			EBoxSide entitySeparationPath = curPlatformHitbox.separate(movementManager.getHitbox(), doSeparate);
-			EEntityEdgeType platformEdgeType = curPlatform.getMovementManager().getEdgeType(platformSeparationPath);
+			EEntityEdgeType platformEdgeType = curPlatform.mMovementManager.getEdgeType(platformSeparationPath);
 			EEntityEdgeType entityEdgeType = movementManager.getEdgeType(entitySeparationPath);
 
 			if (platformEdgeType == EEntityEdgeType_NON_EXISTENT and check)
@@ -702,12 +701,12 @@ void WorldData::collideWithPlatforms(Entity& curEntity)
 				platformSeparationPath = movementManager.getHitbox().separate(curPlatformHitbox, doSeparate);
 				doSeparate = false;
 				entitySeparationPath = curPlatformHitbox.separate(movementManager.getHitbox(), doSeparate);
-				platformEdgeType = curPlatform.getMovementManager().getEdgeType(platformSeparationPath);
+				platformEdgeType = curPlatform.mMovementManager.getEdgeType(platformSeparationPath);
 				entityEdgeType = movementManager.getEdgeType(entitySeparationPath);
 
 				spreadEdges(curPlatform, curEntity);
 
-				if (willKillCharacter(curEntity, platformEdgeType))
+				if (willKillCharacter(curEntity, curPlatform, platformEdgeType))
 				{
 					killedCharacter(curEntity, !instantDeath);
 					check = false;
@@ -717,10 +716,8 @@ void WorldData::collideWithPlatforms(Entity& curEntity)
 				{
 					if (movementManager.getPath() == EEntityMovementPath_HORIZONTAL or movementManager.getPath() == EEntityMovementPath_HORIZONTAL_CAN_FALL)
 					{
-						movementManager.setOnGroundTrue(curPlatform.getMovementEffect(), curPlatform.getCurCharacteristics(), curPlatform.getMovementManager().getHitboxEdges().mTop);
 						// cur platform fallen on
-						((JumpingState*)movementManager.getMovementStates()[EMovementStateIndex_JUMPING])->endJump();
-						movementManager.getMovementStates()[EMovementStateIndex_JUMPING]->landed();
+						movementManager.setOnGroundTrue(curPlatform.getMovementEffect(), curPlatform.getCurCharacteristics(), curPlatform.mMovementManager.getHitboxEdges().mTop);
 
 						if (platformEdgeType == EEntityEdgeType_BOUNCY)
 						{
@@ -761,7 +758,7 @@ void WorldData::collideWithNonStaticPlatforms(Entity& curEntity)
 	const bool instantDeath = true;
 	bool createdRidingContact = false;
 
-	MovementManager& movementManager = curEntity.getMovementManager();
+	MovementManager& movementManager = curEntity.mMovementManager;
 	std::vector <Entity*> vpPlatformEntities;
 	pCurLevel->mDynamicEntities.getEntitiesInHitbox(vpPlatformEntities, movementManager.getHitbox(), EEntityClassTypes_PLATFORM);
 
@@ -783,11 +780,11 @@ void WorldData::collideWithNonStaticPlatforms(Entity& curEntity)
 			else
 			{
 				bool doSeparate = false;
-				EBoxSide separationPath = pCurNonStaticPlatform->getMovementManager().getHitbox().separate(movementManager.getHitbox(), doSeparate);
-				EEntityEdgeType edgeType = pCurNonStaticPlatform->getMovementManager().getEdgeType(separationPath);
+				EBoxSide separationPath = pCurNonStaticPlatform->mMovementManager.getHitbox().separate(movementManager.getHitbox(), doSeparate);
+				EEntityEdgeType edgeType = pCurNonStaticPlatform->mMovementManager.getEdgeType(separationPath);
 
 				spreadEdges(*pCurNonStaticPlatform, curEntity);
-				if (willKillCharacter(curEntity, edgeType))
+				if (willKillCharacter(curEntity, *pCurNonStaticPlatform, edgeType))
 				{
 					killedCharacter(curEntity, !instantDeath);
 					check = false;
@@ -797,8 +794,7 @@ void WorldData::collideWithNonStaticPlatforms(Entity& curEntity)
 				{
 					if (separationPath == EBoxSide_BOTTOM)
 					{
-						movementManager.setOnGroundTrue(pCurNonStaticPlatform->getMovementEffect(), pCurNonStaticPlatform->getCurCharacteristics(), pCurNonStaticPlatform->getMovementManager().getHitboxEdges().mTop);
-						movementManager.getMovementStates()[EMovementStateIndex_JUMPING]->landed();
+						movementManager.setOnGroundTrue(pCurNonStaticPlatform->getMovementEffect(), pCurNonStaticPlatform->getCurCharacteristics(), pCurNonStaticPlatform->mMovementManager.getHitboxEdges().mTop);
 					}
 					else if (separationPath == EBoxSide_LEFT or separationPath == EBoxSide_RIGHT)
 					{
@@ -817,7 +813,7 @@ void WorldData::collideWithNonStaticPlatforms(Entity& curEntity)
 						{
 							// separate() would push the lower crate down through the floor.
 							// A riding contact would apply the sideways group slide again in postTick.
-							seatCrateOnSupport(movementManager.getHitbox(), pCurNonStaticPlatform->getMovementManager().getHitbox());
+							seatCrateOnSupport(movementManager.getHitbox(), pCurNonStaticPlatform->mMovementManager.getHitbox());
 							createdRidingContact = true;
 						}
 						else if (separationPath == EBoxSide_BOTTOM and !supportIsCrate)
@@ -829,7 +825,7 @@ void WorldData::collideWithNonStaticPlatforms(Entity& curEntity)
 						else
 						{
 							doSeparate = true;
-							movementManager.getHitbox().separate(pCurNonStaticPlatform->getMovementManager().getHitbox(), doSeparate);
+							movementManager.getHitbox().separate(pCurNonStaticPlatform->mMovementManager.getHitbox(), doSeparate);
 						}
 					}
 					else if (curEntity.getCharacterType() == EEntityCharacterTypes_P_MOVING_PLATFORM)
@@ -859,7 +855,7 @@ void WorldData::collideWithNonStaticPlatforms(Entity& curEntity)
 					if (!createdRidingContact)
 					{
 						bool doSeparate = true;
-						EBoxSide separationPath = pCurNonStaticPlatform->getMovementManager().getHitbox().separate(movementManager.getHitbox(), doSeparate);
+						EBoxSide separationPath = pCurNonStaticPlatform->mMovementManager.getHitbox().separate(movementManager.getHitbox(), doSeparate);
 					}
 					if ((separationPath == EBoxSide_TOP or separationPath == EBoxSide_BOTTOM) and !createdRidingContact)
 					{
@@ -878,9 +874,10 @@ void WorldData::collideWithEnemies(Entity& curEntity)
 	Level* pCurLevel = mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber];
 	const bool instantDeath = true;
 
-	MovementManager& movementManager = curEntity.getMovementManager();
+	MovementManager& movementManager = curEntity.mMovementManager;
 
 	std::vector <Entity*> pEnemiesEntities;
+	bool pastOnGround = movementManager.isOnGround();
 	pCurLevel->mDynamicEntities.getEntitiesInHitbox(pEnemiesEntities, movementManager.getHitbox(), EEntityClassTypes_ENEMY);
 
 	for (Entity* pEntity : pEnemiesEntities)
@@ -903,12 +900,11 @@ void WorldData::collideWithEnemies(Entity& curEntity)
 			else
 			{
 				bool doSeparate = false;
-
-				EBoxSide separationPath = movementManager.getHitbox().separate(pCurEnemy->getMovementManager().getHitbox(), doSeparate);
+				
+				EBoxSide separationPath = movementManager.getHitbox().separate(pCurEnemy->mMovementManager.getHitbox(), doSeparate);
 				if (separationPath == EBoxSide_TOP)
 				{
-					movementManager.setOnGroundTrue(pCurEnemy->getMovementEffect(), pCurEnemy->getCurCharacteristics(), pCurEnemy->getMovementManager().getHitboxEdges().mTop);
-					movementManager.getMovementStates()[EMovementStateIndex_JUMPING]->landed();
+					movementManager.setOnGroundTrue(pCurEnemy->getMovementEffect(), pCurEnemy->getCurCharacteristics(), pCurEnemy->mMovementManager.getHitboxEdges().mTop);
 				}
 
 				if (curEntity.getSubClassType() == EEntitySubClassTypes_CRATE)
@@ -917,14 +913,14 @@ void WorldData::collideWithEnemies(Entity& curEntity)
 					{
 						// CRATE ON ENEMY
 						EEntityEdgeType crateEdgeType = movementManager.getHitboxEdges().mBottom;
-						EEntityEdgeType enemyEdgeType = pCurEnemy->getMovementManager().getHitboxEdges().mTop;
+						EEntityEdgeType enemyEdgeType = pCurEnemy->mMovementManager.getHitboxEdges().mTop;
 
-						if (willKillCharacter(*pCurEnemy, crateEdgeType))
+						if (willKillCharacter(*pCurEnemy, curEntity, crateEdgeType))
 						{
 							killedCharacter(*pCurEnemy, !instantDeath);
 							check = false;
 						}
-						if (willKillCharacter(curEntity, enemyEdgeType))
+						if (willKillCharacter(curEntity, *pCurEnemy, enemyEdgeType))
 						{
 							killedCharacter(curEntity, !instantDeath);
 							check = false;
@@ -949,21 +945,21 @@ void WorldData::collideWithEnemies(Entity& curEntity)
 					else
 					{
 						// ENEMY ON SIDE OF CRATE
-						const EEntityEdgeType enemyEdgeType = pCurEnemy->getMovementManager().getEdgeType(separationPath);
+						const EEntityEdgeType enemyEdgeType = pCurEnemy->mMovementManager.getEdgeType(separationPath);
 						if (enemyEdgeType == EEntityEdgeType_GRABBING)
 						{
 							if (pCurEnemy->mHasAttachmentPoint and pCurEnemy->mRideable and pCurEnemy->getAmAlive())
 							{
 								EDirection crateDirection = EDirection_RIGHT;
-								if (movementManager.getHitbox().getCenter().getX() < pCurEnemy->getMovementManager().getHitbox().getCenter().getX())
+								if (movementManager.getHitbox().getCenter().getX() < pCurEnemy->mMovementManager.getHitbox().getCenter().getX())
 								{
 									crateDirection = EDirection_LEFT;
 								}
 
-								if (crateDirection == pCurEnemy->getMovementManager().getCurFacingDirection())
+								if (crateDirection == pCurEnemy->mMovementManager.getCurFacingDirection())
 								{
-									int x = pCurEnemy->getMovementManager().getHitbox().getTopLeft().getX();
-									if (pCurEnemy->getMovementManager().getCurDirection() == EDirection_LEFT)
+									int x = pCurEnemy->mMovementManager.getHitbox().getTopLeft().getX();
+									if (pCurEnemy->mMovementManager.getCurDirection() == EDirection_LEFT)
 									{
 										x += pCurEnemy->mAttachmentPoint.getX();
 									}
@@ -971,7 +967,7 @@ void WorldData::collideWithEnemies(Entity& curEntity)
 									{
 										x -= pCurEnemy->mAttachmentPoint.getX();
 									}
-									int y = pCurEnemy->getMovementManager().getHitbox().getTopLeft().getY() + pCurEnemy->mAttachmentPoint.getY() - movementManager.getHitbox().getHeight();
+									int y = pCurEnemy->mMovementManager.getHitbox().getTopLeft().getY() + pCurEnemy->mAttachmentPoint.getY() - movementManager.getHitbox().getHeight();
 
 									pCurEnemy->setNextAnimationToPlay(EAnimationType_GRABBING);
 									movementManager.getHitbox().setTopLeft(Vect2(x, y));
@@ -989,7 +985,7 @@ void WorldData::collideWithEnemies(Entity& curEntity)
 				else if (curEntity.getClassType() == EEntityClassTypes_ENEMY)
 				{
 					doSeparate = false;
-					separationPath = movementManager.getHitbox().separate(pCurEnemy->getMovementManager().getHitbox(), doSeparate);
+					separationPath = movementManager.getHitbox().separate(pCurEnemy->mMovementManager.getHitbox(), doSeparate);
 
 
 					if (separationPath == EBoxSide_TOP)
@@ -1007,7 +1003,7 @@ void WorldData::collideWithEnemies(Entity& curEntity)
 					else
 					{
 						doSeparate = true;
-						separationPath = movementManager.getHitbox().separate(pCurEnemy->getMovementManager().getHitbox(), doSeparate);
+						separationPath = movementManager.getHitbox().separate(pCurEnemy->mMovementManager.getHitbox(), doSeparate);
 						mCollisionManager.entitiesCollidedHorizontal(curEntity, *pCurEnemy);
 						check = false;
 					}
@@ -1061,7 +1057,7 @@ void WorldData::collectedCollectible(Collectible& collectible)
 
 void WorldData::resolveMovingPlatformKinematic(Entity& entity, const Hitbox& levelHitbox)
 {
-	MovementManager& movement = entity.getMovementManager();
+	MovementManager& movement = entity.mMovementManager;
 	if (!entity.mIsVisible)
 	{
 		movement.moveToWantToMoveTo();
@@ -1111,7 +1107,7 @@ void WorldData::resolveMovingPlatformKinematic(Entity& entity, const Hitbox& lev
 
 void WorldData::resolveEnemyKinematic(Entity& entity, const Hitbox& levelHitbox)
 {
-	MovementManager& movement = entity.getMovementManager();
+	MovementManager& movement = entity.mMovementManager;
 	if (!entity.mIsVisible || !entity.getAmAlive())
 	{
 		movement.moveToWantToMoveTo();
@@ -1164,7 +1160,7 @@ void WorldData::resolveEnemyKinematic(Entity& entity, const Hitbox& levelHitbox)
 			continue;
 		}
 		Platform* pPlatform = (Platform*)contact.mpShape->mpEntity;
-		const EEntityEdgeType edge = pPlatform->getMovementManager().getEdgeType(contact.mSide);
+		const EEntityEdgeType edge = pPlatform->mMovementManager.getEdgeType(contact.mSide);
 		const StaticContactEffects effects = effectsForStaticContact(
 			contact.mSide,
 			edge,
@@ -1173,15 +1169,13 @@ void WorldData::resolveEnemyKinematic(Entity& entity, const Hitbox& levelHitbox)
 		spreadEdges(*pPlatform, entity);
 		if (walksOnGround && effects.mGround)
 		{
-			movement.setOnGroundTrue(pPlatform->getMovementEffect(), pPlatform->getCurCharacteristics(), pPlatform->getMovementManager().getHitboxEdges().mTop);
-			((JumpingState*)movement.getMovementStates()[EMovementStateIndex_JUMPING])->endJump();
-			movement.getMovementStates()[EMovementStateIndex_JUMPING]->landed();
+			movement.setOnGroundTrue(pPlatform->getMovementEffect(), pPlatform->getCurCharacteristics(), pPlatform->mMovementManager.getHitboxEdges().mTop);
 		}
 		if (effects.mBouncy)
 		{
 			movement.collideWithBouncy();
 		}
-		if (effects.mKillsMover && willKillCharacter(entity, edge))
+		if (effects.mKillsMover && willKillCharacter(entity, *pPlatform, edge))
 		{
 			killedCharacter(entity, !instantDeath);
 		}
@@ -1195,7 +1189,7 @@ void WorldData::resolveEnemyKinematic(Entity& entity, const Hitbox& levelHitbox)
 
 void WorldData::resolveProjectileKinematic(Entity& entity, const Hitbox& levelHitbox)
 {
-	MovementManager& movement = entity.getMovementManager();
+	MovementManager& movement = entity.mMovementManager;
 	if (!entity.getAmAlive())
 	{
 		movement.moveToWantToMoveTo();
@@ -1310,7 +1304,7 @@ bool WorldData::applyStaticKinematicContacts(MovementManager& movementManager, c
 			continue;
 		}
 
-		const EEntityEdgeType platformEdgeType = pCurPlatform->getMovementManager().getEdgeType(contact.mSide);
+		const EEntityEdgeType platformEdgeType = pCurPlatform->mMovementManager.getEdgeType(contact.mSide);
 		const StaticContactEffects effects = effectsForStaticContact(
 			contact.mSide,
 			platformEdgeType,
@@ -1323,7 +1317,7 @@ bool WorldData::applyStaticKinematicContacts(MovementManager& movementManager, c
 		}
 		if (effects.mSolid)
 		{
-			if (effects.mKillsMover && willKillCharacter(mPlayer, platformEdgeType))
+			if (effects.mKillsMover && willKillCharacter(mPlayer, *pCurPlatform, platformEdgeType))
 			{
 				killedCharacter(mPlayer, !instantDeath);
 			}
@@ -1347,12 +1341,10 @@ bool WorldData::applyStaticKinematicContacts(MovementManager& movementManager, c
 
 		if (effects.mGround)
 		{
-			movementManager.setOnGroundTrue(pCurPlatform->getMovementEffect(), pCurPlatform->getCurCharacteristics(), pCurPlatform->getMovementManager().getHitboxEdges().mTop);
-			movementManager.getMovementStates()[EMovementStateIndex_JUMPING]->landed();
-			((JumpingState*)movementManager.getMovementStates()[EMovementStateIndex_JUMPING])->endJump();
+			movementManager.setOnGroundTrue(pCurPlatform->getMovementEffect(), pCurPlatform->getCurCharacteristics(), pCurPlatform->mMovementManager.getHitboxEdges().mTop);
 
 			const EEntityEdgeType playerEdgeType = movementManager.getHitboxEdges().mBottom;
-			if (willKillCharacter(*pCurPlatform, playerEdgeType))
+			if (willKillCharacter(*pCurPlatform, mPlayer, playerEdgeType))
 			{
 				killedCharacter(*pCurPlatform, !instantDeath);
 			}
@@ -1369,8 +1361,9 @@ bool WorldData::applyStaticKinematicContacts(MovementManager& movementManager, c
 	return false;
 }
 
-void WorldData::stepAirVentRise(MovementManager& movementManager, int rise)
+void WorldData::stepAirVentRise(MovementManager& movementManager)
 {
+	int rise = movementManager.consumeAirVentRise();
 	if (rise <= 0)
 	{
 		return;
@@ -1405,7 +1398,7 @@ void WorldData::applyAreaEffectPushes(MovementManager& movementManager)
 		movementManager.push(pArea->mAreaEffectMovement, pArea->mEffectDirection);
 	}
 
-	movementManager.finishAirVentRise();
+	movementManager.finishAirVentLaunch();
 	movementManager.clearAirVentWait(touchingUpdraft, movementManager.isOnGround());
 	if (!touchingUpdraft || !movementManager.wantsAirVentLaunch())
 	{
@@ -1413,8 +1406,8 @@ void WorldData::applyAreaEffectPushes(MovementManager& movementManager)
 	}
 
 	movementManager.beginAirVentLaunch(launchHeight, launchFrames);
-	stepAirVentRise(movementManager, movementManager.consumeAirVentRise());
-	if (!movementManager.finishAirVentRise())
+	stepAirVentRise(movementManager);
+	if (!movementManager.finishAirVentLaunch())
 	{
 		return;
 	}
@@ -1440,18 +1433,18 @@ void WorldData::playerShootProjectile(const EEntityMovementPath path)
 			or (pCurLevel->mThrowDownwardProjectileAllowed and path == EEntityMovementPath_VERTICAL))
 		{
 			const PlayerProjectilePreset preset = PlayerProjectilePreset(path);
-			const EDirection curDirection = mPlayer.getMovementManager().getCurFacingDirection();
+			const EDirection curDirection = mPlayer.mMovementManager.getCurFacingDirection();
 			int projectileX1 = 0;
-			int projectileY1 = mPlayer.getMovementManager().getHitbox().getTopLeft().getY();
+			int projectileY1 = mPlayer.mMovementManager.getHitbox().getTopLeft().getY();
 			const int spaceFromPlayer = 10;
 
 			if (curDirection == EDirection_LEFT)
 			{
-				projectileX1 = mPlayer.getMovementManager().getHitbox().getTopLeft().getX() - preset.mWidth - spaceFromPlayer;
+				projectileX1 = mPlayer.mMovementManager.getHitbox().getTopLeft().getX() - preset.mWidth - spaceFromPlayer;
 			}
 			else
 			{
-				projectileX1 = mPlayer.getMovementManager().getHitbox().getBottomRight().getX() + spaceFromPlayer;
+				projectileX1 = mPlayer.mMovementManager.getHitbox().getBottomRight().getX() + spaceFromPlayer;
 			}
 
 			EDirection projectileDirection = EDirection_NONE;
@@ -1478,7 +1471,7 @@ void WorldData::playerSwordSlash()
 {
 	if (mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mSlashAllowed)
 	{
-		mSlashManager.startSlash(mPlayer.getMovementManager());
+		mSlashManager.startSlash(mPlayer.mMovementManager);
 	}
 }
 
@@ -1486,11 +1479,11 @@ void WorldData::enemyShootProjectile(Enemy& curEnemy)
 {
 	const EnemyProjectilePreset preset = EnemyProjectilePreset();
 
-	const int projectileX1 = curEnemy.getMovementManager().getHitbox().getCenter().getX() - (preset.mWidth / 2);
-	const int projectileY1 = curEnemy.getMovementManager().getHitbox().getCenter().getY() - (preset.mHeight / 2);
+	const int projectileX1 = curEnemy.mMovementManager.getHitbox().getCenter().getX() - (preset.mWidth / 2);
+	const int projectileY1 = curEnemy.mMovementManager.getHitbox().getCenter().getY() - (preset.mHeight / 2);
 
-	const int difX = mPlayer.getMovementManager().getHitbox().getCenter().getX() - curEnemy.getMovementManager().getHitbox().getCenter().getX();
-	const int difY = mPlayer.getMovementManager().getHitbox().getCenter().getY() - curEnemy.getMovementManager().getHitbox().getCenter().getY();
+	const int difX = mPlayer.mMovementManager.getHitbox().getCenter().getX() - curEnemy.mMovementManager.getHitbox().getCenter().getX();
+	const int difY = mPlayer.mMovementManager.getHitbox().getCenter().getY() - curEnemy.mMovementManager.getHitbox().getCenter().getY();
 	const int difH = (int)sqrt(pow(difX, 2) + pow(difY, 2));
 	const int defaultProjectileMovement = preset.mMovementVect2.getX();
 	const float distanceToMovementRatio = (float)difH / (float)defaultProjectileMovement;
@@ -1513,8 +1506,8 @@ void WorldData::enemyShootProjectile(Enemy& curEnemy)
 	pProjectile->setUpAllTextures(mScreen.mpRenderer);
 	mvpProjectiles.push_back(pProjectile);
 	const bool doSeparate = true;
-	pProjectile->getMovementManager().getHitbox().separate(curEnemy.getMovementManager().getHitbox(), doSeparate);
-	pProjectile->getMovementManager().getHitbox().updateTopLeft(Vect2(moveX, moveY));
+	pProjectile->mMovementManager.getHitbox().separate(curEnemy.mMovementManager.getHitbox(), doSeparate);
+	pProjectile->mMovementManager.getHitbox().updateTopLeft(Vect2(moveX, moveY));
 
 	curEnemy.shootProjectile();
 }
@@ -1641,7 +1634,7 @@ void WorldData::saveInGameStats()
 
 void WorldData::resetStats()
 {
-	mPlayer.getMovementManager().setStartPosition(mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mPlayerStartingPosition);
+	mPlayer.mMovementManager.setStartPosition(mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mPlayerStartingPosition);
 	mPlayer.resetStats();
 	mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->resetStats();
 	resetBaseStats();
@@ -1659,7 +1652,7 @@ void WorldData::resetBaseStats()
 {
 	if (mvpWorlds[mCurWorldNumber]->mvpLevels[mCurLevelNumber]->mDoubleJumpAllowed)
 	{
-		mPlayer.getMovementManager().setMaxJumps(2);
+		mPlayer.mMovementManager.setMaxJumps(2);
 	}
 	for (Projectile* pProjectile : mvpProjectiles)
 	{
@@ -1728,7 +1721,7 @@ void WorldData::syncPhysicsWorld()
 		{
 			continue;
 		}
-		MovementManager& movement = pPlatform->getMovementManager();
+		MovementManager& movement = pPlatform->mMovementManager;
 		mPhysicsWorld.addStaticBox(movement.getHitbox(), movement.getHitboxEdges(), pPlatform);
 	}
 	for (AreaEffectPlatform* pArea : pLevel->mvpAreaEffectPlatforms)
@@ -1746,7 +1739,7 @@ void WorldData::syncPhysicsWorld()
 		{
 			continue;
 		}
-		mPhysicsWorld.addSensorBox(pCollectible->getMovementManager().getHitbox(), pCollectible);
+		mPhysicsWorld.addSensorBox(pCollectible->mMovementManager.getHitbox(), pCollectible);
 	}
 	mPhysicsWorld.addLevelBounds(pLevel->mHitbox);
 }
@@ -1822,7 +1815,7 @@ void WorldData::renderTexture(SDL_Texture* pTexture, const Hitbox& hitbox, const
 void WorldData::renderEntityWithHitbox(Entity& curEntity)
 {
 	const Vect2 hitboxOffset = Vect2(0, 0);
-	renderTexture(curEntity.mHitboxImage.getTexture(), curEntity.getMovementManager().getHitbox(), hitboxOffset);
+	renderTexture(curEntity.mHitboxImage.getTexture(), curEntity.mMovementManager.getHitbox(), hitboxOffset);
 	renderEntity(curEntity);
 }
 
@@ -1838,7 +1831,7 @@ void WorldData::renderEntityViaChunk(Entity& curEntity)
 	if (curEntity.mIsVisible)
 	{
 		const ImageObject& curImageObject = *curEntity.mAnimationManager.getCurImage();
-		const Hitbox& hitbox = curEntity.getMovementManager().getHitbox();
+		const Hitbox& hitbox = curEntity.mMovementManager.getHitbox();
 		renderEntityViaChunk(curImageObject, hitbox);
 	}
 }
@@ -1930,7 +1923,7 @@ void WorldData::renderEntityViaSplice(Entity& curEntity)
 	if (curEntity.mIsVisible)
 	{
 		const AnimationManager& animationManager	= curEntity.mAnimationManager;
-		const Hitbox&           hitbox				= curEntity.getMovementManager().getHitbox();
+		const Hitbox&           hitbox				= curEntity.mMovementManager.getHitbox();
 		renderEntityViaSplice(animationManager, hitbox);
 	}
 }
@@ -2012,13 +2005,13 @@ void WorldData::renderEntity(Entity& curEntity)
 	if (curEntity.mIsVisible)
 	{
 		const ImageObject*	pCurImageObject = curEntity.mAnimationManager.getCurImage();
-		const EDirection	imageDirection	= curEntity.getMovementManager().getCurFacingDirection();
+		const EDirection	imageDirection	= curEntity.mMovementManager.getCurFacingDirection();
 		EImageOffset		imageOffsetType = EImageOffset_MIDDLE;
-		if (curEntity.getMovementManager().getPath() == EEntityMovementPath_HORIZONTAL_CAN_FALL)
+		if (curEntity.mMovementManager.getPath() == EEntityMovementPath_HORIZONTAL_CAN_FALL)
 		{
 			imageOffsetType = EImageOffset_FULL_UPWARDS;
 		}
-		const Hitbox& hitbox = curEntity.getMovementManager().getHitbox();
+		const Hitbox& hitbox = curEntity.mMovementManager.getHitbox();
 		renderEntity(*pCurImageObject, imageOffsetType, imageDirection, hitbox);
 	}
 }

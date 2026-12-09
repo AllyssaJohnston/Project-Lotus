@@ -48,7 +48,7 @@ void EntityQuadTree::AddItem(Entity& entityToAdd)
 		return;
 	}
 
-	if (mHitbox.overlap(entityToAdd.getMovementManager().getHitbox()))
+	if (mHitbox.overlap(entityToAdd.mMovementManager.getHitbox()))
 	{
 		addToListIfUnique(mvpEntities, &entityToAdd);
 	}
@@ -78,7 +78,7 @@ void EntityQuadTree::AddItem(Entity* pEntityToAdd)
 		return;
 	}
 
-	if (mHitbox.overlap(pEntityToAdd->getMovementManager().getHitbox()))
+	if (mHitbox.overlap(pEntityToAdd->mMovementManager.getHitbox()))
 	{
 		addToListIfUnique(mvpEntities, pEntityToAdd);
 	}
@@ -150,7 +150,7 @@ void EntityQuadTree::getEntitiesInHitbox(std::vector<Entity*>& pList, const Hitb
 	{
 		for (Entity* pEntityToCheck : mvpEntities)
 		{
-			if (pEntityToCheck->getMovementManager().getHitbox().overlap(givenHitbox))
+			if (pEntityToCheck->mMovementManager.getHitbox().overlap(givenHitbox))
 			{
 				addToListIfUnique(pList, pEntityToCheck);
 			}
@@ -181,7 +181,7 @@ void EntityQuadTree::getEntitiesInHitbox(std::vector<Entity*>& pList, const Hitb
 		{
 			if (pEntityToCheck->getClassType() == classType)
 			{
-				if (pEntityToCheck->getMovementManager().getHitbox().overlap(givenHitbox))
+				if (pEntityToCheck->mMovementManager.getHitbox().overlap(givenHitbox))
 				{
 					addToListIfUnique(pList, pEntityToCheck);
 				}

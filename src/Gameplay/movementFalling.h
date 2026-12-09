@@ -10,9 +10,9 @@ class FallingState : public MovementState
 public:
 	FallingState(PositionData&, MovementData&, JumpingData&, AttemptMove&);
 	void calcMove(const bool moveHorizontal);
-	bool canJump();
 	void startedState() override;
 	void tickUpdate(const bool moveHorizontal) override;
+	void autoMove() override;
 
 protected:
 	void updateAccelerationY() override;
