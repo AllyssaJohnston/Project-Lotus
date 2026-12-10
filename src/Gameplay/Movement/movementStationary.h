@@ -4,8 +4,7 @@
 
 class StationaryState : public MovementState
 {
-	MovementData& mMovementData;
 public:
-	StationaryState(PositionData&, MovementData&, AttemptMove&);
+	StationaryState(PositionData&, MovementData&, NextMovementStateData&, AttemptMove&);
 	void calcMove(const bool moveHorizontal);
 };

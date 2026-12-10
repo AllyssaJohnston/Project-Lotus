@@ -1,6 +1,6 @@
 #include "movementWalk.h"
 
-WalkingState::WalkingState(PositionData& pos, MovementData& movData, AttemptMove& move) : mMovementData(movData), MovementState(pos, move) { mStateName = "WalkingState"; }
+WalkingState::WalkingState(PositionData& pos, MovementData& mov, NextMovementStateData& next, AttemptMove& move) : MovementState(pos, move, mov, next) { mStateName = "WalkingState"; }
 
 void WalkingState::calcMove(bool moveHorizontal) 
 {

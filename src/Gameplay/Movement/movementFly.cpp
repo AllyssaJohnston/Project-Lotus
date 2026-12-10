@@ -1,6 +1,7 @@
 #include "movementFly.h"
 
-FlyingState::FlyingState(PositionData& pos, MovementData& movData, AttemptMove& move) : mMovementData(movData) , MovementState(pos, move) { mStateName = "FlyingState"; }
+FlyingState::FlyingState(PositionData& pos, MovementData& mov, NextMovementStateData& next, AttemptMove& move) 
+	: MovementState(pos, move, mov, next) { mStateName = "FlyingState"; }
 
 void FlyingState::calcMove(const bool moveHorizontal) {
 	

@@ -1,5 +1,16 @@
 #include "movementHelpers.h"
 
+void NextMovementStateData::clearData()
+{
+	mFloatHeight = 0;
+	mFloatFrames = 0;
+	mJumpMultiplier = 0.0f;
+	mWallJumpDirection = EDirection_NONE;
+	mNextMovementState = EMovementStateIndex_INVALID;
+}
+
+
+
 void PositionData::preTick()
 {
 	mLastFramePosition = mHitbox.getTopLeft();
@@ -153,6 +164,7 @@ void MovementData::setCheckpointStats()
 	mCheckpointCharacterMode			= mCharacterMode;
 	mCheckpointLastDirectionalDirection = mLastDirectionalDirection;
 }
+
 
 
 void JumpingData::setUp(const int jumpDist, int maxJumps)

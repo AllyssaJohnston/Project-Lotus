@@ -27,23 +27,23 @@ private:
 	Vect2 mStartPosition{ Vect2() };
 	Vect2 mCheckpointPosition{ Vect2() };
 
-	PositionData	mPositionData{	PositionData() };
-	MovementData	mMovementData{	MovementData() };
-	JumpingData		mJumpingData{	JumpingData() };
-	AttemptMove		mAttemptMove{	AttemptMove() };
-	TrapData		mTrapData{		TrapData() };
-	AirVentData		mAirVentData{	AirVentData() };
+	PositionData			mPositionData{	PositionData() };
+	MovementData			mMovementData{	MovementData() };
+	JumpingData				mJumpingData{	JumpingData() };
+	AttemptMove				mAttemptMove{	AttemptMove() };
+	TrapData				mTrapData{		TrapData() };
+	AirVentData				mAirVentData{	AirVentData() };
+	NextMovementStateData	mNextStateData{ NextMovementStateData() };
 
-	std::vector<MovementState*> mvpMovementStates = {	new StandingState(	mPositionData, mMovementData,				mAttemptMove),
-														new WalkingState(	mPositionData, mMovementData,				mAttemptMove),
-														new JumpingState(	mPositionData, mMovementData, mJumpingData,	mAttemptMove),
-														new FlyingState(	mPositionData, mMovementData,				mAttemptMove),
-														new FallingState(	mPositionData, mMovementData,				mAttemptMove),
-														new FloatingState(	mPositionData, mMovementData, mAirVentData, mAttemptMove),
-														new StationaryState(mPositionData, mMovementData,				mAttemptMove) };
+	std::vector<MovementState*> mvpMovementStates = {	new StandingState(	mPositionData, mMovementData, mNextStateData,				mAttemptMove),
+														new WalkingState(	mPositionData, mMovementData, mNextStateData,				mAttemptMove),
+														new JumpingState(	mPositionData, mMovementData, mNextStateData, mJumpingData,	mAttemptMove),
+														new FlyingState(	mPositionData, mMovementData, mNextStateData,				mAttemptMove),
+														new FallingState(	mPositionData, mMovementData, mNextStateData,				mAttemptMove),
+														new FloatingState(	mPositionData, mMovementData, mNextStateData, mAirVentData, mAttemptMove),
+														new StationaryState(mPositionData, mMovementData, mNextStateData,				mAttemptMove) };
 	EMovementStateIndex mCurMovementState{  EMovementStateIndex_STANDING };
 	EMovementStateIndex mLastMovementState{ EMovementStateIndex_STANDING };
-	EMovementStateIndex mNextMovementState{ EMovementStateIndex_INVALID };
 
 	bool	mReceivedInputThisFrame{	false };
 	bool	mInputDriven{				false };
@@ -91,12 +91,12 @@ public:
 	// Upward wind. Height is pixels, frames is how long the rise takes.
 	// A launch in progress does not start again. The next one waits until the
 	// player has fallen from the top of this rise.
-	void beginAirVentLaunch(const int height, const int frames);
-	int getAirVentRise() const;
-	bool finishAirVentLaunch();
-	void clearAirVentWait(const bool touching);
-	bool airVentWaitingToFall() const;
-	bool wantsAirVentLaunch() const;
+	void queueFloat(const int height, const int frames);
+	int getRise() const;
+	bool finishFloat();
+	void clearFloatWait(const bool touching);
+	bool floatWaitingToFall() const;
+	bool wantsFloat() const;
 
 
 	void setOnGroundFalse();
@@ -111,8 +111,7 @@ public:
 	bool canJump() const;
 	// attempt to start jumping
 	void collideWithBouncy();
-	// wall jump
-	void startWallJump();
+	
 	int getCurJumps();
 	void setMaxJumps(const int maxJumps);
 
@@ -159,6 +158,7 @@ private:
 
 	void setMovementState(const EMovementStateIndex index);
 	void setMovementStateToCharacterMode();
+	void setMovementStateBasedOnCurData();
 
 	void calcMovement();
 	void move();
@@ -171,8 +171,8 @@ private:
 
 	void setCurDirection(const EDirection dir);
 
-	// attempt to start jumping
-	void jump(const float jumpMultipler);
+	void queueJump(float jumpMultiplier);
+	void queueWallJump();
 
 	FRIEND_TEST(PhysicsWorld, JumpStartsFromStandingAndWalking);
 };

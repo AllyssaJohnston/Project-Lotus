@@ -1091,48 +1091,52 @@ TEST(PhysicsWorld, UpdraftStopsThePlayerAndASideGustDoesNot)
 TEST(PhysicsWorld, AirVentWaitsUntilThePlayerFalls)
 {
 	MovementManager movement;
-	EXPECT_TRUE(movement.wantsAirVentLaunch());
-	movement.beginAirVentLaunch(100, 30);
-	EXPECT_FALSE(movement.wantsAirVentLaunch());
+	EXPECT_TRUE(movement.wantsFloat());
+	movement.queueFloat(100, 30);
+	movement.postTick(false);
+	EXPECT_FALSE(movement.wantsFloat());
 
 	int risen = 0;
 	for (int frame = 0; frame < 30; ++frame)
 	{
-		risen += movement.consumeAirVentRise();
+		risen += movement.getRise();
 		movement.tick();
 	}
 	EXPECT_EQ(risen, 100);
-	EXPECT_EQ(movement.consumeAirVentRise(), 0);
-	EXPECT_FALSE(movement.wantsAirVentLaunch());
-	EXPECT_TRUE(movement.finishAirVentLaunch());
-	EXPECT_FALSE(movement.finishAirVentLaunch());
-	EXPECT_TRUE(movement.airVentWaitingToFall());
-	EXPECT_FALSE(movement.wantsAirVentLaunch());
+	EXPECT_EQ(movement.getRise(), 0);
+	EXPECT_FALSE(movement.wantsFloat());
+	EXPECT_TRUE(movement.finishFloat());
+	EXPECT_FALSE(movement.finishFloat());
+	EXPECT_TRUE(movement.floatWaitingToFall());
+	EXPECT_FALSE(movement.wantsFloat());
 
 	const bool stillTouching = true;
-	movement.clearAirVentWait(stillTouching);
-	EXPECT_TRUE(movement.airVentWaitingToFall());
-	EXPECT_FALSE(movement.wantsAirVentLaunch());
+	movement.clearFloatWait(stillTouching);
+	EXPECT_TRUE(movement.floatWaitingToFall());
+	EXPECT_FALSE(movement.wantsFloat());
 
 	movement.setOnGroundTrue(0, {}, EEntityEdgeType_NEUTRAL);
-	movement.clearAirVentWait(!stillTouching);
-	EXPECT_TRUE(movement.airVentWaitingToFall());
-	EXPECT_FALSE(movement.wantsAirVentLaunch());
+	movement.clearFloatWait(!stillTouching);
+	EXPECT_TRUE(movement.floatWaitingToFall());
+	EXPECT_FALSE(movement.wantsFloat());
 
-	movement.clearAirVentWait(stillTouching);
-	EXPECT_FALSE(movement.airVentWaitingToFall());
-	EXPECT_TRUE(movement.wantsAirVentLaunch());
+	movement.clearFloatWait(stillTouching);
+	EXPECT_FALSE(movement.floatWaitingToFall());
+	EXPECT_TRUE(movement.wantsFloat());
 
-	movement.beginAirVentLaunch(0, 30);
-	EXPECT_TRUE(movement.wantsAirVentLaunch());
-	movement.beginAirVentLaunch(40, 10);
-	EXPECT_FALSE(movement.wantsAirVentLaunch());
+	movement.queueFloat(0, 30);
+	movement.postTick(false);
+	EXPECT_TRUE(movement.wantsFloat());
+	movement.queueFloat(40, 10);
+	movement.postTick(false);
+	EXPECT_FALSE(movement.wantsFloat());
 }
 
 TEST(PhysicsWorld, JumpStartsFromStandingAndWalking)
 {
 	MovementManager standing = patrol(EEntityMovementPath_HORIZONTAL_CAN_FALL, EEntityMovements_WALK, EDirection_LEFT, EDirection_DOWN);
-	standing.jump(1.0f);
+	standing.queueJump(1.0f);
+	standing.postTick(false);
 	EXPECT_TRUE(standing.inJump());
 	EXPECT_EQ(standing.getCurMovementState(), EMovementStateIndex_JUMPING);
 
@@ -1140,7 +1144,8 @@ TEST(PhysicsWorld, JumpStartsFromStandingAndWalking)
 	walking.left();
 	walking.left();
 	EXPECT_EQ(walking.getCurMovementState(), EMovementStateIndex_WALKING);
-	walking.jump(1.0f);
+	walking.queueJump(1.0f);
+	walking.postTick(false);
 	EXPECT_TRUE(walking.inJump());
 	EXPECT_EQ(walking.getCurMovementState(), EMovementStateIndex_JUMPING);
 }

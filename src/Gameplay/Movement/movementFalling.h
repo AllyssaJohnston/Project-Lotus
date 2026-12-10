@@ -4,12 +4,10 @@
 
 class FallingState : public MovementState
 {
-	MovementData& mMovementData;
-
 public:
-	FallingState(PositionData&, MovementData&, AttemptMove&);
-	void calcMove(const bool moveHorizontal);
+	FallingState(PositionData&, MovementData&, NextMovementStateData&, AttemptMove&);
 	void startedState() override;
+	void calcMove(const bool moveHorizontal);
 	void tickUpdate(const bool moveHorizontal) override;
 	void autoMove() override;
 

@@ -79,7 +79,10 @@ void MovementManager::setUpMovementManagerInternal(const Vect2 startPosition, co
 
 EEntityMovements MovementManager::getMovementCode() const { return mMovementData.getCurMovementCode(); }
 
-void MovementManager::setNextMovementState(const EMovementStateIndex nextMovementState) { mNextMovementState = nextMovementState; }
+void MovementManager::setNextMovementState(const EMovementStateIndex nextMovementState) 
+{ 
+	mNextStateData.mNextMovementState = nextMovementState;
+}
 
 void MovementManager::setMovementState(const EMovementStateIndex newState)
 {
@@ -92,7 +95,6 @@ void MovementManager::setMovementState(const EMovementStateIndex newState)
 		mCurMovementState = newState;
 		mvpMovementStates[mCurMovementState]->startedState();
 	}
-	mNextMovementState = EMovementStateIndex_INVALID;
 }
 
 void MovementManager::setMovementStateToCharacterMode()
@@ -108,8 +110,8 @@ void MovementManager::setMovementStateToCharacterMode()
 		// can only jump if on the ground. If not on the ground, finish falling first
 		if (mPositionData.mOnGround)
 		{
+			queueJump(1.0f);
 			setMovementState(EMovementStateIndex_JUMPING);
-			jump(1.0f);
 		}
 		else if (!mJumpingData.isJumping())
 		{
@@ -138,6 +140,64 @@ void MovementManager::setMovementStateToCharacterMode()
 		break;
 	default:
 		break;
+	}
+}
+
+void MovementManager::setMovementStateBasedOnCurData()
+{
+	// Transition states if needed.
+	if (mMovementData.getCurMovementCode() == EEntityMovements_FLY)
+	{
+		return;
+	}
+	else if (mCurMovementState == EMovementStateIndex_JUMPING)
+	{
+		// Is jump over, start falling
+		if (!mJumpingData.isJumping())
+		{
+			setMovementState(EMovementStateIndex_FALLING);
+		}
+	}
+	else if (mCurMovementState == EMovementStateIndex_FLOATING)
+	{
+		if (mAirVentData.getAirVentPhase() == EAirVentPhase_NONE)
+		{
+			if (mAirVentData.wantsAirVentLaunch())
+			{
+				// pass
+			}
+			else if (mInputDriven && mPositionData.mOnGround)
+			{
+				if (mReceivedInputThisFrame)
+				{
+					setMovementState(EMovementStateIndex_WALKING);
+				}
+				else
+				{
+					setMovementState(EMovementStateIndex_STANDING);
+				}
+			}
+			else
+			{
+				setMovementState(EMovementStateIndex_FALLING);
+			}
+		}
+
+	}
+	else if (mPositionData.mOnGround)
+	{
+		if (mReceivedInputThisFrame)
+		{
+			setMovementState(EMovementStateIndex_WALKING);
+		}
+		else
+		{
+			setMovementState(EMovementStateIndex_STANDING);
+		}
+	}
+	else if (!mPositionData.mOnGround)// falling
+	{
+		setMovementState(EMovementStateIndex_FALLING);
 	}
 }
 
@@ -198,17 +258,9 @@ void MovementManager::resetToCheckpoint()
 
 
 void MovementManager::preTick()
-{
-	mNextMovementState = mCurMovementState;
-	
+{	
 	mTrapData.preTick();
 	mPositionData.preTick();
-
-	if (mPositionData.mOnGround and !mJumpingData.isJumping())
-	{
-		mJumpingData.landed();
-	}
-
 }
 
 void MovementManager::tick() 
@@ -228,14 +280,22 @@ void MovementManager::postTick(bool useCharacterCodeForNextState)
 	}
 
 	// update movement state
-	mMovementData.updateCurMovementCode(mPositionData.mOnGround);
-	if (useCharacterCodeForNextState)
+	
+	if (mCurMovementState != mNextStateData.mNextMovementState && mNextStateData.mNextMovementState != EMovementStateIndex_INVALID)
 	{
+		setMovementState(mNextStateData.mNextMovementState);
+	}
+	else if (useCharacterCodeForNextState)
+	{
+		setMovementStateBasedOnCurData();	// set movement state based on if this state is finished (jump / float) or 
+		// other positioning data (not on ground, etc)
+		mMovementData.updateCurMovementCode(mPositionData.mOnGround);
 		setMovementStateToCharacterMode();
 	}
-	else if (mCurMovementState != mNextMovementState && mNextMovementState != EMovementStateIndex_INVALID)
+	else
 	{
-		setMovementState(mNextMovementState);
+		setMovementStateBasedOnCurData(); // set movement state based on if this state is finished (jump / float) or 
+										  // other positioning data (not on ground, etc)
 	}
 
 	// update direction
@@ -267,6 +327,10 @@ void MovementManager::postTick(bool useCharacterCodeForNextState)
 		mPositionData.mCurGroundMovementEffect = 0;
 		mPositionData.mvCurGroundCharacteristics.clear();
 	}
+	if (mPositionData.mOnGround and !mJumpingData.isJumping())
+	{
+		mJumpingData.landed();
+	}
 }
 
 
@@ -286,50 +350,6 @@ void MovementManager::calcMovement()
 	if (mPositionData.mOnGround && mPositionData.inGroundCharacteristics(EEntityCharacteristicsTypes_SLIPPERY))
 	{
 		mvpMovementStates[mCurMovementState]->autoMove();
-	}
-
-	// Transition states if needed.
-	if (mMovementData.getCurMovementCode() == EEntityMovements_FLY)
-	{
-		return;
-	}
-	else if (mCurMovementState == EMovementStateIndex_JUMPING)
-	{
-		// Is jump over, start falling
-		if (!mJumpingData.isJumping())
-		{
-			setMovementState(EMovementStateIndex_FALLING);
-		}
-	}
-	else if (mCurMovementState == EMovementStateIndex_FLOATING)
-	{
-		if (mAirVentData.getAirVentPhase() == EAirVentPhase_NONE)
-		{
-			if (mInputDriven && mPositionData.mOnGround)
-			{
-				if (mReceivedInputThisFrame)
-				{
-					setMovementState(EMovementStateIndex_WALKING);
-				}
-				else
-				{
-					setMovementState(EMovementStateIndex_STANDING);
-				}
-			}
-			else
-			{
-				setMovementState(EMovementStateIndex_FALLING);
-			}
-		}
-		
-	}
-	else if (mPositionData.mOnGround && mCurMovementState == EMovementStateIndex_FALLING)
-	{
-		setMovementState(EMovementStateIndex_STANDING);
-	}
-	else if (!mPositionData.mOnGround)// falling
-	{
-		setMovementState(EMovementStateIndex_FALLING);
 	}
 }
 
@@ -367,28 +387,26 @@ void MovementManager::push(const int changeMovement, const EDirection newDirecti
 }
 
 
-
-void MovementManager::beginAirVentLaunch(const int height, const int frames)
+void MovementManager::queueFloat(const int height, const int frames)
 {
 	if (height > 0 && frames > 0 && mAirVentData.canAirVentLaunch())
 	{
-		mAirVentData.startAirVentLaunch(height, frames);
-		setOnGroundFalse();
-		mJumpingData.stopJump();
-		mMovementData.mCurDirectionY = EDirection_UP;
+		mNextStateData.clearData();
+		mNextStateData.mFloatHeight = height;
+		mNextStateData.mFloatFrames = frames;
 	}
-	setMovementState(EMovementStateIndex_FLOATING);
+	setNextMovementState(EMovementStateIndex_FLOATING);
 }
 
-int MovementManager::getAirVentRise() const { return mAirVentData.airVentRiseStep(); }
+int MovementManager::getRise() const { return mAirVentData.airVentRiseStep(); }
 
-bool MovementManager::finishAirVentLaunch() {  return mAirVentData.finishAirVentLaunch(); }
+bool MovementManager::finishFloat() {  return mAirVentData.finishAirVentLaunch(); }
 
-void MovementManager::clearAirVentWait(const bool touching) { mAirVentData.setAirVentWait(!touching || !mPositionData.mOnGround); }
+void MovementManager::clearFloatWait(const bool touching) { mAirVentData.setAirVentWait(!touching || !mPositionData.mOnGround); }
 
-bool MovementManager::airVentWaitingToFall() const { return mAirVentData.isWaitingForFall(); }
+bool MovementManager::floatWaitingToFall() const { return mAirVentData.isWaitingForFall(); }
 
-bool MovementManager::wantsAirVentLaunch() const { return mAirVentData.wantsAirVentLaunch(); }
+bool MovementManager::wantsFloat() const { return mAirVentData.wantsAirVentLaunch(); }
 
 
 void MovementManager::collided(const EDirection directionOfCollision)
@@ -482,7 +500,6 @@ void MovementManager::useInput(const std::vector <KeyData>& vEventVect, const bo
 		return;
 	}
 		
-
 	mReceivedInputThisFrame = false;
 	mMovementData.mCurDirection = EDirection_NONE;
 	for (int count = 0; count < vEventVect.size(); count++)
@@ -514,13 +531,12 @@ void MovementManager::useInput(const std::vector <KeyData>& vEventVect, const bo
 			{
 				if (canWallJump) 
 				{
-					startWallJump();
+					queueWallJump();
 				}
 				else 
 				{
-					jump(1.0f);
+					queueJump(1.0f);
 				}
-				
 				mReceivedInputThisFrame = true;
 			}
 			break;
@@ -528,14 +544,6 @@ void MovementManager::useInput(const std::vector <KeyData>& vEventVect, const bo
 		default:
 			break;
 		}
-	}
-
-	// if input driven, haven't received input, are on the ground and haven't just started jumping
-	if (mInputDriven && !mReceivedInputThisFrame && mPositionData.mOnGround && !(mCurMovementState == EMovementStateIndex_JUMPING && 
-			(mvpMovementStates[EMovementStateIndex_JUMPING]->mFramesInState < 2)))
-	{	
-		// Transition to standing
-		setMovementState(EMovementStateIndex_STANDING);
 	}
 }
 
@@ -574,20 +582,6 @@ void MovementManager::setOnGroundTrue(const int curGroundMovementEffect, const s
 		mJumpingData.stopJump();
 		mJumpingData.landed();
 	}
-	
-
-
-	if (mInputDriven)
-	{
-		if (mReceivedInputThisFrame)
-		{
-			setMovementState(EMovementStateIndex_WALKING);
-		}
-		else
-		{
-			setMovementState(EMovementStateIndex_STANDING);
-		}
-	}
 }
 
 bool MovementManager::isOnGround() const { return mPositionData.mOnGround; }
@@ -599,8 +593,9 @@ bool MovementManager::inGroundCharacteristics(const EEntityCharacteristicsTypes 
 
 bool MovementManager::inJump() const { return mJumpingData.isJumping(); }
 
-// private helper
-void MovementManager::jump(float jumpMultiplier)
+bool MovementManager::canJump() const { return mJumpingData.getCurJumps() < mJumpingData.getMaxJumps(); }
+
+void MovementManager::queueJump(float jumpMultiplier)
 {
 	if (std::find(mPositionData.mvCurGroundCharacteristics.begin(), mPositionData.mvCurGroundCharacteristics.end(), EEntityCharacteristicsTypes_MAGNETIC) != mPositionData.mvCurGroundCharacteristics.end())
 	{
@@ -608,13 +603,13 @@ void MovementManager::jump(float jumpMultiplier)
 	}
 
 	bool jump = false;
-	switch (mCurMovementState) 
+	switch (mCurMovementState)
 	{
 	case EMovementStateIndex_STANDING:
 	case EMovementStateIndex_WALKING:
 	case EMovementStateIndex_JUMPING:
 		jump = true;
-		
+
 		break;
 	case EMovementStateIndex_FALLING:
 		if (canJump() or mPositionData.mOnGround)
@@ -625,15 +620,15 @@ void MovementManager::jump(float jumpMultiplier)
 	default:
 		break;
 	}
-
-	if (jump)
+	if (!jump)
 	{
-		setMovementState(EMovementStateIndex_JUMPING);
-		mJumpingData.startJump(jumpMultiplier);
+		return;
 	}
-}
 
-bool MovementManager::canJump() const { return mJumpingData.getCurJumps() < mJumpingData.getMaxJumps(); }
+	mNextStateData.clearData();
+	mNextStateData.mJumpMultiplier = jumpMultiplier;
+	setNextMovementState(EMovementStateIndex_JUMPING);
+}
 
 void MovementManager::collideWithBouncy()
 {
@@ -642,16 +637,14 @@ void MovementManager::collideWithBouncy()
 	{
 		multiplier = 3.0f;
 	}
-	jump(multiplier);
+	queueJump(multiplier);
 }
 
-void MovementManager::startWallJump()
+void MovementManager::queueWallJump()
 {
-	EDirection opp = returnOppositeDirection(mPositionData.mFacing);
-	mMovementData.mCurDirection = opp;
-	mPositionData.mFacing = opp;
-	setMovementState(EMovementStateIndex_JUMPING);
-	mJumpingData.startWallJump(opp);
+	mNextStateData.clearData();
+	mNextStateData.mWallJumpDirection = returnOppositeDirection(mPositionData.mFacing);
+	setNextMovementState(EMovementStateIndex_JUMPING);
 }
 
 int MovementManager::getCurJumps() { return mJumpingData.getCurJumps(); }
@@ -673,7 +666,7 @@ void MovementManager::left()
 	// Second frame on, start moving.
 	if (mCurMovementState == EMovementStateIndex_STANDING)
 	{
-		setMovementState(EMovementStateIndex_WALKING);
+		setNextMovementState(EMovementStateIndex_WALKING);
 	}
 	
 	mMovementData.mCurDirection = EDirection_LEFT;
@@ -693,7 +686,7 @@ void MovementManager::right()
 	// Second frame on, start moving.
 	if (mCurMovementState == EMovementStateIndex_STANDING)
 	{
-		setMovementState(EMovementStateIndex_WALKING);
+		setNextMovementState(EMovementStateIndex_WALKING);
 	}
 	
 	mMovementData.mCurDirection = EDirection_RIGHT;

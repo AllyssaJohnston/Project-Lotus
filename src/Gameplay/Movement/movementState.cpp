@@ -1,6 +1,6 @@
 #include "movementState.h"
 
-MovementState::MovementState(PositionData& pos, AttemptMove& move) : mPositionData(pos), mAttemptMove(move) { ; }
+MovementState::MovementState(PositionData& pos, AttemptMove& move, MovementData& mov, NextMovementStateData& next) : mPositionData(pos), mAttemptMove(move), mMovementData(mov), mNextStateData(next) { ; }
 
 void MovementState::tickUpdate(const bool moveHorizontal)
 {
@@ -9,7 +9,11 @@ void MovementState::tickUpdate(const bool moveHorizontal)
 	mAttemptMove.mInterrupted = false;
 }
 
-void MovementState::startedState() { mFramesInState = 0; }
+void MovementState::startedState() 
+{ 
+	mFramesInState = 0; 
+	mNextStateData.clearData();
+}
 
 void MovementState::printState()
 {

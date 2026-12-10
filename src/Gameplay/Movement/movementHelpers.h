@@ -71,6 +71,17 @@ enum EEntityMovementPath
 	EEntityMovementPath_MAX
 };
 
+struct NextMovementStateData
+{
+	int mFloatHeight = 0;
+	int mFloatFrames = 0;
+	float mJumpMultiplier = 0.0f;
+	EDirection mWallJumpDirection = EDirection_NONE;
+	EMovementStateIndex mNextMovementState = EMovementStateIndex_INVALID;
+
+	void clearData();
+};
+
 struct PositionData
 {
 private:

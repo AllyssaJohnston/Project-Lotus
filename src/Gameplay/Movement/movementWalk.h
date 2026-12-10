@@ -4,9 +4,8 @@
 
 class WalkingState : public MovementState
 {
-	MovementData& mMovementData;
 public:
-	WalkingState(PositionData&, MovementData&, AttemptMove&);
+	WalkingState(PositionData&, MovementData&, NextMovementStateData&, AttemptMove&);
 	void calcMove(const bool moveHorizontal);
 	void autoMove() override;
 };

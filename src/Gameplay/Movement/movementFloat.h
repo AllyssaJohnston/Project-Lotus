@@ -4,11 +4,11 @@
 
 class FloatingState : public MovementState
 {
-	MovementData& mMovementData;
 	AirVentData& mAirVentData;
 
 public:
-	FloatingState(PositionData&, MovementData&, AirVentData&, AttemptMove&);
+	FloatingState(PositionData&, MovementData&, NextMovementStateData&, AirVentData&, AttemptMove&);
+	void startedState() override;
 	void calcMove(const bool moveHorizontal);
 	void tickUpdate(const bool moveHorizontal) override;
 	void autoMove() override;

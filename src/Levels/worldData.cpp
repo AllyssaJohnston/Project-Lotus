@@ -1258,7 +1258,7 @@ KinematicMove WorldData::resolvePlayerKinematic(Level& level, MovementManager& m
 		killedCharacter(mPlayer, instantDeath);
 	}
 
-	const bool stopOnUpdrafts = !movementManager.airVentWaitingToFall();
+	const bool stopOnUpdrafts = !movementManager.floatWaitingToFall();
 	KinematicMove move = mPhysicsWorld.moveKinematic(start, target.getTopLeft(), playerShapeBlocks, nullptr, stopOnUpdrafts);
 	movementManager.getHitbox().setTopLeft(move.mResolved.getTopLeft());
 
@@ -1383,15 +1383,15 @@ void WorldData::applyAreaEffectPushes(MovementManager& movementManager)
 		movementManager.push(pArea->mAreaEffectMovement, pArea->mEffectDirection);
 	}
 
-	movementManager.finishAirVentLaunch();
-	movementManager.clearAirVentWait(touchingUpdraft);
-	if (!touchingUpdraft || !movementManager.wantsAirVentLaunch())
+	movementManager.finishFloat();
+	movementManager.clearFloatWait(touchingUpdraft);
+	if (!touchingUpdraft || !movementManager.wantsFloat())
 	{
 		return;
 	}
 
-	movementManager.beginAirVentLaunch(launchHeight, launchFrames);
-	if (!movementManager.finishAirVentLaunch())
+	movementManager.queueFloat(launchHeight, launchFrames);
+	if (!movementManager.finishFloat())
 	{
 		return;
 	}
@@ -1404,7 +1404,7 @@ void WorldData::applyAreaEffectPushes(MovementManager& movementManager)
 			break;
 		}
 	}
-	movementManager.clearAirVentWait(stillTouching);
+	movementManager.clearFloatWait(stillTouching);
 }
 
 

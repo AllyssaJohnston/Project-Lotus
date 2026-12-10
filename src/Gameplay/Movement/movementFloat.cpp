@@ -1,7 +1,19 @@
 #include "movementFloat.h"
 
-FloatingState::FloatingState(PositionData& pos, MovementData& mov, AirVentData& airVentData, AttemptMove& move) 
-	: mMovementData(mov), mAirVentData(airVentData), MovementState(pos, move) { mStateName = "FloatingState"; }
+FloatingState::FloatingState(PositionData& pos, MovementData& mov, NextMovementStateData& next, AirVentData& airVentData, AttemptMove& move)
+	: mAirVentData(airVentData), MovementState(pos, move, mov, next) { mStateName = "FloatingState"; }
+
+void FloatingState::startedState()
+{
+	SDL_assert(mNextStateData.mFloatHeight > 0 && mNextStateData.mFloatFrames > 0);
+	mAirVentData.startAirVentLaunch(mNextStateData.mFloatHeight, mNextStateData.mFloatFrames);
+	mPositionData.mOnGround = false;
+	mPositionData.mCurGroundMovementEffect = 0;
+	mPositionData.mvCurGroundCharacteristics.clear();
+	mMovementData.mCurDirectionY = EDirection_UP;
+	mNextStateData.clearData();
+	MovementState::startedState();
+}
 
 void FloatingState::calcMove(const bool moveHorizontal)
 {

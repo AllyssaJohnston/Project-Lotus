@@ -1,6 +1,7 @@
 #include "movementFalling.h"
 
-FallingState::FallingState(PositionData& pos, MovementData& mov, AttemptMove& move) : mMovementData(mov), MovementState(pos, move) {  mStateName = "FallingState"; }
+FallingState::FallingState(PositionData& pos, MovementData& mov, NextMovementStateData& next, AttemptMove& move)
+	: MovementState(pos, move, mov, next) {  mStateName = "FallingState"; }
 
 void FallingState::tickUpdate(const bool moveHorizontal)
 {

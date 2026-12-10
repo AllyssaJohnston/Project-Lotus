@@ -4,8 +4,7 @@
 
 class FlyingState : public MovementState
 {	
-	MovementData& mMovementData;
 public:
-	FlyingState(PositionData&, MovementData&, AttemptMove&);
+	FlyingState(PositionData&, MovementData&, NextMovementStateData&, AttemptMove&);
 	virtual void calcMove(const bool moveHorizontal);
 };

@@ -4,9 +4,9 @@
 
 class JumpingState : public MovementState
 {
-	MovementData& mMovementData;
 	JumpingData& mJumpData;
 public:
-	JumpingState(PositionData&, MovementData&, JumpingData&, AttemptMove&);
+	JumpingState(PositionData&, MovementData&, NextMovementStateData&, JumpingData&, AttemptMove&);
+	void startedState() override;
 	void calcMove(const bool moveHorizontal);
 };

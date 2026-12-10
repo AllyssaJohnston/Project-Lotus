@@ -1,6 +1,6 @@
 #include "movementStanding.h"
 
-StandingState::StandingState(PositionData& pos, MovementData& data, AttemptMove& move) : mMovementData(data), MovementState(pos, move) { mStateName = "StandingState"; }
+StandingState::StandingState(PositionData& pos, MovementData& data, NextMovementStateData& next, AttemptMove& move) :  MovementState(pos, move, data, next) { mStateName = "StandingState"; }
 
 void StandingState::calcMove(const bool moveHorizontal) 
 {
