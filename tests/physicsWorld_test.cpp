@@ -1143,6 +1143,7 @@ TEST(PhysicsWorld, JumpStartsFromStandingAndWalking)
 	MovementManager walking = patrol(EEntityMovementPath_HORIZONTAL_CAN_FALL, EEntityMovements_WALK, EDirection_RIGHT, EDirection_NONE);
 	walking.left();
 	walking.left();
+	walking.postTick(false);
 	EXPECT_EQ(walking.getCurMovementState(), EMovementStateIndex_WALKING);
 	walking.queueJump(1.0f);
 	walking.postTick(false);
