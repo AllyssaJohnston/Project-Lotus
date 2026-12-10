@@ -91,7 +91,7 @@ void Player::updateAnimationManager()
 	{
 		mAnimationManager.updateAnimation(mAnimationManager.getCurAnimation()->mAnimationType);
 	}
-	else 
+	else if (mMovementManager.getCurMovementState() == EMovementStateIndex_STANDING)
 	{
 		mAnimationManager.updateAnimation(EAnimationType_STATIONARY);
 	}

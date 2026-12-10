@@ -162,11 +162,7 @@ void MovementManager::setMovementStateBasedOnCurData()
 	{
 		if (mAirVentData.getAirVentPhase() == EAirVentPhase_NONE)
 		{
-			if (mAirVentData.wantsAirVentLaunch())
-			{
-				// pass
-			}
-			else if (mInputDriven && mPositionData.mOnGround)
+			if (mInputDriven && mPositionData.mOnGround)
 			{
 				if (mReceivedInputThisFrame)
 				{
@@ -787,5 +783,7 @@ AttemptMove& MovementManager::getAttemptMove() { return mAttemptMove; }
 
 
 bool MovementManager::getReceivedInputThisFrame() const { return mReceivedInputThisFrame; }
+
+int MovementManager::getNumFramesInState() const { return mvpMovementStates[mCurMovementState]->mFramesInState; }
 
 void MovementManager::printState() const { mvpMovementStates[mCurMovementState]->printState(); }

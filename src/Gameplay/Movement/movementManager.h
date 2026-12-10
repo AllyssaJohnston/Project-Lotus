@@ -150,6 +150,7 @@ public:
 
 	bool getReceivedInputThisFrame() const;
 
+	int getNumFramesInState() const;
 
 	void printState() const;
 
