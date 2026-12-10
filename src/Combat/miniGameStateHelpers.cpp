@@ -3,6 +3,8 @@
 MouseObjects::~MouseObjects()
 {
 	mpMouseTile = nullptr;
+	mpLastValidTile = nullptr;
+
 	mpMouseCharacter = nullptr;
 	mpLastValidMouseCharacter = nullptr;
 }
@@ -10,6 +12,10 @@ MouseObjects::~MouseObjects()
 void MouseObjects::reset()
 {
 	mpMouseTile = nullptr;
+	mpLastValidTile = nullptr;
+	mTileEnter = std::chrono::high_resolution_clock::now();
+	mLastValidTileEnter = std::chrono::high_resolution_clock::now();
+
 	mpMouseCharacter = nullptr;
 	mpLastValidMouseCharacter = nullptr;
 	mCharacterEnter = std::chrono::high_resolution_clock::now();

@@ -14,6 +14,12 @@
 struct MouseObjects
 {
     Tile* mpMouseTile = nullptr;
+    Tile* mpTooltipTile = nullptr;
+    std::chrono::time_point<std::chrono::steady_clock> mTileEnter = std::chrono::high_resolution_clock::now();
+    Tile* mpLastValidTile = nullptr; // last mouse tile hovered over, even if mouse is not hovering over a tile right now
+    std::chrono::time_point<std::chrono::steady_clock> mLastValidTileEnter = std::chrono::high_resolution_clock::now();
+
+
     CombatCharacter* mpMouseCharacter = nullptr; // what is currently under the mouse
     std::chrono::time_point<std::chrono::steady_clock> mCharacterEnter = std::chrono::high_resolution_clock::now();
     CombatCharacter* mpLastValidMouseCharacter = nullptr; // last mouse character hovered over, even if mouse is not hovering over a character right now

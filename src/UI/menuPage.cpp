@@ -273,7 +273,7 @@ void MenuPage::setDefaultSelectedBox()
 void MenuPage::setToolTip(const int count, const Vect2& toolTipLoc)
 {
 	mpLastTooltip = mpTooltip;
-	if (count == -1)
+	if (count == -1 || count >= mvpHoverBlocks.size())
 	{
 		// out of range of tooltips
 		mTooltipEnter = std::chrono::high_resolution_clock::now(); // reset hover timer

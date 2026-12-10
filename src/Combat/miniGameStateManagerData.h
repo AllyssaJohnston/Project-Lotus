@@ -11,4 +11,7 @@ struct MiniGameStateManagerData
     std::stack<std::vector<FullCharacterSnapshot>> msvPreTickCharacters = {};
     std::stack<int> msRoundNum = {};
     int mTicksSinceUndo{ 0 };
+    MouseObjects& mMouseObjects;
+
+    MiniGameStateManagerData(MouseObjects& mouseObjects);
 };

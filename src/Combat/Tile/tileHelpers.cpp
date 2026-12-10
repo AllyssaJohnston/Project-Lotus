@@ -1,5 +1,67 @@
 #include "tileHelpers.h"
 
+std::string getTileDescription(const Tile& tile)
+{
+    const std::string elem      = tile.getElementType() == ECombatTileElementModifier_NONE ? "" : getTileElementDescription(tile) + " ";
+    const std::string behavior  = tile.getBehaviorType() == ECombatTileBehaviorType_NORMAL ? "" : getTileBehaviorTypeDescription(tile) + " ";
+    const std::string attrib    = tile.getAttributeModifier() == ECombatTileAttributeModifier_NONE ? "" : getTileAttributeDescription(tile);
+    std::string full = elem + behavior + attrib;
+    trim(full);
+    return full;
+}
+
+std::string getTileElementDescription(const Tile& tile)
+{
+    switch (tile.getElementType())
+    {
+    case ECombatTileElementModifier_NONE:   return "Bare";
+    case ECombatTileElementModifier_EARTH:  return "Earth";
+    case ECombatTileElementModifier_FIRE:   return "Fire";
+    case ECombatTileElementModifier_WATER:  return "Water";
+    case ECombatTileElementModifier_AIR:    return "Air";
+    case ECombatTileElementModifier_LIGHT:  return "Light";
+    case ECombatTileElementModifier_DARK:   return "Dark";
+    default:
+        SDL_assert(false);
+        return "Invalid";
+    }
+}
+
+std::string getTileBehaviorTypeDescription(const Tile& tile)
+{
+    switch (tile.getBehaviorType())
+    {
+    case ECombatTileBehaviorType_NORMAL:        return "Normal";
+    case ECombatTileBehaviorType_IMPASSABLE:    return "Impassible";
+    case ECombatTileBehaviorType_BURNING:       return "Burning";
+    case ECombatTileBehaviorType_ICY:           return "Icy";
+    case ECombatTileBehaviorType_GUSTY:         return "Gusty";
+    case ECombatTileBehaviorType_GLOWING:       return "Glowing";
+    case ECombatTileBehaviorType_TELEPORTER:    return "Teleporter";
+    default:
+        SDL_assert(false);
+        return "Invalid";
+    }
+}
+
+std::string getTileAttributeDescription(const Tile& tile)
+{
+    switch (tile.getAttributeModifier())
+    {
+    case ECombatTileAttributeModifier_NONE:     return "None";
+    case ECombatTileAttributeModifier_ATTACK:   return "Aggressive";
+    case ECombatTileAttributeModifier_DEFENSE:  return "Defensive";
+    case ECombatTileAttributeModifier_HEALTH:   return "Hearty";
+    case ECombatTileAttributeModifier_HIDE:     return "Hidden";
+    case ECombatTileAttributeModifier_POISON:   return "Poisoning";
+    case ECombatTileAttributeModifier_STUN:     return "Stunning";
+    default:
+        SDL_assert(false);
+        return "Invalid";
+    }
+}
+
+
 bool isPlayableTile(const Tile& givenTile)
 {
     switch (givenTile.getBehaviorType())
@@ -71,59 +133,4 @@ bool isRowColInTiles(const std::vector<Tile*>& vpTiles, int row, int col)
         }
     }
     return rowPresent && colPresent;
-}
-
-Tile* goInDirection(const EDirection direction, const std::vector<Tile*>& vpTiles, const Tile& refTile)
-{
-    Tile* pBestTile = vpTiles[0];
-    for (Tile* pTile : vpTiles)
-    {
-        switch (direction)
-        {
-        case EDirection_LEFT:
-            if (pTile->mCol < pBestTile->mCol)
-            {
-                pBestTile = pTile;
-            }
-            else if (pTile->mCol == pBestTile->mCol && abs(pTile->mRow - refTile.mRow) < abs(pBestTile->mRow - refTile.mRow))
-            {
-                pBestTile = pTile;
-            }
-            break;
-        case EDirection_RIGHT:
-            if (pTile->mCol > pBestTile->mCol)
-            {
-                pBestTile = pTile;
-            }
-            else if (pTile->mCol == pBestTile->mCol && abs(pTile->mRow - refTile.mRow) < abs(pBestTile->mRow - refTile.mRow))
-            {
-                pBestTile = pTile;
-            }
-            break;
-        case EDirection_UP:
-            if (pTile->mRow < pBestTile->mRow)
-            {
-                pBestTile = pTile;
-            }
-            else if (pTile->mRow == pBestTile->mRow && abs(pTile->mCol - refTile.mCol) < abs(pBestTile->mCol - refTile.mCol))
-            {
-                pBestTile = pTile;
-            }
-            break;
-        case EDirection_DOWN:
-            if (pTile->mRow > pBestTile->mRow)
-            {
-                pBestTile = pTile;
-            }
-            else if (pTile->mRow == pBestTile->mRow && abs(pTile->mCol - refTile.mCol) < abs(pBestTile->mCol - refTile.mCol))
-            {
-                pBestTile = pTile;
-            }
-            break;
-        default:
-            SDL_assert(false);
-            break;
-        }
-    }
-    return pBestTile;
 }

@@ -372,6 +372,7 @@ void createMiniGameMenu(MenuManager& menuManager, const ScreenObject& screen,  M
 	pDebugStatLine = nullptr;
 
 	// hover boxes
+	createTileHover(menuManager, screen);
 	createCharacterHover(menuManager, screen, worldData);
 
 	pMiniGameMenuPage = nullptr;
@@ -787,12 +788,14 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 	const TextBoxColorInfo accColors	= TextBoxColorInfo(StyleManager::white, StyleManager::lightPink);
 
 	const bool fill = true;
-	for (int i = ((int)pMiniGameMenuPage->mvpHoverBlocks.size()) - 1; i > -1; i--)
+	UIBlock* pTileHover = pMiniGameMenuPage->mvpHoverBlocks[0];
+	for (int i = ((int)pMiniGameMenuPage->mvpHoverBlocks.size()) - 1; i > 0; i--) // slot 0 is tile hover
 	{
 		//delete old block
 		pMiniGameMenuPage->deleteBlock((UIBlock*)pMiniGameMenuPage->mvpHoverBlocks[i]);
 	}
 	pMiniGameMenuPage->mvpHoverBlocks.clear();
+	pMiniGameMenuPage->mvpHoverBlocks.push_back(pTileHover);
 
 	if (worldData.mCurLevelNumber != -1)
 	{
@@ -804,12 +807,15 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 			
 			//CHARACTER
 			const int characterHeight = 80;
-			UIBlock* pHeaderBlock = new UIBlock(wholePanelWidth, characterHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 1, fill, !fill, Edges(), 0, StyleManager::sunYellow, character.mName + " heading block");
-			pMiniGameMenuPage->addBox(new TextBox(MiniGameCharacterBoxPreset(countCharacter, true, EUIBoxValueToDisplay_CHARACTER_NAME), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, wholePanelWidth, characterHeight, Edges(0, 3, 0, 0)), vFont, TextBoxSizeInfo(headingSize), colors), false, pHeaderBlock);
+			UIBlock* pHeaderBlock = new UIBlock(wholePanelWidth, characterHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, true, 1, fill, !fill, Edges(), 0, StyleManager::sunYellow, character.mName + " heading block");
+			pMiniGameMenuPage->addBox(new TextBox(MiniGameCharacterBoxPreset(countCharacter, true, EUIBoxValueToDisplay_CHARACTER_NAME), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, wholePanelWidth, characterHeight, Edges(0, 3, 0, 3)), vFont, TextBoxSizeInfo(headingSize), colors), false, pHeaderBlock);
+			pMiniGameMenuPage->addBox(new TextBox(MiniGameStatBoxPreset(EUIBoxValueToDipslay_TILE_DESCRIPTION), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, wholePanelWidth, characterHeight, Edges()), vFont, TextBoxSizeInfo(headingSize), colors), false, pHeaderBlock);
+
 			pHoverBlock->mvpSubElems.push_back(pHeaderBlock);
 			pHeaderBlock = nullptr;
 
 			UIScrollBlock* pBodyBlock = new UIScrollBlock(wholePanelWidth, panelHeight - characterHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, EDirection_UP, false, 1, fill, !fill, Edges(), 0, clear, character.mName + " body block");
+			
 			//MOVE
 			const int moveHeight = 150;
 			UIBlock* pMoveBlock			= new UIBlock(wholePanelWidth, moveHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 3, !fill, !fill, Edges(2, 0, 0, 0), 0, clear, "Move block");
@@ -883,6 +889,44 @@ void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, 
 		}
 	}
 	pMiniGameMenuPage = nullptr;
+}
+
+// tooltip bar
+void createTileHover(MenuManager& menuManager, const ScreenObject& screen)
+{
+	MenuPage* pMiniGameMenuPage = menuManager.mvpMenuPages[EMenuPageType_MINI_GAME_MENU];
+	const char* vFont = StyleManager::fontName.c_str();
+
+	const TextBoxColorInfo textWhite = TextBoxColorInfo(StyleManager::white);
+	const SDL_Color& white = StyleManager::white;
+	const SDL_Color& clear = StyleManager::clear;
+
+	const int wholePanelWidth = 100;
+	const int headingHeight = 50;
+	const int panelHeight = 150;
+
+	const int headingSize = 18;
+	const int h2Text = 15;
+	const int detailText = 10;
+	const int bullet = 10;
+
+	const TextBoxColorInfo colors = TextBoxColorInfo(StyleManager::pink, StyleManager::sunYellow);
+	const TextBoxColorInfo accColors = TextBoxColorInfo(StyleManager::white, StyleManager::lightPink);
+
+	const bool fill = true;
+
+	UIBlock* pHoverBlock = new UIBlock(wholePanelWidth, panelHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 1, !fill, !fill, Edges(), 0, StyleManager::pink, "tile hover block");
+	UIBlock* pHeaderBlock = new UIBlock(wholePanelWidth, headingHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, false, 1, fill, !fill, Edges(), 0, StyleManager::sunYellow, "tile heading block");
+	pMiniGameMenuPage->addBox(new TextBox(StandardTextBoxPreset("Tile"), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, wholePanelWidth, headingHeight, Edges(0, 3, 0, 0)), vFont, TextBoxSizeInfo(headingSize), colors), false, pHeaderBlock);
+	pHoverBlock->mvpSubElems.push_back(pHeaderBlock);
+	pHeaderBlock = nullptr;
+
+	UIScrollBlock* pBodyBlock = new UIScrollBlock(wholePanelWidth, panelHeight - headingHeight, EUIPositionAlign_LEFT, EUIPositionAlign_TOP, EDirection_RIGHT, EDirection_DOWN, EDirection_UP, false, 1, fill, !fill, Edges(), 0, clear, "tile body block");
+	pMiniGameMenuPage->addBox(new TextBox(MiniGameStatBoxPreset(EUIBoxValueToDipslay_TILE_DESCRIPTION), ETextBoxFunction_NO_FUNCTION, UIPositionInfo(EUIPositionAlign_LEFT, EUIPositionAlign_TOP, wholePanelWidth, panelHeight, Edges()), vFont, TextBoxSizeInfo(h2Text), accColors), false, pBodyBlock);
+	pHoverBlock->mvpSubElems.push_back(pBodyBlock);
+	pBodyBlock = nullptr;
+	pMiniGameMenuPage->mvpHoverBlocks.push_back(pHoverBlock);
+	pHoverBlock = nullptr;
 }
 
 void createLevelSelectionMenu(MenuManager& menuManager, const ScreenObject& screen, WorldData& worldData, MiniGameWorldData& miniGameWorldData)

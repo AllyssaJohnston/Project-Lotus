@@ -100,6 +100,7 @@ enum EUIBoxValueToDisplay
 	EUIBoxValueToDisplay_CHARACTER_MOVE_TYPE,
 	EUIBoxValueToDisplay_MINI_GAME_DEBUG_LINE,
 	EUIBoxValueToDisplay_COMBAT_ROUND_NUM,
+	EUIBoxValueToDipslay_TILE_DESCRIPTION,
 
 	EUIBoxValueToDisplay_MAX
 };

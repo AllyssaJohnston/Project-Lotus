@@ -21,6 +21,8 @@ void createBlockDiagram(const Pattern& pattern, ECombatActionCategoryType catego
 
 void createCharacterHover(MenuManager& menuManager, const ScreenObject& screen, MiniGameWorldData& worldData);
 
+void createTileHover(MenuManager& menuManager, const ScreenObject& screen);
+
 void createLevelSelectionMenu(MenuManager& menuManager, const ScreenObject& screen, WorldData& worldData, MiniGameWorldData& miniGameWorldData);
 
 void createKeyboardMappingsMenu(MenuManager& menuManager, const ScreenObject& screen);

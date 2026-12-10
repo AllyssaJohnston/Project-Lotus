@@ -318,6 +318,8 @@ std::string MenuDataController::updateMiniGameStatBoxCurTextBoxMessage(const Tex
 		return "ROUND: " + std::to_string(mMiniGameWorldData.getStage()->mCombatManager.getRoundNum());
 	case EUIBoxValueToDisplay_MINI_GAME_DEBUG_LINE:
 		return mMiniGameStateManagerData.mStateData.mDebugLine;
+	case EUIBoxValueToDipslay_TILE_DESCRIPTION:
+		return mMiniGameStateManagerData.mMouseObjects.mpTooltipTile == nullptr ? " No tile selected" : mMiniGameStateManagerData.mMouseObjects.mpTooltipTile->mName + " " + getTileDescription(*mMiniGameStateManagerData.mMouseObjects.mpTooltipTile);
 	default: SDL_assert(false); return "UNKNOWN TYPE";
 	}
 }
