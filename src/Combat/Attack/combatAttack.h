@@ -38,6 +38,7 @@ public:
 
     // special details may be redifined post-creation
     float                                   mDamageDropOff{ 0.0f };
+    EElementModifier                        mElementModifier{ EElementModifier_NONE };
     std::vector <SpecialEffect>             mvCharacterTileSpecialEffects{};          // special effects that target a character/ tile (s)
     std::vector <SpecialEffect>             mvGenericSpecialEffects{};                // special effects that happen regardless of the character/ tile
     int                                     mLimit{ -1 };   // per battle

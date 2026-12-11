@@ -105,6 +105,8 @@ private:
 
     void attackInternal(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Action& attack);
 
+    int getAttackDamageOutputInternal(const CombatCharacter& attackingCharacter, const CombatCharacter& attackedCharacter, const Action& attack) const;
+
     void getNumCharacterTileSpecialEffectsSucceed(const CombatCharacter& attackingCharacter, const CombatCharacter& attackCharacter, const Action& attack, PreAttackResults& results) const;
 
     // special effects that happen per attacked character/ tile

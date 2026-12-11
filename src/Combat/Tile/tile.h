@@ -12,7 +12,7 @@ private:
     ECombatTileMode mLastFrameMode{                 ECombatTileMode_NOT_SELECTED };
     ECombatTileMode mCurMode{                       ECombatTileMode_NOT_SELECTED };
     ECombatTileBehaviorType mBehaviorType;
-    ECombatTileElementModifier mElementType{        ECombatTileElementModifier_NONE };
+    EElementModifier mElementType{                  EElementModifier_NONE };
     ECombatTileAttributeModifier mAttributeType{    ECombatTileAttributeModifier_NONE };
 
 public:
@@ -36,8 +36,8 @@ public:
     void setBehaviorType(const TilePreset& preset);
     ECombatTileBehaviorType getBehaviorType() const;
 
-    void setElementType(const ECombatTileElementModifier elemType);
-    ECombatTileElementModifier getElementType() const;
+    void setElementType(const EElementModifier elemType);
+    EElementModifier getElementType() const;
 
     void setAttributeModifier(const ECombatTileAttributeModifier attributeModif);
     ECombatTileAttributeModifier getAttributeModifier() const;

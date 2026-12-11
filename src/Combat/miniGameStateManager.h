@@ -19,6 +19,7 @@
 #include "MiniGameState/miniGameStatePlayerMoveCharacter.h"
 #include "MiniGameState/miniGameStatePlayerWaitForActionInput.h"
 #include "MiniGameState/miniGameStatePlayerWaitForMoveInput.h"
+#include "Tile/tileImageManager.h"
 
 
 class MiniGameStateManager
@@ -29,6 +30,7 @@ public:
     MouseObjects mMouseObjects{ MouseObjects() };
     MiniGameStateManagerData mData{ MiniGameStateManagerData(mMouseObjects) };
     MiniGameWorldData& mWorldData;
+    TileImageManager mTileImageManager{ TileImageManager() };
    
     
     MiniGameStateManager(KeyboardData& keyboardData, MiniGameWorldData& miniGameWorldData, LevelManager& levelManager);
@@ -60,6 +62,8 @@ private:
     void printBoard(const ScreenObject& screenObject);
 
     void printCharacters(const ScreenObject& screenObject);
+
+    void printTileIcons(const ScreenObject& screenObject);
 
     void createDebugLog();
 

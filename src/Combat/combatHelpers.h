@@ -113,17 +113,17 @@ enum EActionBehavior
 };
 
 // tile elemental modifier properities
-enum ECombatTileElementModifier
+enum EElementModifier
 {
-    ECombatTileElementModifier_INVALID = -1,
-    ECombatTileElementModifier_NONE,
-    ECombatTileElementModifier_EARTH,
-    ECombatTileElementModifier_FIRE,
-    ECombatTileElementModifier_WATER,
-    ECombatTileElementModifier_AIR,
-    ECombatTileElementModifier_LIGHT,
-    ECombatTileElementModifier_DARK,
-    ECombatTileElementModifier_MAX
+    EElementModifier_INVALID = -1,
+    EElementModifier_NONE,
+    EElementModifier_EARTH,
+    EElementModifier_FIRE,
+    EElementModifier_WATER,
+    EElementModifier_AIR,
+    EElementModifier_LIGHT,
+    EElementModifier_DARK,
+    EElementModifier_MAX
 };
 
 // tile combat attribute modifier properties

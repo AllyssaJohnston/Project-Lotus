@@ -384,16 +384,7 @@ void CombatManager::preAttackInternal(const CombatCharacter& attackingCharacter,
     {
         return;
     }
-    int damageToTake = (int)getDamageOutput(attack, attackingCharacter.getCurDamage());
-    if (damageToTake > 0 && attack.mDamageDropOff > 0)
-    {
-        const Tile* pAttackingCharacterTile = attackingCharacter.mCombatMovementManager.getCurTile();
-        const float distance = getDistanceBetweenTiles(*attackedCharacter.mCombatMovementManager.getCurTile(), *pAttackingCharacterTile);
-
-        damageToTake -= int(attack.mDamageDropOff * distance);
-        damageToTake = std::max(damageToTake, 0);
-    }
-    results.mDamageOutput = damageToTake;
+    results.mDamageOutput = getAttackDamageOutputInternal(attackingCharacter, attackedCharacter, attack);
 }
 
 
@@ -443,15 +434,7 @@ void CombatManager::attackInternal(CombatCharacter& attackingCharacter, CombatCh
     {
         return;
     }
-    int damageToTake = (int)getDamageOutput(attack, attackingCharacter.getCurDamage()); 
-    if (damageToTake > 0 && attack.mDamageDropOff > 0)
-    {
-        const Tile* pAttackingCharacterTile = attackingCharacter.mCombatMovementManager.getCurTile();
-        const float distance = getDistanceBetweenTiles(*attackedCharacter.mCombatMovementManager.getCurTile(), *pAttackingCharacterTile);
-
-        damageToTake -= int(attack.mDamageDropOff * distance);
-        damageToTake = std::max(damageToTake, 0);
-    }
+    int damageToTake = getAttackDamageOutputInternal(attackingCharacter, attackedCharacter, attack);
     if (damageToTake > 0)
     {
         attackingCharacter.attack();
@@ -467,6 +450,24 @@ void CombatManager::attackInternal(CombatCharacter& attackingCharacter, CombatCh
             }
         }
     }
+}
+
+int CombatManager::getAttackDamageOutputInternal(const CombatCharacter& attackingCharacter, const CombatCharacter& attackedCharacter, const Action& attack) const
+{
+    const float attributeModifier = attackingCharacter.mCombatMovementManager.getCurTile()->getAttributeModifier() == ECombatTileAttributeModifier_ATTACK ? attackingCharacter.getTileAttackModifier() : 1.0f;
+    const float elementalModifier = getElementalModifier(attackingCharacter.mCombatMovementManager.getCurTile()->getElementType(), attack.mElementModifier);
+    const float damageOutput = getDamageOutput(attack, attackingCharacter.getCurDamage());
+    int damageToTake = int(elementalModifier * attributeModifier * damageOutput);
+    if (damageToTake > 0 && attack.mDamageDropOff > 0)
+    {
+        const Tile* pAttackingCharacterTile = attackingCharacter.mCombatMovementManager.getCurTile();
+        const float distance = getDistanceBetweenTiles(*attackedCharacter.mCombatMovementManager.getCurTile(), *pAttackingCharacterTile);
+
+        damageToTake -= int(attack.mDamageDropOff * distance);
+        damageToTake = std::max(damageToTake, 0);
+        pAttackingCharacterTile = nullptr;
+    }
+    return damageToTake;
 }
 
 
@@ -505,6 +506,11 @@ void CombatManager::getNumCharacterTileSpecialEffectsSucceed(const CombatCharact
 
 void CombatManager::characterTileSpecialEffect(CombatCharacter& attackingCharacter, CombatCharacter& attackedCharacter, const Action& attack)
 {
+    if (attackingCharacter.mCombatMovementManager.getCurTile()->getAttributeModifier() == ECombatTileAttributeModifier_STUN)
+    {
+        attackedCharacter.stun(1);
+    }
+
     for (const SpecialEffect& specialEffect : attack.mvCharacterTileSpecialEffects)
     {
         if (!characterTypeFit(specialEffect.mActionTargetType, attack.mActionTargetState, attackedCharacter.mType, attackedCharacter.getState()))
@@ -519,7 +525,7 @@ void CombatManager::characterTileSpecialEffect(CombatCharacter& attackingCharact
         case ECombatSpecialEffectTypes_HEAL:        attackedCharacter.heal((int)specialEffect.mAmount);                                         break;
         case ECombatSpecialEffectTypes_FULL_HEAL:   attackedCharacter.fullHeal();                                                               break;
         case ECombatSpecialEffectTypes_REVIVE:     
-            if (mpCurAliveCombatCharacters.size() < mMaxCharactersInPlay && !isCharacterOnTile(*attackedCharacter.mCombatMovementManager.getCurTile()))
+            if ((int)mpCurAliveCombatCharacters.size() < mMaxCharactersInPlay && !isCharacterOnTile(*attackedCharacter.mCombatMovementManager.getCurTile()))
             {
                 attackedCharacter.revive();
             }                                                  
@@ -602,7 +608,7 @@ std::vector<FullCharacterSnapshot> CombatManager::createCombatCharacterSnapShots
         snapshot.mCharacterSnapshot       = pCharacter->getSnapshot();
         snapshot.mChunkMemorySnapshot     = pCharacter->mCombatCharacterChunkMemory.getSnapshot();
         snapshot.mMovementManagerSnapshot = pCharacter->mCombatMovementManager.getSnapshot();
-        for (Action& action : pCharacter->mCombatMovementManager.getActions())
+        for (const Action& action : pCharacter->mCombatMovementManager.getActions())
         {
             snapshot.mvActionSnapshots.push_back(action.getSnapshot());
         }

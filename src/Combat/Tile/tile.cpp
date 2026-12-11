@@ -24,9 +24,9 @@ void Tile::setBehaviorType(const TilePreset& preset)
 ECombatTileBehaviorType Tile::getBehaviorType() const { return mBehaviorType; }
 
 
-void Tile::setElementType(const ECombatTileElementModifier elemType) { mElementType = elemType; }
+void Tile::setElementType(const EElementModifier elemType) { mElementType = elemType; }
 
-ECombatTileElementModifier Tile::getElementType() const { return mElementType; }
+EElementModifier Tile::getElementType() const { return mElementType; }
 
 
 void Tile::setAttributeModifier(const ECombatTileAttributeModifier attributeModif) { mAttributeType = attributeModif; }

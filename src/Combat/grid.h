@@ -5,6 +5,7 @@
 #include <SDL3/SDL.h>
 #include "Tile/tile.h"
 #include "Tile/tileHelpers.h"
+#include "Tile/TileImageManager.h"
 #include "uiHelpers.h"
 #include "gridHelpers.h"
 #include "loggingManager.h"

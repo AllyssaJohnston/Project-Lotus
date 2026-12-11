@@ -52,6 +52,12 @@ private:
     bool mFriendDied{ false };
 
     CharacterSnapshot mCurCharacterSnapshot;
+
+    const float mAttackTileDamageBoost = 1.25f;
+    const float mDefenseTileDamageReduction = .8f;
+    const float mHealthTileHealthBoost = 1.5f;
+    const int   mPoisonTilePoisonAmount = 1;
+
 public:
 
     CombatCharacter(Tile& curTile, const CombatCharacterPreset& preset);
@@ -92,7 +98,9 @@ public:
 
     float getTotalDamageModifierAmount() const;
 
-    void takeDamage(const int damageToTake);
+    void takeDamage(int damageToTake);
+
+    float getTileAttackModifier() const;
 
 
     int getCurHealth() const;

@@ -901,7 +901,7 @@ void createTileHover(MenuManager& menuManager, const ScreenObject& screen)
 	const SDL_Color& white = StyleManager::white;
 	const SDL_Color& clear = StyleManager::clear;
 
-	const int wholePanelWidth = 100;
+	const int wholePanelWidth = 200;
 	const int headingHeight = 50;
 	const int panelHeight = 150;
 

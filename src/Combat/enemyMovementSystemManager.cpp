@@ -44,7 +44,7 @@ bool EnemyMovementSystemManager::playersInSight(const CombatCharacter& curEnemy)
 	for (const CombatCharacter* pCurPlayer : combatManager.getCurCharactersOfType(ECombatCharacterType_PLAYER, ECombatCharacterState_ALIVE))
 	{
 		Tile* pPlayerTile = pCurPlayer->mCombatMovementManager.getCurTile();
-		if (grid.withinPattern(*curEnemy.mCombatMovementManager.getCurTile(), *pPlayerTile, curEnemy.mCombatMovementManager.mVisionPattern, EDirection_ALL))
+		if (pPlayerTile->getAttributeModifier() != ECombatTileAttributeModifier_HIDE && grid.withinPattern(*curEnemy.mCombatMovementManager.getCurTile(), *pPlayerTile, curEnemy.mCombatMovementManager.mVisionPattern, EDirection_ALL))
 		{
 			return true;
 		}
@@ -134,7 +134,7 @@ Tile* EnemyMovementSystemManager::getMostDamageTile(const CombatCharacter& curEn
 	const CombatManager& combatManager = mWorldData.getStage()->mCombatManager;
 	const Grid& grid = mWorldData.getStage()->mGrid;
 	int maxNumberOfCharactersCanAttack = 0;
-	std::vector<Tile*> pBestMoveTiles;
+	std::vector<Tile*> vpBestMoveTiles;
 	// find move tiles with an action that targets the most targets
 	// if no move tiles can reach targets, then pBestMoveTiles is all tiles that target 0 players
 	for (int i = 0; i < (actionType == ECombatActionCategoryType_ATTACK ? curEnemy.mCombatMovementManager.getNumAttacks() : curEnemy.mCombatMovementManager.getNumSupports()); i++)
@@ -149,17 +149,17 @@ Tile* EnemyMovementSystemManager::getMostDamageTile(const CombatCharacter& curEn
 				// can attack more things
 				LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found tile " + pMoveTile->mName + " that can reach " + std::to_string(curNumCharactersCanAttack) + " characters"));
 				maxNumberOfCharactersCanAttack = curNumCharactersCanAttack;
-				pBestMoveTiles = { pMoveTile };
+				vpBestMoveTiles = { pMoveTile };
 			}
 			else if (curNumCharactersCanAttack == maxNumberOfCharactersCanAttack)
 			{
 				LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, ("Found tile " + pMoveTile->mName + " that can reach " + std::to_string(curNumCharactersCanAttack) + " characters"));
-				pBestMoveTiles.push_back(pMoveTile);
+				vpBestMoveTiles.push_back(pMoveTile);
 			}
 		}
 	}
 	// move closer/ further to players
-	Tile* pCharacterTypeTile = getBestMoveTowardsCharacterType(curEnemy, pBestMoveTiles, ECombatCharacterType_PLAYER, melee, results);
+	Tile* pCharacterTypeTile = getBestMoveTowardsCharacterType(curEnemy, vpBestMoveTiles, ECombatCharacterType_PLAYER, melee, results);
 	LoggingManager::get().Log(ELogType_INFO, ELogCategory_COMBAT, "Most damaging tile: " + pCharacterTypeTile->mName);
 	return pCharacterTypeTile;
 }

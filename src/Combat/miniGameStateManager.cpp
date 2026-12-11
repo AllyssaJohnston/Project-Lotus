@@ -195,6 +195,7 @@ void MiniGameStateManager::render(const ScreenObject& screenObject)
 	updateTileColors();
 	printBoard(screenObject);
 	printCharacters(screenObject);
+	printTileIcons(screenObject);
 }
 
 void MiniGameStateManager::printBoard(const ScreenObject& screenObject) { mWorldData.getStage()->mGrid.printGrid(screenObject); }
@@ -230,6 +231,25 @@ void MiniGameStateManager::printCharacters(const ScreenObject& screenObject)
 			const Uint8 setAlpha = SDL_SetTextureAlphaMod(pCurCombatCharacter->mModel.getTexture(), alpha);
 			SDL_RenderTextureRotated(screenObject.mpRenderer, pCurCombatCharacter->mModel.getTexture(), NULL, &curEntityPositionToPrintTo, NULL, NULL, SDL_FLIP_NONE);
 			SDL_SetTextureAlphaMod(pCurCombatCharacter->mModel.getTexture(), 255); // set it back so that it doesn't stay at 50% forever
+		}
+	}
+}
+
+void MiniGameStateManager::printTileIcons(const ScreenObject& screenObject) 
+{ 
+	for (const Tile* pTile : mpCurState->mData.mvpCombinedCharacterVisionRangeTiles)
+	{
+		ImageObject* pImageObject = mTileImageManager.getTileIcon(pTile->getAttributeModifier());
+		if (pImageObject != nullptr)
+		{
+			Hitbox iconBox(Vect2(0, 0), pImageObject->mIdealImageWidth, pImageObject->mIdealImageHeight);
+			iconBox.setCenter(pTile->mHitbox.getCenter());
+			const SDL_FRect curTilePosition = hitboxToScreenRect(iconBox, screenObject);
+			const Uint8 alpha = 128; // 50% transparency
+			const Uint8 setAlpha = SDL_SetTextureAlphaMod(pImageObject->getTexture(), alpha);
+			int rotation = pTile->getAttributeModifier() == ECombatTileAttributeModifier_ATTACK ? mTileImageManager.mAttackTileIconRotation : 0;
+			SDL_RenderTextureRotated(screenObject.mpRenderer, pImageObject->getTexture(), NULL, &curTilePosition, rotation, NULL, SDL_FLIP_NONE);
+			SDL_SetTextureAlphaMod(pImageObject->getTexture(), 255); // set it back so that it doesn't stay at 50% forever
 		}
 	}
 }

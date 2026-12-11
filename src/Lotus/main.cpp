@@ -93,6 +93,7 @@ void setUpAllTextures(GameInstance& gameInstance)
 	}
 
 	gameInstance.mSlashManager.setUpAllTextures(screen.mpRenderer);
+	gameInstance.mMiniGameStateManager.mTileImageManager.setUpAllTextures(screen.mpRenderer);
 }
 
 void preLoadBackgroundMusic(GameInstance& gameInstance)

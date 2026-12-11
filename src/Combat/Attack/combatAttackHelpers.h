@@ -2,7 +2,7 @@
 #include "combatHelpers.h"
 #include "combatAttack.h"
 
-
+float getElementalModifier(EElementModifier tileModifier, EElementModifier attackModifier);
 
 float getDamageOutput(const Action& action, const int characterDamage);
 

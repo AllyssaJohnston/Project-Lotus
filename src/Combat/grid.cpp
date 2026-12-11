@@ -418,8 +418,8 @@ void Grid::printGrid(const ScreenObject& screen) const
         {
             const Tile* pTile = findTile(row, col);
             SDL_Color printColor = pTile->mCurColor;
-            const bool softEdge = ((row == mFirstVisRow && mFirstVisRow != 0)         || (col == mFirstVisCol && mFirstVisCol != 0) 
-                             || (row == mLastVisRow - 1 && mLastVisRow != mNumRows) || (col == mLastVisCol - 1 && mLastVisCol != mNumCols));
+            const bool softEdge = ((row == mFirstVisRow     && mFirstVisRow != 0)        || (col == mFirstVisCol     && mFirstVisCol != 0) 
+                                || (row == mLastVisRow - 1  && mLastVisRow != mNumRows)  || (col == mLastVisCol - 1  && mLastVisCol != mNumCols));
             if (softEdge)
             {
                 printColor = blendColors(&printColor, &StyleManager::black, .50);
@@ -428,6 +428,5 @@ void Grid::printGrid(const ScreenObject& screen) const
         }
     }
 }
-
 
 bool Grid::isSetUp() const { return mSetupState != EGridState_NOT_SETUP; }

@@ -35,7 +35,8 @@ void CombatCharacter::postTickTurn()
 
         setStuns(std::max(0, mTurnsToPass - 1));
         // take damage from health modifiers
-        takeDamage((-1)* getCurHealthModifier());
+        const int healthLoss = (-1) * getCurHealthModifier() + (mCombatMovementManager.getCurTile()->getAttributeModifier() == ECombatTileAttributeModifier_POISON ? mPoisonTilePoisonAmount : 0);
+        takeDamage(healthLoss);
         updateAmAlive();
         updateAllModifiers();
     }
@@ -126,10 +127,13 @@ void CombatCharacter::addDamageModifier(const float multiplier, const int numTur
     }
 }
 
-void CombatCharacter::takeDamage(const int damageToTake)
+void CombatCharacter::takeDamage(int damageToTake)
 {
     // take away defense, then health if needed.
     // don't let defense go below 0
+    const float tileModifier = mCombatMovementManager.getCurTile()->getAttributeModifier() == ECombatTileAttributeModifier_DEFENSE ? mDefenseTileDamageReduction : 1.0f;
+    damageToTake = int((float)damageToTake * tileModifier);
+
     int defenseChange = (mCurDefense >= damageToTake) ? damageToTake : mCurDefense;
     setDefense(mCurDefense - defenseChange);
    
@@ -143,6 +147,8 @@ void CombatCharacter::takeDamage(const int damageToTake)
         mCurCharacterSnapshot.mWasAttackedInTurn = true;
     }
 }
+
+float CombatCharacter::getTileAttackModifier() const { return mAttackTileDamageBoost; }
 
 std::vector<std::pair<float, int>> CombatCharacter::getDamageModifiers() const { return mvAttackDamageModifiers; }
 
@@ -204,7 +210,12 @@ std::vector<std::pair<float, int>> CombatCharacter::getHealthCapacityModifiers()
 float CombatCharacter::getTotalHealthCapacityModifierAmount() const { return getModifiersAmount(mvHealthCapacityModifiers, mStandardHealthCapacity); }
 
 
-void CombatCharacter::heal(const int amount) { setHealth(mCurHealth + amount); }
+void CombatCharacter::heal(const int amount) 
+{ 
+    const float tileModifier = mCombatMovementManager.getCurTile()->getAttributeModifier() == ECombatTileAttributeModifier_HEALTH ? mHealthTileHealthBoost : 1.0f;
+    const int nextHealth = std::min(mCurHealth + int(amount * tileModifier), getCurHealthCapacity());
+    setHealth(nextHealth);
+}
 
 void CombatCharacter::fullHeal() { setHealth(getCurHealthCapacity()); }
 
@@ -272,7 +283,7 @@ void CombatCharacter::derage(const int amount)
 }
 
 
-int CombatCharacter::getCurDefense() const { return mCurDefense; }
+int CombatCharacter::getCurDefense() const  { return mCurDefense; }
 
 int CombatCharacter::getCurDefenseCapacity() const { return getValueWithModifiers(mvDefenseCapacityModifiers, mStandardDefenseCapacity); }
 

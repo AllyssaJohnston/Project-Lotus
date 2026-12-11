@@ -2,7 +2,7 @@
 
 std::string getTileDescription(const Tile& tile)
 {
-    const std::string elem      = tile.getElementType() == ECombatTileElementModifier_NONE ? "" : getTileElementDescription(tile) + " ";
+    const std::string elem      = tile.getElementType() == EElementModifier_NONE ? "" : getTileElementDescription(tile) + " ";
     const std::string behavior  = tile.getBehaviorType() == ECombatTileBehaviorType_NORMAL ? "" : getTileBehaviorTypeDescription(tile) + " ";
     const std::string attrib    = tile.getAttributeModifier() == ECombatTileAttributeModifier_NONE ? "" : getTileAttributeDescription(tile);
     std::string full = elem + behavior + attrib;
@@ -14,13 +14,13 @@ std::string getTileElementDescription(const Tile& tile)
 {
     switch (tile.getElementType())
     {
-    case ECombatTileElementModifier_NONE:   return "Bare";
-    case ECombatTileElementModifier_EARTH:  return "Earth";
-    case ECombatTileElementModifier_FIRE:   return "Fire";
-    case ECombatTileElementModifier_WATER:  return "Water";
-    case ECombatTileElementModifier_AIR:    return "Air";
-    case ECombatTileElementModifier_LIGHT:  return "Light";
-    case ECombatTileElementModifier_DARK:   return "Dark";
+    case EElementModifier_NONE:   return "Bare";
+    case EElementModifier_EARTH:  return "Earth";
+    case EElementModifier_FIRE:   return "Fire";
+    case EElementModifier_WATER:  return "Water";
+    case EElementModifier_AIR:    return "Air";
+    case EElementModifier_LIGHT:  return "Light";
+    case EElementModifier_DARK:   return "Dark";
     default:
         SDL_assert(false);
         return "Invalid";

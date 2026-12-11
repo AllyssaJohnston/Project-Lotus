@@ -3,6 +3,7 @@
 MouseObjects::~MouseObjects()
 {
 	mpMouseTile = nullptr;
+	mpTooltipTile = nullptr;
 	mpLastValidTile = nullptr;
 
 	mpMouseCharacter = nullptr;
@@ -12,6 +13,7 @@ MouseObjects::~MouseObjects()
 void MouseObjects::reset()
 {
 	mpMouseTile = nullptr;
+	mpTooltipTile = nullptr;
 	mpLastValidTile = nullptr;
 	mTileEnter = std::chrono::high_resolution_clock::now();
 	mLastValidTileEnter = std::chrono::high_resolution_clock::now();
@@ -81,7 +83,8 @@ std::vector <Tile*> returnTilesFromActionWithCharactersOnThem(const CombatManage
 	for (const CombatCharacter* pCurCharacterToTest : combatManager.getCurCharactersOfType(curAction.mActionTargetType, curAction.mActionTargetState))
 	{
 		Tile* pCharacterTile = pCurCharacterToTest->mCombatMovementManager.getCurTile();
-		if (grid.withinPattern(tileToActionFrom, *pCharacterTile, curAction.mPattern, direction) && (grid.withinPattern(tileToVisionFrom, *pCharacterTile, visionPattern, EDirection_ALL) || tileToVisionFrom == *pCharacterTile))
+		if (pCharacterTile->getAttributeModifier() != ECombatTileAttributeModifier_HIDE && grid.withinPattern(tileToActionFrom, *pCharacterTile, curAction.mPattern, direction) 
+				&& (grid.withinPattern(tileToVisionFrom, *pCharacterTile, visionPattern, EDirection_ALL) || tileToVisionFrom == *pCharacterTile))
 		{
 			vpTilesWithCharacters.push_back(pCharacterTile);
 		}
@@ -106,7 +109,8 @@ Tile* returnTileFromAttackWithLowestHealthCharacter(const CombatManager& combatM
 	for (const CombatCharacter* pCurCharacterToTest : vpCharactersByHealth)
 	{
 		Tile* pTile = pCurCharacterToTest->mCombatMovementManager.getCurTile();
-		if (grid.withinPattern(tileToActionFrom, *pTile, curAction.mPattern, direction) && (grid.withinPattern(tileToVisionFrom, *pTile, visionPattern, EDirection_ALL) || tileToVisionFrom == *pTile))
+		if (pTile->getAttributeModifier() != ECombatTileAttributeModifier_HIDE && grid.withinPattern(tileToActionFrom, *pTile, curAction.mPattern, direction) 
+				&& (grid.withinPattern(tileToVisionFrom, *pTile, visionPattern, EDirection_ALL) || tileToVisionFrom == *pTile))
 		{
 			return pTile;
 		}
@@ -250,19 +254,19 @@ float distFromOtherEnemies(const CombatCharacter& curEnemy, const Tile& refTile,
 
 std::vector <Tile*> returnTilesWithoutCharacters(const CombatManager& combatManager, const std::vector <Tile*>& listOfTiles)
 {
-	std::vector <Tile*> pTilesWithoutCharacters = listOfTiles;
-	for (int countTile = (int)pTilesWithoutCharacters.size() - 1; countTile > -1; countTile--)
+	std::vector <Tile*> vpTilesWithoutCharacters = listOfTiles;
+	for (int countTile = (int)vpTilesWithoutCharacters.size() - 1; countTile > -1; countTile--)
 	{
-		const Tile* pCurTile = pTilesWithoutCharacters[countTile];
+		const Tile* pCurTile = vpTilesWithoutCharacters[countTile];
 		for (CombatCharacter* pCurCharacter : combatManager.getCurAliveCharacters())
 		{
 			if (pCurCharacter->mCombatMovementManager.getCurTile() == pCurTile)
 			{
-				pTilesWithoutCharacters.erase(listOfTiles.begin() + countTile);
+				vpTilesWithoutCharacters.erase(listOfTiles.begin() + countTile);
 			}
 		}
 	}
-	return pTilesWithoutCharacters;
+	return vpTilesWithoutCharacters;
 }
 
 std::string getExplanationOfMoveString(const CombatCharacter& movingCharacter, CombatCharacter* pTargetCharacter, const Tile& tileMovedTo, const bool visible)
