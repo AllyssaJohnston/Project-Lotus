@@ -8,6 +8,7 @@ EEnemyPreset::EEnemyPreset() : EntityPreset()
 	mCharacterMode			  = ECharacterModes_MOVING;
 
 	mCurDirection = EDirection_LEFT;
+	mJumpDistance = 40;
 
 	mSpreadEdges			  = false;
 	mSpreadEdgesInterval      = 0;

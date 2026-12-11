@@ -49,21 +49,21 @@ void PStandardPreset::setUpAnimationPresets(EWorldType worldType)
 	switch (worldType)
 	{
 	case EWorldType_EARTH:
-		vHorizontalFileNames = { "Platforms/platformStandardEarth.bmp" };
-		vVerticalFileNames	= { "Platforms/platformStandardEarthV.bmp" };
+		vHorizontalFileNames = { "Platforms/Earth/platformStandardEarth.bmp" };
+		vVerticalFileNames	= { "Platforms/Earth/platformStandardEarthV.bmp" };
 		break;
 	case EWorldType_FIRE:
-		vHorizontalFileNames = { "Platforms/platformStandardFire.bmp" };
-		vVerticalFileNames	= { "Platforms/platformStandardFireV.bmp" };
+		vHorizontalFileNames = { "Platforms/Fire/platformStandardFire.bmp" };
+		vVerticalFileNames	= { "Platforms/Fire/platformStandardFireV.bmp" };
 		break;
 	case EWorldType_WATER:
-		vHorizontalFileNames = { "Platforms/platformStandardWater.bmp" };
-		vVerticalFileNames	= { "Platforms/platformStandardWaterV.bmp"};
+		vHorizontalFileNames = { "Platforms/Water/platformStandardWater.bmp" };
+		vVerticalFileNames	= { "Platforms/Water/platformStandardWaterV.bmp"};
 		break;
 	case EWorldType_AIR:
 	default:
-		vHorizontalFileNames = { "Platforms/platformStandardAir.bmp" };
-		vVerticalFileNames	= { "Platforms/platformStandardAirV.bmp"};
+		vHorizontalFileNames = { "Platforms/Air/platformStandardAir.bmp" };
+		vVerticalFileNames	= { "Platforms/Air/platformStandardAirV.bmp"};
 		break;
 	}
 
@@ -90,17 +90,17 @@ void PSolidPreset::setUpAnimationPresets(EWorldType worldType)
 	switch (worldType)
 	{
 	case EWorldType_EARTH:
-		vHorizontalFileNames = { "Platforms/platformSolidEarth.bmp" };
-		vVerticalFileNames	= { "Platforms/platformSolidEarthV.bmp"};
+		vHorizontalFileNames = { "Platforms/Earth/platformSolidEarth.bmp" };
+		vVerticalFileNames	= { "Platforms/Earth/platformSolidEarthV.bmp"};
 		break;
 	case EWorldType_FIRE:
-		vHorizontalFileNames = { "Platforms/platformSolidFire.bmp" };
-		vVerticalFileNames	= { "Platforms/platformSolidFireV.bmp"};
+		vHorizontalFileNames = { "Platforms/Fire/platformSolidFire.bmp" };
+		vVerticalFileNames	= { "Platforms/Fire/platformSolidFireV.bmp"};
 		break;
 	case EWorldType_WATER:
 	default:
-		vHorizontalFileNames = { "Platforms/platformSolidWater.bmp" };
-		vVerticalFileNames	= { "Platforms/platformSolidWaterV.bmp" };
+		vHorizontalFileNames = { "Platforms/Water/platformSolidWater.bmp" };
+		vVerticalFileNames	= { "Platforms/Water/platformSolidWaterV.bmp" };
 		break;
 	}
 
@@ -119,7 +119,7 @@ PStickyPreset::PStickyPreset() : PPlatformPreset()
 
 	mMovementEffect = -4;
 
-	const std::vector <std::string> vHorizontalFileNames = { "Platforms/platformSticky.bmp" };
+	const std::vector <std::string> vHorizontalFileNames = { "Platforms/Fire/platformSticky.bmp" };
 	mHorizontalAnimationPresets = { vHorizontalFileNames};
 }
 
@@ -135,7 +135,7 @@ PIcyPreset::PIcyPreset() : PPlatformPreset()
 
 	mMovementEffect = 2;
 
-	const std::vector <std::string> vHorizontalFileNames = { "Platforms/platformIcy.bmp" };
+	const std::vector <std::string> vHorizontalFileNames = { "Platforms/Water/platformIcy.bmp" };
 	mHorizontalAnimationPresets = {vHorizontalFileNames };
 }
 
@@ -149,7 +149,7 @@ PMagneticPreset::PMagneticPreset() : PPlatformPreset()
 	
 	mHitboxEdges				= HitboxEdges(EEntityEdgeType_NEUTRAL, EEntityEdgeType_NEUTRAL, EEntityEdgeType_NEUTRAL, EEntityEdgeType_NEUTRAL);
 
-	const std::vector <std::string> vHorizontalFileNames = { "Platforms/platformMetallic.bmp" };
+	const std::vector <std::string> vHorizontalFileNames = { "Platforms/Water/platformMetallic.bmp" };
 	mHorizontalAnimationPresets = { vHorizontalFileNames };	
 }
 
@@ -167,11 +167,11 @@ PCrumblingPreset::PCrumblingPreset() : PPlatformPreset()
 	const int imageOffsetY = 0;
 	const int  frameRate  = 4;
 	const bool mustFinish = true;
-	const std::vector <std::string> vHorizontalFileNames = {"Platforms/platformCrumbling01.bmp", "Platforms/platformCrumbling02.bmp",
-		"Platforms/platformCrumbling03.bmp", "Platforms/platformCrumbling04.bmp",
-		"Platforms/platformCrumbling05.bmp", "Platforms/platformCrumbling06.bmp",
-		"Platforms/platformCrumbling07.bmp", "Platforms/platformCrumbling08.bmp",
-		"Platforms/platformCrumbling09.bmp", "Platforms/platformCrumbling10.bmp"};
+	const std::vector <std::string> vHorizontalFileNames = {"Platforms/Fire/platformCrumbling01.bmp", "Platforms/Fire/platformCrumbling02.bmp",
+															"Platforms/Fire/platformCrumbling03.bmp", "Platforms/Fire/platformCrumbling04.bmp",
+															"Platforms/Fire/platformCrumbling05.bmp", "Platforms/Fire/platformCrumbling06.bmp",
+															"Platforms/Fire/platformCrumbling07.bmp", "Platforms/Fire/platformCrumbling08.bmp",
+															"Platforms/Fire/platformCrumbling09.bmp", "Platforms/Fire/platformCrumbling10.bmp"};
 	mHorizontalAnimationPresets = { AnimationPreset(EAnimationType_PLAY, vHorizontalFileNames, imageOffsetX, imageOffsetY, frameRate, mustFinish) };
 }
 
@@ -218,10 +218,10 @@ PElectricPreset::PElectricPreset() : PPlatformPreset()
 	mSpreadEdges = true;
 	mSpreadEdgesInterval = 15;
 
-	std::vector <std::string> vHorizontalFileNames = { "Platforms/platformElectric.bmp" };
+	std::vector <std::string> vHorizontalFileNames = { "Platforms/Water/platformElectric.bmp" };
 	mHorizontalAnimationPresets = { vHorizontalFileNames};
 
-	std::vector <std::string> vVerticalFileNames = { "Platforms/platformElectricV.bmp" };
+	std::vector <std::string> vVerticalFileNames = { "Platforms/Water/platformElectricV.bmp" };
 	mVerticalAnimationPresets = {vVerticalFileNames};
 }
 
@@ -234,10 +234,10 @@ PBouncyPreset::PBouncyPreset() : PPlatformPreset()
 	
 	mHitboxEdges = HitboxEdges(EEntityEdgeType_BOUNCY, EEntityEdgeType_NON_EXISTENT, EEntityEdgeType_NEUTRAL, EEntityEdgeType_NEUTRAL);
 
-	std::vector <std::string> vHorizontalFileNames = { "Platforms/platformBouncy.bmp" };
+	std::vector <std::string> vHorizontalFileNames = { "Platforms/Earth/platformBouncy.bmp" };
 	mHorizontalAnimationPresets = { vHorizontalFileNames };
 
-	std::vector <std::string> vVerticalFileNames = { "Platforms/platformBouncyV.bmp" };
+	std::vector <std::string> vVerticalFileNames = { "Platforms/Earth/platformBouncyV.bmp" };
 	mVerticalAnimationPresets = { vVerticalFileNames};
 }
 
@@ -280,15 +280,15 @@ void PGatePreset::setUpAnimationPresets(EWorldType worldType)
 	switch (worldType)
 	{
 	case EWorldType_EARTH:
-		vVerticalFileNames = { "Platforms/platformGateEarth.bmp" };
+		vVerticalFileNames = { "Platforms/Earth/platformGateEarth.bmp" };
 		mExtraWidth = 35;
 		break;
 	case EWorldType_FIRE:
-		vVerticalFileNames = { "Platforms/platformGateFire.bmp" };
+		vVerticalFileNames = { "Platforms/Fire/platformGateFire.bmp" };
 		break;
 	case EWorldType_WATER:
 	default:
-		vVerticalFileNames = { "Platforms/platformGateWater.bmp" };
+		vVerticalFileNames = { "Platforms/Water/platformGateWater.bmp" };
 		break;
 	}
 
@@ -312,14 +312,14 @@ void PTargetGatePreset::setUpAnimationPresets(EWorldType worldType)
 	switch (worldType)
 	{
 	case EWorldType_EARTH:
-		vVerticalFileNames = { "Platforms/platformTargetGateEarth.bmp" };
+		vVerticalFileNames = { "Platforms/Earth/platformTargetGateEarth.bmp" };
 		mExtraWidth = 35;
 		break;
 	case EWorldType_FIRE:
-		vVerticalFileNames = { "Platforms/platformTargetGateFire.bmp" };
+		vVerticalFileNames = { "Platforms/Fire/platformTargetGateFire.bmp" };
 		break;
 	case EWorldType_WATER:
-		vVerticalFileNames = { "Platforms/platformTargetGateWater.bmp" };
+		vVerticalFileNames = { "Platforms/Water/platformTargetGateWater.bmp" };
 		break;
 	}
 	
@@ -335,7 +335,7 @@ PPressureOperatedGatePreset::PPressureOperatedGatePreset() : PGatePreset(0)
 	mExtraWidth = 25;
 	mHowToDetermineWidthHeight = EImageRendering_USE_WIDTH_AND_HEIGHT_INPUT;
 
-	std::vector <std::string> vVerticalFileNames = { "Platforms/platformPressureOperatedGate.bmp" };
+	std::vector <std::string> vVerticalFileNames = { "Platforms/Fire/platformPressureOperatedGate.bmp" };
 	mVerticalAnimationPresets = { vVerticalFileNames };
 }
 
@@ -364,14 +364,17 @@ void PTargetPreset::setUpAnimationPresets(EWorldType worldType)
 	switch (worldType)
 	{
 	case EWorldType_EARTH:
-		vHorizontalFileNames = { "Platforms/platformTargetEarth.bmp" };
+		vHorizontalFileNames = { "Platforms/Earth/platformTargetEarth.bmp" };
 		break;
 	case EWorldType_FIRE:
-		vHorizontalFileNames = { "Platforms/platformTargetFire.bmp" };
+		vHorizontalFileNames = { "Platforms/Fire/platformTargetFire.bmp" };
 		break;
 	case EWorldType_WATER:
+		vHorizontalFileNames = { "Platforms/Water/platformTargetWater.bmp" };
+		break;
+	case EWorldType_AIR:
 	default:
-		vHorizontalFileNames = { "Platforms/platformTargetWater.bmp" };
+		vHorizontalFileNames = { "Platforms/Air/platformTargetAir.bmp" };
 		break;
 	}
 	
@@ -428,7 +431,7 @@ PMagneticCratePreset::PMagneticCratePreset() : PCratePreset()
 	mHowToDetermineWidthHeight = EImageRendering_USE_WIDTH_AND_HEIGHT_INPUT;
 
 	mHorizontalAnimationPresets.clear();
-	std::vector <std::string> vHorizontalFileNames = { "Platforms/platformMetalCrate.bmp" };
+	std::vector <std::string> vHorizontalFileNames = { "Platforms/Water/platformMetalCrate.bmp" };
 	mHorizontalAnimationPresets = { vHorizontalFileNames };
 }
 
@@ -445,7 +448,7 @@ PArmoredCratePreset::PArmoredCratePreset() : PCratePreset()
 	mHowToDetermineWidthHeight = EImageRendering_USE_WIDTH_AND_HEIGHT_INPUT;
 
 	mHorizontalAnimationPresets.clear();
-	std::vector <std::string> vHorizontalFileNames = { "Platforms/platformArmoredCrate.bmp" };
+	std::vector <std::string> vHorizontalFileNames = { "Platforms/Fire/platformArmoredCrate.bmp" };
 	mHorizontalAnimationPresets = { vHorizontalFileNames };
 }
 
@@ -461,7 +464,7 @@ PPressurePlatePreset::PPressurePlatePreset() : PPlatformPreset()
 
 	mHowToDetermineWidthHeight = EImageRendering_USE_WIDTH_AND_HEIGHT_INPUT;
 
-	std::vector <std::string> vHorizontalFileNames = { "Platforms/platformPressurePlate.bmp" };
+	std::vector <std::string> vHorizontalFileNames = { "Platforms/Fire/platformPressurePlate.bmp" };
 	mHorizontalAnimationPresets = { vHorizontalFileNames};
 }
 

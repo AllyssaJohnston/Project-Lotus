@@ -119,10 +119,16 @@ void MovementManager::setMovementStateToCharacterMode()
 		}
 		break;
 	case EEntityMovements_WALK:
-		setMovementState(EMovementStateIndex_WALKING);
+		if (!mJumpingData.isJumping())
+		{
+			setMovementState(EMovementStateIndex_WALKING);
+		}
 		break;
 	case EEntityMovements_FALL:
-		setMovementState(EMovementStateIndex_FALLING);
+		if (!mJumpingData.isJumping())
+		{
+			setMovementState(EMovementStateIndex_FALLING);
+		}
 		mMoveHorizontal = false;
 		break;
 	case EEntityMovements_NONE:

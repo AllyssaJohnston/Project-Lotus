@@ -2216,22 +2216,21 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		levelBlockX = 0;
 		levelBlockY = 0;
 
-		pCurLevel->mvpPlatforms.push_back(new Platform(			CoordsX1X2Y1Y2(0,       3175,   0,      25,      levelBlockX, levelBlockY), solidPreset 			));
+		pCurLevel->mvpPlatforms.push_back(new Platform(			CoordsX1X2Y1Y2(0,       3175,   0,      25,      levelBlockX, levelBlockY), solidPreset 		));
 		pCurLevel->mvpPlatforms.push_back(new Platform(			CoordsX1X2Y1Y2(0,       875,    1000,   1025,    levelBlockX, levelBlockY), preset 				));
 		pCurLevel->mvpPlatforms.push_back(new Platform(			CoordsX1X2Y1Y2(0,       25,     25,     1000,    levelBlockX, levelBlockY), preset 				));
 		pCurLevel->mvpPlatforms.push_back(new Platform(			CoordsX1X2Y1Y2(25,      525,    500,    525,     levelBlockX, levelBlockY), preset 				));
 		pCurLevel->mvpPlatforms.push_back(new Platform(			CoordsX1X2Y1Y2(25,      525,    500,    525,     levelBlockX, levelBlockY), preset 				));
-		pCurLevel->mvpAllNonStaticPlatforms.push_back(new Crate(CoordsX1X2Y1Y2(300,     390,    410,    500,     levelBlockX, levelBlockY), cratePreset 			));
+		pCurLevel->mvpAllNonStaticPlatforms.push_back(new Crate(CoordsX1X2Y1Y2(300,     390,    410,    500,     levelBlockX, levelBlockY), cratePreset 		));
 		pCurLevel->mvpPlatforms.push_back(new Platform(			CoordsX1X2Y1Y2(100,     450,    300,    325,     levelBlockX, levelBlockY), preset 				));
 		pCurLevel->mvpPlatforms.push_back(new Platform(			CoordsX1X2Y1Y2(375,     575,    175,    200,     levelBlockX, levelBlockY), preset 				));
 		pCurLevel->mvpPlatforms.push_back(new Platform(			CoordsX1X2Y1Y2(525,     550,    500,    850,     levelBlockX, levelBlockY), wallJumpablePreset 	));
-		pCurLevel->mvpPlatforms.push_back(new Platform(			CoordsX1X2Y1Y2(675,     700,    25,     425,     levelBlockX, levelBlockY), wallJumpablePreset 	));
-		pCurLevel->mvpPlatforms.push_back(new Platform(			CoordsX1X2Y1Y2(645,     700,    425,    450,     levelBlockX, levelBlockY), preset			 	));
-		pCurLevel->mvpPlatforms.push_back(new Platform(			CoordsX1X2Y1Y2(675,     700,    450,    700,     levelBlockX, levelBlockY), wallJumpablePreset 	));
+		pCurLevel->mvpPlatforms.push_back(new Platform(			CoordsX1X2Y1Y2(675,     700,    25,     700,     levelBlockX, levelBlockY), wallJumpablePreset 	));
+		pCurLevel->mvpPlatforms.push_back(new Platform(			CoordsX1X2Y1Y2(645,     675,    425,    450,     levelBlockX, levelBlockY), preset			 	));
 		pCurLevel->mvpPlatforms.push_back(new Platform(			CoordsX1X2Y1Y2(675,     700,    800,    1000,    levelBlockX, levelBlockY), wallJumpablePreset 	));
 		pCurLevel->mvpPlatforms.push_back(new Platform(			CoordsX1X2Y1Y2(825,     850,    500,    850,     levelBlockX, levelBlockY), wallJumpablePreset 	));
 		pCurLevel->mvpPlatforms.push_back(new Platform(			CoordsX1X2Y1Y2(700,     1300,   475,    500,     levelBlockX, levelBlockY), preset 				));
-		pCurLevel->mvpAllNonStaticPlatforms.push_back(new Crate(CoordsX1X2Y1Y2(1300,    1375,   775,    850,     levelBlockX, levelBlockY), cratePreset 			));
+		pCurLevel->mvpAllNonStaticPlatforms.push_back(new Crate(CoordsX1X2Y1Y2(1300,    1375,   775,    850,     levelBlockX, levelBlockY), cratePreset 		));
 		pCurLevel->mvpPlatforms.push_back(new Platform(			CoordsX1X2Y1Y2(1275,    1300,   300,    475,     levelBlockX, levelBlockY), preset 				));
 		pCurLevel->mvpPlatforms.push_back(new Platform(			CoordsX1X2Y1Y2(1275,    1350,   275,    300,     levelBlockX, levelBlockY), preset 				));
 		pCurLevel->mvpPlatforms.push_back(new Platform(			CoordsX1X2Y1Y2(1075,    1600,   1000,   1025,    levelBlockX, levelBlockY), preset 				));

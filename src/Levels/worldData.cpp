@@ -240,7 +240,8 @@ void WorldData::entityCollisions()
 			if (watchesLedges 
 				&& movement.getCurMode() != ECharacterModes_STATIC
 				&& movement.getMovementCode() != EEntityMovements_JUMP
-				&& movement.getMovementCode() != EEntityMovements_FLY)
+				&& movement.getMovementCode() != EEntityMovements_FLY
+				&& movement.isOnGround())
 			{
 				const int reach = std::max( movement.getMovementVect2().getX(), 1);
 				const EDirection facing = movement.getCurDirection();
