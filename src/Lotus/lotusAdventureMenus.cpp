@@ -1035,12 +1035,20 @@ void createKeyboardMappingsMenu(MenuManager& menuManager, const ScreenObject& sc
 	pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_SLASH_KEY),						ETextBoxFunction_NO_FUNCTION, textPosition, fontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
 	pKeyboardMappingMenuPage->addBox(new TextBox(StandardTextBoxPreset("Skip level"),									ETextBoxFunction_NO_FUNCTION, textPosition, fontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
 	pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_SKIP_LEVEL_KEY),				ETextBoxFunction_NO_FUNCTION, textPosition, fontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
-	pKeyboardMappingMenuPage->addBox(new TextBox(StandardTextBoxPreset("Toggle combat rush mode"),						ETextBoxFunction_NO_FUNCTION, textPosition, fontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
-	pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_TOGGLE_COMBAT_RUSH_MODE_KEY),	ETextBoxFunction_NO_FUNCTION, textPosition, fontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
-	pKeyboardMappingMenuPage->addBox(new TextBox(StandardTextBoxPreset("Set text scale factor to 1x"),					ETextBoxFunction_NO_FUNCTION, textPosition, fontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
-	pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_SET_TEXT_FACTOR_NORMAL_KEY),	ETextBoxFunction_NO_FUNCTION, textPosition, fontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
-	pKeyboardMappingMenuPage->addBox(new TextBox(StandardTextBoxPreset("Set text scale factor to 2x"),					ETextBoxFunction_NO_FUNCTION, textPosition, fontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
-	pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_SET_TEXT_FACTOR_2X_KEY),		ETextBoxFunction_NO_FUNCTION, textPosition, fontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->addBox(new TextBox(StandardTextBoxPreset("Toggle mute audio"),							ETextBoxFunction_NO_FUNCTION, textPosition, fontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_TOGGLE_MUTE_AUDIO_MODE_KEY),	ETextBoxFunction_NO_FUNCTION, textPosition, fontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+	if (!DEMO)
+	{
+		pKeyboardMappingMenuPage->addBox(new TextBox(StandardTextBoxPreset("Toggle combat rush mode"), ETextBoxFunction_NO_FUNCTION, textPosition, fontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+		pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_TOGGLE_COMBAT_RUSH_MODE_KEY), ETextBoxFunction_NO_FUNCTION, textPosition, fontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+		pKeyboardMappingMenuPage->addBox(new TextBox(StandardTextBoxPreset("Toggle combat vision mode"), ETextBoxFunction_NO_FUNCTION, textPosition, fontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+		pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_TOGGLE_COMBAT_VISION_MODE_KEY), ETextBoxFunction_NO_FUNCTION, textPosition, fontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+		pKeyboardMappingMenuPage->addBox(new TextBox(StandardTextBoxPreset("Set text scale factor to 1x"), ETextBoxFunction_NO_FUNCTION, textPosition, fontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+		pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_SET_TEXT_FACTOR_NORMAL_KEY), ETextBoxFunction_NO_FUNCTION, textPosition, fontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+		pKeyboardMappingMenuPage->addBox(new TextBox(StandardTextBoxPreset("Set text scale factor to 2x"), ETextBoxFunction_NO_FUNCTION, textPosition, fontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+		pKeyboardMappingMenuPage->addBox(new TextBox(GameStatBoxPreset(EUIBoxValueToDisplay_SET_TEXT_FACTOR_2X_KEY), ETextBoxFunction_NO_FUNCTION, textPosition, fontFileName, TextBoxSizeInfo(textSize), TextBoxColorInfo(hintBlue)), false, pBlock);
+
+	}
 	pKeyboardMappingMenuPage->addBlock(pBlock);
 	pBlock = nullptr;
 

@@ -9,7 +9,7 @@
 #endif
 // 0 = non demo, 1 = demo
 
-#define DEBUG 1
+#define DEBUG 0
 // 0 = non debug, 1 = debug
 
 #endif

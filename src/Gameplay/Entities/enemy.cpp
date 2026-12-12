@@ -11,7 +11,7 @@ void Enemy::setUpEnemyBaseStats(const Vect2& positionInput, const EEnemyPreset& 
 	mAnimationManager.setupAnimationManager(preset.mvAnimationPresets, EImageRendering_GET_BEST_IMAGE_RATIO);
 	mMovementManager.setupMovementManager(positionInput, preset);
 
-	if (DEBUG)
+	if (DEBUG && !DEMO)
 	{
 		mHitboxImage.setupImageObject("blue.bmp", preset.mWidth, preset.mHeight, EImageRendering_USE_WIDTH_AND_HEIGHT_INPUT);
 	}

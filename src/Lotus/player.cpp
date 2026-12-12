@@ -13,7 +13,7 @@ Player::Player() : Entity()
 
 	mMovementManager.setupMovementManager(Vect2(0, 0), gStaticPlayerPreset);
 	mAnimationManager.setupAnimationManager(gStaticPlayerPreset.mvAnimationPresets, EImageRendering_GET_BEST_IMAGE_RATIO);
-	if (DEBUG)
+	if (DEBUG && !DEMO)
 	{
 		mHitboxImage.setupImageObject("blue.bmp", gStaticPlayerPreset.mWidth, gStaticPlayerPreset.mHeight, EImageRendering_USE_WIDTH_AND_HEIGHT_INPUT);
 	}

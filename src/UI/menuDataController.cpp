@@ -297,12 +297,14 @@ std::string MenuDataController::updateGameStatBoxCurTextBoxMessage(const TextBox
 			return keyboardToStringMap.at(SettingsManager::slash);
 		}
 		return " ";
-	case EUIBoxValueToDisplay_CUR_KEYBOARD:					return mKeyboardData.mCurKeysString;
-	case EUIBoxValueToDisplay_SKIP_LEVEL_KEY:				return keyboardToStringMap.at(SettingsManager::skipLevel);
-	case EUIBoxValueToDisplay_TOGGLE_COMBAT_RUSH_MODE_KEY:	return keyboardToStringMap.at(SettingsManager::toggleRushMode);
-	case EUIBoxValueToDisplay_SET_TEXT_FACTOR_NORMAL_KEY:	return keyboardToStringMap.at(SettingsManager::switchToNormalTextScale);
-	case EUIBoxValueToDisplay_SET_TEXT_FACTOR_2X_KEY:		return keyboardToStringMap.at(SettingsManager::switchTo2XTextScale);
-	case EUIBoxValueToDisplay_CUR_TEXT_SIZE_FACTOR:			return std::to_string(SettingsManager::textScale);
+	case EUIBoxValueToDisplay_CUR_KEYBOARD:						return mKeyboardData.mCurKeysString;
+	case EUIBoxValueToDisplay_SKIP_LEVEL_KEY:					return keyboardToStringMap.at(SettingsManager::skipLevel);
+	case EUIBoxValueToDisplay_TOGGLE_COMBAT_RUSH_MODE_KEY:		return keyboardToStringMap.at(SettingsManager::toggleRushMode);
+	case EUIBoxValueToDisplay_TOGGLE_COMBAT_VISION_MODE_KEY:	return keyboardToStringMap.at(SettingsManager::toggleVisionMode);
+	case EUIBoxValueToDisplay_TOGGLE_MUTE_AUDIO_MODE_KEY:		return keyboardToStringMap.at(SettingsManager::toggleAudioMute);
+	case EUIBoxValueToDisplay_SET_TEXT_FACTOR_NORMAL_KEY:		return keyboardToStringMap.at(SettingsManager::switchToNormalTextScale);
+	case EUIBoxValueToDisplay_SET_TEXT_FACTOR_2X_KEY:			return keyboardToStringMap.at(SettingsManager::switchTo2XTextScale);
+	case EUIBoxValueToDisplay_CUR_TEXT_SIZE_FACTOR:				return std::to_string(SettingsManager::textScale);
 	default: SDL_assert(false); break;
 	}
 	return "error";

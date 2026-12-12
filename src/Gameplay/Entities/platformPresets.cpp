@@ -236,9 +236,6 @@ PBouncyPreset::PBouncyPreset() : PPlatformPreset()
 
 	std::vector <std::string> vHorizontalFileNames = { "Platforms/Earth/platformBouncy.bmp" };
 	mHorizontalAnimationPresets = { vHorizontalFileNames };
-
-	std::vector <std::string> vVerticalFileNames = { "Platforms/Earth/platformBouncyV.bmp" };
-	mVerticalAnimationPresets = { vVerticalFileNames};
 }
 
 
@@ -250,10 +247,7 @@ PWallJumpablePreset::PWallJumpablePreset() : PPlatformPreset()
 	
 	mHitboxEdges = HitboxEdges(EEntityEdgeType_NEUTRAL, EEntityEdgeType_NON_EXISTENT, EEntityEdgeType_WALL_JUMPABLE, EEntityEdgeType_WALL_JUMPABLE);
 
-	std::vector <std::string> vHorizontalFileNames = { "Platforms/platformBouncy.bmp" };
-	mHorizontalAnimationPresets = { vHorizontalFileNames };
-
-	std::vector <std::string> vVerticalFileNames = { "Platforms/platformBouncyV.bmp" };
+	std::vector <std::string> vVerticalFileNames = { "Platforms/Earth/platformBouncyV.bmp" };
 	mVerticalAnimationPresets = { vVerticalFileNames };
 }
 
@@ -501,17 +495,17 @@ void PMovingPreset::setUpAnimationPresets(EWorldType worldType)
 	switch (worldType)
 	{
 	case EWorldType_EARTH:
-		vHorizontalFileNames = { "Platforms/platformStandardEarth.bmp" };
-		vVerticalFileNames = { "Platforms/platformStandardEarthV.bmp" };
+		vHorizontalFileNames = { "Platforms/Earth/platformStandardEarth.bmp" };
+		vVerticalFileNames = { "Platforms/Earth/platformStandardEarthV.bmp" };
 		break;
 	case EWorldType_FIRE:
-		vHorizontalFileNames = { "Platforms/platformStandardFire.bmp" };
-		vVerticalFileNames = { "Platforms/platformStandardFireV.bmp" };
+		vHorizontalFileNames = { "Platforms/Fire/platformStandardFire.bmp" };
+		vVerticalFileNames = { "Platforms/Fire/platformStandardFireV.bmp" };
 		break;
 	case EWorldType_WATER:
 	default:
-		vHorizontalFileNames = { "Platforms/platformStandardWater.bmp" };
-		vVerticalFileNames = { "Platforms/platformStandardWaterV.bmp" };
+		vHorizontalFileNames = { "Platforms/Water/platformStandardWater.bmp" };
+		vVerticalFileNames = { "Platforms/Water/platformStandardWaterV.bmp" };
 		break;
 	}
 	
@@ -544,7 +538,7 @@ PWindGustPlatformPreset::PWindGustPlatformPreset() : PAreaEffectPlatformPreset()
 
 void PWindGustPlatformPreset::setUpAnimationPresets()
 {
-	if (DEMO == 0)
+	if (!DEMO)
 	{
 		std::vector <std::string> vUpAnimationFileNames = { "blue.bmp" };
 		mvUpAnimationPresets = { vUpAnimationFileNames };

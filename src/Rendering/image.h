@@ -50,7 +50,7 @@ struct ImageAsset
 {
 	SDL_Surface* mpSurface = nullptr;
 	SDL_Texture* mpTexture = nullptr;
-	std::string mFileName;
+	std::string mFileName{ "" };
 
 	~ImageAsset();
 };

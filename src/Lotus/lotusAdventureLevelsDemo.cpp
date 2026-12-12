@@ -153,7 +153,10 @@ void createDemoLevels(WorldData& worldData, MiniGameWorldData& mgWorldData, Scre
 		worldData.mvpWorlds[curWorldNumber]->mvpLevels.push_back(new Level(curLevelNumber, playerStartingPosition, levelInfo, LevelData(curWorldNumber, curLevelNumber + 1)));
 		pCurLevel = worldData.mvpWorlds[curWorldNumber]->mvpLevels[curLevelNumber];
 		pCurLevel->mArtFileName = "EarthWorld/earthWorldLevel0Background.bmp";
-		pCurLevel->mAudioDetails.mPath = "playMusic.wav";
+		if (!DEMO)
+		{
+			pCurLevel->mAudioDetails.mPath = "playMusic.wav";
+		}
 
 
 		//LEVEL BLOCK - JUMPING
