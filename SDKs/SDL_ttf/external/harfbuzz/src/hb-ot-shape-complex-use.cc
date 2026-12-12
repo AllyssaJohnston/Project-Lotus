@@ -31,7 +31,14 @@
 #ifndef HB_NO_OT_SHAPE
 
 #include "hb-ot-shape-complex-use-machine.hh"
+#if defined(_MSC_VER)
+#pragma warning(push)
+#pragma warning(disable: 4005) /* G is also defined by hb-ot-shape-complex-arabic-win1256.hh */
+#endif
 #include "hb-ot-shape-complex-use-table.hh"
+#if defined(_MSC_VER)
+#pragma warning(pop)
+#endif
 #include "hb-ot-shape-complex-arabic.hh"
 #include "hb-ot-shape-complex-arabic-joining-list.hh"
 #include "hb-ot-shape-complex-vowel-constraints.hh"

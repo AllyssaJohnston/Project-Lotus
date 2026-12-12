@@ -1,0 +1,92 @@
+#pragma once
+#include "helpers.h"
+#include "image.h"
+#include "animationManager.h"
+#include "Movement/movementManager.h"
+
+
+class Entity
+{
+protected:
+	EEntityClassTypes						  mEntityClassType{					EEntityClassTypes_ENTITY };
+	EEntitySubClassTypes                      mEntitySubClassType{				EEntitySubClassTypes_NA };
+	EEntityCharacterTypes					  mEntityCharacterType{				EEntityCharacterTypes_C_ENTITY };
+	EEntityType								  mEntityType{						EEntityType_INVALID };
+
+	std::vector <EEntityCharacteristicsTypes> mvOriginalEntityCharacteristicTypes{};
+	std::vector <EEntityCharacteristicsTypes> mvCurrentEntityCharacteristicTypes{};
+
+	int										  mMovementEffect{	0 };
+
+	bool									  mAmAlive{							true };
+	bool									  mCheckpointAmAlive{				true };
+
+	bool									  mTookDamageThisFrame{				false };
+	int										  mFramesTakingDamage{				0 };
+	bool                                      mCheckpointTookDamageThisFrame{	false };
+	int										  mCheckpointFramesTakingDamage{	0 };
+	int								          mFramesTakingDamageBeforeDeath{	1 };
+
+public:
+	std::string								  mName{							"Invalid" };
+	std::string								  mTypeName{						"Invalid" };
+	MovementManager							  mMovementManager{					MovementManager() };
+	AnimationManager						  mAnimationManager{				AnimationManager() };
+	ImageObject								  mHitboxImage{						ImageObject() };
+
+	bool								      mIsVisible{						true };
+	bool									  mStartingIsVisible{				true };
+	bool									  mCheckpointIsVisible{				true };
+
+	bool									  mIsActivated{						false };
+	bool									  mStartingIsActivated{				false };
+	bool								      mCheckpointIsActivated{			false };
+
+	bool									  mVulnerableToProjectiles{			false };
+	bool									  mRideable{						false };
+	bool									  mHasAttachmentPoint{				false };
+	Vect2									  mAttachmentPoint{					Vect2(0,0) };
+	bool									  mSpreadEdges{						false }; // to other entities
+	int										  mSpreadEdgesInterval{				false }; // for other entities
+	bool									  mImmuneToStatusEffects{			false };
+
+	Entity() {}
+
+	virtual ~Entity() { ; }
+
+	void setUpBaseStats(const EntityPreset& preset);
+
+	virtual void resetStats();
+	virtual void resetToCheckpoint();
+
+	virtual void setCheckpointStats();
+
+
+	virtual void updateAnimationManager() {}
+
+	virtual void takeDamage();
+	virtual void updateDamage();
+	bool takingDamage();
+
+	virtual void died();
+	bool getAmAlive() const;
+
+
+	virtual void preTick();
+	virtual void tick();
+	virtual void postTick();
+	
+	virtual void setUpAllTextures(SDL_Renderer* pRenderer);
+
+	int getMovementEffect() const;
+
+
+	EEntityType getType() const;
+	int getClassType() const;
+	int getSubClassType() const;
+	EEntityCharacterTypes getCharacterType()  const;
+
+
+	std::vector <EEntityCharacteristicsTypes> getCurCharacteristics() const;
+	bool hasCharacteristic(EEntityCharacteristicsTypes characteristic) const;
+};

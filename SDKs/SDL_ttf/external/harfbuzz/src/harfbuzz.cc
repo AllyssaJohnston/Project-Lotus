@@ -9,7 +9,14 @@
 #include "hb-fallback-shape.cc"
 #include "hb-font.cc"
 #include "hb-map.cc"
+#if defined(_MSC_VER)
+#pragma warning(push)
+#pragma warning(disable: 4312) /* unsigned int to hb_ms_feature_t* in hb-ms-feature-ranges.cc */
+#endif
 #include "hb-ms-feature-ranges.cc"
+#if defined(_MSC_VER)
+#pragma warning(pop)
+#endif
 #include "hb-number.cc"
 #include "hb-ot-cff1-table.cc"
 #include "hb-ot-cff2-table.cc"

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    One runnable folder per configuration, e.g. Build\x64-Debug\.
+    The exe is linked straight into that folder. SDL3.dll and the
+    ArtFiles/fonts/Audio trees are copied in so each build can run on its own.
+  -->
+  <PropertyGroup>
+    <OutDir>$(SolutionDir)Build\$(Platform)-$(Configuration)\</OutDir>
+    <LocalDebuggerWorkingDirectory>$(OutDir)</LocalDebuggerWorkingDirectory>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(StageGameContent)'=='true'">
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
+  </PropertyGroup>
+
+  <Target Name="StageRuntimeContent" AfterTargets="Build">
+    <MakeDir Directories="$(OutDir)" />
+    <Copy SourceFiles="$(SolutionDir)bin\$(Platform)-$(Configuration)\SDL3.dll"
+          DestinationFolder="$(OutDir)"
+          SkipUnchangedFiles="true"
+          Condition="Exists('$(SolutionDir)bin\$(Platform)-$(Configuration)\SDL3.dll')" />
+
+    <ItemGroup Condition="'$(StageGameContent)'=='true'">
+      <StageArt Include="$(SolutionDir)ArtFiles\**\*" />
+      <StageFont Include="$(SolutionDir)fonts\**\*" />
+      <StageAudio Include="$(SolutionDir)Audio\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(StageArt)"
+          DestinationFiles="@(StageArt->'$(OutDir)ArtFiles\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true"
+          Condition="'$(StageGameContent)'=='true' and '@(StageArt)' != ''" />
+    <Copy SourceFiles="@(StageFont)"
+          DestinationFiles="@(StageFont->'$(OutDir)fonts\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true"
+          Condition="'$(StageGameContent)'=='true' and '@(StageFont)' != ''" />
+    <Copy SourceFiles="@(StageAudio)"
+          DestinationFiles="@(StageAudio->'$(OutDir)Audio\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true"
+          Condition="'$(StageGameContent)'=='true' and '@(StageAudio)' != ''" />
+    <Message Importance="high" Text="Staged $(TargetFileName) into $(OutDir)" Condition="'$(StageGameContent)'=='true'" />
+  </Target>
+</Project>

@@ -1,0 +1,69 @@
+#include "combatAttackPresets.h"
+
+SpecialEffectStun::SpecialEffectStun(const int numTurns) : SpecialEffectPreset()
+{
+    mType = ECombatSpecialEffectTypes_STUN;
+    mActionTargetType = ECombatCharacterType_CHARACTER;
+    mName = "STUN " + std::to_string(numTurns) + ((numTurns == 1) ? " TURN" : " TURNS");
+    mTurns = numTurns;
+}
+
+SpecialEffectSelfStun::SpecialEffectSelfStun(const int numTurns) : SpecialEffectPreset()
+{
+    mType = ECombatSpecialEffectTypes_LOSE_TURN;
+    mActionTargetType = ECombatCharacterType_CHARACTER;
+    mTurns = numTurns;
+    mName = "LOSE " + std::to_string(numTurns) + ((numTurns == 1) ? " TURN" : " TURNS");
+}
+
+SpecialEffectAttackMultiplier::SpecialEffectAttackMultiplier(const float multiplier, const int turns, const ECombatCharacterType attackTargetType) : SpecialEffectPreset()
+{
+    mType = ECombatSpecialEffectTypes_ATTACK_MULTIPLIER;
+    mActionTargetType = attackTargetType;
+    mAmount = multiplier;
+    mTurns = turns;
+    mName = "INCREASE ATTACK BY " + floatToString(multiplier) + ((turns == INT_MAX) ? "" : (" FOR " + std::to_string(turns)) + ((turns == 1) ? " TURN" : " TURNS"));
+}
+
+SpecialEffectDefenseCapacityMultiplier::SpecialEffectDefenseCapacityMultiplier(const float multiplier, const int turns, const ECombatCharacterType attackTargetType) : SpecialEffectPreset()
+{
+    mType = ECombatSpecialEffectTypes_DEFENSE_CAPACITY_MULTIPLIER;
+    mActionTargetType = attackTargetType;
+    mAmount = multiplier;
+    mTurns = turns;
+    mName = "INCREASE DEFENSE CAPACITY BY " + floatToString(multiplier) + ((turns == INT_MAX) ? "" : (" FOR " + std::to_string(turns)) + ((turns == 1) ? " TURN" : " TURNS"));
+}
+
+SpecialEffectHeal::SpecialEffectHeal(const int amount, const ECombatCharacterType attackTargetType) : SpecialEffectPreset()
+{
+    mType = ECombatSpecialEffectTypes_HEAL;
+    mName = "HEAL " + std::to_string(amount);
+    mAmount = (float)amount;
+    mTurns = 0;
+    mActionTargetType = attackTargetType;
+}
+
+SpecialEffectFullHeal::SpecialEffectFullHeal(const ECombatCharacterType attackTargetType) : SpecialEffectPreset()
+{
+    mType = ECombatSpecialEffectTypes_FULL_HEAL;
+    mName = "FULL HEAL";
+    mTurns = 0;
+    mActionTargetType = attackTargetType;
+}
+
+SpecialEffectRevive::SpecialEffectRevive(const ECombatCharacterType attackTargetType) : SpecialEffectPreset()
+{
+    mType = ECombatSpecialEffectTypes_REVIVE;
+    mName = "REVIVE";
+    mTurns = 0;
+    mActionTargetType = attackTargetType;
+}
+
+SpecialEffectPoison::SpecialEffectPoison(const int amount, const int turns)
+{
+    mType = ECombatSpecialEffectTypes_POISON;
+    mName = "POISON";
+    mAmount = (float)(-amount);
+    mTurns = turns;
+    mActionTargetType = ECombatCharacterType_CHARACTER;
+}
